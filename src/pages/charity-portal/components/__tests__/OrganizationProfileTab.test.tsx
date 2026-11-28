@@ -57,7 +57,11 @@ describe("OrganizationProfileTab", () => {
   });
 
   it("renders OrganizationProfileForm after loading", async () => {
-    render(<MemoryRouter><OrganizationProfileTab profileId="profile-123" /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <OrganizationProfileTab profileId="profile-123" />
+      </MemoryRouter>,
+    );
     const saveBtn = await screen.findByRole("button", {
       name: /save changes/i,
     });
@@ -65,7 +69,11 @@ describe("OrganizationProfileTab", () => {
   });
 
   it("renders LogoBannerUploadCard when charity_profiles row exists for the user", async () => {
-    render(<MemoryRouter><OrganizationProfileTab profileId="profile-123" /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <OrganizationProfileTab profileId="profile-123" />
+      </MemoryRouter>,
+    );
     await waitFor(() => {
       expect(screen.getByText(/logo & banner/i)).toBeInTheDocument();
     });
@@ -73,7 +81,11 @@ describe("OrganizationProfileTab", () => {
 
   it("shows warning when no charity_profiles row found", async () => {
     mockFetchCharityProfileAssets.mockResolvedValue(null);
-    render(<MemoryRouter><OrganizationProfileTab profileId="profile-123" /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <OrganizationProfileTab profileId="profile-123" />
+      </MemoryRouter>,
+    );
     await screen.findByRole("button", { name: /save changes/i });
     expect(
       screen.getByText(/logo & banner upload is not available yet/i),
@@ -86,7 +98,11 @@ describe("OrganizationProfileTab", () => {
   it("shows under-review state when the user has a pending claim request", async () => {
     mockFetchCharityProfileAssets.mockResolvedValue(null);
     mockHasPendingClaim.mockResolvedValue(true);
-    render(<MemoryRouter><OrganizationProfileTab profileId="profile-123" /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <OrganizationProfileTab profileId="profile-123" />
+      </MemoryRouter>,
+    );
     await screen.findByText(/your claim is under review/i);
     expect(
       screen.queryByText(/logo & banner upload is not available yet/i),
@@ -108,7 +124,11 @@ describe("OrganizationProfileTab", () => {
         user_metadata: { ein: "98-7654321" },
       } as ReturnType<typeof useAuth>["user"],
     });
-    render(<MemoryRouter><OrganizationProfileTab profileId="profile-123" /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <OrganizationProfileTab profileId="profile-123" />
+      </MemoryRouter>,
+    );
     await waitFor(() => {
       expect(screen.getByText(/logo & banner/i)).toBeInTheDocument();
     });
@@ -134,7 +154,11 @@ describe("OrganizationProfileTab", () => {
         user_metadata: {},
       } as ReturnType<typeof useAuth>["user"],
     });
-    render(<MemoryRouter><OrganizationProfileTab profileId="profile-123" /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <OrganizationProfileTab profileId="profile-123" />
+      </MemoryRouter>,
+    );
     await waitFor(() => {
       expect(screen.getByText(/logo & banner/i)).toBeInTheDocument();
     });
@@ -160,7 +184,11 @@ describe("OrganizationProfileTab", () => {
         user_metadata: { organizationName: "Test Charity" },
       } as ReturnType<typeof useAuth>["user"],
     });
-    render(<MemoryRouter><OrganizationProfileTab profileId="profile-123" /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <OrganizationProfileTab profileId="profile-123" />
+      </MemoryRouter>,
+    );
     await waitFor(() => {
       expect(screen.getByText(/logo & banner/i)).toBeInTheDocument();
     });
@@ -172,7 +200,11 @@ describe("OrganizationProfileTab", () => {
       ...ownerAuthState,
       user: null,
     });
-    render(<MemoryRouter><OrganizationProfileTab profileId="profile-123" /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <OrganizationProfileTab profileId="profile-123" />
+      </MemoryRouter>,
+    );
     await screen.findByRole("button", { name: /save changes/i });
     expect(
       screen.getByText(/logo & banner upload is not available yet/i),

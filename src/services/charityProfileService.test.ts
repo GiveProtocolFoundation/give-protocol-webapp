@@ -490,7 +490,10 @@ describe("charityProfileService", () => {
 
     it("returns an error for empty EIN without calling RPC", async () => {
       const result = await claimCharityProfileForUser({ ...params, ein: "  " });
-      expect(result).toEqual({ profile: null, error: "Charity EIN is required." });
+      expect(result).toEqual({
+        profile: null,
+        error: "Charity EIN is required.",
+      });
       expect(supabase.rpc).not.toHaveBeenCalled();
     });
 
@@ -519,7 +522,9 @@ describe("charityProfileService", () => {
     it("returns the RPC error message on failure", async () => {
       (supabase.rpc as ReturnType<typeof jest.fn>).mockResolvedValue({
         data: null,
-        error: { message: "Charity profile is already claimed (status: verified)" },
+        error: {
+          message: "Charity profile is already claimed (status: verified)",
+        },
       });
 
       const result = await claimCharityProfileForUser(params);

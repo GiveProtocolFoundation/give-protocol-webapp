@@ -300,10 +300,7 @@ export const OrganizationProfileTab: React.FC<OrganizationProfileTabProps> = ({
           role="status"
         >
           <p className="font-medium">
-            {t(
-              "organization.claimUnderReview",
-              "Your claim is under review.",
-            )}
+            {t("organization.claimUnderReview", "Your claim is under review.")}
           </p>
           <p className="mt-1 text-sky-600">
             {t(

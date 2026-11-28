@@ -260,7 +260,8 @@ function ClaimCharity() {
   // Prefill the signer name from the OAuth identity, but never overwrite
   // a value the user has already typed.
   useEffect(() => {
-    const fullName = (user?.user_metadata?.full_name as string | undefined) || "";
+    const fullName =
+      (user?.user_metadata?.full_name as string | undefined) || "";
     setSignerName((prev) => prev || fullName);
   }, [user]);
 
