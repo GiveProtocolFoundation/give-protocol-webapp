@@ -1773,7 +1773,8 @@ export default {
 
     "wallet.onboarding.status.pending": "保留中",
     "wallet.onboarding.status.test_transaction_sent": "テスト取引を送信済み",
-    "wallet.onboarding.status.test_transaction_confirmed": "テスト取引を確認済み",
+    "wallet.onboarding.status.test_transaction_confirmed":
+      "テスト取引を確認済み",
     "wallet.onboarding.status.official": "公式",
     "wallet.onboarding.recordTestTx": "テスト取引を記録",
     "wallet.onboarding.txHashLabel": "トランザクションハッシュ",
@@ -1788,7 +1789,8 @@ export default {
     "wallet.onboarding.confirmFailed": "テスト取引の確認に失敗しました",
     "wallet.onboarding.markOfficial": "公式として設定",
     "wallet.onboarding.markedOfficial": "ウォレットを公式として設定しました",
-    "wallet.onboarding.markOfficialFailed": "ウォレットの公式設定に失敗しました",
+    "wallet.onboarding.markOfficialFailed":
+      "ウォレットの公式設定に失敗しました",
     "wallet.setup.eoaDesc":
       "1つの秘密鍵で管理される標準的なウォレットです。最もシンプルですが、組織利用には最もセキュリティが低くなります。",
     "wallet.setup.eoaTitle": "シングルサイナー（EOA）",

@@ -1746,7 +1746,8 @@ export default {
     "wallet.onboarding.confirmFailed": "테스트 거래 확인에 실패했습니다",
     "wallet.onboarding.markOfficial": "공식으로 표시",
     "wallet.onboarding.markedOfficial": "지갑이 공식으로 표시되었습니다",
-    "wallet.onboarding.markOfficialFailed": "지갑을 공식으로 표시하지 못했습니다",
+    "wallet.onboarding.markOfficialFailed":
+      "지갑을 공식으로 표시하지 못했습니다",
     "wallet.setup.eoaDesc":
       "하나의 개인 키로 제어되는 표준 지갑입니다. 가장 간단하지만 조직 사용에는 보안성이 가장 낮습니다.",
     "wallet.setup.eoaTitle": "단일 서명자 (EOA)",

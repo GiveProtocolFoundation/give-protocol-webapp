@@ -1853,8 +1853,10 @@ export default {
     "wallet.setup.deleteFailed": "Échec de la suppression du portefeuille",
 
     "wallet.onboarding.status.pending": "En attente",
-    "wallet.onboarding.status.test_transaction_sent": "Transaction test envoyée",
-    "wallet.onboarding.status.test_transaction_confirmed": "Transaction test confirmée",
+    "wallet.onboarding.status.test_transaction_sent":
+      "Transaction test envoyée",
+    "wallet.onboarding.status.test_transaction_confirmed":
+      "Transaction test confirmée",
     "wallet.onboarding.status.official": "Officiel",
     "wallet.onboarding.recordTestTx": "Enregistrer la transaction test",
     "wallet.onboarding.txHashLabel": "Hachage de transaction",
@@ -1863,13 +1865,16 @@ export default {
     "wallet.onboarding.submitTestTx": "Enregistrer la transaction test",
     "wallet.onboarding.cancel": "Annuler",
     "wallet.onboarding.testTxRecorded": "Transaction test enregistrée",
-    "wallet.onboarding.testTxFailed": "Échec de l'enregistrement de la transaction test",
+    "wallet.onboarding.testTxFailed":
+      "Échec de l'enregistrement de la transaction test",
     "wallet.onboarding.confirm": "Confirmer",
     "wallet.onboarding.testTxConfirmed": "Transaction test confirmée",
-    "wallet.onboarding.confirmFailed": "Échec de la confirmation de la transaction test",
+    "wallet.onboarding.confirmFailed":
+      "Échec de la confirmation de la transaction test",
     "wallet.onboarding.markOfficial": "Marquer comme officiel",
     "wallet.onboarding.markedOfficial": "Portefeuille marqué comme officiel",
-    "wallet.onboarding.markOfficialFailed": "Échec du marquage du portefeuille comme officiel",
+    "wallet.onboarding.markOfficialFailed":
+      "Échec du marquage du portefeuille comme officiel",
     "wallet.setup.eoaDesc":
       "Un portefeuille standard contrôlé par une seule clé privée. Le plus simple mais le moins sécurisé pour un usage organisationnel.",
     "wallet.setup.eoaTitle": "Signataire unique (EOA)",

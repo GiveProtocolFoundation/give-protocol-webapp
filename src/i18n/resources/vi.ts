@@ -1772,7 +1772,8 @@ export default {
 
     "wallet.onboarding.status.pending": "Đang chờ",
     "wallet.onboarding.status.test_transaction_sent": "Đã gửi giao dịch thử",
-    "wallet.onboarding.status.test_transaction_confirmed": "Đã xác nhận giao dịch thử",
+    "wallet.onboarding.status.test_transaction_confirmed":
+      "Đã xác nhận giao dịch thử",
     "wallet.onboarding.status.official": "Chính thức",
     "wallet.onboarding.recordTestTx": "Ghi nhận giao dịch thử",
     "wallet.onboarding.txHashLabel": "Mã băm giao dịch",
@@ -1787,7 +1788,8 @@ export default {
     "wallet.onboarding.confirmFailed": "Không thể xác nhận giao dịch thử",
     "wallet.onboarding.markOfficial": "Đánh dấu chính thức",
     "wallet.onboarding.markedOfficial": "Đã đánh dấu ví là chính thức",
-    "wallet.onboarding.markOfficialFailed": "Không thể đánh dấu ví là chính thức",
+    "wallet.onboarding.markOfficialFailed":
+      "Không thể đánh dấu ví là chính thức",
     "wallet.setup.eoaDesc":
       "Ví tiêu chuẩn được kiểm soát bởi một khóa riêng tư. Đơn giản nhất nhưng kém an toàn nhất cho mục đích sử dụng của tổ chức.",
     "wallet.setup.eoaTitle": "Một chữ ký (EOA)",

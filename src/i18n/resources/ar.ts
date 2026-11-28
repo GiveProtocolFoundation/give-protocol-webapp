@@ -1719,8 +1719,10 @@ export default {
     "wallet.setup.deleteFailed": "فشلت إزالة المحفظة",
 
     "wallet.onboarding.status.pending": "قيد الانتظار",
-    "wallet.onboarding.status.test_transaction_sent": "تم إرسال معاملة الاختبار",
-    "wallet.onboarding.status.test_transaction_confirmed": "تم تأكيد معاملة الاختبار",
+    "wallet.onboarding.status.test_transaction_sent":
+      "تم إرسال معاملة الاختبار",
+    "wallet.onboarding.status.test_transaction_confirmed":
+      "تم تأكيد معاملة الاختبار",
     "wallet.onboarding.status.official": "رسمية",
     "wallet.onboarding.recordTestTx": "تسجيل معاملة اختبار",
     "wallet.onboarding.txHashLabel": "تجزئة المعاملة",

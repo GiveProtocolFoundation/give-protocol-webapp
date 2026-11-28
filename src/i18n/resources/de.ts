@@ -1859,8 +1859,10 @@ export default {
     "wallet.setup.deleteFailed": "Wallet konnte nicht entfernt werden",
 
     "wallet.onboarding.status.pending": "Ausstehend",
-    "wallet.onboarding.status.test_transaction_sent": "Testtransaktion gesendet",
-    "wallet.onboarding.status.test_transaction_confirmed": "Testtransaktion bestätigt",
+    "wallet.onboarding.status.test_transaction_sent":
+      "Testtransaktion gesendet",
+    "wallet.onboarding.status.test_transaction_confirmed":
+      "Testtransaktion bestätigt",
     "wallet.onboarding.status.official": "Offiziell",
     "wallet.onboarding.recordTestTx": "Testtransaktion erfassen",
     "wallet.onboarding.txHashLabel": "Transaktions-Hash",
@@ -1869,13 +1871,16 @@ export default {
     "wallet.onboarding.submitTestTx": "Testtransaktion speichern",
     "wallet.onboarding.cancel": "Abbrechen",
     "wallet.onboarding.testTxRecorded": "Testtransaktion erfasst",
-    "wallet.onboarding.testTxFailed": "Testtransaktion konnte nicht erfasst werden",
+    "wallet.onboarding.testTxFailed":
+      "Testtransaktion konnte nicht erfasst werden",
     "wallet.onboarding.confirm": "Bestätigen",
     "wallet.onboarding.testTxConfirmed": "Testtransaktion bestätigt",
-    "wallet.onboarding.confirmFailed": "Testtransaktion konnte nicht bestätigt werden",
+    "wallet.onboarding.confirmFailed":
+      "Testtransaktion konnte nicht bestätigt werden",
     "wallet.onboarding.markOfficial": "Als offiziell markieren",
     "wallet.onboarding.markedOfficial": "Wallet als offiziell markiert",
-    "wallet.onboarding.markOfficialFailed": "Wallet konnte nicht als offiziell markiert werden",
+    "wallet.onboarding.markOfficialFailed":
+      "Wallet konnte nicht als offiziell markiert werden",
     "wallet.setup.eoaDesc":
       "Ein Standard-Wallet, das von einem privaten Schlüssel kontrolliert wird. Am einfachsten, aber am wenigsten sicher für den organisatorischen Einsatz.",
     "wallet.setup.eoaTitle": "Einzelner Unterzeichner (EOA)",

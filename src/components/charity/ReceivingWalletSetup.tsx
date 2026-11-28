@@ -63,8 +63,7 @@ const ONBOARDING_STATUS_CONFIG: Record<
   pending: {
     key: "wallet.onboarding.status.pending",
     fallback: "Pending",
-    color:
-      "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+    color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
     icon: <Clock className="h-3 w-3" aria-hidden="true" />,
   },
   test_transaction_sent: {

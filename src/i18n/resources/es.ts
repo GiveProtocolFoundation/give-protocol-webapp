@@ -1820,8 +1820,10 @@ export default {
     "wallet.setup.deleteFailed": "Error al eliminar la billetera",
 
     "wallet.onboarding.status.pending": "Pendiente",
-    "wallet.onboarding.status.test_transaction_sent": "Transacción de prueba enviada",
-    "wallet.onboarding.status.test_transaction_confirmed": "Transacción de prueba confirmada",
+    "wallet.onboarding.status.test_transaction_sent":
+      "Transacción de prueba enviada",
+    "wallet.onboarding.status.test_transaction_confirmed":
+      "Transacción de prueba confirmada",
     "wallet.onboarding.status.official": "Oficial",
     "wallet.onboarding.recordTestTx": "Registrar transacción de prueba",
     "wallet.onboarding.txHashLabel": "Hash de transacción",
@@ -1830,13 +1832,16 @@ export default {
     "wallet.onboarding.submitTestTx": "Guardar transacción de prueba",
     "wallet.onboarding.cancel": "Cancelar",
     "wallet.onboarding.testTxRecorded": "Transacción de prueba registrada",
-    "wallet.onboarding.testTxFailed": "No se pudo registrar la transacción de prueba",
+    "wallet.onboarding.testTxFailed":
+      "No se pudo registrar la transacción de prueba",
     "wallet.onboarding.confirm": "Confirmar",
     "wallet.onboarding.testTxConfirmed": "Transacción de prueba confirmada",
-    "wallet.onboarding.confirmFailed": "No se pudo confirmar la transacción de prueba",
+    "wallet.onboarding.confirmFailed":
+      "No se pudo confirmar la transacción de prueba",
     "wallet.onboarding.markOfficial": "Marcar como oficial",
     "wallet.onboarding.markedOfficial": "Billetera marcada como oficial",
-    "wallet.onboarding.markOfficialFailed": "No se pudo marcar la billetera como oficial",
+    "wallet.onboarding.markOfficialFailed":
+      "No se pudo marcar la billetera como oficial",
     "wallet.setup.eoaDesc":
       "Una billetera estándar controlada por una única clave privada. La más simple, pero la menos segura para uso organizacional.",
     "wallet.setup.eoaTitle": "Un Solo Firmante (EOA)",
