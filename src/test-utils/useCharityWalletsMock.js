@@ -12,4 +12,7 @@ export const useCharityWallets = jest.fn(() => ({
   addInstitutionalWallet: jest.fn().mockResolvedValue(null), // skipcq: JS-W1042 — mockResolvedValue requires an argument
   setPrimary: jest.fn().mockResolvedValue(true), // skipcq: JS-W1042 — mockResolvedValue requires an argument
   deleteWallet: jest.fn().mockResolvedValue(true), // skipcq: JS-W1042 — mockResolvedValue requires an argument
+  recordTestTransaction: jest.fn().mockResolvedValue(true), // skipcq: JS-W1042 — mockResolvedValue requires an argument
+  confirmTestTransaction: jest.fn().mockResolvedValue(true), // skipcq: JS-W1042 — mockResolvedValue requires an argument
+  markOfficial: jest.fn().mockResolvedValue(true), // skipcq: JS-W1042 — mockResolvedValue requires an argument
 }));

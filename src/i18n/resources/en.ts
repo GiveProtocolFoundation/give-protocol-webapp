@@ -847,6 +847,27 @@ export default {
     "wallet.setup.walletDeleted": "Wallet removed",
     "wallet.setup.deleteFailed": "Failed to remove wallet",
 
+    // Wallet Onboarding
+    "wallet.onboarding.status.pending": "Pending",
+    "wallet.onboarding.status.test_transaction_sent": "Test transaction sent",
+    "wallet.onboarding.status.test_transaction_confirmed":
+      "Test transaction confirmed",
+    "wallet.onboarding.status.official": "Official",
+    "wallet.onboarding.recordTestTx": "Record test transaction",
+    "wallet.onboarding.txHashLabel": "Transaction hash",
+    "wallet.onboarding.amountLabel": "Amount",
+    "wallet.onboarding.tokenAddressLabel": "Token address",
+    "wallet.onboarding.submitTestTx": "Save test transaction",
+    "wallet.onboarding.cancel": "Cancel",
+    "wallet.onboarding.testTxRecorded": "Test transaction recorded",
+    "wallet.onboarding.testTxFailed": "Failed to record test transaction",
+    "wallet.onboarding.confirm": "Confirm",
+    "wallet.onboarding.testTxConfirmed": "Test transaction confirmed",
+    "wallet.onboarding.confirmFailed": "Failed to confirm test transaction",
+    "wallet.onboarding.markOfficial": "Mark official",
+    "wallet.onboarding.markedOfficial": "Wallet marked official",
+    "wallet.onboarding.markOfficialFailed": "Failed to mark wallet official",
+
     // Wallet - Safe flow (GIV-289)
     "wallet.safe.title": "Set up a Safe multisig wallet",
     "wallet.safe.subtitle":
