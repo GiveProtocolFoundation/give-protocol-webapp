@@ -287,6 +287,10 @@ export const useCharityWallets = () => {
           setError("Wallet not found.");
           return false;
         }
+        if (target.onboarding_status !== "official") {
+          setError("Only official wallets can be set as primary.");
+          return false;
+        }
 
         const currentPrimary = wallets.find(
           (w) =>
@@ -473,22 +477,31 @@ export const useCharityWallets = () => {
           return false;
         }
 
-        const confirmedAt = new Date().toISOString();
-        const { error: updateError } = await supabase
-          .from("charity_wallets")
-          .update({
-            onboarding_status: "test_transaction_confirmed",
-            test_transaction_confirmed_at: confirmedAt,
-          })
-          .eq("id", walletId);
+        const { data, error: fnError } = await supabase.functions.invoke(
+          "verify-test-transaction",
+          {
+            body: { wallet_id: walletId },
+          },
+        );
 
-        if (updateError) throw updateError;
+        if (fnError) throw fnError;
+        if (!data?.success) {
+          const msg = data?.message ?? "Failed to confirm test transaction.";
+          setError(msg);
+          return false;
+        }
+
+        const verifiedWallet = data.wallet as CharityWallet | undefined;
+        const confirmedAt =
+          verifiedWallet?.test_transaction_confirmed_at ??
+          new Date().toISOString();
 
         setWallets((prev) =>
           prev.map((w) =>
             w.id === walletId
               ? {
                   ...w,
+                  ...verifiedWallet,
                   onboarding_status: "test_transaction_confirmed",
                   test_transaction_confirmed_at: confirmedAt,
                 }
@@ -531,17 +544,40 @@ export const useCharityWallets = () => {
           return false;
         }
 
+        const currentPrimary = wallets.find(
+          (w) =>
+            w.is_primary &&
+            w.id !== walletId &&
+            w.charity_profile_id === target.charity_profile_id &&
+            w.chain_id === target.chain_id,
+        );
+
+        if (currentPrimary) {
+          const { error: unsetError } = await supabase
+            .from("charity_wallets")
+            .update({ is_primary: false })
+            .eq("id", currentPrimary.id);
+
+          if (unsetError) throw unsetError;
+        }
+
         const { error: updateError } = await supabase
           .from("charity_wallets")
-          .update({ onboarding_status: "official" })
+          .update({ onboarding_status: "official", is_primary: true })
           .eq("id", walletId);
 
         if (updateError) throw updateError;
 
         setWallets((prev) =>
-          prev.map((w) =>
-            w.id === walletId ? { ...w, onboarding_status: "official" } : w,
-          ),
+          prev.map((w) => {
+            if (w.id === walletId) {
+              return { ...w, onboarding_status: "official", is_primary: true };
+            }
+            if (w.id === currentPrimary?.id) {
+              return { ...w, is_primary: false };
+            }
+            return w;
+          }),
         );
         return true;
       } catch (err) {

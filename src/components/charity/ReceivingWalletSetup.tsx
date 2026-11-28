@@ -739,14 +739,16 @@ function WalletCard({
         )}
         {!wallet.is_primary && (
           <>
-            <button
-              onClick={handleSetPrimary}
-              className="p-2 text-content-secondary hover:text-accent-base hover:bg-accent-subtle/30 rounded-lg transition-colors"
-              title={t("wallet.setup.makePrimary", "Make primary")}
-              aria-label={t("wallet.setup.makePrimary", "Make primary")}
-            >
-              <Star className="h-4 w-4" />
-            </button>
+            {wallet.onboarding_status === "official" && (
+              <button
+                onClick={handleSetPrimary}
+                className="p-2 text-content-secondary hover:text-accent-base hover:bg-accent-subtle/30 rounded-lg transition-colors"
+                title={t("wallet.setup.makePrimary", "Make primary")}
+                aria-label={t("wallet.setup.makePrimary", "Make primary")}
+              >
+                <Star className="h-4 w-4" />
+              </button>
+            )}
             <button
               onClick={handleDelete}
               className="p-2 text-content-secondary hover:text-status-danger hover:bg-status-danger/10 rounded-lg transition-colors"

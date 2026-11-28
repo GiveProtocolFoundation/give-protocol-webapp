@@ -48,6 +48,7 @@ const mockSafeWallet: CharityWallet = {
   signer_count: 3,
   signer_threshold: 2,
   is_primary: false,
+  onboarding_status: "official",
   risk_acknowledgment_at: null,
   risk_acknowledgment_user_id: null,
 };
@@ -383,6 +384,25 @@ describe("ReceivingWalletSetup", () => {
       ).not.toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: "Mark official" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("hides Make primary for non-official wallets", () => {
+      mockedUseCharityWallets.mockReturnValue(
+        makeHookValue({
+          wallets: [
+            {
+              ...mockSafeWallet,
+              is_primary: false,
+              onboarding_status: "pending",
+            },
+          ],
+        }),
+      );
+
+      render(<ReceivingWalletSetup charityProfileId={CHARITY_ID} />);
+      expect(
+        screen.queryByRole("button", { name: "Make primary" }),
       ).not.toBeInTheDocument();
     });
   });
