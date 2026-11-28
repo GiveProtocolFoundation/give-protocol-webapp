@@ -6,6 +6,7 @@ import {
   fetchCharityProfileAssets,
   fetchCharityProfileAssetsByEin,
   claimCharityProfileBySignerEmail,
+  claimCharityProfileForUser,
 } from "./charityProfileService";
 
 describe("charityProfileService", () => {
@@ -473,6 +474,76 @@ describe("charityProfileService", () => {
 
       const result = await claimCharityProfileBySignerEmail();
       expect(result).toBeNull();
+    });
+  });
+
+  describe("claimCharityProfileForUser", () => {
+    const params = {
+      ein: "12-3456789",
+      signerName: "Jane Doe",
+      signerEmail: "jane@example.com",
+      signerPhone: null,
+      publicContactEmail: null,
+      secondContactName: "John Smith",
+      secondContactEmail: "john@example.com",
+    };
+
+    it("returns an error for empty EIN without calling RPC", async () => {
+      const result = await claimCharityProfileForUser({ ...params, ein: "  " });
+      expect(result).toEqual({
+        profile: null,
+        error: "Charity EIN is required.",
+      });
+      expect(supabase.rpc).not.toHaveBeenCalled();
+    });
+
+    it("calls the claim RPC and returns the claimed profile", async () => {
+      const row = { id: "cp-1", ein: "12-3456789", name: "Test Charity" };
+      (supabase.rpc as ReturnType<typeof jest.fn>).mockResolvedValue({
+        data: [row],
+        error: null,
+      });
+
+      const result = await claimCharityProfileForUser(params);
+
+      expect(supabase.rpc).toHaveBeenCalledWith("claim_charity_profile", {
+        p_ein: "12-3456789",
+        p_signer_name: "Jane Doe",
+        p_signer_email: "jane@example.com",
+        p_signer_phone: null,
+        p_public_contact_email: null,
+        p_second_contact_name: "John Smith",
+        p_second_contact_email: "john@example.com",
+      });
+      expect(result.profile).toEqual(row);
+      expect(result.error).toBeNull();
+    });
+
+    it("returns the RPC error message on failure", async () => {
+      (supabase.rpc as ReturnType<typeof jest.fn>).mockResolvedValue({
+        data: null,
+        error: {
+          message: "Charity profile is already claimed (status: verified)",
+        },
+      });
+
+      const result = await claimCharityProfileForUser(params);
+
+      expect(result.profile).toBeNull();
+      expect(result.error).toBe(
+        "Charity profile is already claimed (status: verified)",
+      );
+    });
+
+    it("returns the exception message when RPC throws", async () => {
+      (supabase.rpc as ReturnType<typeof jest.fn>).mockRejectedValue(
+        new Error("Network error"),
+      );
+
+      const result = await claimCharityProfileForUser(params);
+
+      expect(result.profile).toBeNull();
+      expect(result.error).toBe("Network error");
     });
   });
 });

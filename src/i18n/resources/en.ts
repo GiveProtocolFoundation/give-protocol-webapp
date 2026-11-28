@@ -1559,6 +1559,12 @@ export default {
       "Second contact email must be different from the primary email",
     "charity.claim.error.creation": "Account creation failed",
     "charity.claim.error.generic": "Failed to create account",
+    "charity.claim.yourFullName": "Your full name",
+    "charity.claim.secondContactNamePlaceholder":
+      "A different person at your organization",
+    "charity.claim.secondContactEmailPlaceholder": "second@organization.org",
+    "charity.claim.submitted":
+      "Claim submitted! Your organization is now linked to this account.",
 
     // Charity vetting form
     "charity.vetting.orgDetails": "Organization Details",
@@ -1847,6 +1853,14 @@ export default {
     "organization.profile": "Organization Profile",
     "organization.loadError": "Failed to load organization profile",
     "organization.saveError": "Failed to save organization profile",
+    "organization.brandingUnavailable":
+      "Logo & banner upload is not available yet.",
+    "organization.brandingUnavailableHint":
+      "Your account isn't linked to a charity profile yet. Claim your organization to enable logo & banner upload.",
+    "organization.brandingClaimCta": "Find and claim your organization",
+    "organization.claimUnderReview": "Your claim is under review.",
+    "organization.claimUnderReviewHint":
+      "Logo & banner upload unlocks once your claim is approved.",
 
     // Common - additional (GIV-264)
     "common.remove": "Remove",

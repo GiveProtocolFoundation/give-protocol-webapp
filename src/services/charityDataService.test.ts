@@ -5,6 +5,7 @@ import {
   submitRemovalRequest,
   submitCharityRequest,
   hasUserRequestedCharity,
+  hasPendingCharityClaim,
 } from "./charityDataService";
 
 jest.mock("@/utils/logger", () => ({
@@ -347,6 +348,44 @@ describe("charityDataService", () => {
       expect(result).toBe(false);
 
       supabase.from = originalFrom;
+    });
+  });
+
+  describe("hasPendingCharityClaim", () => {
+    it("should return true when the user has a pending claim request", async () => {
+      setMockResult("charity_requests", {
+        data: [{ id: "req-uuid-1" }],
+        error: null,
+      });
+
+      const result = await hasPendingCharityClaim("user-uuid-1");
+
+      expect(result).toBe(true);
+    });
+
+    it("should return false when the user has no claim request", async () => {
+      setMockResult("charity_requests", { data: [], error: null });
+
+      const result = await hasPendingCharityClaim("user-uuid-1");
+
+      expect(result).toBe(false);
+    });
+
+    it("should return false when supabase returns an error", async () => {
+      setMockResult("charity_requests", {
+        data: null,
+        error: { message: "Permission denied", code: "42501" },
+      });
+
+      const result = await hasPendingCharityClaim("user-uuid-1");
+
+      expect(result).toBe(false);
+    });
+
+    it("should return false when userId is empty", async () => {
+      const result = await hasPendingCharityClaim("");
+
+      expect(result).toBe(false);
     });
   });
 });

@@ -7,6 +7,7 @@ import { PasswordStrengthBar } from "@/components/auth/PasswordStrengthBar";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useToast } from "@/contexts/ToastContext";
 import { supabase } from "@/lib/supabase";
+import { claimCharityProfileForUser } from "@/services/charityProfileService";
 import {
   validateEmail,
   validatePassword,
@@ -219,66 +220,25 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
           Logger.error("Failed to create profile row", { error: profileError });
         }
 
-        // 3. Ensure charity_profiles row exists
-        const { error: getOrCreateError } = await supabase.rpc(
-          "get_or_create_charity_profile",
-          {
-            lookup_ein: organization.ein,
-          },
-        );
-
-        if (getOrCreateError) {
-          Logger.error("Failed to get/create charity profile", {
-            error: getOrCreateError,
-          });
-        }
-
-        // 4. Claim the charity profile
+        // 3. Claim the charity profile (single write path: the RPC ensures the
+        //    row exists via get-or-create, then links claimed_by = auth.uid()).
         const publicEmail = useSignerAsPublicEmail
           ? formData.contactEmail
           : formData.publicContactEmail || null;
-        const { error: claimError } = await supabase.rpc(
-          "claim_charity_profile",
-          {
-            p_ein: organization.ein,
-            p_signer_name: formData.contactName,
-            p_signer_email: formData.contactEmail,
-            p_signer_phone: null,
-            p_public_contact_email: publicEmail,
-            p_second_contact_name: formData.secondContactName,
-            p_second_contact_email: formData.secondContactEmail,
-          },
-        );
+        const { error: claimError } = await claimCharityProfileForUser({
+          ein: organization.ein,
+          signerName: formData.contactName,
+          signerEmail: formData.contactEmail,
+          signerPhone: null,
+          publicContactEmail: publicEmail,
+          secondContactName: formData.secondContactName,
+          secondContactEmail: formData.secondContactEmail,
+        });
 
         if (claimError) {
           Logger.error("Failed to claim charity profile via RPC", {
             error: claimError,
           });
-          // Direct-update fallback: link the profile row when the RPC fails
-          // (e.g. due to SQL function parameter issues). Only updates rows
-          // where claimed_by is currently NULL to prevent hijacking.
-          const { error: fallbackError } = await supabase
-            .from("charity_profiles")
-            .update({
-              claimed_by: userId,
-              authorized_signer_name: formData.contactName,
-              authorized_signer_email: formData.contactEmail,
-              second_contact_name: formData.secondContactName,
-              second_contact_email: formData.secondContactEmail,
-              status: "claimed-pending",
-            })
-            .eq("ein", organization.ein)
-            .is("claimed_by", null);
-
-          if (fallbackError) {
-            Logger.error("Claim fallback direct update also failed", {
-              error: fallbackError,
-            });
-          } else {
-            Logger.info("Claim fallback succeeded via direct update", {
-              ein: organization.ein,
-            });
-          }
         }
 
         showToast({

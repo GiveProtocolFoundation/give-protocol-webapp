@@ -193,3 +193,35 @@ export async function hasUserRequestedCharity(
     return false;
   }
 }
+
+/**
+ * Checks whether the given user has submitted any charity claim request,
+ * regardless of EIN. Used to distinguish "claim under review" from a profile
+ * that was never linked to a charity.
+ * @param userId - The authenticated user's ID
+ * @returns True when at least one charity_requests row exists for the user
+ */
+export async function hasPendingCharityClaim(userId: string): Promise<boolean> {
+  if (!userId) return false;
+
+  try {
+    const { data, error } = await supabase
+      .from("charity_requests")
+      .select("id")
+      .eq("user_id", userId)
+      .limit(1);
+
+    if (error) {
+      Logger.error("Pending charity claim check failed", { error, userId });
+      return false;
+    }
+
+    return Array.isArray(data) && data.length > 0;
+  } catch (error) {
+    Logger.error("Pending charity claim check threw", {
+      error: error instanceof Error ? error.message : String(error),
+      userId,
+    });
+    return false;
+  }
+}
