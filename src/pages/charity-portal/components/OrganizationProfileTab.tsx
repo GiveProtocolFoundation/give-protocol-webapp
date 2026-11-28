@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { Building2 } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useAuth } from "@/contexts/AuthContext";
@@ -15,6 +16,7 @@ import {
   fetchCharityProfileByName,
   repairClaimedBy,
 } from "@/services/charityProfileService";
+import { hasPendingCharityClaim } from "@/services/charityDataService";
 import type { OrganizationProfile } from "@/types/charity";
 
 interface CharityProfileSnapshot {
@@ -46,6 +48,7 @@ export const OrganizationProfileTab: React.FC<OrganizationProfileTabProps> = ({
   const [charityProfile, setCharityProfile] =
     useState<CharityProfileSnapshot | null>(null);
   const [charityProfileLoading, setCharityProfileLoading] = useState(true);
+  const [claimPending, setClaimPending] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +91,7 @@ export const OrganizationProfileTab: React.FC<OrganizationProfileTabProps> = ({
     const fetchCharityProfile = async () => {
       const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
       const userEin = (meta.ein as string | undefined)?.trim();
+      setClaimPending(false);
 
       // Primary lookup: charity_profiles.claimed_by = user.id
       const assets = await fetchCharityProfileAssets(user.id);
@@ -152,6 +156,7 @@ export const OrganizationProfileTab: React.FC<OrganizationProfileTabProps> = ({
         hasEmail: Boolean(user.email),
         hasOrgName: Boolean(orgName),
       });
+      setClaimPending(await hasPendingCharityClaim(user.id));
       setCharityProfileLoading(false);
     };
 
@@ -289,6 +294,24 @@ export const OrganizationProfileTab: React.FC<OrganizationProfileTabProps> = ({
             onBannerUploaded={handleBannerUploaded}
           />
         </div>
+      ) : claimPending ? (
+        <div
+          className="mb-6 p-4 bg-sky-50 border border-sky-200 rounded-xl text-sm text-sky-800"
+          role="status"
+        >
+          <p className="font-medium">
+            {t(
+              "organization.claimUnderReview",
+              "Your claim is under review.",
+            )}
+          </p>
+          <p className="mt-1 text-sky-600">
+            {t(
+              "organization.claimUnderReviewHint",
+              "Logo & banner upload unlocks once your claim is approved.",
+            )}
+          </p>
+        </div>
       ) : (
         <div
           className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800"
@@ -303,9 +326,18 @@ export const OrganizationProfileTab: React.FC<OrganizationProfileTabProps> = ({
           <p className="mt-1 text-amber-600">
             {t(
               "organization.brandingUnavailableHint",
-              "Your charity profile could not be linked. Please try refreshing the page, or contact support if this persists.",
+              "Your account isn't linked to a charity profile yet. Claim your organization to enable logo & banner upload.",
             )}
           </p>
+          <Link
+            to="/browse"
+            className="mt-2 inline-block font-medium text-emerald-700 hover:text-emerald-800 underline underline-offset-2"
+          >
+            {t(
+              "organization.brandingClaimCta",
+              "Find and claim your organization",
+            )}
+          </Link>
         </div>
       )}
 

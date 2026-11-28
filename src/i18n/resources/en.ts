@@ -1847,6 +1847,11 @@ export default {
     "organization.profile": "Organization Profile",
     "organization.loadError": "Failed to load organization profile",
     "organization.saveError": "Failed to save organization profile",
+    "organization.brandingUnavailable": "Logo & banner upload is not available yet.",
+    "organization.brandingUnavailableHint": "Your account isn't linked to a charity profile yet. Claim your organization to enable logo & banner upload.",
+    "organization.brandingClaimCta": "Find and claim your organization",
+    "organization.claimUnderReview": "Your claim is under review.",
+    "organization.claimUnderReviewHint": "Logo & banner upload unlocks once your claim is approved.",
 
     // Common - additional (GIV-264)
     "common.remove": "Remove",

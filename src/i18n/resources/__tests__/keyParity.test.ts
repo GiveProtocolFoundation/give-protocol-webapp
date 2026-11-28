@@ -112,6 +112,12 @@ const KNOWN_UNTRANSLATED_KEYS = new Set<string>([
   "cfia.legalText.placeholder3",
   "cfia.legalText.endMarker",
   "cfia.onboarding.acceptCfia",
+  // Charity portal organization tab branding states — translations pending
+  "organization.brandingUnavailable",
+  "organization.brandingUnavailableHint",
+  "organization.brandingClaimCta",
+  "organization.claimUnderReview",
+  "organization.claimUnderReviewHint",
 ]);
 
 type ResourceMap = Record<string, { translation: Record<string, string> }>;

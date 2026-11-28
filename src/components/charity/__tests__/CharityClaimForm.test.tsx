@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { CharityClaimForm } from "../../auth/CharityClaimForm";
 import { supabase } from "@/lib/supabase";
+import { claimCharityProfileForUser } from "@/services/charityProfileService";
 import { useToast } from "@/contexts/ToastContext";
 import type { CharityOrganization } from "@/types/charityOrganization";
 
@@ -10,6 +11,7 @@ import type { CharityOrganization } from "@/types/charityOrganization";
 // supabase, validation, ui/Button, ui/Input, PasswordStrengthBar, logger, ToastContext
 
 const mockSupabase = jest.mocked(supabase);
+const mockClaimForUser = jest.mocked(claimCharityProfileForUser);
 const mockUseToast = jest.mocked(useToast);
 
 const mockOrganization: CharityOrganization = {
@@ -91,6 +93,7 @@ describe("CharityClaimForm", () => {
       .fn()
       .mockResolvedValue({ error: null });
     mockSupabase.rpc.mockResolvedValue({ data: null, error: null });
+    mockClaimForUser.mockResolvedValue({ profile: null, error: null });
   });
 
   describe("Rendering", () => {
@@ -365,7 +368,7 @@ describe("CharityClaimForm", () => {
       });
     });
 
-    it("calls supabase rpc to claim the charity profile", async () => {
+    it("calls claimCharityProfileForUser with claim params", async () => {
       renderForm();
       fillFormFields();
 
@@ -376,14 +379,14 @@ describe("CharityClaimForm", () => {
       fireEvent.submit(form);
 
       await waitFor(() => {
-        expect(mockSupabase.rpc).toHaveBeenCalledWith("claim_charity_profile", {
-          p_ein: "12-3456789",
-          p_signer_name: "Jane Doe",
-          p_signer_email: "jane@example.com",
-          p_signer_phone: null,
-          p_public_contact_email: "jane@example.com",
-          p_second_contact_name: "John Smith",
-          p_second_contact_email: "john@example.com",
+        expect(mockClaimForUser).toHaveBeenCalledWith({
+          ein: "12-3456789",
+          signerName: "Jane Doe",
+          signerEmail: "jane@example.com",
+          signerPhone: null,
+          publicContactEmail: "jane@example.com",
+          secondContactName: "John Smith",
+          secondContactEmail: "john@example.com",
         });
       });
     });
@@ -581,7 +584,7 @@ describe("CharityClaimForm", () => {
       });
     });
 
-    it("shows Submission failed toast on claim error", async () => {
+    it("still shows success toast when the claim fails but signup succeeded", async () => {
       (mockSupabase.auth as Record<string, unknown>).signUp = jest
         .fn()
         .mockResolvedValue({
@@ -593,9 +596,10 @@ describe("CharityClaimForm", () => {
         .mockReturnValue({
           insert: jest.fn().mockResolvedValue({ error: null }),
         });
-      mockSupabase.rpc
-        .mockResolvedValueOnce({ data: null, error: null })
-        .mockRejectedValueOnce(new Error("RPC failed"));
+      mockClaimForUser.mockResolvedValue({
+        profile: null,
+        error: "Charity profile is already claimed (status: verified)",
+      });
 
       renderForm();
       fillFormFields();
@@ -609,8 +613,8 @@ describe("CharityClaimForm", () => {
       await waitFor(() => {
         expect(mockShowToast).toHaveBeenCalledWith(
           expect.objectContaining({
-            type: "error",
-            title: "Submission failed",
+            type: "success",
+            title: "Verification email sent",
           }),
         );
       });

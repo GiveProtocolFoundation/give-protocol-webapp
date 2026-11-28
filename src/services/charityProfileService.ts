@@ -72,6 +72,66 @@ export async function getCharityProfileByEin(
   }
 }
 
+/** Parameters for claiming a registry charity on behalf of the current user. */
+export interface ClaimCharityProfileParams {
+  ein: string;
+  signerName: string;
+  signerEmail: string;
+  signerPhone?: string | null;
+  publicContactEmail?: string | null;
+  secondContactName: string;
+  secondContactEmail: string;
+}
+
+/** Result of a claim attempt: either the claimed profile or a user-facing error. */
+export interface ClaimCharityProfileResult {
+  profile: CharityProfile | null;
+  error: string | null;
+}
+
+/**
+ * Claims an unclaimed registry charity for the authenticated user via the
+ * `claim_charity_profile` RPC (SECURITY DEFINER). The RPC itself ensures the
+ * `charity_profiles` row exists (get-or-create) and enforces the GIV-1050
+ * second-contact requirement. This is the single write path shared by the
+ * email/password claim form and the signed-in OAuth claim page.
+ *
+ * @param params - The claim parameters (EIN, signer, and second contact)
+ * @returns The claimed profile, or an error message when the claim fails
+ */
+export async function claimCharityProfileForUser(
+  params: ClaimCharityProfileParams,
+): Promise<ClaimCharityProfileResult> {
+  const ein = params.ein?.trim();
+  if (!ein) {
+    return { profile: null, error: "Charity EIN is required." };
+  }
+
+  try {
+    const { data, error } = await supabase.rpc("claim_charity_profile", {
+      p_ein: ein,
+      p_signer_name: params.signerName,
+      p_signer_email: params.signerEmail,
+      p_signer_phone: params.signerPhone ?? null,
+      p_public_contact_email: params.publicContactEmail ?? null,
+      p_second_contact_name: params.secondContactName,
+      p_second_contact_email: params.secondContactEmail,
+    });
+
+    if (error) {
+      Logger.error("Failed to claim charity profile via RPC", { error, ein });
+      return { profile: null, error: error.message };
+    }
+
+    const rows = (data || []) as CharityProfile[];
+    return { profile: rows[0] || null, error: null };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    Logger.error("Charity profile claim threw", { error: message, ein });
+    return { profile: null, error: message };
+  }
+}
+
 /**
  * Public-facing asset record for the claimed charity profile of a given user.
  * `bannerImageUrl` is null when the column has not yet been deployed in the

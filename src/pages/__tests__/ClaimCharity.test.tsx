@@ -5,12 +5,14 @@ import ClaimCharity from "../ClaimCharity";
 
 // Card, Button, LoadingSpinner, and charityProfileService are mocked via moduleNameMapper
 
-import { getCharityProfileByEin } from "@/services/charityProfileService";
-import { submitCharityRequest } from "@/services/charityDataService";
+import {
+  getCharityProfileByEin,
+  claimCharityProfileForUser,
+} from "@/services/charityProfileService";
 import { useAuth } from "@/contexts/AuthContext";
 
 const mockGetProfile = jest.mocked(getCharityProfileByEin);
-const mockSubmitRequest = jest.mocked(submitCharityRequest);
+const mockClaim = jest.mocked(claimCharityProfileForUser);
 const mockUseAuth = jest.mocked(useAuth);
 
 const mockProfile = {
@@ -42,8 +44,8 @@ const renderClaimCharity = (ein = "12-3456789") =>
       <Routes>
         <Route path="/claim/:ein" element={<ClaimCharity />} />
         <Route
-          path="/auth/registration-success"
-          element={<div data-testid="registration-success-page">Success</div>}
+          path="/charity-portal"
+          element={<div data-testid="charity-portal-page">Portal</div>}
         />
       </Routes>
     </MemoryRouter>,
@@ -53,7 +55,7 @@ describe("ClaimCharity", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetProfile.mockResolvedValue(mockProfile);
-    mockSubmitRequest.mockResolvedValue(true);
+    mockClaim.mockResolvedValue({ profile: mockProfile, error: null });
     mockUseAuth.mockReturnValue({
       user: {
         id: "user-123",
@@ -214,14 +216,14 @@ describe("ClaimCharity", () => {
       });
     });
 
-    it("renders the Continue button as disabled when role and email are empty", async () => {
+    it("renders the Continue button as disabled when fields are empty", async () => {
       renderClaimCharity();
       await waitFor(() => {
         expect(screen.getByText("Continue")).toBeDisabled();
       });
     });
 
-    it("enables the Continue button when role and email are filled", async () => {
+    it("enables the Continue button when all required fields are filled", async () => {
       renderClaimCharity();
       await waitFor(() => {
         expect(
@@ -234,13 +236,22 @@ describe("ClaimCharity", () => {
           target: { value: "Staff" },
         },
       );
+      fireEvent.change(screen.getByLabelText("Your full name"), {
+        target: { value: "Jane Doe" },
+      });
       fireEvent.change(screen.getByLabelText("Work email address"), {
         target: { value: "user@charity.org" },
+      });
+      fireEvent.change(screen.getByLabelText("Second contact name"), {
+        target: { value: "John Smith" },
+      });
+      fireEvent.change(screen.getByLabelText("Second contact email"), {
+        target: { value: "john@charity.org" },
       });
       expect(screen.getByText("Continue")).not.toBeDisabled();
     });
 
-    it("calls submitCharityRequest when Continue is clicked with valid inputs", async () => {
+    it("calls claimCharityProfileForUser when Continue is clicked with valid inputs", async () => {
       renderClaimCharity("12-3456789");
       await waitFor(() => {
         expect(
@@ -253,20 +264,31 @@ describe("ClaimCharity", () => {
           target: { value: "Staff" },
         },
       );
+      fireEvent.change(screen.getByLabelText("Your full name"), {
+        target: { value: "Jane Doe" },
+      });
       fireEvent.change(screen.getByLabelText("Work email address"), {
         target: { value: "user@charity.org" },
       });
+      fireEvent.change(screen.getByLabelText("Second contact name"), {
+        target: { value: "John Smith" },
+      });
+      fireEvent.change(screen.getByLabelText("Second contact email"), {
+        target: { value: "john@charity.org" },
+      });
       fireEvent.click(screen.getByText("Continue"));
       await waitFor(() => {
-        expect(mockSubmitRequest).toHaveBeenCalledWith(
-          "12-3456789",
-          "user-123",
-          "user@charity.org",
-        );
+        expect(mockClaim).toHaveBeenCalledWith({
+          ein: "12-3456789",
+          signerName: "Jane Doe",
+          signerEmail: "user@charity.org",
+          secondContactName: "John Smith",
+          secondContactEmail: "john@charity.org",
+        });
       });
     });
 
-    it("navigates to registration-success after successful submission", async () => {
+    it("navigates to charity-portal after a successful claim", async () => {
       renderClaimCharity();
       await waitFor(() => {
         expect(
@@ -279,19 +301,29 @@ describe("ClaimCharity", () => {
           target: { value: "Executive Director" },
         },
       );
+      fireEvent.change(screen.getByLabelText("Your full name"), {
+        target: { value: "Jane Doe" },
+      });
       fireEvent.change(screen.getByLabelText("Work email address"), {
         target: { value: "director@charity.org" },
       });
+      fireEvent.change(screen.getByLabelText("Second contact name"), {
+        target: { value: "John Smith" },
+      });
+      fireEvent.change(screen.getByLabelText("Second contact email"), {
+        target: { value: "john@charity.org" },
+      });
       fireEvent.click(screen.getByText("Continue"));
       await waitFor(() => {
-        expect(
-          screen.getByTestId("registration-success-page"),
-        ).toBeInTheDocument();
+        expect(screen.getByTestId("charity-portal-page")).toBeInTheDocument();
       });
     });
 
-    it("shows error message when submitCharityRequest fails", async () => {
-      mockSubmitRequest.mockResolvedValue(false);
+    it("shows error message when the claim fails", async () => {
+      mockClaim.mockResolvedValue({
+        profile: null,
+        error: "Charity profile is already claimed (status: verified)",
+      });
       renderClaimCharity();
       await waitFor(() => {
         expect(
@@ -304,13 +336,22 @@ describe("ClaimCharity", () => {
           target: { value: "Staff" },
         },
       );
+      fireEvent.change(screen.getByLabelText("Your full name"), {
+        target: { value: "Jane Doe" },
+      });
       fireEvent.change(screen.getByLabelText("Work email address"), {
         target: { value: "user@charity.org" },
+      });
+      fireEvent.change(screen.getByLabelText("Second contact name"), {
+        target: { value: "John Smith" },
+      });
+      fireEvent.change(screen.getByLabelText("Second contact email"), {
+        target: { value: "john@charity.org" },
       });
       fireEvent.click(screen.getByText("Continue"));
       await waitFor(() => {
         expect(
-          screen.getByText(/Could not submit your request/),
+          screen.getByText(/Charity profile is already claimed/),
         ).toBeInTheDocument();
       });
     });
@@ -341,8 +382,17 @@ describe("ClaimCharity", () => {
           target: { value: "Staff" },
         },
       );
+      fireEvent.change(screen.getByLabelText("Your full name"), {
+        target: { value: "Jane Doe" },
+      });
       fireEvent.change(screen.getByLabelText("Work email address"), {
         target: { value: "user@charity.org" },
+      });
+      fireEvent.change(screen.getByLabelText("Second contact name"), {
+        target: { value: "John Smith" },
+      });
+      fireEvent.change(screen.getByLabelText("Second contact email"), {
+        target: { value: "john@charity.org" },
       });
       fireEvent.click(screen.getByText("Continue"));
       await waitFor(() => {

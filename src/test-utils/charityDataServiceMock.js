@@ -6,3 +6,4 @@ export const getCharityRecordByEin = jest.fn(() => Promise.resolve(null));
 export const submitRemovalRequest = jest.fn(() => Promise.resolve(false));
 export const submitCharityRequest = jest.fn(() => Promise.resolve(false));
 export const hasUserRequestedCharity = jest.fn(() => Promise.resolve(false));
+export const hasPendingCharityClaim = jest.fn(() => Promise.resolve(false));

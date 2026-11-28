@@ -3,8 +3,10 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
-import { getCharityProfileByEin } from "@/services/charityProfileService";
-import { submitCharityRequest } from "@/services/charityDataService";
+import {
+  getCharityProfileByEin,
+  claimCharityProfileForUser,
+} from "@/services/charityProfileService";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { CharityProfile } from "@/types/charityProfile";
@@ -51,12 +53,21 @@ const StepIndicator: React.FC = () => (
   </div>
 );
 
+const FIELD_CLASSES =
+  "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500";
+
 /** Step 1 form for verifying identity during charity claim flow. */
 const VerifyIdentityStep: React.FC<{
   role: string;
   onRoleChange: (_e: React.ChangeEvent<HTMLSelectElement>) => void;
+  signerName: string;
+  onSignerNameChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
   email: string;
   onEmailChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
+  secondContactName: string;
+  onSecondContactNameChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
+  secondContactEmail: string;
+  onSecondContactEmailChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
   onSubmit: () => void;
   submitting: boolean;
   submitted: boolean;
@@ -64,14 +75,26 @@ const VerifyIdentityStep: React.FC<{
 }> = ({
   role,
   onRoleChange,
+  signerName,
+  onSignerNameChange,
   email,
   onEmailChange,
+  secondContactName,
+  onSecondContactNameChange,
+  secondContactEmail,
+  onSecondContactEmailChange,
   onSubmit,
   submitting,
   submitted,
   error,
 }) => {
-  const isValid = role.length > 0 && email.length > 0;
+  const isValid =
+    role.length > 0 &&
+    signerName.trim().length > 0 &&
+    email.length > 0 &&
+    secondContactName.trim().length > 0 &&
+    secondContactEmail.length > 0 &&
+    secondContactEmail.trim().toLowerCase() !== email.trim().toLowerCase();
 
   return (
     <Card hover={false} className="p-6 space-y-4">
@@ -90,7 +113,7 @@ const VerifyIdentityStep: React.FC<{
           id="claim-role"
           value={role}
           onChange={onRoleChange}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+          className={FIELD_CLASSES}
         >
           <option value="">Select a role...</option>
           {ROLE_OPTIONS.map((r) => (
@@ -99,6 +122,23 @@ const VerifyIdentityStep: React.FC<{
             </option>
           ))}
         </select>
+      </div>
+
+      <div>
+        <label
+          htmlFor="claim-signer-name"
+          className="block text-sm font-medium text-gray-700 mb-1"
+        >
+          Your full name
+        </label>
+        <input
+          id="claim-signer-name"
+          type="text"
+          value={signerName}
+          onChange={onSignerNameChange}
+          placeholder="Your full name"
+          className={FIELD_CLASSES}
+        />
       </div>
 
       <div>
@@ -114,7 +154,7 @@ const VerifyIdentityStep: React.FC<{
           value={email}
           onChange={onEmailChange}
           placeholder="you@organization.org"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+          className={FIELD_CLASSES}
         />
         <p className="mt-1 text-xs text-gray-400">
           Your email domain will be cross-referenced with the
@@ -122,11 +162,45 @@ const VerifyIdentityStep: React.FC<{
         </p>
       </div>
 
+      <div>
+        <label
+          htmlFor="claim-second-contact-name"
+          className="block text-sm font-medium text-gray-700 mb-1"
+        >
+          Second contact name
+        </label>
+        <input
+          id="claim-second-contact-name"
+          type="text"
+          value={secondContactName}
+          onChange={onSecondContactNameChange}
+          placeholder="A different person at your organization"
+          className={FIELD_CLASSES}
+        />
+      </div>
+
+      <div>
+        <label
+          htmlFor="claim-second-contact-email"
+          className="block text-sm font-medium text-gray-700 mb-1"
+        >
+          Second contact email
+        </label>
+        <input
+          id="claim-second-contact-email"
+          type="email"
+          value={secondContactEmail}
+          onChange={onSecondContactEmailChange}
+          placeholder="second@organization.org"
+          className={FIELD_CLASSES}
+        />
+      </div>
+
       {error !== null && <p className="text-xs text-red-600">{error}</p>}
 
       {submitted ? (
         <p className="text-sm text-emerald-700 text-center font-medium">
-          Request submitted! We will review your claim and follow up at {email}.
+          Claim submitted! Your organization is now linked to this account.
         </p>
       ) : (
         <Button fullWidth disabled={!isValid || submitting} onClick={onSubmit}>
@@ -140,7 +214,8 @@ const VerifyIdentityStep: React.FC<{
 /**
  * Page for the charity claim flow at /claim/:ein.
  * Displays the org info, step indicator, and identity verification form.
- * Submits the claim request to the platform for review.
+ * Claims the registry charity immediately for the signed-in user, linking
+ * `charity_profiles.claimed_by` so the organization can be managed right away.
  * @returns The rendered claim page
  */
 function ClaimCharity() {
@@ -151,7 +226,10 @@ function ClaimCharity() {
   const [profile, setProfile] = useState<CharityProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [role, setRole] = useState("");
+  const [signerName, setSignerName] = useState("");
   const [email, setEmail] = useState("");
+  const [secondContactName, setSecondContactName] = useState("");
+  const [secondContactEmail, setSecondContactEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -179,9 +257,23 @@ function ClaimCharity() {
     };
   }, []);
 
+  // Prefill the signer name from the OAuth identity, but never overwrite
+  // a value the user has already typed.
+  useEffect(() => {
+    const fullName = (user?.user_metadata?.full_name as string | undefined) || "";
+    setSignerName((prev) => prev || fullName);
+  }, [user]);
+
   const handleRoleChange = useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => {
       setRole(e.target.value);
+    },
+    [],
+  );
+
+  const handleSignerNameChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setSignerName(e.target.value);
     },
     [],
   );
@@ -193,8 +285,21 @@ function ClaimCharity() {
     [],
   );
 
+  const handleSecondContactNameChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setSecondContactName(e.target.value);
+    },
+    [],
+  );
+
+  const handleSecondContactEmailChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setSecondContactEmail(e.target.value);
+    },
+    [],
+  );
+
   const handleSubmit = useCallback(async () => {
-    if (!role || !email) return;
     if (!ein) return;
     if (!user?.id) {
       setSubmitError("You must be signed in to claim an organization.");
@@ -202,18 +307,31 @@ function ClaimCharity() {
     }
     setSubmitting(true);
     setSubmitError(null);
-    const ok = await submitCharityRequest(ein, user.id, email || undefined);
+    const { profile: claimed, error } = await claimCharityProfileForUser({
+      ein,
+      signerName: signerName.trim(),
+      signerEmail: email.trim(),
+      secondContactName: secondContactName.trim(),
+      secondContactEmail: secondContactEmail.trim(),
+    });
     setSubmitting(false);
-    if (ok) {
+    if (claimed) {
       setSubmitted(true);
-      navigate(
-        `/auth/registration-success?type=charity-claim&email=${encodeURIComponent(email)}`,
-        { replace: true },
-      );
+      navigate("/charity-portal", { replace: true });
     } else {
-      setSubmitError("Could not submit your request. Please try again.");
+      setSubmitError(
+        error || "Could not claim this organization. Please try again.",
+      );
     }
-  }, [role, email, ein, user, navigate]);
+  }, [
+    ein,
+    signerName,
+    email,
+    secondContactName,
+    secondContactEmail,
+    user,
+    navigate,
+  ]);
 
   if (loading) {
     return (
@@ -242,8 +360,14 @@ function ClaimCharity() {
       <VerifyIdentityStep
         role={role}
         onRoleChange={handleRoleChange}
+        signerName={signerName}
+        onSignerNameChange={handleSignerNameChange}
         email={email}
         onEmailChange={handleEmailChange}
+        secondContactName={secondContactName}
+        onSecondContactNameChange={handleSecondContactNameChange}
+        secondContactEmail={secondContactEmail}
+        onSecondContactEmailChange={handleSecondContactEmailChange}
         onSubmit={handleSubmit}
         submitting={submitting}
         submitted={submitted}
