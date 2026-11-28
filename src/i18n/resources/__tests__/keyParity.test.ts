@@ -118,6 +118,11 @@ const KNOWN_UNTRANSLATED_KEYS = new Set<string>([
   "organization.brandingClaimCta",
   "organization.claimUnderReview",
   "organization.claimUnderReviewHint",
+  // OAuth claim page fields — translations pending
+  "charity.claim.yourFullName",
+  "charity.claim.secondContactNamePlaceholder",
+  "charity.claim.secondContactEmailPlaceholder",
+  "charity.claim.submitted",
 ]);
 
 type ResourceMap = Record<string, { translation: Record<string, string> }>;

@@ -88,6 +88,7 @@ const VerifyIdentityStep: React.FC<{
   submitted,
   error,
 }) => {
+  const { t } = useTranslation();
   const isValid =
     role.length > 0 &&
     signerName.trim().length > 0 &&
@@ -129,14 +130,14 @@ const VerifyIdentityStep: React.FC<{
           htmlFor="claim-signer-name"
           className="block text-sm font-medium text-gray-700 mb-1"
         >
-          Your full name
+          {t("charity.claim.yourFullName", "Your full name")}
         </label>
         <input
           id="claim-signer-name"
           type="text"
           value={signerName}
           onChange={onSignerNameChange}
-          placeholder="Your full name"
+          placeholder={t("charity.claim.yourFullName", "Your full name")}
           className={FIELD_CLASSES}
         />
       </div>
@@ -167,14 +168,17 @@ const VerifyIdentityStep: React.FC<{
           htmlFor="claim-second-contact-name"
           className="block text-sm font-medium text-gray-700 mb-1"
         >
-          Second contact name
+          {t("charity.claim.secondContactName", "Second contact name")}
         </label>
         <input
           id="claim-second-contact-name"
           type="text"
           value={secondContactName}
           onChange={onSecondContactNameChange}
-          placeholder="A different person at your organization"
+          placeholder={t(
+            "charity.claim.secondContactNamePlaceholder",
+            "A different person at your organization",
+          )}
           className={FIELD_CLASSES}
         />
       </div>
@@ -184,14 +188,17 @@ const VerifyIdentityStep: React.FC<{
           htmlFor="claim-second-contact-email"
           className="block text-sm font-medium text-gray-700 mb-1"
         >
-          Second contact email
+          {t("charity.claim.secondContactEmail", "Second contact email")}
         </label>
         <input
           id="claim-second-contact-email"
           type="email"
           value={secondContactEmail}
           onChange={onSecondContactEmailChange}
-          placeholder="second@organization.org"
+          placeholder={t(
+            "charity.claim.secondContactEmailPlaceholder",
+            "second@organization.org",
+          )}
           className={FIELD_CLASSES}
         />
       </div>
@@ -200,7 +207,10 @@ const VerifyIdentityStep: React.FC<{
 
       {submitted ? (
         <p className="text-sm text-emerald-700 text-center font-medium">
-          Claim submitted! Your organization is now linked to this account.
+          {t(
+            "charity.claim.submitted",
+            "Claim submitted! Your organization is now linked to this account.",
+          )}
         </p>
       ) : (
         <Button fullWidth disabled={!isValid || submitting} onClick={onSubmit}>

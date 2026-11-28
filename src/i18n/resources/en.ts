@@ -1559,6 +1559,12 @@ export default {
       "Second contact email must be different from the primary email",
     "charity.claim.error.creation": "Account creation failed",
     "charity.claim.error.generic": "Failed to create account",
+    "charity.claim.yourFullName": "Your full name",
+    "charity.claim.secondContactNamePlaceholder":
+      "A different person at your organization",
+    "charity.claim.secondContactEmailPlaceholder": "second@organization.org",
+    "charity.claim.submitted":
+      "Claim submitted! Your organization is now linked to this account.",
 
     // Charity vetting form
     "charity.vetting.orgDetails": "Organization Details",
