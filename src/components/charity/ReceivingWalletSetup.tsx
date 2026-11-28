@@ -8,12 +8,20 @@ import {
   Trash2,
   Star,
   ExternalLink,
+  Clock,
+  Send,
+  CheckCircle2,
+  BadgeCheck,
 } from "lucide-react";
 import { useCharityWallets } from "@/hooks/useCharityWallets";
 import { useToast } from "@/contexts/ToastContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getEVMChainConfig } from "@/config/chains/evm";
-import type { CharityWallet, CharityWalletType } from "@/types/charityWallet";
+import type {
+  CharityWallet,
+  CharityWalletType,
+  WalletOnboardingStatus,
+} from "@/types/charityWallet";
 import { SafeSetupFlow } from "./wallet-tiers/SafeSetupFlow";
 import { InstitutionalSetupFlow } from "./wallet-tiers/InstitutionalSetupFlow";
 import { SingleSignerFlow } from "./wallet-tiers/SingleSignerFlow";
@@ -42,6 +50,44 @@ const TIER_CONFIG: Record<
   },
 };
 
+/** Onboarding status badge i18n key, fallback label, color, and icon. */
+const ONBOARDING_STATUS_CONFIG: Record<
+  WalletOnboardingStatus,
+  {
+    key: string;
+    fallback: string;
+    color: string;
+    icon: React.ReactNode;
+  }
+> = {
+  pending: {
+    key: "wallet.onboarding.status.pending",
+    fallback: "Pending",
+    color: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+    icon: <Clock className="h-3 w-3" aria-hidden="true" />,
+  },
+  test_transaction_sent: {
+    key: "wallet.onboarding.status.test_transaction_sent",
+    fallback: "Test transaction sent",
+    color:
+      "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
+    icon: <Send className="h-3 w-3" aria-hidden="true" />,
+  },
+  test_transaction_confirmed: {
+    key: "wallet.onboarding.status.test_transaction_confirmed",
+    fallback: "Test transaction confirmed",
+    color: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
+    icon: <CheckCircle2 className="h-3 w-3" aria-hidden="true" />,
+  },
+  official: {
+    key: "wallet.onboarding.status.official",
+    fallback: "Official",
+    color:
+      "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300",
+    icon: <BadgeCheck className="h-3 w-3" aria-hidden="true" />,
+  },
+};
+
 type SetupView = "chooser" | "safe" | "institutional" | "eoa";
 
 interface ReceivingWalletSetupProps {
@@ -61,8 +107,17 @@ export const ReceivingWalletSetup: React.FC<ReceivingWalletSetupProps> = ({
 }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { wallets, loading, error, fetchWallets, setPrimary, deleteWallet } =
-    useCharityWallets();
+  const {
+    wallets,
+    loading,
+    error,
+    fetchWallets,
+    setPrimary,
+    deleteWallet,
+    recordTestTransaction,
+    confirmTestTransaction,
+    markOfficial,
+  } = useCharityWallets();
   const [view, setView] = useState<SetupView>("chooser");
 
   useEffect(() => {
@@ -118,6 +173,73 @@ export const ReceivingWalletSetup: React.FC<ReceivingWalletSetupProps> = ({
       }
     },
     [deleteWallet, showToast, t, fetchWallets, charityProfileId],
+  );
+
+  const handleRecordTestTransaction = useCallback(
+    async (
+      walletId: string,
+      params: { txHash: string; amount: string; tokenAddress: string },
+    ): Promise<boolean> => {
+      const ok = await recordTestTransaction(walletId, params);
+      if (ok) {
+        showToast(
+          "success",
+          t("wallet.onboarding.testTxRecorded", "Test transaction recorded"),
+        );
+      } else {
+        showToast(
+          "error",
+          t(
+            "wallet.onboarding.testTxFailed",
+            "Failed to record test transaction",
+          ),
+        );
+      }
+      return ok;
+    },
+    [recordTestTransaction, showToast, t],
+  );
+
+  const handleConfirmTestTransaction = useCallback(
+    async (walletId: string) => {
+      const ok = await confirmTestTransaction(walletId);
+      if (ok) {
+        showToast(
+          "success",
+          t("wallet.onboarding.testTxConfirmed", "Test transaction confirmed"),
+        );
+      } else {
+        showToast(
+          "error",
+          t(
+            "wallet.onboarding.confirmFailed",
+            "Failed to confirm test transaction",
+          ),
+        );
+      }
+    },
+    [confirmTestTransaction, showToast, t],
+  );
+
+  const handleMarkOfficial = useCallback(
+    async (walletId: string) => {
+      const ok = await markOfficial(walletId);
+      if (ok) {
+        showToast(
+          "success",
+          t("wallet.onboarding.markedOfficial", "Wallet marked official"),
+        );
+      } else {
+        showToast(
+          "error",
+          t(
+            "wallet.onboarding.markOfficialFailed",
+            "Failed to mark wallet official",
+          ),
+        );
+      }
+    },
+    [markOfficial, showToast, t],
   );
 
   const handleChooseSafe = useCallback(() => {
@@ -241,6 +363,9 @@ export const ReceivingWalletSetup: React.FC<ReceivingWalletSetupProps> = ({
             wallet={wallet}
             onSetPrimary={handleSetPrimary}
             onDelete={handleDelete}
+            onRecordTestTransaction={handleRecordTestTransaction}
+            onConfirmTestTransaction={handleConfirmTestTransaction}
+            onMarkOfficial={handleMarkOfficial}
           />
         ))}
       </ul>
@@ -328,18 +453,168 @@ function WalletPathChooser({
   );
 }
 
+/** Inline form to collect test-transaction details for a pending wallet. */
+function TestTransactionForm({
+  walletId,
+  onSubmit,
+  onCancel,
+}: {
+  walletId: string;
+  onSubmit: (
+    _walletId: string,
+    _params: { txHash: string; amount: string; tokenAddress: string },
+  ) => Promise<boolean>;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const [txHash, setTxHash] = useState("");
+  const [amount, setAmount] = useState("");
+  const [tokenAddress, setTokenAddress] = useState("");
+
+  const handleTxHashChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setTxHash(e.target.value);
+    },
+    [],
+  );
+
+  const handleAmountChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setAmount(e.target.value);
+    },
+    [],
+  );
+
+  const handleTokenAddressChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setTokenAddress(e.target.value);
+    },
+    [],
+  );
+
+  const handleFormSubmit = useCallback(
+    async (e: React.FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const trimmedHash = txHash.trim();
+      const trimmedAmount = amount.trim();
+      const trimmedToken = tokenAddress.trim();
+      if (!trimmedHash || !trimmedAmount || !trimmedToken) return;
+      const ok = await onSubmit(walletId, {
+        txHash: trimmedHash,
+        amount: trimmedAmount,
+        tokenAddress: trimmedToken,
+      });
+      if (ok) {
+        onCancel();
+      }
+    },
+    [txHash, amount, tokenAddress, onSubmit, walletId, onCancel],
+  );
+
+  const txHashId = `tx-hash-${walletId}`;
+  const amountId = `tx-amount-${walletId}`;
+  const tokenId = `tx-token-${walletId}`;
+
+  return (
+    <form
+      onSubmit={handleFormSubmit}
+      className="w-full pt-3 mt-1 border-t border-line-subtle dark:border-line-subtle/20 grid gap-3 sm:grid-cols-3"
+    >
+      <div>
+        <label
+          htmlFor={txHashId}
+          className="block text-xs font-medium text-content-secondary mb-1"
+        >
+          {t("wallet.onboarding.txHashLabel", "Transaction hash")}
+        </label>
+        <input
+          id={txHashId}
+          type="text"
+          value={txHash}
+          onChange={handleTxHashChange}
+          placeholder="0x..."
+          required
+          className="w-full px-2.5 py-1.5 text-xs rounded-md border border-line-subtle bg-surface-raised text-content-primary"
+        />
+      </div>
+      <div>
+        <label
+          htmlFor={amountId}
+          className="block text-xs font-medium text-content-secondary mb-1"
+        >
+          {t("wallet.onboarding.amountLabel", "Amount")}
+        </label>
+        <input
+          id={amountId}
+          type="text"
+          value={amount}
+          onChange={handleAmountChange}
+          placeholder="1.00"
+          required
+          className="w-full px-2.5 py-1.5 text-xs rounded-md border border-line-subtle bg-surface-raised text-content-primary"
+        />
+      </div>
+      <div>
+        <label
+          htmlFor={tokenId}
+          className="block text-xs font-medium text-content-secondary mb-1"
+        >
+          {t("wallet.onboarding.tokenAddressLabel", "Token address")}
+        </label>
+        <input
+          id={tokenId}
+          type="text"
+          value={tokenAddress}
+          onChange={handleTokenAddressChange}
+          placeholder="0x..."
+          required
+          className="w-full px-2.5 py-1.5 text-xs rounded-md border border-line-subtle bg-surface-raised text-content-primary"
+        />
+      </div>
+      <div className="sm:col-span-3 flex items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="px-3 py-1.5 text-xs font-medium text-content-secondary hover:text-content-primary rounded-md transition-colors"
+        >
+          {t("wallet.onboarding.cancel", "Cancel")}
+        </button>
+        <button
+          type="submit"
+          className="px-3 py-1.5 text-xs font-medium text-white bg-accent-base hover:bg-accent-hover rounded-md transition-colors"
+        >
+          {t("wallet.onboarding.submitTestTx", "Save test transaction")}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 /** Display card for a registered wallet. */
 function WalletCard({
   wallet,
   onSetPrimary,
   onDelete,
+  onRecordTestTransaction,
+  onConfirmTestTransaction,
+  onMarkOfficial,
 }: {
   wallet: CharityWallet;
   onSetPrimary: (_id: string) => void;
   onDelete: (_id: string) => void;
+  onRecordTestTransaction: (
+    _id: string,
+    _params: { txHash: string; amount: string; tokenAddress: string },
+  ) => Promise<boolean>;
+  onConfirmTestTransaction: (_id: string) => void;
+  onMarkOfficial: (_id: string) => void;
 }) {
   const { t } = useTranslation();
+  const [showTestTxForm, setShowTestTxForm] = useState(false);
   const tier = TIER_CONFIG[wallet.wallet_type];
+  const onboardingStatus =
+    ONBOARDING_STATUS_CONFIG[wallet.onboarding_status] ??
+    ONBOARDING_STATUS_CONFIG.pending;
   const chainConfig = getEVMChainConfig(wallet.chain_id);
   const chainName = chainConfig?.name ?? `Chain ${wallet.chain_id}`;
 
@@ -357,13 +632,29 @@ function WalletCard({
     onDelete(wallet.id);
   }, [wallet.id, onDelete]);
 
+  const handleOpenTestTxForm = useCallback(() => {
+    setShowTestTxForm(true);
+  }, []);
+
+  const handleCloseTestTxForm = useCallback(() => {
+    setShowTestTxForm(false);
+  }, []);
+
+  const handleConfirmTestTransaction = useCallback(() => {
+    onConfirmTestTransaction(wallet.id);
+  }, [wallet.id, onConfirmTestTransaction]);
+
+  const handleMarkOfficial = useCallback(() => {
+    onMarkOfficial(wallet.id);
+  }, [wallet.id, onMarkOfficial]);
+
   const explorerUrl = useMemo(() => {
     if (!chainConfig?.blockExplorerUrls?.[0]) return null;
     return `${chainConfig.blockExplorerUrls[0]}/address/${wallet.wallet_address}`;
   }, [chainConfig, wallet.wallet_address]);
 
   return (
-    <li className="flex items-center gap-4 p-4 rounded-lg border border-line-subtle dark:border-line-subtle/20 bg-surface-base">
+    <li className="flex flex-wrap items-center gap-4 p-4 rounded-lg border border-line-subtle dark:border-line-subtle/20 bg-surface-base">
       <div className="flex-1 min-w-0">
         <span
           className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full mr-2 mb-1 ${tier.color}`}
@@ -377,6 +668,12 @@ function WalletCard({
             {t("wallet.setup.primary", "Primary")}
           </span>
         )}
+        <span
+          className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full mr-2 mb-1 ${onboardingStatus.color}`}
+        >
+          {onboardingStatus.icon}
+          {t(onboardingStatus.key, onboardingStatus.fallback)}
+        </span>
         <span className="text-xs text-content-muted mb-1">{chainName}</span>
         <div className="flex items-center gap-2">
           <code className="text-sm font-mono text-content-primary">
@@ -412,16 +709,45 @@ function WalletCard({
         )}
       </div>
       <div className="flex items-center gap-1 shrink-0">
+        {wallet.onboarding_status === "pending" && !showTestTxForm && (
+          <button
+            type="button"
+            onClick={handleOpenTestTxForm}
+            className="px-2.5 py-1.5 text-xs font-medium text-accent-base hover:bg-accent-subtle/30 rounded-lg transition-colors"
+          >
+            {t("wallet.onboarding.recordTestTx", "Record test transaction")}
+          </button>
+        )}
+        {wallet.onboarding_status === "test_transaction_sent" && (
+          <button
+            type="button"
+            onClick={handleConfirmTestTransaction}
+            className="px-2.5 py-1.5 text-xs font-medium text-accent-base hover:bg-accent-subtle/30 rounded-lg transition-colors"
+          >
+            {t("wallet.onboarding.confirm", "Confirm")}
+          </button>
+        )}
+        {wallet.onboarding_status === "test_transaction_confirmed" && (
+          <button
+            type="button"
+            onClick={handleMarkOfficial}
+            className="px-2.5 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 rounded-lg transition-colors"
+          >
+            {t("wallet.onboarding.markOfficial", "Mark official")}
+          </button>
+        )}
         {!wallet.is_primary && (
           <>
-            <button
-              onClick={handleSetPrimary}
-              className="p-2 text-content-secondary hover:text-accent-base hover:bg-accent-subtle/30 rounded-lg transition-colors"
-              title={t("wallet.setup.makePrimary", "Make primary")}
-              aria-label={t("wallet.setup.makePrimary", "Make primary")}
-            >
-              <Star className="h-4 w-4" />
-            </button>
+            {wallet.onboarding_status === "official" && (
+              <button
+                onClick={handleSetPrimary}
+                className="p-2 text-content-secondary hover:text-accent-base hover:bg-accent-subtle/30 rounded-lg transition-colors"
+                title={t("wallet.setup.makePrimary", "Make primary")}
+                aria-label={t("wallet.setup.makePrimary", "Make primary")}
+              >
+                <Star className="h-4 w-4" />
+              </button>
+            )}
             <button
               onClick={handleDelete}
               className="p-2 text-content-secondary hover:text-status-danger hover:bg-status-danger/10 rounded-lg transition-colors"
@@ -433,6 +759,13 @@ function WalletCard({
           </>
         )}
       </div>
+      {showTestTxForm && (
+        <TestTransactionForm
+          walletId={wallet.id}
+          onSubmit={onRecordTestTransaction}
+          onCancel={handleCloseTestTxForm}
+        />
+      )}
     </li>
   );
 }

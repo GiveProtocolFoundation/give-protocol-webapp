@@ -1721,6 +1721,27 @@ export default {
     "wallet.setup.addAnother": "एक और जोड़ें",
     "wallet.setup.custodian": "कस्टोडियन",
     "wallet.setup.deleteFailed": "वॉलेट हटाने में विफल",
+
+    "wallet.onboarding.status.pending": "लंबित",
+    "wallet.onboarding.status.test_transaction_sent": "परीक्षण लेनदेन भेजा गया",
+    "wallet.onboarding.status.test_transaction_confirmed":
+      "परीक्षण लेनदेन पुष्टि हुई",
+    "wallet.onboarding.status.official": "आधिकारिक",
+    "wallet.onboarding.recordTestTx": "परीक्षण लेनदेन दर्ज करें",
+    "wallet.onboarding.txHashLabel": "लेनदेन हैश",
+    "wallet.onboarding.amountLabel": "राशि",
+    "wallet.onboarding.tokenAddressLabel": "टोकन पता",
+    "wallet.onboarding.submitTestTx": "परीक्षण लेनदेन सहेजें",
+    "wallet.onboarding.cancel": "रद्द करें",
+    "wallet.onboarding.testTxRecorded": "परीक्षण लेनदेन दर्ज किया गया",
+    "wallet.onboarding.testTxFailed": "परीक्षण लेनदेन दर्ज करने में विफल",
+    "wallet.onboarding.confirm": "पुष्टि करें",
+    "wallet.onboarding.testTxConfirmed": "परीक्षण लेनदेन की पुष्टि हुई",
+    "wallet.onboarding.confirmFailed": "परीक्षण लेनदेन की पुष्टि करने में विफल",
+    "wallet.onboarding.markOfficial": "आधिकारिक चिह्नित करें",
+    "wallet.onboarding.markedOfficial": "वॉलेट आधिकारिक चिह्नित किया गया",
+    "wallet.onboarding.markOfficialFailed":
+      "वॉलेट को आधिकारिक चिह्नित करने में विफल",
     "wallet.setup.eoaDesc":
       "एक मानक वॉलेट जो एक प्राइवेट की द्वारा नियंत्रित होता है। सबसे सरल लेकिन संगठनात्मक उपयोग के लिए सबसे कम सुरक्षित।",
     "wallet.setup.eoaTitle": "एकल हस्ताक्षरकर्ता (EOA)",

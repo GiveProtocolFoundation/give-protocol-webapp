@@ -26,6 +26,11 @@ const mockWallet = {
   risk_acknowledgment_at: "2026-05-27T00:00:00Z",
   risk_acknowledgment_user_id: "user-001",
   is_primary: true,
+  onboarding_status: "pending",
+  test_transaction_hash: null,
+  test_transaction_amount: null,
+  test_transaction_token_address: null,
+  test_transaction_confirmed_at: null,
   created_at: "2026-05-27T00:00:00Z",
   updated_at: "2026-05-27T00:00:00Z",
 };
@@ -428,9 +433,14 @@ describe("useCharityWallets", () => {
   // ---------- setPrimary ----------
 
   describe("setPrimary", () => {
-    it("swaps primary designation between wallets", async () => {
+    it("swaps primary designation between official wallets", async () => {
+      const officialPrimary = { ...mockWallet, onboarding_status: "official" };
+      const officialSecondary = {
+        ...mockWalletSecondary,
+        onboarding_status: "official",
+      };
       setMockResult("charity_wallets", {
-        data: [mockWallet, mockWalletSecondary],
+        data: [officialPrimary, officialSecondary],
         error: null,
       });
 
@@ -459,6 +469,28 @@ describe("useCharityWallets", () => {
       expect(former?.is_primary).toBe(false);
     });
 
+    it("rejects setting a non-official wallet as primary", async () => {
+      setMockResult("charity_wallets", {
+        data: [mockWallet, mockWalletSecondary],
+        error: null,
+      });
+
+      const { result } = renderHook(() => useCharityWallets());
+
+      await act(async () => {
+        await result.current.fetchWallets(CHARITY_ID);
+      });
+
+      await act(async () => {
+        const success = await result.current.setPrimary("wallet-002");
+        expect(success).toBe(false);
+      });
+
+      expect(result.current.error).toBe(
+        "Only official wallets can be set as primary.",
+      );
+    });
+
     it("returns false when wallet not found in state", async () => {
       const { result } = renderHook(() => useCharityWallets());
 
@@ -471,8 +503,13 @@ describe("useCharityWallets", () => {
     });
 
     it("shows 24h rate limit error for rate-limited swaps", async () => {
+      const officialPrimary = { ...mockWallet, onboarding_status: "official" };
+      const officialSecondary = {
+        ...mockWalletSecondary,
+        onboarding_status: "official",
+      };
       setMockResult("charity_wallets", {
-        data: [mockWallet, mockWalletSecondary],
+        data: [officialPrimary, officialSecondary],
         error: null,
       });
 
@@ -493,7 +530,7 @@ describe("useCharityWallets", () => {
         eq: jest.fn().mockReturnThis(),
         order: jest.fn(() =>
           Promise.resolve({
-            data: [mockWallet, mockWalletSecondary],
+            data: [officialPrimary, officialSecondary],
             error: null,
           }),
         ),
@@ -596,6 +633,160 @@ describe("useCharityWallets", () => {
 
       expect(result.current.error).toBe("Failed to delete wallet.");
       expect(Logger.error).toHaveBeenCalled();
+    });
+  });
+
+  // ---------- Onboarding lifecycle ----------
+
+  describe("onboarding lifecycle", () => {
+    it("records a test transaction for a pending wallet", async () => {
+      setMockResult("charity_wallets", { data: [mockWallet], error: null });
+      const { result } = renderHook(() => useCharityWallets());
+
+      await act(async () => {
+        await result.current.fetchWallets(CHARITY_ID);
+      });
+
+      await act(async () => {
+        const ok = await result.current.recordTestTransaction("wallet-001", {
+          txHash: "0xtesttx",
+          amount: "0.001",
+          tokenAddress: "0xToken",
+        });
+        expect(ok).toBe(true);
+      });
+
+      const wallet = result.current.wallets.find((w) => w.id === "wallet-001");
+      expect(wallet?.onboarding_status).toBe("test_transaction_sent");
+      expect(wallet?.test_transaction_hash).toBe("0xtesttx");
+      expect(wallet?.test_transaction_amount).toBe("0.001");
+      expect(wallet?.test_transaction_token_address).toBe("0xToken");
+    });
+
+    it("rejects recording a test transaction on an already-official wallet", async () => {
+      const officialWallet = { ...mockWallet, onboarding_status: "official" };
+      setMockResult("charity_wallets", {
+        data: [officialWallet],
+        error: null,
+      });
+      const { result } = renderHook(() => useCharityWallets());
+
+      await act(async () => {
+        await result.current.fetchWallets(CHARITY_ID);
+      });
+
+      await act(async () => {
+        const ok = await result.current.recordTestTransaction("wallet-001", {
+          txHash: "0x",
+          amount: "0.001",
+          tokenAddress: "0xToken",
+        });
+        expect(ok).toBe(false);
+      });
+
+      expect(result.current.error).toBe(
+        "Wallet is not pending a test transaction.",
+      );
+    });
+
+    it("confirms a dispatched test transaction via verify-test-transaction edge function", async () => {
+      const sentWallet = {
+        ...mockWallet,
+        onboarding_status: "test_transaction_sent",
+      };
+      const confirmedWallet = {
+        ...sentWallet,
+        onboarding_status: "test_transaction_confirmed",
+        test_transaction_confirmed_at: "2026-11-28T12:00:00Z",
+      };
+      setMockResult("charity_wallets", { data: [sentWallet], error: null });
+      mockFunctionsInvoke.mockResolvedValueOnce({
+        data: { success: true, wallet: confirmedWallet },
+        error: null,
+      } as never);
+
+      const { result } = renderHook(() => useCharityWallets());
+
+      await act(async () => {
+        await result.current.fetchWallets(CHARITY_ID);
+      });
+
+      await act(async () => {
+        const ok = await result.current.confirmTestTransaction("wallet-001");
+        expect(ok).toBe(true);
+      });
+
+      expect(mockFunctionsInvoke).toHaveBeenCalledWith(
+        "verify-test-transaction",
+        { body: { wallet_id: "wallet-001" } },
+      );
+      const wallet = result.current.wallets.find((w) => w.id === "wallet-001");
+      expect(wallet?.onboarding_status).toBe("test_transaction_confirmed");
+      expect(wallet?.test_transaction_confirmed_at).toBe(
+        "2026-11-28T12:00:00Z",
+      );
+    });
+
+    it("surfaces error when verify-test-transaction rejects (e.g. non-admin)", async () => {
+      const sentWallet = {
+        ...mockWallet,
+        onboarding_status: "test_transaction_sent",
+      };
+      setMockResult("charity_wallets", { data: [sentWallet], error: null });
+      mockFunctionsInvoke.mockResolvedValueOnce({
+        data: { success: false, message: "Admin access required" },
+        error: null,
+      } as never);
+
+      const { result } = renderHook(() => useCharityWallets());
+
+      await act(async () => {
+        await result.current.fetchWallets(CHARITY_ID);
+      });
+
+      await act(async () => {
+        const ok = await result.current.confirmTestTransaction("wallet-001");
+        expect(ok).toBe(false);
+      });
+
+      expect(result.current.error).toBe("Admin access required");
+    });
+
+    it("marks a confirmed wallet as official and promotes it to primary", async () => {
+      const existingPrimary = {
+        ...mockWallet,
+        id: "wallet-001",
+        is_primary: true,
+        onboarding_status: "official",
+      };
+      const confirmedWallet = {
+        ...mockWalletSecondary,
+        id: "wallet-002",
+        is_primary: false,
+        onboarding_status: "test_transaction_confirmed",
+      };
+      setMockResult("charity_wallets", {
+        data: [existingPrimary, confirmedWallet],
+        error: null,
+      });
+      const { result } = renderHook(() => useCharityWallets());
+
+      await act(async () => {
+        await result.current.fetchWallets(CHARITY_ID);
+      });
+
+      await act(async () => {
+        const ok = await result.current.markOfficial("wallet-002");
+        expect(ok).toBe(true);
+      });
+
+      const promoted = result.current.wallets.find(
+        (w) => w.id === "wallet-002",
+      );
+      const demoted = result.current.wallets.find((w) => w.id === "wallet-001");
+      expect(promoted?.onboarding_status).toBe("official");
+      expect(promoted?.is_primary).toBe(true);
+      expect(demoted?.is_primary).toBe(false);
     });
   });
 });
