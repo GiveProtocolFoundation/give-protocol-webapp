@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { supabase } from "@/lib/supabase";
 import type { CharityWallet } from "@/types/charityWallet";
 import { Logger } from "@/utils/logger";
+import { canTransitionOnboardingStatus } from "@/utils/walletOnboarding";
 
 /** Parameters for adding an EOA or Safe wallet via the verify-wallet-control edge function. */
 interface VerifiedWalletParams {
@@ -28,6 +29,13 @@ interface InstitutionalWalletParams {
 interface VerifyWalletResponse {
   success: boolean;
   wallet: CharityWallet;
+}
+
+/** Parameters for recording a test transaction against a wallet. */
+interface TestTransactionParams {
+  txHash: string;
+  amount: string;
+  tokenAddress: string;
 }
 
 /** Maps edge function error codes to user-friendly messages. */
@@ -369,6 +377,185 @@ export const useCharityWallets = () => {
     [wallets],
   );
 
+  /**
+   * Records a test transaction against a pending wallet, moving it to
+   * test_transaction_sent.
+   * @param walletId - The wallet UUID.
+   * @param params - Test transaction hash, amount, and token address.
+   * @returns True on success, false on failure.
+   */
+  const recordTestTransaction = useCallback(
+    async (
+      walletId: string,
+      params: TestTransactionParams,
+    ): Promise<boolean> => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const target = wallets.find((w) => w.id === walletId);
+        if (!target) {
+          setError("Wallet not found.");
+          return false;
+        }
+        if (
+          !canTransitionOnboardingStatus(
+            target.onboarding_status,
+            "test_transaction_sent",
+          )
+        ) {
+          setError("Wallet is not pending a test transaction.");
+          return false;
+        }
+
+        const { error: updateError } = await supabase
+          .from("charity_wallets")
+          .update({
+            onboarding_status: "test_transaction_sent",
+            test_transaction_hash: params.txHash,
+            test_transaction_amount: params.amount,
+            test_transaction_token_address: params.tokenAddress,
+          })
+          .eq("id", walletId);
+
+        if (updateError) throw updateError;
+
+        setWallets((prev) =>
+          prev.map((w) =>
+            w.id === walletId
+              ? {
+                  ...w,
+                  onboarding_status: "test_transaction_sent",
+                  test_transaction_hash: params.txHash,
+                  test_transaction_amount: params.amount,
+                  test_transaction_token_address: params.tokenAddress,
+                }
+              : w,
+          ),
+        );
+        return true;
+      } catch (err) {
+        const msg = "Failed to record test transaction.";
+        setError(msg);
+        Logger.error("useCharityWallets.recordTestTransaction", err);
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [wallets],
+  );
+
+  /**
+   * Confirms a dispatched test transaction, moving the wallet to
+   * test_transaction_confirmed.
+   * @param walletId - The wallet UUID.
+   * @returns True on success, false on failure.
+   */
+  const confirmTestTransaction = useCallback(
+    async (walletId: string): Promise<boolean> => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const target = wallets.find((w) => w.id === walletId);
+        if (!target) {
+          setError("Wallet not found.");
+          return false;
+        }
+        if (
+          !canTransitionOnboardingStatus(
+            target.onboarding_status,
+            "test_transaction_confirmed",
+          )
+        ) {
+          setError("Wallet test transaction is not ready to confirm.");
+          return false;
+        }
+
+        const confirmedAt = new Date().toISOString();
+        const { error: updateError } = await supabase
+          .from("charity_wallets")
+          .update({
+            onboarding_status: "test_transaction_confirmed",
+            test_transaction_confirmed_at: confirmedAt,
+          })
+          .eq("id", walletId);
+
+        if (updateError) throw updateError;
+
+        setWallets((prev) =>
+          prev.map((w) =>
+            w.id === walletId
+              ? {
+                  ...w,
+                  onboarding_status: "test_transaction_confirmed",
+                  test_transaction_confirmed_at: confirmedAt,
+                }
+              : w,
+          ),
+        );
+        return true;
+      } catch (err) {
+        const msg = "Failed to confirm test transaction.";
+        setError(msg);
+        Logger.error("useCharityWallets.confirmTestTransaction", err);
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [wallets],
+  );
+
+  /**
+   * Marks a confirmed wallet as official for ongoing donations.
+   * @param walletId - The wallet UUID.
+   * @returns True on success, false on failure.
+   */
+  const markOfficial = useCallback(
+    async (walletId: string): Promise<boolean> => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const target = wallets.find((w) => w.id === walletId);
+        if (!target) {
+          setError("Wallet not found.");
+          return false;
+        }
+        if (
+          !canTransitionOnboardingStatus(target.onboarding_status, "official")
+        ) {
+          setError("Wallet is not ready to be marked official.");
+          return false;
+        }
+
+        const { error: updateError } = await supabase
+          .from("charity_wallets")
+          .update({ onboarding_status: "official" })
+          .eq("id", walletId);
+
+        if (updateError) throw updateError;
+
+        setWallets((prev) =>
+          prev.map((w) =>
+            w.id === walletId ? { ...w, onboarding_status: "official" } : w,
+          ),
+        );
+        return true;
+      } catch (err) {
+        const msg = "Failed to mark wallet official.";
+        setError(msg);
+        Logger.error("useCharityWallets.markOfficial", err);
+        return false;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [wallets],
+  );
+
   return {
     wallets,
     loading,
@@ -379,5 +566,8 @@ export const useCharityWallets = () => {
     addInstitutionalWallet,
     setPrimary,
     deleteWallet,
+    recordTestTransaction,
+    confirmTestTransaction,
+    markOfficial,
   };
 };

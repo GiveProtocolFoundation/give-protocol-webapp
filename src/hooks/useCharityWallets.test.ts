@@ -26,6 +26,11 @@ const mockWallet = {
   risk_acknowledgment_at: "2026-05-27T00:00:00Z",
   risk_acknowledgment_user_id: "user-001",
   is_primary: true,
+  onboarding_status: "pending",
+  test_transaction_hash: null,
+  test_transaction_amount: null,
+  test_transaction_token_address: null,
+  test_transaction_confirmed_at: null,
   created_at: "2026-05-27T00:00:00Z",
   updated_at: "2026-05-27T00:00:00Z",
 };
@@ -596,6 +601,106 @@ describe("useCharityWallets", () => {
 
       expect(result.current.error).toBe("Failed to delete wallet.");
       expect(Logger.error).toHaveBeenCalled();
+    });
+  });
+
+  // ---------- Onboarding lifecycle ----------
+
+  describe("onboarding lifecycle", () => {
+    it("records a test transaction for a pending wallet", async () => {
+      setMockResult("charity_wallets", { data: [mockWallet], error: null });
+      const { result } = renderHook(() => useCharityWallets());
+
+      await act(async () => {
+        await result.current.fetchWallets(CHARITY_ID);
+      });
+
+      await act(async () => {
+        const ok = await result.current.recordTestTransaction("wallet-001", {
+          txHash: "0xtesttx",
+          amount: "0.001",
+          tokenAddress: "0xToken",
+        });
+        expect(ok).toBe(true);
+      });
+
+      const wallet = result.current.wallets.find((w) => w.id === "wallet-001");
+      expect(wallet?.onboarding_status).toBe("test_transaction_sent");
+      expect(wallet?.test_transaction_hash).toBe("0xtesttx");
+      expect(wallet?.test_transaction_amount).toBe("0.001");
+      expect(wallet?.test_transaction_token_address).toBe("0xToken");
+    });
+
+    it("rejects recording a test transaction on an already-official wallet", async () => {
+      const officialWallet = { ...mockWallet, onboarding_status: "official" };
+      setMockResult("charity_wallets", {
+        data: [officialWallet],
+        error: null,
+      });
+      const { result } = renderHook(() => useCharityWallets());
+
+      await act(async () => {
+        await result.current.fetchWallets(CHARITY_ID);
+      });
+
+      await act(async () => {
+        const ok = await result.current.recordTestTransaction("wallet-001", {
+          txHash: "0x",
+          amount: "0.001",
+          tokenAddress: "0xToken",
+        });
+        expect(ok).toBe(false);
+      });
+
+      expect(result.current.error).toBe(
+        "Wallet is not pending a test transaction.",
+      );
+    });
+
+    it("confirms a dispatched test transaction", async () => {
+      const sentWallet = {
+        ...mockWallet,
+        onboarding_status: "test_transaction_sent",
+      };
+      setMockResult("charity_wallets", { data: [sentWallet], error: null });
+      const { result } = renderHook(() => useCharityWallets());
+
+      await act(async () => {
+        await result.current.fetchWallets(CHARITY_ID);
+      });
+
+      await act(async () => {
+        const ok = await result.current.confirmTestTransaction("wallet-001");
+        expect(ok).toBe(true);
+      });
+
+      const wallet = result.current.wallets.find((w) => w.id === "wallet-001");
+      expect(wallet?.onboarding_status).toBe("test_transaction_confirmed");
+      expect(wallet?.test_transaction_confirmed_at).toBeTruthy();
+    });
+
+    it("marks a confirmed wallet as official", async () => {
+      const confirmedWallet = {
+        ...mockWallet,
+        onboarding_status: "test_transaction_confirmed",
+      };
+      setMockResult("charity_wallets", {
+        data: [confirmedWallet],
+        error: null,
+      });
+      const { result } = renderHook(() => useCharityWallets());
+
+      await act(async () => {
+        await result.current.fetchWallets(CHARITY_ID);
+      });
+
+      await act(async () => {
+        const ok = await result.current.markOfficial("wallet-001");
+        expect(ok).toBe(true);
+      });
+
+      const wallet = result.current.wallets.find((w) => w.id === "wallet-001");
+      expect(wallet?.onboarding_status).toBe("official");
     });
   });
 });
