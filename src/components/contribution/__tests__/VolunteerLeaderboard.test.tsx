@@ -53,7 +53,9 @@ const setLeaderboard = (data: typeof entries): void => {
  */
 const renderLeaderboard = async (ui: ReactElement) => {
   const result = render(ui);
-  await act(async () => {});
+  await act(async () => {
+    await Promise.resolve();
+  });
   return result;
 };
 
