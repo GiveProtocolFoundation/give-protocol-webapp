@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { FormInput } from "@/components/ui/FormInput";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { ForgotPassword } from "@/components/auth/ForgotPassword";
+import { AuthViewTabs } from "@/components/auth/AuthViewTabs";
 import { WalletModal } from "@/components/web3/WalletModal/WalletModal";
 import { useUnifiedAuth } from "@/hooks/useUnifiedAuth";
 import type { WalletAuthStep } from "@/hooks/useUnifiedAuth";
@@ -359,22 +360,6 @@ const WalletSignInButton: React.FC<{
   );
 };
 
-/** Sign-up prompt linking to the registration page. */
-const SignUpPrompt: React.FC = () => {
-  const { t } = useTranslation();
-  return (
-    <p className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
-      {t("auth.signin.newToProtocol")}{" "}
-      <Link
-        to="/auth/signup"
-        className="font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:underline decoration-emerald-500 decoration-2 underline-offset-4"
-      >
-        {t("auth.signin.createAccount")}
-      </Link>
-    </p>
-  );
-};
-
 /** Trust signal footer with SSL notice and terms/privacy links. */
 const AuthTrustFooter: React.FC = () => {
   const { t } = useTranslation();
@@ -584,6 +569,8 @@ const AuthRightPanel: React.FC = () => {
       >
         {/* Elevated Form Card */}
         <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xl shadow-emerald-950/5 p-6 sm:p-8">
+          <AuthViewTabs activeTab="signin" />
+
           <SignInCardHeader formError={formError} />
 
           <AuthModeToggle mode={authMode} onChange={handleAuthModeChange} />
@@ -626,8 +613,6 @@ const AuthRightPanel: React.FC = () => {
             onConnect={handleWalletModalConnect}
             initialChainType="evm"
           />
-
-          <SignUpPrompt />
         </div>
 
         <AuthTrustFooter />

@@ -56,11 +56,15 @@ describe("Register", () => {
   });
 
   describe("Sign-in link", () => {
-    it("renders Already have an account text with sign-in link", () => {
+    it("renders top-level Sign In and Create Account navigation tabs", () => {
       renderRegister();
-      const signInLink = screen.getByText("Sign in");
+      const signInLink = screen.getByRole("link", { name: "Sign In" });
       expect(signInLink).toBeInTheDocument();
-      expect(signInLink.closest("a")).toHaveAttribute("href", "/auth");
+      expect(signInLink).toHaveAttribute("href", "/auth");
+      expect(screen.getByText("Create Account")).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
     });
   });
 
