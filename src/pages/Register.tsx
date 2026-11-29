@@ -4,6 +4,7 @@ import { DonorRegistration } from "../components/auth/DonorRegistration";
 import { CharityVettingForm } from "../components/auth/CharityVettingForm";
 import { CharityOrganizationSearch } from "../components/auth/CharityOrganizationSearch";
 import { CharityClaimForm } from "../components/auth/CharityClaimForm";
+import { AuthViewTabs } from "@/components/auth/AuthViewTabs";
 import { ShieldCheck, Link as LinkIcon } from "lucide-react";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { formatAddress } from "@/components/Wallet/utils";
@@ -647,57 +648,50 @@ const RegisterRightPanel: React.FC = () => {
           </span>
         </Link>
 
-        <h1
-          className="font-serif text-slate-900 dark:text-white"
-          style={{
-            fontSize: "2rem",
-            letterSpacing: "-0.02em",
-            lineHeight: 1.1,
-            marginBottom: "0.4rem",
-          }}
-        >
-          Create your account
-        </h1>
-        <p
-          style={{
-            fontSize: "0.875rem",
-            color: "var(--slate-500)",
-            marginBottom: "2rem",
-          }}
-        >
-          Already have an account?{" "}
-          <Link
-            to="/auth"
-            className="font-medium text-emerald-700 hover:underline"
+        {/* Elevated Form Card */}
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xl shadow-emerald-950/5 p-6 sm:p-8">
+          <AuthViewTabs activeTab="signup" />
+
+          <h1
+            className="font-serif text-slate-900 dark:text-white mb-6"
+            style={{
+              fontSize: "1.875rem",
+              letterSpacing: "-0.02em",
+              lineHeight: 1.15,
+            }}
           >
-            Sign in
-          </Link>
-        </p>
+            Create your account
+          </h1>
 
-        <RoleToggle
-          userType={userType}
-          onDonorClick={handleDonorClick}
-          onCharityClick={handleCharityClick}
-        />
-
-        {/* Context notices */}
-        {userType === "donor" && isConnected && (
-          <WalletLinkToggle
-            truncatedAddress={truncatedAddress}
-            linkWallet={linkWallet}
-            onToggle={handleLinkWalletToggle}
+          <RoleToggle
+            userType={userType}
+            onDonorClick={handleDonorClick}
+            onCharityClick={handleCharityClick}
           />
-        )}
-        {userType === "donor" && !isConnected && <WalletDisconnectedNotice />}
-        {userType === "charity" && <CharityWalletNotice />}
 
-        {/* Form content */}
-        {userType !== "donor" && (
-          <h2 className="font-serif text-xl font-semibold mb-6 text-gray-900 dark:text-white">
-            {getCharityHeading(charityStep)}
-          </h2>
-        )}
-        {userType === "donor" ? <DonorRegistration /> : renderCharityContent()}
+          {/* Context notices */}
+          {userType === "donor" && isConnected && (
+            <WalletLinkToggle
+              truncatedAddress={truncatedAddress}
+              linkWallet={linkWallet}
+              onToggle={handleLinkWalletToggle}
+            />
+          )}
+          {userType === "donor" && !isConnected && <WalletDisconnectedNotice />}
+          {userType === "charity" && <CharityWalletNotice />}
+
+          {/* Form content */}
+          {userType !== "donor" && (
+            <h2 className="font-serif text-xl font-semibold mb-6 text-gray-900 dark:text-white">
+              {getCharityHeading(charityStep)}
+            </h2>
+          )}
+          {userType === "donor" ? (
+            <DonorRegistration />
+          ) : (
+            renderCharityContent()
+          )}
+        </div>
 
         {/* Terms / trust signal */}
         <p

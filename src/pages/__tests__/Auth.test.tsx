@@ -61,6 +61,15 @@ describe("Auth", () => {
       expect(emailTab).toHaveAttribute("aria-selected", "true");
       expect(walletTab).toHaveAttribute("aria-selected", "false");
     });
+
+    it("renders top-level Sign In and Create Account navigation tabs", () => {
+      renderAuth();
+      const nav = screen.getByRole("navigation", { name: "Sign In" });
+      expect(nav).toHaveTextContent("Sign In");
+      expect(
+        screen.getByRole("link", { name: "Create Account" }),
+      ).toHaveAttribute("href", "/auth/signup");
+    });
   });
 
   describe("Sign-in form", () => {
@@ -72,7 +81,9 @@ describe("Auth", () => {
 
     it("renders the Sign In button", () => {
       renderAuth();
-      expect(screen.getByText("Sign In")).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Sign In" }),
+      ).toBeInTheDocument();
     });
 
     it("renders the sign-in subtitle", () => {
@@ -112,7 +123,7 @@ describe("Auth", () => {
       fireEvent.change(screen.getByPlaceholderText("Password"), {
         target: { value: "password123" },
       });
-      fireEvent.click(screen.getByText("Sign In"));
+      fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
 
       await waitFor(() => {
         expect(mockSignIn).toHaveBeenCalledWith("user@test.com", "password123");
@@ -135,7 +146,7 @@ describe("Auth", () => {
       fireEvent.change(screen.getByPlaceholderText("Password"), {
         target: { value: "wrong" },
       });
-      fireEvent.click(screen.getByText("Sign In"));
+      fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
 
       await waitFor(() => {
         expect(screen.getByRole("alert")).toBeInTheDocument();
@@ -159,7 +170,7 @@ describe("Auth", () => {
       fireEvent.change(screen.getByPlaceholderText("Password"), {
         target: { value: "wrong" },
       });
-      fireEvent.click(screen.getByText("Sign In"));
+      fireEvent.click(screen.getByRole("button", { name: "Sign In" }));
 
       await waitFor(() => {
         expect(screen.getByText("Sign in failed")).toBeInTheDocument();
@@ -370,11 +381,11 @@ describe("Auth", () => {
   });
 
   describe("Navigation links", () => {
-    it("renders Create an account link to signup", () => {
+    it("renders Create Account link to signup", () => {
       renderAuth();
-      const signUpLink = screen.getByText(/Create an account/);
+      const signUpLink = screen.getByRole("link", { name: "Create Account" });
       expect(signUpLink).toBeInTheDocument();
-      expect(signUpLink.closest("a")).toHaveAttribute("href", "/auth/signup");
+      expect(signUpLink).toHaveAttribute("href", "/auth/signup");
     });
 
     it("renders Terms link", () => {
