@@ -34,7 +34,9 @@ export function useTeosStatus(ein: string | null) {
       const result = await getTeosStatus(ein);
       setTeosStatus(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch TEOS status");
+      setError(
+        err instanceof Error ? err.message : "Failed to fetch TEOS status",
+      );
     } finally {
       setLoading(false);
     }
@@ -72,7 +74,9 @@ export function useOfficerVerifications(ein: string | null) {
       setVerifications(result);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to fetch officer verifications",
+        err instanceof Error
+          ? err.message
+          : "Failed to fetch officer verifications",
       );
     } finally {
       setLoading(false);
@@ -112,7 +116,9 @@ export function useTeosVerificationSummary(ein: string | null) {
       setSummary(result);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to fetch TEOS verification summary",
+        err instanceof Error
+          ? err.message
+          : "Failed to fetch TEOS verification summary",
       );
     } finally {
       setLoading(false);

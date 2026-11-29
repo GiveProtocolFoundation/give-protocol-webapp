@@ -19,9 +19,7 @@ import type {
  * @param ein - The Employer Identification Number (9 digits, no hyphens)
  * @returns TeosStatus object or null if not found / on error
  */
-export async function getTeosStatus(
-  ein: string,
-): Promise<TeosStatus | null> {
+export async function getTeosStatus(ein: string): Promise<TeosStatus | null> {
   if (!ein) return null;
 
   const normalizedEin = ein.replace(/-/g, "");

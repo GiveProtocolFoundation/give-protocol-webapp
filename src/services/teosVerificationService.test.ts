@@ -170,10 +170,9 @@ describe("teosVerificationService", () => {
 
       await getOfficerVerifications("12-3456789");
 
-      expect(mockRpc).toHaveBeenCalledWith(
-        "get_charity_officer_verification",
-        { p_ein: "123456789" },
-      );
+      expect(mockRpc).toHaveBeenCalledWith("get_charity_officer_verification", {
+        p_ein: "123456789",
+      });
     });
 
     it("should return mapped officer verifications", async () => {
@@ -252,7 +251,10 @@ describe("teosVerificationService", () => {
         order: () => mockChain,
         limit: () => mockChain,
         single: () =>
-          Promise.resolve({ data: null, error: { message: "Table not found" } }),
+          Promise.resolve({
+            data: null,
+            error: { message: "Table not found" },
+          }),
       };
       mockFrom.mockReturnValue(mockChain);
 

@@ -7,18 +7,11 @@
 
 /** TEOS Publication 78 status values for a charity organization */
 export type TeosPub78Status =
-  | "eligible"
-  | "revoked"
-  | "reinstated"
-  | "not_found";
+  "eligible" | "revoked" | "reinstated" | "not_found";
 
 /** PPA v1.1 officer re-verification check result */
 export type OfficerCheckResult =
-  | "pending"
-  | "verified"
-  | "not_found"
-  | "mismatch"
-  | "error";
+  "pending" | "verified" | "not_found" | "mismatch" | "error";
 
 /** Result returned by the get_teos_status RPC */
 export interface TeosStatus {
