@@ -686,7 +686,11 @@ const RegisterRightPanel: React.FC = () => {
               {getCharityHeading(charityStep)}
             </h2>
           )}
-          {userType === "donor" ? <DonorRegistration /> : renderCharityContent()}
+          {userType === "donor" ? (
+            <DonorRegistration />
+          ) : (
+            renderCharityContent()
+          )}
         </div>
 
         {/* Terms / trust signal */}
