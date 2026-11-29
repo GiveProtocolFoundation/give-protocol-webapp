@@ -56,6 +56,17 @@ const RegistryDetailsPanel: React.FC<{
   );
 };
 
+/** Inline error alert rendered at the top of the claim form. */
+const ErrorAlert: React.FC<{ message: string }> = ({ message }) => (
+  <div
+    className="p-3 bg-red-50 text-red-600 rounded-md flex items-start"
+    role="alert"
+  >
+    <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 mr-2 flex-shrink-0" />
+    <span>{message}</span>
+  </div>
+);
+
 /**
  * Claim registration form for a charity found via IRS search.
  * Displays read-only IRS data and collects contact/password fields.
@@ -291,15 +302,7 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
       </button>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {error && (
-          <div
-            className="p-3 bg-red-50 text-red-600 rounded-md flex items-start"
-            role="alert"
-          >
-            <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 mr-2 flex-shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
+        {error && <ErrorAlert message={error} />}
 
         <RegistryDetailsPanel
           organization={organization}
