@@ -202,13 +202,7 @@ CREATE POLICY "charity_authorized_reps_own_read"
 CREATE POLICY "charity_authorized_reps_admin_read"
   ON charity_authorized_reps FOR SELECT
   TO authenticated
-  USING (
-    EXISTS (
-      SELECT 1 FROM profiles
-      WHERE profiles.id = auth.uid()
-        AND profiles.type = 'admin'
-    )
-  );
+  USING (is_admin_user());
 
 CREATE INDEX IF NOT EXISTS idx_charity_auth_reps_ein ON charity_authorized_reps (ein);
 CREATE INDEX IF NOT EXISTS idx_charity_auth_reps_profile ON charity_authorized_reps (charity_profile_id);

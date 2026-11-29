@@ -1,9 +1,15 @@
 -- GIV-1047: Schedule teos-refresh cron job (daily at 03:00 UTC)
 --
--- Uses the vault-aware invoker pattern (from GIV-724 admin-alert-digest) to
--- read the service-role key securely rather than inlining it in the cron
--- schedule body. Falls back to the app.service_role_key GUC if the vault
--- secret is not present.
+-- Registers a daily pg_cron job that POSTs to the teos-refresh Edge Function,
+-- authenticating with the shared x-cron-secret header (CRON_SHARED_SECRET).
+--
+-- Secrets are read from Supabase Vault (production) with GUC fallback (local
+-- dev), matching the invoke_ofac_refresh() / admin-alert-digest pattern:
+--   - 'supabase_functions_url'
+--   - 'CRON_SHARED_SECRET'
+--
+-- The teos-refresh function also accepts Authorization: Bearer
+-- <SERVICE_ROLE_KEY> for manual/admin runs.
 --
 -- pg_cron fires -> invoke_teos_refresh() -> net.http_post -> teos-refresh edge fn
 
@@ -11,7 +17,7 @@ CREATE EXTENSION IF NOT EXISTS pg_cron;
 CREATE EXTENSION IF NOT EXISTS pg_net;
 
 -- ============================================================================
--- 1. Invoker function — reads service key from vault, calls Edge Function
+-- 1. Invoker function — reads secrets from vault, calls Edge Function
 -- ============================================================================
 
 CREATE OR REPLACE FUNCTION public.invoke_teos_refresh()
@@ -21,35 +27,32 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 DECLARE
-  v_service_key TEXT;
   v_functions_url TEXT;
+  v_cron_secret   TEXT;
 BEGIN
   -- Try vault first (production), fall back to GUC (local dev / staging)
   BEGIN
-    SELECT decrypted_secret INTO v_service_key
-    FROM vault.decrypted_secrets
-    WHERE name = 'service_role_key'
-    LIMIT 1;
+    SELECT decrypted_secret INTO v_functions_url
+      FROM vault.decrypted_secrets
+      WHERE name = 'supabase_functions_url'
+      LIMIT 1;
+    SELECT decrypted_secret INTO v_cron_secret
+      FROM vault.decrypted_secrets
+      WHERE name = 'CRON_SHARED_SECRET'
+      LIMIT 1;
+
+    IF v_functions_url IS NULL THEN
+      v_functions_url := current_setting('app.supabase_functions_url', TRUE);
+    END IF;
+    IF v_cron_secret IS NULL THEN
+      v_cron_secret := current_setting('app.cron_shared_secret', TRUE);
+    END IF;
   EXCEPTION WHEN OTHERS THEN
-    v_service_key := NULL;
+    RETURN;
   END;
 
-  IF v_service_key IS NULL THEN
-    v_service_key := current_setting('app.service_role_key', TRUE);
-  END IF;
-
-  IF v_service_key IS NULL THEN
-    RAISE WARNING 'invoke_teos_refresh: no service key available — skipping';
-    RETURN;
-  END IF;
-
-  v_functions_url := current_setting('app.supabase_functions_url', TRUE);
-  IF v_functions_url IS NULL THEN
-    v_functions_url := current_setting('app.supabase_url', TRUE) || '/functions/v1';
-  END IF;
-
-  IF v_functions_url IS NULL THEN
-    RAISE WARNING 'invoke_teos_refresh: no functions URL available — skipping';
+  IF v_functions_url IS NULL OR v_cron_secret IS NULL THEN
+    RAISE WARNING 'invoke_teos_refresh: missing vault/GUC secrets — skipping';
     RETURN;
   END IF;
 
@@ -57,17 +60,20 @@ BEGIN
     url     := v_functions_url || '/teos-refresh',
     headers := jsonb_build_object(
       'Content-Type',  'application/json',
-      'Authorization', 'Bearer ' || v_service_key
+      'x-cron-secret', v_cron_secret
     ),
     body    := '{}'::jsonb
   );
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.invoke_teos_refresh() FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.invoke_teos_refresh() FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.invoke_teos_refresh() TO service_role;
 
-COMMENT ON FUNCTION public.invoke_teos_refresh IS 'Vault-aware invoker for the teos-refresh Edge Function — called by pg_cron daily';
+COMMENT ON FUNCTION public.invoke_teos_refresh() IS
+  'Calls the teos-refresh Edge Function via pg_net with the shared '
+  'x-cron-secret header. Scheduled daily by pg_cron. Reads secrets from '
+  'Vault (production) or GUC (local dev). GIV-1047.';
 
 
 -- ============================================================================
