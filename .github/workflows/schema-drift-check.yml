@@ -16,10 +16,10 @@ jobs:
       PROJECT_ID: lhbyfidtlhojnrewpstp
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '20'
 
@@ -51,7 +51,7 @@ jobs:
       # name diff, not the DDL behind it. Keep the artifact short-lived.
       - name: Upload schema dump artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: schema-drift-dump-${{ github.run_id }}
           retention-days: 7
