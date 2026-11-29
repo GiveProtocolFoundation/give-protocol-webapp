@@ -682,7 +682,7 @@ serve(async (req: Request) => {
     return jsonResponse(
       {
         success: false,
-        error: errorMessage,
+        error: "TEOS refresh failed.",
         snapshotId,
         partialStats: stats,
       },
