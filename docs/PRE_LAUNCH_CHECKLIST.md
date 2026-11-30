@@ -1,6 +1,6 @@
 # Pre-Launch Checklist — GDPR Art. 3(2) Targeting-Trigger Monitor
 
-**Purpose:** A standing, hard-and-evident governance control that monitors for events triggering the GDPR / UK GDPR **Art. 27 representative** obligation. This is not a one-time check — it is enforced at PR review (see [`.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md)), at the pre-launch gate for each property, and at quarterly compliance review.
+**Purpose:** A standing, hard-and-evident governance control that monitors for events triggering the GDPR / UK GDPR **Art. 27 representative** obligation. This is not a one-time check — it is enforced at PR review (see the [PR gate checklist](../.github/pr-gate.md)), at the pre-launch gate for each property, and at quarterly compliance review.
 
 ## Why this exists (legal basis)
 

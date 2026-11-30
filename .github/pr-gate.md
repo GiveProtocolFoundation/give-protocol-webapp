@@ -1,4 +1,13 @@
 <!--
+NOTE: This file is intentionally NOT named pull_request_template.md. GitHub
+auto-inserts .github/pull_request_template.md into the body of every new PR,
+which buried real descriptions. This checklist is opt-in: copy the "GDPR
+Art. 3(2) targeting-trigger gate" section into your PR description when the
+change touches i18n/locales, currency/payments, domains, or charity-onboarding
+scope. Do not rename or move it back.
+-->
+
+<!--
 Thanks for contributing! Keep PRs focused: one logical change each.
 See CONTRIBUTING.md for branch/PR expectations and the pre-commit checklist.
 -->
