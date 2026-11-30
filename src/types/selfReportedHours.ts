@@ -222,10 +222,15 @@ export interface SelfReportedHoursDisplay extends SelfReportedHours {
  * decision. See GIV-406.
  */
 export interface ValidationQueueItem {
-  requestId: UUID;
-  selfReportedHours: SelfReportedHours;
+  id: UUID;
   volunteerName: string;
-  daysUntilExpiration: number;
+  activityDate: ISO8601Date;
+  hours: number;
+  activityType: ActivityType;
+  description: string;
+  location?: string;
+  createdAt: ISO8601Date;
+  daysRemaining: number;
   isResubmission: boolean;
 }
 

@@ -1,11 +1,11 @@
 import { supabase } from "@/lib/supabase";
 import {
+  ActivityType,
   ValidationRequest,
   ValidationResponseInput,
   ValidationQueueItem,
   ValidationStatus,
   RejectionReason,
-  SelfReportedHours,
   VALIDATION_WINDOW_DAYS,
 } from "@/types/selfReportedHours";
 import { generateVerificationHash } from "@/utils/volunteer";
@@ -40,44 +40,6 @@ function mapRowToValidationRequest(
 }
 
 /**
- * Maps database row to SelfReportedHours interface
- * @param row - Database row object
- * @returns SelfReportedHours object
- */
-function mapRowToSelfReportedHours(
-  row: Record<string, unknown>,
-): SelfReportedHours {
-  return {
-    id: row.id as string,
-    volunteerId: row.volunteer_id as string,
-    activityDate: row.activity_date as string,
-    hours: Number(row.hours),
-    activityType: row.activity_type as SelfReportedHours["activityType"],
-    description: row.description as string,
-    location: row.location as string | undefined,
-    organizationId: row.organization_id as string | undefined,
-    organizationName: row.organization_name as string | undefined,
-    organizationContactEmail: row.organization_contact_email as
-      | string
-      | undefined,
-    validationStatus: row.validation_status as ValidationStatus,
-    validationRequestId: row.validation_request_id as string | undefined,
-    validatedAt: row.validated_at
-      ? new Date(row.validated_at as string).getTime()
-      : undefined,
-    validatedBy: row.validated_by as string | undefined,
-    rejectionReason:
-      row.rejection_reason as SelfReportedHours["rejectionReason"],
-    rejectionNotes: row.rejection_notes as string | undefined,
-    sbtTokenId: row.sbt_token_id as number | undefined,
-    blockchainTxHash: row.blockchain_tx_hash as string | undefined,
-    verificationHash: row.verification_hash as string | undefined,
-    createdAt: new Date(row.created_at as string).getTime(),
-    updatedAt: new Date(row.updated_at as string).getTime(),
-  };
-}
-
-/**
  * Gets pending validation requests for an organization
  * @param organizationId - The organization's profile ID
  * @returns Array of validation queue items
@@ -85,16 +47,16 @@ function mapRowToSelfReportedHours(
 export async function getOrganizationValidationQueue(
   organizationId: string,
 ): Promise<ValidationQueueItem[]> {
-  // Fetch validation requests with self_reported_hours and volunteer profile in a single query.
-  // GDPR Art. 5(1)(c) data minimisation: do NOT select volunteer email — charity admins only
-  // need the display name to make an approve/reject decision. See GIV-406.
+  // Fetch validation requests with their self-reported hours in a single query.
+  // `volunteer_id` points at auth.users, which PostgREST does not expose, so it
+  // cannot be embedded like self_reported_hours_id. Volunteer display names are
+  // fetched separately below. GDPR Art. 5(1)(c): only the display name is read.
   const { data, error } = await supabase
     .from("validation_requests")
     .select(
       `
       *,
-      self_reported_hours:self_reported_hours_id (*),
-      volunteer:volunteer_id (user_id, display_name)
+      self_reported_hours!self_reported_hours_id (*)
     `,
     )
     .eq("organization_id", organizationId)
@@ -110,26 +72,56 @@ export async function getOrganizationValidationQueue(
     return [];
   }
 
+  const volunteerIds = [
+    ...new Set(
+      data
+        .map((row) => row.volunteer_id as string | null)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  ];
+
+  const volunteerNames = new Map<string, string>();
+  if (volunteerIds.length > 0) {
+    const { data: profiles, error: profilesError } = await supabase
+      .from("profiles")
+      .select("user_id, name")
+      .in("user_id", volunteerIds);
+
+    if (profilesError) {
+      Logger.warn("Error fetching volunteer names for validation queue", {
+        error: profilesError,
+        organizationId,
+      });
+    } else {
+      for (const profile of profiles ?? []) {
+        if (profile.user_id && profile.name) {
+          volunteerNames.set(profile.user_id as string, profile.name as string);
+        }
+      }
+    }
+  }
+
   const now = new Date().getTime();
 
   return data.map((row) => {
-    const request = mapRowToValidationRequest(row);
-    const hoursData = row.self_reported_hours as Record<string, unknown>;
-    const volunteerProfile = row.volunteer as {
-      user_id: string;
-      display_name: string | null;
-    } | null;
-
-    const daysUntilExpiration = Math.ceil(
-      (request.expiresAt - now) / (1000 * 60 * 60 * 24),
+    const hours = (row.self_reported_hours ?? {}) as Record<string, unknown>;
+    const daysRemaining = Math.ceil(
+      (new Date(row.expires_at as string).getTime() - now) /
+        (1000 * 60 * 60 * 24),
     );
 
     return {
-      requestId: request.id,
-      selfReportedHours: mapRowToSelfReportedHours(hoursData),
-      volunteerName: volunteerProfile?.display_name || "Anonymous Volunteer",
-      daysUntilExpiration: Math.max(0, daysUntilExpiration),
-      isResubmission: request.isResubmission,
+      id: row.id as string,
+      volunteerName:
+        volunteerNames.get(row.volunteer_id as string) ?? "Anonymous Volunteer",
+      activityDate: (hours.activity_date as string) ?? "",
+      hours: Number(hours.hours ?? 0),
+      activityType: hours.activity_type as ActivityType,
+      description: (hours.description as string) ?? "",
+      location: (hours.location as string) ?? undefined,
+      createdAt: (row.created_at as string) ?? "",
+      daysRemaining: Math.max(0, daysRemaining),
+      isResubmission: Boolean(row.is_resubmission),
     };
   });
 }

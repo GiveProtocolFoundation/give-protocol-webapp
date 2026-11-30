@@ -36,11 +36,15 @@ interface UseValidationQueueReturn {
 
 /**
  * Hook for managing the organization's validation queue
+ * @param organizationId - Optional organization profile ID; defaults to the current profile
  * @returns Object with queue data and management functions
  */
-export function useValidationQueue(): UseValidationQueueReturn {
+export function useValidationQueue(
+  organizationId?: string,
+): UseValidationQueueReturn {
   const { profile } = useProfile();
   const { showToast } = useToast();
+  const orgId = organizationId ?? profile?.id;
 
   const [queue, setQueue] = useState<ValidationQueueItem[]>([]);
   const [queueCount, setQueueCount] = useState(0);
@@ -49,7 +53,7 @@ export function useValidationQueue(): UseValidationQueueReturn {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   const fetchQueue = useCallback(async () => {
-    if (!profile?.id) {
+    if (!orgId) {
       setQueue([]);
       setQueueCount(0);
       setLoading(false);
@@ -61,8 +65,8 @@ export function useValidationQueue(): UseValidationQueueReturn {
       setError(null);
 
       const [queueData, count] = await Promise.all([
-        getOrganizationValidationQueue(profile.id),
-        getValidationQueueCount(profile.id),
+        getOrganizationValidationQueue(orgId),
+        getValidationQueueCount(orgId),
       ]);
 
       setQueue(queueData);
@@ -73,12 +77,12 @@ export function useValidationQueue(): UseValidationQueueReturn {
       setError(message);
       Logger.error("Error fetching validation queue", {
         error: err,
-        profileId: profile.id,
+        profileId: orgId,
       });
     } finally {
       setLoading(false);
     }
-  }, [profile?.id]);
+  }, [orgId]);
 
   useEffect(() => {
     fetchQueue();
@@ -234,7 +238,7 @@ export function useValidationQueue(): UseValidationQueueReturn {
   }, []);
 
   const selectAll = useCallback(() => {
-    setSelectedIds(new Set(queue.map((item) => item.requestId)));
+    setSelectedIds(new Set(queue.map((item) => item.id)));
   }, [queue]);
 
   const clearSelection = useCallback(() => {
