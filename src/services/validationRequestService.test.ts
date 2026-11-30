@@ -53,19 +53,23 @@ describe("validationRequestService", () => {
             created_at: now.toISOString(),
             updated_at: now.toISOString(),
           },
-          volunteer: {
-            user_id: "vol-1",
-            display_name: "Test User",
-          },
         },
       ];
       setMockResult("validation_requests", { data: mockData, error: null });
+      setMockResult("profiles", {
+        data: [{ user_id: "vol-1", name: "Test User" }],
+        error: null,
+      });
 
       const result = await getOrganizationValidationQueue("org-1");
 
       expect(result).toHaveLength(1);
-      expect(result[0].requestId).toBe("request-1");
+      expect(result[0].id).toBe("request-1");
       expect(result[0].volunteerName).toBe("Test User");
+      expect(result[0].activityDate).toBe("2024-01-15");
+      expect(result[0].hours).toBe(4);
+      expect(result[0].activityType).toBe(ActivityType.DIRECT_SERVICE);
+      expect(result[0].description).toBe("Test description");
       // GIV-406: Art. 5(1)(c) — email must not be exposed on the queue item.
       expect(result[0]).not.toHaveProperty("volunteerEmail");
       expect(result[0].isResubmission).toBe(false);
@@ -96,7 +100,6 @@ describe("validationRequestService", () => {
             created_at: now.toISOString(),
             updated_at: now.toISOString(),
           },
-          volunteer: null,
         },
       ];
       setMockResult("validation_requests", { data: mockData, error: null });
@@ -106,6 +109,39 @@ describe("validationRequestService", () => {
       expect(result[0].volunteerName).toBe("Anonymous Volunteer");
       // GIV-406: queue item carries no email at all.
       expect(result[0]).not.toHaveProperty("volunteerEmail");
+    });
+
+    it("should keep the queue when the volunteer name lookup fails", async () => {
+      const now = new Date();
+      const mockData = [
+        {
+          id: "request-1",
+          self_reported_hours_id: "hours-1",
+          organization_id: "org-1",
+          volunteer_id: "vol-1",
+          status: "pending",
+          expires_at: now.toISOString(),
+          is_resubmission: false,
+          created_at: now.toISOString(),
+          updated_at: now.toISOString(),
+          self_reported_hours: {
+            activity_date: "2024-01-15",
+            hours: 2,
+            activity_type: ActivityType.DIRECT_SERVICE,
+            description: "Test description",
+          },
+        },
+      ];
+      setMockResult("validation_requests", { data: mockData, error: null });
+      setMockResult("profiles", {
+        data: null,
+        error: { message: "profiles unavailable" },
+      });
+
+      const result = await getOrganizationValidationQueue("org-1");
+
+      expect(result).toHaveLength(1);
+      expect(result[0].volunteerName).toBe("Anonymous Volunteer");
     });
 
     it("should throw on database error", async () => {

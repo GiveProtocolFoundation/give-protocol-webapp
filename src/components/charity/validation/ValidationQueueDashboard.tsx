@@ -110,7 +110,7 @@ export const ValidationQueueDashboard: React.FC<ValidationQueueDashboardProps> =
 
     setBatchProcessing(true);
     try {
-      await batchApprove(Array.from(selectedIds));
+      await batchApprove();
     } finally {
       setBatchProcessing(false);
     }
@@ -121,7 +121,10 @@ export const ValidationQueueDashboard: React.FC<ValidationQueueDashboardProps> =
     // For batch rejection, we'll use a simple reason
     setBatchProcessing(true);
     try {
-      await batchReject(Array.from(selectedIds), RejectionReason.OTHER, 'Batch rejected by organization');
+      await batchReject(
+        RejectionReason.OTHER,
+        'Batch rejected by organization',
+      );
     } finally {
       setBatchProcessing(false);
     }
