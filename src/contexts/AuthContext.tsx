@@ -220,18 +220,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    /** Starts periodic session refresh on a fixed interval */
-    const startRefreshInterval = () => {
-      stopRefreshInterval();
-      refreshInterval = setInterval(refreshSession, SESSION_REFRESH_INTERVAL);
-    };
-
     /** Clears the periodic session refresh interval */
     const stopRefreshInterval = () => {
       if (refreshInterval) {
         clearInterval(refreshInterval);
         refreshInterval = undefined;
       }
+    };
+
+    /** Starts periodic session refresh on a fixed interval */
+    const startRefreshInterval = () => {
+      stopRefreshInterval();
+      refreshInterval = setInterval(refreshSession, SESSION_REFRESH_INTERVAL);
     };
 
     /** Loads the current session, resolves user type, and subscribes to auth changes */
@@ -251,7 +251,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           throw sessionError;
         }
 
-        if (!mounted) return undefined;
+        if (!mounted) return;
 
         const userType = await resolveUserType(session?.user);
 
@@ -349,7 +349,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             }));
           });
         }
-        return undefined;
       }
     };
 
