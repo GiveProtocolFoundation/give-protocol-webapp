@@ -803,7 +803,8 @@ describe("AuthContext", () => {
       userType: string | null,
       expectedText: string,
     ) => {
-      // resolveUserType looks at user.user_metadata?.type
+      // With no profile row (default mock), resolveUserType falls back to the
+      // donor/charity metadata hint; "admin" is never taken from metadata.
       const testUser = userType
         ? { ...MOCK_USER, user_metadata: { type: userType } }
         : { ...MOCK_USER, user_metadata: {} };
@@ -826,8 +827,52 @@ describe("AuthContext", () => {
     it("detects charity user type from metadata", async () =>
       await testUserType("charity", "charity"));
     // eslint-disable-next-line jest/expect-expect
-    it("detects admin user type from metadata", async () =>
-      await testUserType("admin", "admin"));
+    it("does not grant admin from user_metadata alone (GP-79)", async () =>
+      await testUserType("admin", "no-type"));
+
+    it("detects admin user type from the profiles table", async () => {
+      const testUser = { ...MOCK_USER, user_metadata: {} };
+      mockSupabase.auth.getSession.mockResolvedValue({
+        data: { session: { user: testUser } },
+        error: null,
+      });
+      mockSupabase.from.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            single: jest
+              .fn()
+              .mockResolvedValue({ data: { type: "admin" }, error: null }),
+          }),
+        }),
+      });
+
+      renderWithAuthProvider();
+      await waitFor(() => {
+        expect(screen.getByTestId("user-type")).toHaveTextContent("admin");
+      });
+    });
+
+    it("prefers the profiles type over a conflicting metadata type", async () => {
+      const testUser = { ...MOCK_USER, user_metadata: { type: "charity" } };
+      mockSupabase.auth.getSession.mockResolvedValue({
+        data: { session: { user: testUser } },
+        error: null,
+      });
+      mockSupabase.from.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            single: jest
+              .fn()
+              .mockResolvedValue({ data: { type: "donor" }, error: null }),
+          }),
+        }),
+      });
+
+      renderWithAuthProvider();
+      await waitFor(() => {
+        expect(screen.getByTestId("user-type")).toHaveTextContent("donor");
+      });
+    });
     // eslint-disable-next-line jest/expect-expect
     it("handles missing user type metadata", async () =>
       await testUserType(null, "no-type"));
