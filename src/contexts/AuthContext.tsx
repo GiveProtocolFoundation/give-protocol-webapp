@@ -2,6 +2,7 @@ import React, {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   useCallback,
   startTransition,
@@ -103,7 +104,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     userType: null,
   });
   const { showToast } = useToast();
-  const [retryCount, setRetryCount] = useState(0);
+  // Retry count lives in a ref (not state) so `refreshSession` keeps a stable
+  // identity. A state-backed counter would recreate this callback on every
+  // retry, which in turn re-runs the mount effect below and can stack auth
+  // listeners/intervals.
+  const retryCountRef = useRef(0);
 
   const refreshSession = useCallback(async () => {
     try {
@@ -138,12 +143,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           err instanceof Error
             ? { message: err.message, stack: err.stack }
             : err,
-        retryCount,
+        retryCount: retryCountRef.current,
       });
 
-      if (retryCount < MAX_RETRY_ATTEMPTS) {
-        setRetryCount((prev) => prev + 1);
-        setTimeout(refreshSession, RETRY_DELAY * Math.pow(2, retryCount));
+      if (retryCountRef.current < MAX_RETRY_ATTEMPTS) {
+        const delay = RETRY_DELAY * Math.pow(2, retryCountRef.current);
+        retryCountRef.current += 1;
+        setTimeout(refreshSession, delay);
       } else {
         // Force re-login if refresh fails repeatedly
         setState((prev) => ({
@@ -155,11 +161,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         showToast("error", "Session expired", "Please login again");
       }
     }
-  }, [retryCount, showToast]);
+  }, [showToast]);
 
   useEffect(() => {
     let mounted = true;
-    let refreshInterval: ReturnType<typeof setTimeout>;
+    let refreshInterval: ReturnType<typeof setInterval> | undefined;
+    let unsubscribe: (() => void) | undefined;
 
     /** Displays a toast and starts/stops session refresh based on the auth event */
     const handleAuthEvent = (
@@ -220,12 +227,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     /** Starts periodic session refresh on a fixed interval */
     const startRefreshInterval = () => {
+      stopRefreshInterval();
       refreshInterval = setInterval(refreshSession, SESSION_REFRESH_INTERVAL);
     };
 
     /** Clears the periodic session refresh interval */
     const stopRefreshInterval = () => {
-      if (refreshInterval) clearInterval(refreshInterval);
+      if (refreshInterval) {
+        clearInterval(refreshInterval);
+        refreshInterval = undefined;
+      }
     };
 
     /** Loads the current session, resolves user type, and subscribes to auth changes */
@@ -262,15 +273,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (session?.user) startRefreshInterval();
 
-        // Listen for auth changes
+        // Listen for auth changes. The listener stays synchronous: awaiting a
+        // Supabase call here (e.g. the profiles fallback) would run while the
+        // auth-token Web Lock is held and can deadlock the auth client, so any
+        // async work is deferred with setTimeout below.
         const {
           data: { subscription },
-        } = supabase.auth.onAuthStateChange(async (event, session) => {
+        } = supabase.auth.onAuthStateChange((event, session) => {
           if (!mounted) return;
 
           Logger.info("Auth state changed", { event });
-
-          const userType = await resolveUserType(session?.user);
 
           handleAuthEvent(
             event,
@@ -279,23 +291,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             stopRefreshInterval,
           );
 
+          const user = session?.user ?? null;
+          const metadataType = (user?.user_metadata?.type as UserType) ?? null;
+
           startTransition(() => {
             setState((prev) => ({
               ...prev,
-              user: session?.user ?? null,
-              userType,
+              user,
+              userType: metadataType,
               loading: false,
             }));
           });
 
-          updateSentryUserContext(session?.user, userType);
+          updateSentryUserContext(session?.user, metadataType);
+
+          // Resolve the full user type outside the auth notification. The
+          // profiles-table fallback issues its own getSession() via the query
+          // builder, so it must not run while Supabase is still notifying
+          // listeners. setTimeout (a macrotask) is required — a microtask would
+          // still execute before the auth lock is released.
+          setTimeout(() => {
+            resolveUserType(session?.user)
+              .then((resolvedType) => {
+                if (!mounted || resolvedType === null) return;
+                startTransition(() => {
+                  setState((prev) =>
+                    prev.userType === resolvedType
+                      ? prev
+                      : { ...prev, userType: resolvedType },
+                  );
+                });
+              })
+              .catch(() => {
+                // Profiles fallback is best-effort; the metadata type applied
+                // above (or null) is the fallback on error.
+              });
+          }, 0);
         });
 
-        return () => {
-          mounted = false;
-          subscription.unsubscribe();
-          stopRefreshInterval();
-        };
+        unsubscribe = subscription.unsubscribe;
+
+        // The provider may have unmounted (or the effect re-run) while we were
+        // awaiting getSession()/resolveUserType() above; tear down immediately.
+        if (!mounted) unsubscribe();
       } catch (err) {
         Logger.error("Auth initialization failed", {
           error:
@@ -321,6 +359,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     initializeAuth();
+
+    return () => {
+      mounted = false;
+      unsubscribe?.();
+      stopRefreshInterval();
+    };
   }, [refreshSession, showToast]);
 
   const login = useCallback(
