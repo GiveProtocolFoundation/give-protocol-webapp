@@ -869,9 +869,50 @@ describe("AuthContext", () => {
 
       unmount();
 
-      // The unsubscribe might be called via the cleanup return from initializeAuth
-      // Note: due to React StrictMode or async nature, the unmount cleanup
-      // sets mounted = false which prevents further state updates
+      // Cleanup must unsubscribe from auth state changes on unmount
+      expect(mockUnsubscribe).toHaveBeenCalled();
+    });
+  });
+
+  describe("Deferred user-type resolution", () => {
+    it("does not query profiles inside the auth notification and resolves the type after", async () => {
+      const userWithoutMetadata = { ...MOCK_USER, user_metadata: {} };
+      let captured: ((_event: string, _session: unknown) => unknown) | null =
+        null;
+
+      mockSupabase.auth.onAuthStateChange.mockImplementation((cb) => {
+        captured = cb;
+        return { data: { subscription: { unsubscribe: jest.fn() } } };
+      });
+
+      mockSupabase.from.mockReturnValue({
+        select: jest.fn().mockReturnValue({
+          eq: jest.fn().mockReturnValue({
+            single: jest
+              .fn()
+              .mockResolvedValue({ data: { type: "charity" }, error: null }),
+          }),
+        }),
+      });
+
+      renderWithAuthProvider();
+
+      await waitFor(() => {
+        expect(mockSupabase.auth.onAuthStateChange).toHaveBeenCalled();
+      });
+
+      await act(() => {
+        captured?.("SIGNED_IN", { user: userWithoutMetadata });
+      });
+
+      // The auth callback must return without awaiting the profiles query;
+      // the fallback is deferred out of Supabase's auth notification.
+      expect(mockSupabase.from).not.toHaveBeenCalled();
+
+      await waitFor(() => {
+        expect(mockSupabase.from).toHaveBeenCalledWith("profiles");
+        expect(screen.getByTestId("user-type")).toHaveTextContent("charity");
+      });
     });
   });
 
