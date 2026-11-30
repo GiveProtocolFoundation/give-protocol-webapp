@@ -30,7 +30,7 @@ PRs that fail lint or drop coverage will not be merged.
 
 ## GDPR Art. 3(2) targeting-trigger gate
 
-If your PR touches **i18n/locales, currency/payments, domains, or charity-onboarding scope**, you must answer the targeting-trigger question in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md):
+If your PR touches **i18n/locales, currency/payments, domains, or charity-onboarding scope**, copy the targeting-trigger section from the [PR gate checklist](.github/pr-gate.md) into your PR description and answer it:
 
 > _Does this introduce a STRONG, EU-specific targeting signal? If yes → STOP, escalate for an Art. 3(2)/Art. 27 reassessment._
 
