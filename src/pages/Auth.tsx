@@ -24,6 +24,12 @@ import { useMultiChainContext } from "@/contexts/MultiChainContext";
 import type { UnifiedWalletProvider, ChainType } from "@/types/wallet";
 import { Logger } from "@/utils/logger";
 
+/**
+ * Wallet sign-in accepts EVM wallets only until Polkadot and Solana get a
+ * server-issued challenge flow (GP-47, decision D4).
+ */
+const SIGN_IN_CHAIN_TYPES: ChainType[] = ["evm"];
+
 type View = "signin" | "forgotPassword";
 
 /** Google "G" icon for social auth button. */
@@ -612,6 +618,7 @@ const AuthRightPanel: React.FC = () => {
             wallets={wallets}
             onConnect={handleWalletModalConnect}
             initialChainType="evm"
+            allowedChainTypes={SIGN_IN_CHAIN_TYPES}
           />
         </div>
 
