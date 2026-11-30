@@ -95,10 +95,7 @@ export async function getOrganizationValidationQueue(
     } else {
       for (const profile of profiles ?? []) {
         if (profile.user_id && profile.name) {
-          volunteerNames.set(
-            profile.user_id as string,
-            profile.name as string,
-          );
+          volunteerNames.set(profile.user_id as string, profile.name as string);
         }
       }
     }
@@ -116,8 +113,7 @@ export async function getOrganizationValidationQueue(
     return {
       id: row.id as string,
       volunteerName:
-        volunteerNames.get(row.volunteer_id as string) ??
-        "Anonymous Volunteer",
+        volunteerNames.get(row.volunteer_id as string) ?? "Anonymous Volunteer",
       activityDate: (hours.activity_date as string) ?? "",
       hours: Number(hours.hours ?? 0),
       activityType: hours.activity_type as ActivityType,

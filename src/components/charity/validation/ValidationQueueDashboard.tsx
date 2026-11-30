@@ -1,11 +1,14 @@
-import React, { useState, useCallback } from 'react';
-import { useValidationQueue } from '@/hooks/useValidationQueue';
-import { ValidationQueueList } from './ValidationQueueList';
-import { ValidationResponseModal } from './ValidationResponseModal';
-import { ValidationQueueItem, RejectionReason } from '@/types/selfReportedHours';
-import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { ClipboardCheck, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import React, { useState, useCallback } from "react";
+import { useValidationQueue } from "@/hooks/useValidationQueue";
+import { ValidationQueueList } from "./ValidationQueueList";
+import { ValidationResponseModal } from "./ValidationResponseModal";
+import {
+  ValidationQueueItem,
+  RejectionReason,
+} from "@/types/selfReportedHours";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
+import { ClipboardCheck, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 
 interface ValidationQueueDashboardProps {
   organizationId: string;
@@ -21,7 +24,9 @@ const QueueDashboardHeader: React.FC<{
     <div className="flex items-center gap-3">
       <ClipboardCheck className="h-6 w-6 text-emerald-600" />
       <div>
-        <h2 className="text-xl font-semibold text-gray-900">Validation Queue</h2>
+        <h2 className="text-xl font-semibold text-gray-900">
+          Validation Queue
+        </h2>
         <p className="text-sm text-gray-500">
           Review and validate volunteer hour submissions
         </p>
@@ -38,7 +43,9 @@ const QueueDashboardHeader: React.FC<{
         size="sm"
         onClick={onRefresh}
         disabled={loading}
-        icon={<RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />}
+        icon={
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+        }
       >
         Refresh
       </Button>
@@ -51,9 +58,9 @@ const QueueDashboardHeader: React.FC<{
  * @param props - Component props
  * @returns JSX element
  */
-export const ValidationQueueDashboard: React.FC<ValidationQueueDashboardProps> = ({
-  organizationId,
-}) => {
+export const ValidationQueueDashboard: React.FC<
+  ValidationQueueDashboardProps
+> = ({ organizationId }) => {
   const {
     queue,
     queueCount,
@@ -70,7 +77,9 @@ export const ValidationQueueDashboard: React.FC<ValidationQueueDashboardProps> =
     refetch,
   } = useValidationQueue(organizationId);
 
-  const [selectedItem, setSelectedItem] = useState<ValidationQueueItem | null>(null);
+  const [selectedItem, setSelectedItem] = useState<ValidationQueueItem | null>(
+    null,
+  );
   const [batchProcessing, setBatchProcessing] = useState(false);
 
   const handleView = useCallback((item: ValidationQueueItem) => {
@@ -81,29 +90,41 @@ export const ValidationQueueDashboard: React.FC<ValidationQueueDashboardProps> =
     setSelectedItem(null);
   }, []);
 
-  const handleQuickApprove = useCallback(async (id: string) => {
-    await approveRequest(id);
-  }, [approveRequest]);
+  const handleQuickApprove = useCallback(
+    async (id: string) => {
+      await approveRequest(id);
+    },
+    [approveRequest],
+  );
 
-  const handleQuickReject = useCallback((id: string) => {
-    // Find the item and open the modal for rejection
-    const item = queue.find(q => q.id === id);
-    if (item) {
-      setSelectedItem(item);
-    }
-  }, [queue]);
+  const handleQuickReject = useCallback(
+    (id: string) => {
+      // Find the item and open the modal for rejection
+      const item = queue.find((q) => q.id === id);
+      if (item) {
+        setSelectedItem(item);
+      }
+    },
+    [queue],
+  );
 
-  const handleApproveFromModal = useCallback(async (requestId: string): Promise<boolean> => {
-    return await approveRequest(requestId);
-  }, [approveRequest]);
+  const handleApproveFromModal = useCallback(
+    async (requestId: string): Promise<boolean> => {
+      return await approveRequest(requestId);
+    },
+    [approveRequest],
+  );
 
-  const handleRejectFromModal = useCallback(async (
-    requestId: string,
-    reason: RejectionReason,
-    notes?: string
-  ): Promise<boolean> => {
-    return await rejectRequest(requestId, reason, notes);
-  }, [rejectRequest]);
+  const handleRejectFromModal = useCallback(
+    async (
+      requestId: string,
+      reason: RejectionReason,
+      notes?: string,
+    ): Promise<boolean> => {
+      return await rejectRequest(requestId, reason, notes);
+    },
+    [rejectRequest],
+  );
 
   const handleBatchApprove = useCallback(async () => {
     if (selectedIds.size === 0) return;
@@ -123,16 +144,19 @@ export const ValidationQueueDashboard: React.FC<ValidationQueueDashboardProps> =
     try {
       await batchReject(
         RejectionReason.OTHER,
-        'Batch rejected by organization',
+        "Batch rejected by organization",
       );
     } finally {
       setBatchProcessing(false);
     }
   }, [selectedIds, batchReject]);
 
-  const handleSelect = useCallback((id: string, _selected: boolean) => {
-    toggleSelection(id);
-  }, [toggleSelection]);
+  const handleSelect = useCallback(
+    (id: string, _selected: boolean) => {
+      toggleSelection(id);
+    },
+    [toggleSelection],
+  );
 
   const handleRefresh = useCallback(() => {
     refetch();
@@ -156,7 +180,11 @@ export const ValidationQueueDashboard: React.FC<ValidationQueueDashboardProps> =
 
   return (
     <div>
-      <QueueDashboardHeader queueCount={queueCount} loading={loading} onRefresh={handleRefresh} />
+      <QueueDashboardHeader
+        queueCount={queueCount}
+        loading={loading}
+        onRefresh={handleRefresh}
+      />
 
       {/* Queue List */}
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">

@@ -126,9 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       const userType = session?.user?.user_metadata?.type as
-        | "donor"
-        | "charity"
-        | null;
+        "donor" | "charity" | null;
 
       setState((prev) => ({
         ...prev,
@@ -179,11 +177,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         case "SIGNED_IN": {
           const user = session?.user;
           const walletAddress = user?.user_metadata?.wallet_address as
-            | string
-            | undefined;
+            string | undefined;
           const authMethod = user?.user_metadata?.auth_method as
-            | string
-            | undefined;
+            string | undefined;
           if (authMethod === "wallet" || walletAddress) {
             const addr = walletAddress ?? "";
             const truncated =
@@ -195,8 +191,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             });
           } else {
             const fullName = user?.user_metadata?.full_name as
-              | string
-              | undefined;
+              string | undefined;
             const firstName =
               fullName?.split(" ")[0] ?? user?.email?.split("@")[0] ?? "there";
             showToast({
