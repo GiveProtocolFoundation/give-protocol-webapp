@@ -312,6 +312,37 @@ describe("useUnifiedAuth", () => {
   });
 
   describe("signUpWithEmail", () => {
+    it("does not let caller metadata override type (GP-48)", async () => {
+      const mockSignUp = jest.fn<
+        () => Promise<{
+          data: { user: { id: string } };
+          error: null;
+        }>
+      >();
+      mockSignUp.mockResolvedValue({
+        data: { user: { id: "new-user" } },
+        error: null,
+      });
+      (supabase.auth as Record<string, unknown>).signUp = mockSignUp;
+
+      const { result } = renderHook(() => useUnifiedAuth());
+
+      await act(async () => {
+        await result.current.signUpWithEmail("new@test.com", "pass123", {
+          name: "New User",
+          type: "admin",
+        });
+      });
+
+      expect(mockSignUp).toHaveBeenCalledWith(
+        expect.objectContaining({
+          options: expect.objectContaining({
+            data: { type: "donor", name: "New User" },
+          }),
+        }),
+      );
+    });
+
     it("calls supabase signUp with metadata", async () => {
       const mockSignUp = jest.fn<
         () => Promise<{

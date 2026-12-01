@@ -256,11 +256,17 @@ function verifyTimestamp(message: string): string | null {
   return null;
 }
 
-/** Create a new user account, profile, and wallet identity record */
+/**
+ * Create a new user account and wallet identity record.
+ *
+ * Wallet sign-up always creates a donor account (GP-48). The role is never
+ * taken from the request: the handle_new_user_profile() trigger creates the
+ * profiles row as 'donor' because no type is set in user_metadata, and a
+ * charity account is created only through the charity onboarding flow.
+ */
 async function createWalletUser(
   supabase: ReturnType<typeof createClient>,
   walletAddress: string,
-  accountType: "donor" | "charity",
 ): Promise<{ userId: string } | { error: string }> {
   const placeholderEmail = `${walletAddress}@wallet.giveprotocol.io`;
 
@@ -268,7 +274,7 @@ async function createWalletUser(
     await supabase.auth.admin.createUser({
       email: placeholderEmail,
       email_confirm: true,
-      user_metadata: { type: accountType, auth_method: "wallet" },
+      user_metadata: { auth_method: "wallet" },
     });
 
   if (createError || !newUser.user) {
@@ -277,11 +283,6 @@ async function createWalletUser(
   }
 
   const userId = newUser.user.id;
-
-  const { error: profileError } = await supabase
-    .from("profiles")
-    .insert({ user_id: userId, type: accountType, role: accountType });
-  if (profileError) console.error("Failed to create profile:", profileError);
 
   const { error: identityError } = await supabase
     .from("user_identities")
@@ -421,11 +422,8 @@ serve(async (req: Request) => {
     if (existingIdentity) {
       userId = existingIdentity.user_id;
     } else {
-      const result = await createWalletUser(
-        supabase,
-        normalizedAddress,
-        body.accountType ?? "donor",
-      );
+      // body.accountType is accepted for client compatibility but ignored.
+      const result = await createWalletUser(supabase, normalizedAddress);
       if ("error" in result) return errorResponse(result.error, 500);
       userId = result.userId;
     }

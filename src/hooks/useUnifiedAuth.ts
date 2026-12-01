@@ -29,11 +29,7 @@ interface UnifiedUser {
 
 /** Current step in the wallet-based authentication flow. */
 export type WalletAuthStep =
-  | "connecting"
-  | "signing"
-  | "verifying"
-  | "session"
-  | null;
+  "connecting" | "signing" | "verifying" | "session" | null;
 
 interface UnifiedAuthState {
   user: UnifiedUser | null;
@@ -192,7 +188,9 @@ export function useUnifiedAuth(): UnifiedAuthState {
           email,
           password,
           options: {
-            data: { type: "donor", ...metadata },
+            // `type` last so caller metadata cannot override it. The server
+            // decides the role regardless (GP-48); this keeps the request honest.
+            data: { ...metadata, type: "donor" },
             // Encode the email so the expired-link screen can offer a
             // one-click resend without asking the user to retype it.
             emailRedirectTo: `${window.location.origin}/auth/callback?email=${encodeURIComponent(email)}`,

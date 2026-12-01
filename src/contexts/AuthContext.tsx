@@ -63,15 +63,32 @@ async function fetchUserTypeFromProfile(userId: string): Promise<UserType> {
 }
 
 /**
- * Gets user type from metadata or falls back to profile table
+ * Reads a provisional user type from user_metadata for first paint only.
+ * user_metadata is editable by the user, so it can never yield "admin"
+ * (GP-79); the authoritative type comes from the profiles table.
+ * @param user - The Supabase auth user
+ * @returns "donor", "charity", or null
  */
-function resolveUserType(user: User | null | undefined): Promise<UserType> {
-  if (!user) return Promise.resolve(null);
+function metadataTypeHint(user: User | null | undefined): UserType {
+  const metadataType = user?.user_metadata?.type;
+  return metadataType === "donor" || metadataType === "charity"
+    ? metadataType
+    : null;
+}
 
-  const metadataType = user.user_metadata?.type as UserType;
-  if (metadataType) return Promise.resolve(metadataType);
+/**
+ * Resolves the user type from the profiles table, which only the server can
+ * write. Falls back to the provisional metadata hint when no profile is found.
+ * @param user - The Supabase auth user
+ * @returns The resolved user type, or null
+ */
+async function resolveUserType(
+  user: User | null | undefined,
+): Promise<UserType> {
+  if (!user) return null;
 
-  return fetchUserTypeFromProfile(user.id);
+  const profileType = await fetchUserTypeFromProfile(user.id);
+  return profileType ?? metadataTypeHint(user);
 }
 
 /**
@@ -125,13 +142,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw error;
       }
 
-      const userType = session?.user?.user_metadata?.type as
-        "donor" | "charity" | null;
+      const refreshedUser = session?.user ?? null;
 
+      // Keep the resolved type for the same user; a token refresh does not
+      // change the role, and the metadata hint never carries "admin".
       setState((prev) => ({
         ...prev,
-        user: session?.user ?? null,
-        userType,
+        user: refreshedUser,
+        userType:
+          prev.user?.id === refreshedUser?.id
+            ? prev.userType
+            : metadataTypeHint(refreshedUser),
       }));
 
       Logger.info("Session refreshed successfully");
@@ -287,13 +308,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           );
 
           const user = session?.user ?? null;
-          const metadataType = (user?.user_metadata?.type as UserType) ?? null;
+          const metadataType = metadataTypeHint(user);
 
+          // Same user (e.g. TOKEN_REFRESHED): keep the resolved type so an
+          // admin is not briefly downgraded to the metadata hint.
           startTransition(() => {
             setState((prev) => ({
               ...prev,
               user,
-              userType: metadataType,
+              userType:
+                prev.user?.id === user?.id && prev.userType !== null
+                  ? prev.userType
+                  : metadataType,
               loading: false,
             }));
           });
@@ -318,8 +344,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 });
               })
               .catch(() => {
-                // Profiles fallback is best-effort; the metadata type applied
-                // above (or null) is the fallback on error.
+                // Profile lookup is best-effort; the metadata hint applied
+                // above (or null) stands on error.
               });
           }, 0);
         });
@@ -388,12 +414,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           throw checkError;
         }
 
-        // Verify the user has the correct account type
-        // First check user metadata
-        let userType = user?.user_metadata?.type;
+        // Verify the user has the correct account type. The profiles table is
+        // authoritative; user_metadata is only a fallback hint and never
+        // grants "admin" (GP-79).
+        let userType: UserType = null;
 
-        // If not in metadata, check the profile table
-        if (!userType && user) {
+        if (user) {
           const { data: profile, error: profileError } = await supabase
             .from("profiles")
             .select("type")
@@ -401,9 +427,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             .single();
 
           if (!profileError && profile) {
-            userType = profile.type;
+            userType = profile.type as UserType;
           }
         }
+
+        userType = userType ?? metadataTypeHint(user);
 
         // Check account type compatibility
         // - Donor login: only allows 'donor' users
