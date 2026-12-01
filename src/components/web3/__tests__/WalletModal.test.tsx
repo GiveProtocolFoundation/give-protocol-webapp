@@ -1,6 +1,7 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { WalletModal } from "../WalletModal";
+import { useChain } from "@/contexts/ChainContext";
 import type { UnifiedWalletProvider } from "@/types/wallet";
 
 // ChainContext is mocked via moduleNameMapper → chainContextMock.js
@@ -128,6 +129,47 @@ describe("WalletModal", () => {
           screen.getByRole("tab", { name: /Solana/i }),
         ).toBeInTheDocument();
       });
+    });
+
+    it("hides non-EVM networks and tabs when restricted to EVM (sign-in, D4)", async () => {
+      const chainContext = jest.mocked(useChain);
+      const base = chainContext();
+      chainContext.mockReturnValue({
+        ...base,
+        availableChains: [
+          ...base.availableChains,
+          {
+            ...base.availableChains[0],
+            id: 900001,
+            name: "Solana",
+            shortName: "solana",
+            chainType: "solana",
+          },
+        ],
+      });
+
+      render(
+        <WalletModal
+          isOpen
+          onClose={mockOnClose}
+          wallets={mockWallets}
+          onConnect={mockOnConnect}
+          allowedChainTypes={["evm"]}
+        />,
+      );
+
+      expect(screen.queryByRole("button", { name: /Solana/i })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: /Base/i }));
+      fireEvent.click(
+        screen.getByRole("button", { name: /Next Step: Connect Wallet/i }),
+      );
+
+      await waitFor(() => {
+        expect(screen.getByRole("tab", { name: /EVM/i })).toBeInTheDocument();
+      });
+      expect(screen.queryByRole("tab", { name: /Solana/i })).toBeNull();
+
+      chainContext.mockReturnValue(base);
     });
 
     it("shows available wallets in Step 2", async () => {

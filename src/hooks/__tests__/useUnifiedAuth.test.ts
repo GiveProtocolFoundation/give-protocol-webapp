@@ -3,7 +3,12 @@ import { renderHook, act, waitFor } from "@testing-library/react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { supabase } from "@/lib/supabase";
-import { useUnifiedAuth } from "../useUnifiedAuth";
+import {
+  useUnifiedAuth,
+  requestWalletChallenge,
+  resolveSignInChainId,
+} from "../useUnifiedAuth";
+import type { UnifiedWalletProvider } from "@/types/wallet";
 
 // AuthContext, Web3Context, supabase, logger, ethers, and env are all
 // mocked via moduleNameMapper. The hook under test is imported via relative
@@ -518,6 +523,141 @@ describe("useUnifiedAuth", () => {
       expect(caught.message).toBe("Sign out failed");
       expect(result.current.error).toBe("Sign out failed");
       expect(result.current.loading).toBe(false);
+    });
+  });
+
+  describe("wallet challenge helpers (GP-47)", () => {
+    it("keeps an MVP chain id and falls back to Ethereum otherwise", () => {
+      expect(resolveSignInChainId(8453)).toBe(8453);
+      expect(resolveSignInChainId(BigInt(43114))).toBe(43114);
+      expect(resolveSignInChainId("137")).toBe(137);
+      expect(resolveSignInChainId(10)).toBe(1);
+      expect(resolveSignInChainId(null)).toBe(1);
+    });
+
+    it("requests a challenge and surfaces the server's error", async () => {
+      const fetchMock = jest.fn<typeof fetch>().mockResolvedValue({
+        ok: false,
+        json: () =>
+          Promise.resolve({ success: false, error: "Origin not allowed" }),
+      } as Response);
+      global.fetch = fetchMock;
+
+      await expect(
+        requestWalletChallenge("0xabc", 8453, "sign_in", "anon"),
+      ).rejects.toThrow("Origin not allowed");
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(String(url)).toMatch(/\/functions\/v1\/wallet-auth-challenge$/);
+      expect(JSON.parse(String(init?.body))).toEqual({
+        address: "0xabc",
+        chainId: 8453,
+        purpose: "sign_in",
+      });
+    });
+  });
+
+  describe("signInWithWallet (GP-47)", () => {
+    const SERVER_MESSAGE =
+      "localhost wants you to sign in with your Ethereum account:\n0xAbC";
+    const NONCE = "f".repeat(64);
+
+    function makeWallet(chainType: "evm" | "solana" = "evm") {
+      const signMessage = jest
+        .fn<UnifiedWalletProvider["signMessage"]>()
+        .mockResolvedValue("0xsignature");
+      const wallet = {
+        name: "Test Wallet",
+        providers: {
+          evm: {
+            request: jest
+              .fn<(_args: { method: string }) => Promise<unknown>>()
+              .mockResolvedValue("0x2105"),
+          },
+        },
+        signMessage,
+      } as unknown as UnifiedWalletProvider;
+      return { wallet, signMessage, chainType };
+    }
+
+    it("signs the server-issued message verbatim and posts only nonce and signature", async () => {
+      const fetchMock = jest
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              success: true,
+              nonce: NONCE,
+              message: SERVER_MESSAGE,
+            }),
+        } as Response)
+        .mockResolvedValueOnce({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              success: true,
+              session: { access_token: "a", refresh_token: "r" },
+            }),
+        } as Response);
+      global.fetch = fetchMock;
+      const setSession = jest
+        .fn<() => Promise<{ error: null }>>()
+        .mockResolvedValue({ error: null });
+      (supabase.auth as unknown as Record<string, unknown>).setSession =
+        setSession;
+
+      const { wallet, signMessage } = makeWallet();
+      const { result } = renderHook(() => useUnifiedAuth());
+
+      await act(async () => {
+        await result.current.signInWithWallet("donor", {
+          wallet,
+          chainType: "evm",
+          address: "0xAbC",
+        });
+      });
+
+      // 1. challenge for the wallet's chain (0x2105 = Base)
+      expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
+        address: "0xAbC",
+        chainId: 8453,
+        purpose: "sign_in",
+      });
+      // 2. the exact server text is signed
+      expect(signMessage).toHaveBeenCalledWith(SERVER_MESSAGE, "evm");
+      // 3. verify request carries no message, no role
+      expect(String(fetchMock.mock.calls[1][0])).toMatch(
+        /\/functions\/v1\/wallet-auth$/,
+      );
+      expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual({
+        nonce: NONCE,
+        signature: "0xsignature",
+      });
+      expect(setSession).toHaveBeenCalledWith({
+        access_token: "a",
+        refresh_token: "r",
+      });
+    });
+
+    it("refuses Polkadot and Solana wallets before asking for a signature", async () => {
+      const fetchMock = jest.fn<typeof fetch>();
+      global.fetch = fetchMock;
+      const { wallet, signMessage } = makeWallet("solana");
+      const { result } = renderHook(() => useUnifiedAuth());
+
+      const caught = await actAndCatch(() =>
+        result.current.signInWithWallet("donor", {
+          wallet,
+          chainType: "solana",
+          address: "So1anaAddr",
+        }),
+      );
+
+      expect(caught.message).toMatch(
+        /Polkadot and Solana sign-in are not available yet/,
+      );
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(signMessage).not.toHaveBeenCalled();
     });
   });
 

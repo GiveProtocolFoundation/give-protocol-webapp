@@ -5,6 +5,7 @@ import { useToast } from "@/contexts/ToastContext";
 import { supabase } from "@/lib/supabase";
 
 import { ENV } from "@/config/env";
+import { CHAIN_IDS } from "@/config/contracts";
 import { Logger } from "@/utils/logger";
 import { ethers } from "ethers";
 import type { ChainType, UnifiedWalletProvider } from "@/types/wallet";
@@ -70,11 +71,86 @@ interface UnifiedAuthState {
   signOut: () => Promise<void>;
 }
 
-/** Generates a random nonce for wallet signature messages. */
-function generateNonce(): string {
-  const array = new Uint8Array(16);
-  crypto.getRandomValues(array);
-  return Array.from(array, (b) => b.toString(16).padStart(2, "0")).join("");
+/** Chains a wallet sign-in may name (the MVP chains). */
+const SIGN_IN_CHAIN_IDS: readonly number[] = [
+  CHAIN_IDS.ETHEREUM,
+  CHAIN_IDS.BASE,
+  CHAIN_IDS.ARBITRUM,
+  CHAIN_IDS.POLYGON,
+  CHAIN_IDS.AVALANCHE,
+];
+
+/**
+ * Picks the chain id written into the sign-in message: the wallet's current
+ * chain when it is an MVP chain, otherwise Ethereum mainnet, so a wallet on
+ * another network can still sign in without switching.
+ * @param chainId - Chain id reported by the wallet, if known
+ * @returns Chain id for the challenge
+ */
+export function resolveSignInChainId(
+  chainId: number | bigint | string | null | undefined,
+): number {
+  const n =
+    typeof chainId === "string" ? Number(chainId) : Number(chainId ?? 0);
+  return SIGN_IN_CHAIN_IDS.includes(n) ? n : CHAIN_IDS.ETHEREUM;
+}
+
+interface WalletChallenge {
+  nonce: string;
+  message: string;
+}
+
+/**
+ * Requests a single-use, server-built message for the wallet to sign
+ * (GP-47, GP-80). The message is signed exactly as returned; the client never
+ * composes it.
+ * @param address - Wallet address
+ * @param chainId - Chain id for the message
+ * @param purpose - "sign_in" or "link"
+ * @param bearer - Anon key for sign-in, user access token for link
+ * @returns The nonce and message
+ */
+export async function requestWalletChallenge(
+  address: string,
+  chainId: number,
+  purpose: "sign_in" | "link",
+  bearer: string,
+): Promise<WalletChallenge> {
+  const response = await fetch(
+    `${ENV.SUPABASE_URL}/functions/v1/wallet-auth-challenge`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${bearer}`,
+        apikey: ENV.SUPABASE_ANON_KEY,
+      },
+      body: JSON.stringify({ address, chainId, purpose }),
+    },
+  );
+  const data = await response.json();
+  if (!response.ok || !data?.success) {
+    throw new Error(data?.error ?? "Could not start wallet sign-in");
+  }
+  return { nonce: data.nonce, message: data.message };
+}
+
+/**
+ * Reads the chain id from an EIP-1193 provider, if it exposes one.
+ * @param provider - Wallet provider
+ * @returns Chain id, or null when unavailable
+ */
+async function readEip1193ChainId(provider: unknown): Promise<number | null> {
+  const ethProvider = provider as {
+    request?: (_args: { method: string }) => Promise<unknown>;
+  };
+  if (!ethProvider || typeof ethProvider.request !== "function") return null;
+  try {
+    const hex = await ethProvider.request({ method: "eth_chainId" });
+    return typeof hex === "string" ? Number.parseInt(hex, 16) : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -218,7 +294,8 @@ export function useUnifiedAuth(): UnifiedAuthState {
 
   const signInWithWallet = useCallback(
     async (
-      accountType: "donor" | "charity" = "donor",
+      // Kept for caller compatibility; the server decides the role (GP-48).
+      _accountType: "donor" | "charity" = "donor",
       walletInfo?: {
         wallet: UnifiedWalletProvider;
         chainType: ChainType;
@@ -231,19 +308,22 @@ export function useUnifiedAuth(): UnifiedAuthState {
         setError(null);
 
         let address: string;
-        let signature: string;
-        let chainType: ChainType = "evm";
-        const nonce = generateNonce();
-        const message = `Sign in to Give Protocol.\n\nNonce: ${nonce}\nTimestamp: ${new Date().toISOString()}`;
+        let chainId: number | null;
+        let sign: (_message: string) => Promise<string>;
 
         if (walletInfo) {
+          // Polkadot and Solana sign-in return with their own challenge flow
+          // (decision D4); stop before asking the user to sign anything.
+          if (walletInfo.chainType !== "evm") {
+            throw new Error(
+              "Polkadot and Solana sign-in are not available yet. Please use an EVM wallet.",
+            );
+          }
           // Use the wallet provider passed by the caller to ensure the correct
           // extension is used (prevents Phantom from hijacking MetaMask via window.ethereum)
           address = walletInfo.address;
-          chainType = walletInfo.chainType;
-
-          setWalletAuthStep("signing");
-          signature = await walletInfo.wallet.signMessage(message, chainType);
+          chainId = await readEip1193ChainId(walletInfo.wallet.providers.evm);
+          sign = (message) => walletInfo.wallet.signMessage(message, "evm");
         } else {
           // Legacy fallback: no wallet info passed, use window.ethereum directly
           if (typeof window !== "undefined" && !("ethereum" in window)) {
@@ -265,11 +345,23 @@ export function useUnifiedAuth(): UnifiedAuthState {
             throw new Error("No wallet provider available");
           }
 
-          setWalletAuthStep("signing");
           const signer = await (provider as ethers.BrowserProvider).getSigner();
           address = await signer.getAddress();
-          signature = await signer.signMessage(message);
+          chainId = Number(
+            (await (provider as ethers.BrowserProvider).getNetwork()).chainId,
+          );
+          sign = (message) => signer.signMessage(message);
         }
+
+        const challenge = await requestWalletChallenge(
+          address,
+          resolveSignInChainId(chainId),
+          "sign_in",
+          ENV.SUPABASE_ANON_KEY,
+        );
+
+        setWalletAuthStep("signing");
+        const signature = await sign(challenge.message);
 
         setWalletAuthStep("verifying");
         const fnResponse = await fetch(
@@ -281,14 +373,7 @@ export function useUnifiedAuth(): UnifiedAuthState {
               Authorization: `Bearer ${ENV.SUPABASE_ANON_KEY}`,
               apikey: ENV.SUPABASE_ANON_KEY,
             },
-            body: JSON.stringify({
-              walletAddress: address,
-              signature,
-              message,
-              nonce,
-              accountType,
-              chainType,
-            }),
+            body: JSON.stringify({ nonce: challenge.nonce, signature }),
           },
         );
 
@@ -343,8 +428,6 @@ export function useUnifiedAuth(): UnifiedAuthState {
         walletProvider as ethers.BrowserProvider
       ).getSigner();
       const address = await signer.getAddress();
-      const message = `Link wallet to Give Protocol account.\n\nAccount: ${auth.user.email ?? auth.user.id}\nTimestamp: ${new Date().toISOString()}`;
-      const signature = await signer.signMessage(message);
 
       const {
         data: { session },
@@ -352,6 +435,18 @@ export function useUnifiedAuth(): UnifiedAuthState {
       if (!session) {
         throw new Error("No active session");
       }
+
+      // The challenge is bound to this account server-side (GP-80).
+      const network = await (
+        walletProvider as ethers.BrowserProvider
+      ).getNetwork();
+      const challenge = await requestWalletChallenge(
+        address,
+        resolveSignInChainId(network.chainId),
+        "link",
+        session.access_token,
+      );
+      const signature = await signer.signMessage(challenge.message);
 
       const response = await fetch(
         `${ENV.SUPABASE_URL}/functions/v1/link-wallet`,
@@ -362,7 +457,7 @@ export function useUnifiedAuth(): UnifiedAuthState {
             Authorization: `Bearer ${session.access_token}`,
             apikey: ENV.SUPABASE_ANON_KEY,
           },
-          body: JSON.stringify({ walletAddress: address, signature, message }),
+          body: JSON.stringify({ nonce: challenge.nonce, signature }),
         },
       );
 

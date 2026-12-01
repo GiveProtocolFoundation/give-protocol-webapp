@@ -93,6 +93,7 @@ const NetworkDialogContent: React.FC<{
 /** Dialog content for wallet modal with chain tabs, wallet list, and footer. */
 const WalletDialogContent: React.FC<{
   selectedChainType: ChainType;
+  chainTabs: typeof CHAIN_TABS;
   onChainTabClick: (_e: React.MouseEvent<HTMLButtonElement>) => void;
   onBack: () => void;
   onClose: () => void;
@@ -103,6 +104,7 @@ const WalletDialogContent: React.FC<{
   onSelectWallet: (_wallet: UnifiedWalletProvider) => void;
 }> = ({
   selectedChainType,
+  chainTabs,
   onChainTabClick,
   onBack,
   onClose,
@@ -155,7 +157,7 @@ const WalletDialogContent: React.FC<{
         role="tablist"
         aria-label={t("modal.connect.chainTypeAria")}
       >
-        {CHAIN_TABS.map(({ type, label, activeClass }) => (
+        {chainTabs.map(({ type, label, activeClass }) => (
           <button
             key={type}
             role="tab"
@@ -249,6 +251,8 @@ interface WalletModalProps {
     _chainType: ChainType,
   ) => Promise<void>;
   initialChainType?: ChainType;
+  /** Restricts networks and tabs to these chain types; all when omitted. */
+  allowedChainTypes?: ChainType[];
 }
 
 /**
@@ -260,6 +264,7 @@ interface WalletModalProps {
  * @param wallets - Available wallet providers
  * @param onConnect - Callback when connecting to a wallet
  * @param initialChainType - Initial selected chain type for Step 2 (defaults to EVM)
+ * @param allowedChainTypes - Optional restriction of networks and tabs
  */
 export const WalletModal: React.FC<WalletModalProps> = ({
   isOpen,
@@ -267,6 +272,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
   wallets,
   onConnect,
   initialChainType = "evm",
+  allowedChainTypes,
 }) => {
   const { t } = useTranslation();
   const [step, setStep] = useState<ModalStep>("network");
@@ -281,10 +287,24 @@ export const WalletModal: React.FC<WalletModalProps> = ({
 
   const { availableChains, selectChain } = useChain();
 
-  // Mainnet chains only for Step 1
+  // Mainnet chains only for Step 1, limited to the allowed chain types
   const mainnetChains = useMemo(
-    () => availableChains.filter((chain) => !chain.isTestnet),
-    [availableChains],
+    () =>
+      availableChains.filter(
+        (chain) =>
+          !chain.isTestnet &&
+          (allowedChainTypes === undefined ||
+            allowedChainTypes.includes(chain.chainType ?? "evm")),
+      ),
+    [availableChains, allowedChainTypes],
+  );
+
+  const chainTabs = useMemo(
+    () =>
+      allowedChainTypes === undefined
+        ? CHAIN_TABS
+        : CHAIN_TABS.filter((tab) => allowedChainTypes.includes(tab.type)),
+    [allowedChainTypes],
   );
 
   // Reset state when modal opens
@@ -423,6 +443,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
         ) : (
           <WalletDialogContent
             selectedChainType={selectedChainType}
+            chainTabs={chainTabs}
             onChainTabClick={handleChainTabClick}
             onBack={handleBack}
             onClose={onClose}

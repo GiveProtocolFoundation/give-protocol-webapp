@@ -1,38 +1,31 @@
 /**
  * Supabase Edge Function for linking a wallet to an existing authenticated user
  * @module link-wallet
- * @description Verifies wallet ownership via signature and links it to the
- * calling user's user_identities record.
+ * @description Verifies a signature over a server-issued link challenge and
+ * links the wallet to the calling user's user_identities record (GP-80).
+ *
+ * Flow: the signed-in client requests a challenge from wallet-auth-challenge
+ * with purpose "link" (the challenge is bound to that user), signs the
+ * returned message verbatim, and posts { nonce, signature } here with its user
+ * JWT. A signature over any other text, or a challenge issued to another
+ * user, is refused.
+ * @version 2 — server-issued challenges
  */
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { ethers } from 'https://esm.sh/ethers@6.9.0';
+import {
+  checkChallenge,
+  validateVerifyRequest,
+  type ChallengeRow,
+} from '../_shared/wallet-auth-challenge.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
-
-interface LinkWalletRequest {
-  walletAddress: string;
-  signature: string;
-  message: string;
-}
-
-/** Type guard for incoming request body */
-function validateRequest(body: unknown): body is LinkWalletRequest {
-  if (typeof body !== 'object' || body === null) return false;
-  const req = body as Record<string, unknown>;
-  return (
-    typeof req.walletAddress === 'string' &&
-    typeof req.signature === 'string' &&
-    typeof req.message === 'string' &&
-    req.walletAddress.length === 42 &&
-    req.walletAddress.startsWith('0x')
-  );
-}
 
 /** Build a JSON response with CORS headers */
 function jsonResponse(body: Record<string, unknown>, status: number): Response {
@@ -65,18 +58,11 @@ serve(async (req: Request) => {
       return jsonResponse({ success: false, error: 'Invalid JSON body' }, 400);
     }
 
-    if (!validateRequest(body)) {
-      return jsonResponse({
-        success: false,
-        error: 'Invalid request. Required: walletAddress, signature, message',
-      }, 400);
+    const parsed = validateVerifyRequest(body);
+    if (!parsed.ok) {
+      return jsonResponse({ success: false, error: parsed.error }, 400);
     }
-
-    // Verify signature server-side
-    const recoveredAddress = ethers.verifyMessage(body.message, body.signature);
-    if (recoveredAddress.toLowerCase() !== body.walletAddress.toLowerCase()) {
-      return jsonResponse({ success: false, error: 'Signature verification failed' }, 401);
-    }
+    const { nonce, signature } = parsed.value;
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
@@ -101,14 +87,44 @@ serve(async (req: Request) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const normalizedAddress = body.walletAddress.toLowerCase();
+    // Atomic single-use consume, bound to this user and to purpose "link".
+    const { data: row, error: consumeError } = await serviceClient
+      .from('wallet_auth_challenges')
+      .update({ consumed_at: new Date().toISOString() })
+      .eq('nonce', nonce)
+      .eq('purpose', 'link')
+      .eq('user_id', user.id)
+      .is('consumed_at', null)
+      .gt('expires_at', new Date().toISOString())
+      .select()
+      .maybeSingle();
+
+    if (consumeError || !row) {
+      return jsonResponse({
+        success: false,
+        error: 'Link request expired or already used. Please try again.',
+      }, 401);
+    }
+
+    const challenge = row as ChallengeRow;
+    const checkError = checkChallenge(
+      challenge,
+      signature,
+      { purpose: 'link', userId: user.id },
+      ethers.verifyMessage,
+    );
+    if (checkError) {
+      return jsonResponse({ success: false, error: checkError }, 401);
+    }
+
+    const normalizedAddress = challenge.address; // stored lowercased
 
     // Check if this wallet is already linked to another user
     const { data: existingLink } = await serviceClient
       .from('user_identities')
       .select('user_id')
       .eq('wallet_address', normalizedAddress)
-      .single();
+      .maybeSingle();
 
     if (existingLink && existingLink.user_id !== user.id) {
       return jsonResponse({
@@ -139,7 +155,6 @@ serve(async (req: Request) => {
     }, 200);
   } catch (error) {
     console.error('Link wallet error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Failed to link wallet';
-    return jsonResponse({ success: false, error: errorMessage }, 500);
+    return jsonResponse({ success: false, error: 'Failed to link wallet' }, 500);
   }
 });
