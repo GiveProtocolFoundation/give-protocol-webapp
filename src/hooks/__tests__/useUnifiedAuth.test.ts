@@ -583,7 +583,11 @@ describe("useUnifiedAuth", () => {
         .fn<typeof fetch>()
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => ({ success: true, nonce: NONCE, message: SERVER_MESSAGE }),
+          json: async () => ({
+            success: true,
+            nonce: NONCE,
+            message: SERVER_MESSAGE,
+          }),
         } as Response)
         .mockResolvedValueOnce({
           ok: true,
@@ -596,7 +600,8 @@ describe("useUnifiedAuth", () => {
       const setSession = jest
         .fn<() => Promise<{ error: null }>>()
         .mockResolvedValue({ error: null });
-      (supabase.auth as unknown as Record<string, unknown>).setSession = setSession;
+      (supabase.auth as unknown as Record<string, unknown>).setSession =
+        setSession;
 
       const { wallet, signMessage } = makeWallet();
       const { result } = renderHook(() => useUnifiedAuth());
@@ -618,7 +623,9 @@ describe("useUnifiedAuth", () => {
       // 2. the exact server text is signed
       expect(signMessage).toHaveBeenCalledWith(SERVER_MESSAGE, "evm");
       // 3. verify request carries no message, no role
-      expect(String(fetchMock.mock.calls[1][0])).toMatch(/\/functions\/v1\/wallet-auth$/);
+      expect(String(fetchMock.mock.calls[1][0])).toMatch(
+        /\/functions\/v1\/wallet-auth$/,
+      );
       expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual({
         nonce: NONCE,
         signature: "0xsignature",
@@ -643,7 +650,9 @@ describe("useUnifiedAuth", () => {
         }),
       );
 
-      expect(caught.message).toMatch(/Polkadot and Solana sign-in are not available yet/);
+      expect(caught.message).toMatch(
+        /Polkadot and Solana sign-in are not available yet/,
+      );
       expect(fetchMock).not.toHaveBeenCalled();
       expect(signMessage).not.toHaveBeenCalled();
     });

@@ -100,7 +100,9 @@ describe("origin allowlist", () => {
 
   it("rejects other origins, look-alikes, and a missing header", () => {
     expect(resolveOrigin("https://evil.example", allowlist)).toBeNull();
-    expect(resolveOrigin("https://giveprotocol.io.evil.example", allowlist)).toBeNull();
+    expect(
+      resolveOrigin("https://giveprotocol.io.evil.example", allowlist),
+    ).toBeNull();
     expect(resolveOrigin("http://giveprotocol.io", allowlist)).toBeNull();
     expect(resolveOrigin(null, allowlist)).toBeNull();
     expect(resolveOrigin("not a url", allowlist)).toBeNull();
@@ -141,7 +143,9 @@ describe("validateChallengeRequest", () => {
   const ids = allowedChainIds(undefined);
 
   it("accepts an EVM address on an MVP chain, defaulting to sign_in", () => {
-    expect(validateChallengeRequest({ address: ADDRESS, chainId: 8453 }, ids)).toEqual({
+    expect(
+      validateChallengeRequest({ address: ADDRESS, chainId: 8453 }, ids),
+    ).toEqual({
       ok: true,
       value: { address: ADDRESS, chainId: 8453, purpose: "sign_in" },
     });
@@ -149,7 +153,10 @@ describe("validateChallengeRequest", () => {
 
   it("rejects non-EVM addresses with a message about Polkadot and Solana", () => {
     const result = validateChallengeRequest(
-      { address: "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY", chainId: 1 },
+      {
+        address: "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+        chainId: 1,
+      },
       ids,
     );
     expect(result).toEqual({
@@ -159,30 +166,42 @@ describe("validateChallengeRequest", () => {
   });
 
   it("rejects unsupported chains and purposes", () => {
-    expect(validateChallengeRequest({ address: ADDRESS, chainId: 10 }, ids).ok).toBe(false);
     expect(
-      validateChallengeRequest({ address: ADDRESS, chainId: 1, purpose: "admin" }, ids).ok,
+      validateChallengeRequest({ address: ADDRESS, chainId: 10 }, ids).ok,
+    ).toBe(false);
+    expect(
+      validateChallengeRequest(
+        { address: ADDRESS, chainId: 1, purpose: "admin" },
+        ids,
+      ).ok,
     ).toBe(false);
   });
 });
 
 describe("validateVerifyRequest", () => {
   it("accepts nonce and signature only", () => {
-    expect(validateVerifyRequest({ nonce: NONCE, signature: "0xdead" }).ok).toBe(true);
+    expect(
+      validateVerifyRequest({ nonce: NONCE, signature: "0xdead" }).ok,
+    ).toBe(true);
   });
 
   it("rejects any request that carries a client-built message (legacy format)", () => {
     const result = validateVerifyRequest({
       nonce: NONCE,
       signature: "0xdead",
-      message: "Sign in to Give Protocol.\n\nNonce: x\nTimestamp: 2099-01-01T00:00:00Z",
+      message:
+        "Sign in to Give Protocol.\n\nNonce: x\nTimestamp: 2099-01-01T00:00:00Z",
     });
     expect(result.ok).toBe(false);
   });
 
   it("rejects malformed nonces and signatures", () => {
-    expect(validateVerifyRequest({ nonce: "short", signature: "0xdead" }).ok).toBe(false);
-    expect(validateVerifyRequest({ nonce: NONCE, signature: "dead" }).ok).toBe(false);
+    expect(
+      validateVerifyRequest({ nonce: "short", signature: "0xdead" }).ok,
+    ).toBe(false);
+    expect(validateVerifyRequest({ nonce: NONCE, signature: "dead" }).ok).toBe(
+      false,
+    );
     expect(validateVerifyRequest(null).ok).toBe(false);
   });
 });
@@ -194,7 +213,10 @@ describe("checkChallenge", () => {
   const now = new Date("2026-11-30T03:01:00.000Z");
 
   const makeRow = (overrides: Partial<ChallengeRow> = {}): ChallengeRow => {
-    const message = buildChallengeMessage({ ...baseInput, address: wallet.address });
+    const message = buildChallengeMessage({
+      ...baseInput,
+      address: wallet.address,
+    });
     return {
       nonce: NONCE,
       purpose: "sign_in",
@@ -213,15 +235,29 @@ describe("checkChallenge", () => {
   it("accepts the wallet's signature over the stored message", async () => {
     const row = makeRow();
     const signature = await wallet.signMessage(row.message);
-    expect(checkChallenge(row, signature, { purpose: "sign_in" }, verifyMessage, now)).toBeNull();
+    expect(
+      checkChallenge(
+        row,
+        signature,
+        { purpose: "sign_in" },
+        verifyMessage,
+        now,
+      ),
+    ).toBeNull();
   });
 
   it("rejects a signature from another key", async () => {
     const row = makeRow();
     const signature = await other.signMessage(row.message);
-    expect(checkChallenge(row, signature, { purpose: "sign_in" }, verifyMessage, now)).toBe(
-      "Signature verification failed",
-    );
+    expect(
+      checkChallenge(
+        row,
+        signature,
+        { purpose: "sign_in" },
+        verifyMessage,
+        now,
+      ),
+    ).toBe("Signature verification failed");
   });
 
   it("rejects a signature over any text the server did not issue", async () => {
@@ -229,43 +265,73 @@ describe("checkChallenge", () => {
     // The old client format, with a far-future timestamp (the GP-47 attack).
     const forged = `Sign in to Give Protocol.\n\nNonce: ${NONCE}\nTimestamp: 2099-01-01T00:00:00.000Z`;
     const signature = await wallet.signMessage(forged);
-    expect(checkChallenge(row, signature, { purpose: "sign_in" }, verifyMessage, now)).toBe(
-      "Signature verification failed",
-    );
+    expect(
+      checkChallenge(
+        row,
+        signature,
+        { purpose: "sign_in" },
+        verifyMessage,
+        now,
+      ),
+    ).toBe("Signature verification failed");
   });
 
   it("rejects an expired challenge", async () => {
     const row = makeRow();
     const signature = await wallet.signMessage(row.message);
     const later = new Date("2026-11-30T03:06:00.000Z");
-    expect(checkChallenge(row, signature, { purpose: "sign_in" }, verifyMessage, later)).toMatch(
-      /expired/,
-    );
+    expect(
+      checkChallenge(
+        row,
+        signature,
+        { purpose: "sign_in" },
+        verifyMessage,
+        later,
+      ),
+    ).toMatch(/expired/);
   });
 
   it("does not let a link challenge be used to sign in", async () => {
     const row = makeRow({ purpose: "link", user_id: "user-a" });
     const signature = await wallet.signMessage(row.message);
-    expect(checkChallenge(row, signature, { purpose: "sign_in" }, verifyMessage, now)).toBe(
-      "Invalid challenge",
-    );
+    expect(
+      checkChallenge(
+        row,
+        signature,
+        { purpose: "sign_in" },
+        verifyMessage,
+        now,
+      ),
+    ).toBe("Invalid challenge");
   });
 
   it("does not let another account use a link challenge", async () => {
     const row = makeRow({ purpose: "link", user_id: "user-a" });
     const signature = await wallet.signMessage(row.message);
     expect(
-      checkChallenge(row, signature, { purpose: "link", userId: "user-b" }, verifyMessage, now),
+      checkChallenge(
+        row,
+        signature,
+        { purpose: "link", userId: "user-b" },
+        verifyMessage,
+        now,
+      ),
     ).toBe("Invalid challenge");
     expect(
-      checkChallenge(row, signature, { purpose: "link", userId: "user-a" }, verifyMessage, now),
+      checkChallenge(
+        row,
+        signature,
+        { purpose: "link", userId: "user-a" },
+        verifyMessage,
+        now,
+      ),
     ).toBeNull();
   });
 
   it("treats a recovery error as a failed signature", () => {
     const row = makeRow();
-    expect(checkChallenge(row, "0xdead", { purpose: "sign_in" }, verifyMessage, now)).toBe(
-      "Signature verification failed",
-    );
+    expect(
+      checkChallenge(row, "0xdead", { purpose: "sign_in" }, verifyMessage, now),
+    ).toBe("Signature verification failed");
   });
 });

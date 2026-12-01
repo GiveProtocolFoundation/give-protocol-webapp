@@ -30,11 +30,7 @@ interface UnifiedUser {
 
 /** Current step in the wallet-based authentication flow. */
 export type WalletAuthStep =
-  | "connecting"
-  | "signing"
-  | "verifying"
-  | "session"
-  | null;
+  "connecting" | "signing" | "verifying" | "session" | null;
 
 interface UnifiedAuthState {
   user: UnifiedUser | null;
@@ -94,7 +90,8 @@ const SIGN_IN_CHAIN_IDS: readonly number[] = [
 export function resolveSignInChainId(
   chainId: number | bigint | string | null | undefined,
 ): number {
-  const n = typeof chainId === "string" ? Number(chainId) : Number(chainId ?? 0);
+  const n =
+    typeof chainId === "string" ? Number(chainId) : Number(chainId ?? 0);
   return SIGN_IN_CHAIN_IDS.includes(n) ? n : CHAIN_IDS.ETHEREUM;
 }
 
@@ -144,7 +141,9 @@ export async function requestWalletChallenge(
  * @returns Chain id, or null when unavailable
  */
 async function readEip1193ChainId(provider: unknown): Promise<number | null> {
-  const p = provider as { request?: (_args: { method: string }) => Promise<unknown> };
+  const p = provider as {
+    request?: (_args: { method: string }) => Promise<unknown>;
+  };
   if (!p || typeof p.request !== "function") return null;
   try {
     const hex = await p.request({ method: "eth_chainId" });
@@ -348,7 +347,9 @@ export function useUnifiedAuth(): UnifiedAuthState {
 
           const signer = await (provider as ethers.BrowserProvider).getSigner();
           address = await signer.getAddress();
-          chainId = Number((await (provider as ethers.BrowserProvider).getNetwork()).chainId);
+          chainId = Number(
+            (await (provider as ethers.BrowserProvider).getNetwork()).chainId,
+          );
           sign = (message) => signer.signMessage(message);
         }
 
@@ -436,7 +437,9 @@ export function useUnifiedAuth(): UnifiedAuthState {
       }
 
       // The challenge is bound to this account server-side (GP-80).
-      const network = await (walletProvider as ethers.BrowserProvider).getNetwork();
+      const network = await (
+        walletProvider as ethers.BrowserProvider
+      ).getNetwork();
       const challenge = await requestWalletChallenge(
         address,
         resolveSignInChainId(network.chainId),
