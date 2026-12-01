@@ -584,18 +584,20 @@ describe("useUnifiedAuth", () => {
         .fn<typeof fetch>()
         .mockResolvedValueOnce({
           ok: true,
-          json: () => Promise.resolve({
-            success: true,
-            nonce: NONCE,
-            message: SERVER_MESSAGE,
-          }),
+          json: () =>
+            Promise.resolve({
+              success: true,
+              nonce: NONCE,
+              message: SERVER_MESSAGE,
+            }),
         } as Response)
         .mockResolvedValueOnce({
           ok: true,
-          json: () => Promise.resolve({
-            success: true,
-            session: { access_token: "a", refresh_token: "r" },
-          }),
+          json: () =>
+            Promise.resolve({
+              success: true,
+              session: { access_token: "a", refresh_token: "r" },
+            }),
         } as Response);
       global.fetch = fetchMock;
       const setSession = jest
