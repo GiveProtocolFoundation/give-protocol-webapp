@@ -538,7 +538,8 @@ describe("useUnifiedAuth", () => {
     it("requests a challenge and surfaces the server's error", async () => {
       const fetchMock = jest.fn<typeof fetch>().mockResolvedValue({
         ok: false,
-        json: async () => ({ success: false, error: "Origin not allowed" }),
+        json: () =>
+          Promise.resolve({ success: false, error: "Origin not allowed" }),
       } as Response);
       global.fetch = fetchMock;
 
@@ -583,7 +584,7 @@ describe("useUnifiedAuth", () => {
         .fn<typeof fetch>()
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => ({
+          json: () => Promise.resolve({
             success: true,
             nonce: NONCE,
             message: SERVER_MESSAGE,
@@ -591,7 +592,7 @@ describe("useUnifiedAuth", () => {
         } as Response)
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => ({
+          json: () => Promise.resolve({
             success: true,
             session: { access_token: "a", refresh_token: "r" },
           }),

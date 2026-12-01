@@ -141,12 +141,12 @@ export async function requestWalletChallenge(
  * @returns Chain id, or null when unavailable
  */
 async function readEip1193ChainId(provider: unknown): Promise<number | null> {
-  const p = provider as {
+  const ethProvider = provider as {
     request?: (_args: { method: string }) => Promise<unknown>;
   };
-  if (!p || typeof p.request !== "function") return null;
+  if (!ethProvider || typeof ethProvider.request !== "function") return null;
   try {
-    const hex = await p.request({ method: "eth_chainId" });
+    const hex = await ethProvider.request({ method: "eth_chainId" });
     return typeof hex === "string" ? Number.parseInt(hex, 16) : null;
   } catch {
     return null;

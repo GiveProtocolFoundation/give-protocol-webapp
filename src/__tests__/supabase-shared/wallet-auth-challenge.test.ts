@@ -72,10 +72,10 @@ describe("buildChallengeMessage", () => {
 
 describe("generateNonce", () => {
   it("returns 64 lowercase hex characters, different each time", () => {
-    const a = generateNonce();
-    const b = generateNonce();
-    expect(a).toMatch(/^[0-9a-f]{64}$/);
-    expect(a).not.toBe(b);
+    const first = generateNonce();
+    const second = generateNonce();
+    expect(first).toMatch(/^[0-9a-f]{64}$/);
+    expect(first).not.toBe(second);
   });
 });
 
@@ -109,7 +109,7 @@ describe("origin allowlist", () => {
   });
 
   it("allows nothing when the env value is empty", () => {
-    expect(parseOriginAllowlist(undefined)).toEqual([]);
+    expect(parseOriginAllowlist(null)).toEqual([]);
     expect(resolveOrigin("https://giveprotocol.io", [])).toBeNull();
   });
 });
@@ -140,7 +140,7 @@ describe("isContractCode", () => {
 });
 
 describe("validateChallengeRequest", () => {
-  const ids = allowedChainIds(undefined);
+  const ids = allowedChainIds(null);
 
   it("accepts an EVM address on an MVP chain, defaulting to sign_in", () => {
     expect(
