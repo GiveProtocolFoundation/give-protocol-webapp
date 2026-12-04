@@ -28,6 +28,12 @@ npm test -- --coverage   # ensure new code has test coverage
 
 PRs that fail lint or drop coverage will not be merged.
 
+## Dependency updates
+
+The npm version is pinned in [`package.json`](package.json) via `"packageManager": "npm@10.x"` so Dependabot and local developers (via Corepack) regenerate `package-lock.json` with the same npm major. Use the pinned npm version when running `npm install`.
+
+> **Known Dependabot issue:** with npm 9.x, Dependabot's `lockfileVersion: 3` regeneration drops the nested `node_modules/test-exclude/node_modules/glob@7.2.3` entry, which breaks `npm ci` with `Missing: glob@7.2.3 from lock file`. If a Dependabot PR fails CI with that error, restore the entry — copy it from `main`; it sits between `node_modules/test-exclude` and `node_modules/text-decoder`.
+
 ## GDPR Art. 3(2) targeting-trigger gate
 
 If your PR touches **i18n/locales, currency/payments, domains, or charity-onboarding scope**, copy the targeting-trigger section from the [PR gate checklist](.github/pr-gate.md) into your PR description and answer it:

@@ -1,6 +1,7 @@
 {
   "name": "give-protocol-webapp",
   "version": "1.0.0",
+  "packageManager": "npm@10.9.11",
   "description": "Progressive Web App for Give Protocol - Blockchain-based charitable giving platform",
   "license": "MIT",
   "author": "Give Protocol Foundation",
