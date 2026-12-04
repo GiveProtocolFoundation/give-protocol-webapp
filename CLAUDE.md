@@ -220,6 +220,12 @@ npm run lint         # Fix ALL errors
 npm test -- --coverage   # Ensure new code has tests
 ```
 
+## Dependency Updates (Dependabot)
+
+The npm version is pinned via `"packageManager": "npm@10.x"` in `package.json`. Keep it on the 10.x line: npm 9.x mishandles `lockfileVersion: 3` and drops required nested entries.
+
+**Known failure — `npm ci` reports `Missing: glob@7.2.3 from lock file`.** Dependabot's lockfile regeneration can strip the nested `node_modules/test-exclude/node_modules/glob@7.2.3` entry. `test-exclude@6.0.0` requires `glob@^7.1.4`, but the hoisted `glob` is 14.x, so that nested entry is required. This breaks `npm ci` in both *Code Quality Checks* and *Test and SonarQube Analysis*. If a dependabot PR fails with that error, restore the entry — copy it from `main`; it belongs between `node_modules/test-exclude` and `node_modules/text-decoder`.
+
 ## Testing Requirements
 
 SonarCloud requires test coverage on all new code. Without tests, builds will fail.
