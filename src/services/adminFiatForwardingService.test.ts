@@ -370,7 +370,7 @@ describe("adminFiatForwardingService (GIV-1053 + GIV-1054)", () => {
       const sql = readFileSync(
         resolve(
           process.cwd(),
-          "supabase/migrations/20261204000000_giv1053_fiat_fund_ledger_and_disbursement_status.sql",
+          "supabase/migrations/20261204000001_giv1053_fiat_fund_ledger_and_disbursement_status.sql",
         ),
         "utf8",
       );
@@ -395,7 +395,7 @@ describe("adminFiatForwardingService (GIV-1053 + GIV-1054)", () => {
       const sql = readFileSync(
         resolve(
           process.cwd(),
-          "supabase/migrations/20261204000001_giv1054_monthly_fiat_forwarding_workflow.sql",
+          "supabase/migrations/20261204000002_giv1054_monthly_fiat_forwarding_workflow.sql",
         ),
         "utf8",
       );
