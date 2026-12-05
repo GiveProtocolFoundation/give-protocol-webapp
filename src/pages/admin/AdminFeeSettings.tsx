@@ -259,7 +259,10 @@ function FeeEventsSection({
       {events.length > 0 ? (
         <ul className="mt-2 divide-y divide-gray-200 rounded-lg border border-gray-200">
           {events.map((ev) => (
-            <FeeEventItem key={`${ev.chainKey}-${ev.transactionHash}`} ev={ev} />
+            <FeeEventItem
+              key={`${ev.chainKey}-${ev.transactionHash}`}
+              ev={ev}
+            />
           ))}
         </ul>
       ) : (
@@ -383,10 +386,7 @@ function FeeHistoryCard({
         </h2>
       </div>
 
-      <FeeEventsSection
-        events={events}
-        unavailableCount={unavailableCount}
-      />
+      <FeeEventsSection events={events} unavailableCount={unavailableCount} />
 
       <h3 className="mt-4 text-sm font-semibold text-gray-800">
         {t(
