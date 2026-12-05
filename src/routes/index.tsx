@@ -114,6 +114,9 @@ const AdminPlatformNews = lazy(() => import("@/pages/admin/AdminPlatformNews"));
 const AdminFiatForwarding = lazy(
   () => import("@/pages/admin/AdminFiatForwarding"),
 );
+const AdminFeeSettings = lazy(
+  () => import("@/pages/admin/AdminFeeSettings"),
+);
 const AdminCharityRequests = lazy(
   () => import("@/pages/admin/AdminCharityRequests"),
 );
@@ -373,6 +376,18 @@ export function AppRoutes() {
               <RouteTransition>
                 <Suspense fallback={<LoadingFallback />}>
                   <AdminFiatForwarding />
+                </Suspense>
+              </RouteTransition>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/fee-settings"
+          element={
+            <ProtectedRoute requiredRoles={["admin"]}>
+              <RouteTransition>
+                <Suspense fallback={<LoadingFallback />}>
+                  <AdminFeeSettings />
                 </Suspense>
               </RouteTransition>
             </ProtectedRoute>

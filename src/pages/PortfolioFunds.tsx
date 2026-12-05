@@ -10,6 +10,10 @@ import { useTranslation } from "../hooks/useTranslation";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { Heart, Users, AlertCircle } from "lucide-react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import {
+  PLATFORM_FEE_BPS,
+  calculatePlatformFeeBps,
+} from "@/config/platformFee";
 
 interface DonationModalProps {
   fund: PortfolioFund;
@@ -126,7 +130,7 @@ const DonationModal: React.FC<DonationModalProps> = ({
     usePortfolioFunds();
   const { showToast } = useToast();
   const { t } = useTranslation();
-  const [platformFee, setPlatformFee] = useState(100); // 1% default
+  const [platformFee, setPlatformFee] = useState(PLATFORM_FEE_BPS);
 
   useEffect(() => {
     /** Fetch the current platform fee percentage from the contract */
@@ -185,7 +189,7 @@ const DonationModal: React.FC<DonationModalProps> = ({
   const calculateFee = () => {
     if (!amount) return { fee: "0", net: "0" };
     const donationAmount = Number.parseFloat(amount);
-    const feeAmount = (donationAmount * platformFee) / 10000;
+    const feeAmount = calculatePlatformFeeBps(donationAmount, platformFee);
     const netAmount = donationAmount - feeAmount;
     return {
       fee: feeAmount.toFixed(6),

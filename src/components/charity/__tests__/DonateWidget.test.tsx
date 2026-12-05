@@ -45,7 +45,7 @@ describe("DonateWidget", () => {
     it("renders fee disclosure text", () => {
       renderWidget();
       expect(
-        screen.getByText(/0% platform fee on direct donations/),
+        screen.getByText(/0\.5% platform fee on direct donations/),
       ).toBeInTheDocument();
     });
   });

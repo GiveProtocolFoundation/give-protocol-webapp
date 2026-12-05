@@ -7,6 +7,7 @@ import { WalletTypeBadge } from "@/components/charity/WalletTypeBadge";
 import { useCharityWallets } from "@/hooks/useCharityWallets";
 import { useTranslation } from "@/hooks/useTranslation";
 import { CHAIN_IDS } from "@/config/contracts";
+import { PLATFORM_FEE_PERCENT } from "@/config/platformFee";
 import type { CharityWallet } from "@/types/charityWallet";
 
 interface DonateWidgetProps {
@@ -153,7 +154,8 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
       <p className="text-xs text-gray-400 text-center">
         {t(
           "charity.profile.donate.feeNote",
-          "0% platform fee on direct donations. Network gas fees apply.",
+          "{{percentage}}% platform fee on direct donations. Network gas fees apply.",
+          { percentage: PLATFORM_FEE_PERCENT },
         )}
       </p>
     </div>

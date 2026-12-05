@@ -4,6 +4,7 @@ import { useContract } from "./useContract";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { Logger } from "@/utils/logger";
 import { getContractAddress, CHAIN_IDS } from "@/config/contracts";
+import { PLATFORM_FEE_BPS } from "@/config/platformFee";
 
 /** A portfolio fund that distributes donations across multiple charities. */
 export interface PortfolioFund {
@@ -301,15 +302,15 @@ export function usePortfolioFunds() {
 
   const getPlatformFee = useCallback(async (): Promise<number> => {
     if (!contract) {
-      return 100; // Default 1%
+      return PLATFORM_FEE_BPS;
     }
 
     try {
       const feeRate = await contract.platformFeeRate();
-      return Number(feeRate); // Returns basis points (100 = 1%)
+      return Number(feeRate); // Returns basis points
     } catch (err) {
       Logger.error("Failed to get platform fee", err);
-      return 100;
+      return PLATFORM_FEE_BPS;
     }
   }, [contract]);
 
