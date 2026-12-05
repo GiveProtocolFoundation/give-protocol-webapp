@@ -247,7 +247,7 @@ async function logFiatPayment(
       card_last_four: cardLastFour,
       fee_covered: request.coverFees,
       subscription_id: subscriptionId || null,
-      disbursement_status: "received",
+      disbursement_status: "pending",
       status: "completed",
       // Cause/fund context from trusted session data
       cause_id: session.cause_id ?? null,

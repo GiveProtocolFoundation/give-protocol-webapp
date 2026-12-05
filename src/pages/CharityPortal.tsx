@@ -22,7 +22,10 @@ import { supabase } from "@/lib/supabase";
 import { Logger } from "@/utils/logger";
 import { CharityOnboardingChecklist } from "@/components/charity/CharityOnboardingChecklist";
 import { VerificationBanner } from "@/components/charity/VerificationStatusBanner";
+import { CharityFiatDisbursementsCard } from "@/components/charity/CharityFiatDisbursementsCard";
 import { useCharityDashboardMeta } from "@/hooks/useCharityDashboardMeta";
+import { getCharityFiatForwardingGrants } from "@/services/adminFiatForwardingService";
+import type { CharityFiatForwardingGrant } from "@/types/adminFiatForwarding";
 
 // Type definitions for Supabase data structures
 interface DonationData {
@@ -601,6 +604,9 @@ export const CharityPortal: React.FC = () => {
 
   // State for transactions, applications, hours, and opportunities
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [fiatForwardingGrants, setFiatForwardingGrants] = useState<
+    CharityFiatForwardingGrant[]
+  >([]);
   const [pendingApplications, setPendingApplications] = useState<
     VolunteerApplication[]
   >([]);
@@ -1086,12 +1092,14 @@ export const CharityPortal: React.FC = () => {
         formattedHours,
         opportunitiesList,
         causesList,
+        forwardingGrantsList,
       ] = await Promise.all([
         fetchTransactions(profile.id),
         fetchVolunteerApplications(profile.id),
         fetchPendingHours(profile.id),
         fetchOpportunities(profile.id),
         fetchCauses(profile.id),
+        getCharityFiatForwardingGrants(profile.id),
       ]);
 
       if (!isMountedRef.current) return;
@@ -1100,6 +1108,7 @@ export const CharityPortal: React.FC = () => {
       setPendingHours(formattedHours);
       setOpportunities(opportunitiesList);
       setCauses(causesList);
+      setFiatForwardingGrants(forwardingGrantsList);
 
       Logger.info("Successfully fetched all charity data");
     } catch (err) {
@@ -1493,6 +1502,12 @@ export const CharityPortal: React.FC = () => {
           onLogoUploaded={handleLogoUploaded}
           onBannerUploaded={handleBannerUploaded}
         />
+
+        {activeTab === "transactions" && (
+          <div className="mt-6">
+            <CharityFiatDisbursementsCard grants={fiatForwardingGrants} />
+          </div>
+        )}
 
         {/* Export Modal */}
         {showExportModal && (

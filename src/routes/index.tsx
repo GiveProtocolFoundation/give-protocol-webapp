@@ -111,6 +111,9 @@ const AdminPortfolioFunds = lazy(
   () => import("@/pages/admin/AdminPortfolioFunds"),
 );
 const AdminPlatformNews = lazy(() => import("@/pages/admin/AdminPlatformNews"));
+const AdminFiatForwarding = lazy(
+  () => import("@/pages/admin/AdminFiatForwarding"),
+);
 const AdminCharityRequests = lazy(
   () => import("@/pages/admin/AdminCharityRequests"),
 );
@@ -364,6 +367,18 @@ export function AppRoutes() {
           }
         />
         <Route
+          path="/admin/fiat-forwarding"
+          element={
+            <ProtectedRoute requiredRoles={["admin"]}>
+              <RouteTransition>
+                <Suspense fallback={<LoadingFallback />}>
+                  <AdminFiatForwarding />
+                </Suspense>
+              </RouteTransition>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/admin/*"
           element={
             <ProtectedRoute requiredRoles={["admin"]}>
@@ -376,12 +391,12 @@ export function AppRoutes() {
           }
         />
 
-{/* Cause Routes */}
-<Route
-  path="/causes"
-  element={<Navigate to="/browse?tab=causes" replace />}
-/>
-<Route
+        {/* Cause Routes */}
+        <Route
+          path="/causes"
+          element={<Navigate to="/browse?tab=causes" replace />}
+        />
+        <Route
           path="/causes/clean-water-initiative"
           element={
             <RouteTransition>

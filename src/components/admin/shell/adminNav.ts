@@ -3,6 +3,7 @@ import {
   BarChart3,
   Landmark,
   DollarSign,
+  ArrowRightLeft,
   Activity,
   Wallet,
   ShieldCheck,
@@ -75,6 +76,14 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     to: "/admin/donations",
     group: "operations",
     icon: DollarSign,
+  },
+  {
+    id: "fiat-forwarding",
+    labelKey: "admin.nav.fiatForwarding",
+    labelFallback: "Fiat Forwarding",
+    to: "/admin/fiat-forwarding",
+    group: "operations",
+    icon: ArrowRightLeft,
   },
   {
     id: "impact-metrics",
@@ -182,6 +191,10 @@ export function resolveAdminPageMeta(pathname: string): AdminPageMeta {
     "/admin/platform-news": {
       key: "admin.news.title",
       fallback: "Platform News",
+    },
+    "/admin/fiat-forwarding": {
+      key: "admin.nav.fiatForwarding",
+      fallback: "Fiat Forwarding",
     },
   };
 
