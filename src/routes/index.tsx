@@ -391,12 +391,12 @@ export function AppRoutes() {
           }
         />
 
-{/* Cause Routes */}
-<Route
-  path="/causes"
-  element={<Navigate to="/browse?tab=causes" replace />}
-/>
-<Route
+        {/* Cause Routes */}
+        <Route
+          path="/causes"
+          element={<Navigate to="/browse?tab=causes" replace />}
+        />
+        <Route
           path="/causes/clean-water-initiative"
           element={
             <RouteTransition>

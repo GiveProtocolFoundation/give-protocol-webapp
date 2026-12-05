@@ -5,11 +5,7 @@
 
 /** Normalized disbursement status vocabulary shared across donations and forwarding grants. */
 export type FiatDisbursementStatus =
-  | "pending"
-  | "approved"
-  | "sent"
-  | "settled"
-  | "failed";
+  "pending" | "approved" | "sent" | "settled" | "failed";
 
 /** Append-only ledger entry types in charity_fiat_ledger_entries. */
 export type FiatLedgerEntryType =
@@ -22,20 +18,14 @@ export type FiatLedgerEntryType =
 
 /** Lifecycle status of a per-charity fiat fund. */
 export type CharityFiatFundStatus =
-  | "inactive"
-  | "active"
-  | "suspended"
-  | "closed";
+  "inactive" | "active" | "suspended" | "closed";
 
 /** Supported manual disbursement methods for monthly forwarding runs. */
 export type FiatForwardingPaymentMethod = "ach" | "wire";
 
 /** Lifecycle status of a monthly forwarding batch run. */
 export type FiatForwardingRunStatus =
-  | "open"
-  | "in_progress"
-  | "completed"
-  | "cancelled";
+  "open" | "in_progress" | "completed" | "cancelled";
 
 /**
  * Valid state machine transitions for a forwarding grant:

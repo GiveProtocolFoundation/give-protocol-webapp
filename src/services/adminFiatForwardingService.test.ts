@@ -374,13 +374,21 @@ describe("adminFiatForwardingService (GIV-1053 + GIV-1054)", () => {
         ),
         "utf8",
       );
-      expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.charity_fiat_funds");
-      expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.charity_fiat_ledger_entries");
-      expect(sql).toContain("BEFORE UPDATE OR DELETE ON public.charity_fiat_ledger_entries");
+      expect(sql).toContain(
+        "CREATE TABLE IF NOT EXISTS public.charity_fiat_funds",
+      );
+      expect(sql).toContain(
+        "CREATE TABLE IF NOT EXISTS public.charity_fiat_ledger_entries",
+      );
+      expect(sql).toContain(
+        "BEFORE UPDATE OR DELETE ON public.charity_fiat_ledger_entries",
+      );
       expect(sql).toContain("'fiat_fund_cfia_activation_enabled'");
       expect(sql).toContain("'false'::jsonb");
       expect(sql).toContain("REFERENCES public.cfia_acceptances(id)");
-      expect(sql).toContain("CHECK (disbursement_status IN ('pending', 'approved', 'sent', 'settled', 'failed'))");
+      expect(sql).toContain(
+        "CHECK (disbursement_status IN ('pending', 'approved', 'sent', 'settled', 'failed'))",
+      );
     });
 
     it("verifies GIV-1054 migration defines forwarding workflow, state machine, immutable audit, and PPA §6.4 rules", () => {
@@ -395,12 +403,24 @@ describe("adminFiatForwardingService (GIV-1053 + GIV-1054)", () => {
       expect(sql).toContain("'ppa_6_4_holding_period_days'");
       expect(sql).toContain("'ppa_6_4_typical_disbursement_min_days'");
       expect(sql).toContain("'ppa_6_4_typical_disbursement_max_days'");
-      expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.fiat_forwarding_runs");
-      expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.fiat_forwarding_grants");
-      expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.fiat_forwarding_audit_log");
-      expect(sql).toContain("BEFORE UPDATE OR DELETE ON public.fiat_forwarding_audit_log");
-      expect(sql).toContain("BEFORE UPDATE OF status ON public.fiat_forwarding_grants");
-      expect(sql).toContain("CREATE OR REPLACE FUNCTION public.get_charity_fiat_forwarding_grants");
+      expect(sql).toContain(
+        "CREATE TABLE IF NOT EXISTS public.fiat_forwarding_runs",
+      );
+      expect(sql).toContain(
+        "CREATE TABLE IF NOT EXISTS public.fiat_forwarding_grants",
+      );
+      expect(sql).toContain(
+        "CREATE TABLE IF NOT EXISTS public.fiat_forwarding_audit_log",
+      );
+      expect(sql).toContain(
+        "BEFORE UPDATE OR DELETE ON public.fiat_forwarding_audit_log",
+      );
+      expect(sql).toContain(
+        "BEFORE UPDATE OF status ON public.fiat_forwarding_grants",
+      );
+      expect(sql).toContain(
+        "CREATE OR REPLACE FUNCTION public.get_charity_fiat_forwarding_grants",
+      );
     });
 
     it("verifies payment capture edge functions write normalized disbursement_status 'pending'", () => {
@@ -409,7 +429,10 @@ describe("adminFiatForwardingService (GIV-1053 + GIV-1054)", () => {
         "utf8",
       );
       const paypal = readFileSync(
-        resolve(process.cwd(), "supabase/functions/paypal-capture-order/index.ts"),
+        resolve(
+          process.cwd(),
+          "supabase/functions/paypal-capture-order/index.ts",
+        ),
         "utf8",
       );
       expect(helcim).toContain('disbursement_status: "pending"');

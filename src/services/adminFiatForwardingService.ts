@@ -85,7 +85,9 @@ function mapLedgerRow(row: CharityFiatLedgerEntryRow): CharityFiatLedgerEntry {
 }
 
 /** Maps a raw preview row from admin_preview_fiat_forwarding_run. */
-function mapPreviewRow(row: FiatForwardingPreviewRow): FiatForwardingPreviewItem {
+function mapPreviewRow(
+  row: FiatForwardingPreviewRow,
+): FiatForwardingPreviewItem {
   return {
     charityId: row.charity_id,
     charityName: row.charity_name,
@@ -193,9 +195,12 @@ function mapAuditRow(
 export async function getCharityFiatBalances(
   charityId?: string,
 ): Promise<CharityFiatBalance[]> {
-  const { data, error } = await supabase.rpc("admin_get_charity_fiat_balances", {
-    p_charity_id: charityId ?? null,
-  });
+  const { data, error } = await supabase.rpc(
+    "admin_get_charity_fiat_balances",
+    {
+      p_charity_id: charityId ?? null,
+    },
+  );
 
   if (error) {
     Logger.error("Error fetching charity fiat balances", { error, charityId });
@@ -230,7 +235,8 @@ export async function listCharityFiatLedger(params?: {
   }
 
   const rows = (data || []) as CharityFiatLedgerEntryRow[];
-  const totalCount = rows.length > 0 ? Number(rows[0].total_count ?? rows.length) : 0;
+  const totalCount =
+    rows.length > 0 ? Number(rows[0].total_count ?? rows.length) : 0;
   return { entries: rows.map(mapLedgerRow), totalCount };
 }
 
@@ -364,18 +370,26 @@ export async function listFiatForwardingRuns(
   limit = 25,
   offset = 0,
 ): Promise<{ runs: FiatForwardingRunSummary[]; totalCount: number }> {
-  const { data, error } = await supabase.rpc("admin_list_fiat_forwarding_runs", {
-    p_limit: limit,
-    p_offset: offset,
-  });
+  const { data, error } = await supabase.rpc(
+    "admin_list_fiat_forwarding_runs",
+    {
+      p_limit: limit,
+      p_offset: offset,
+    },
+  );
 
   if (error) {
-    Logger.error("Error listing fiat forwarding runs", { error, limit, offset });
+    Logger.error("Error listing fiat forwarding runs", {
+      error,
+      limit,
+      offset,
+    });
     throw new Error(`admin_list_fiat_forwarding_runs failed: ${error.message}`);
   }
 
   const rows = (data || []) as FiatForwardingRunSummaryRow[];
-  const totalCount = rows.length > 0 ? Number(rows[0].total_count ?? rows.length) : 0;
+  const totalCount =
+    rows.length > 0 ? Number(rows[0].total_count ?? rows.length) : 0;
   return { runs: rows.map(mapRunSummaryRow), totalCount };
 }
 

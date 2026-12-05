@@ -157,8 +157,7 @@ function TransitionGrantModal({
           id="transition-grant-title"
           className="text-lg font-semibold text-gray-900 mb-2"
         >
-          Transition Grant to{" "}
-          <span className="capitalize">{targetStatus}</span>
+          Transition Grant to <span className="capitalize">{targetStatus}</span>
         </h3>
         <p className="text-sm text-gray-600 mb-4">
           {grant.charityName} · {grant.periodLabel} · Net grant{" "}
@@ -264,10 +263,7 @@ function GrantActionButtons({
   return (
     <div className="flex flex-wrap gap-1.5">
       {grant.status === "pending" && (
-        <Button
-          size="sm"
-          onClick={() => onSelectTransition(grant, "approved")}
-        >
+        <Button size="sm" onClick={() => onSelectTransition(grant, "approved")}>
           <CheckCircle2 className="h-3.5 w-3.5 mr-1" />
           Approve
         </Button>
@@ -905,10 +901,7 @@ export const AdminFiatForwarding: React.FC = () => {
           paymentReference: payload.paymentReference,
           note: payload.note,
         });
-        showToast(
-          "success",
-          `Grant updated to ${transitionTarget.nextStatus}`,
-        );
+        showToast("success", `Grant updated to ${transitionTarget.nextStatus}`);
         const currentRunId = transitionTarget.grant.runId;
         setTransitionTarget(null);
         await loadAll();
