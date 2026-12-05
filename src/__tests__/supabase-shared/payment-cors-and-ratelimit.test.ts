@@ -88,7 +88,8 @@ describe("GIV-1065: shared payment-path CORS allowlist helper", () => {
       expect(normalizeOrigin("")).toBeNull();
       expect(normalizeOrigin(null)).toBeNull();
       expect(normalizeOrigin("not-a-url")).toBeNull();
-      expect(normalizeOrigin("javascript:alert(1)")).toBeNull();
+      expect(normalizeOrigin("ftp://giveprotocol.io")).toBeNull();
+      expect(normalizeOrigin("data:text/html,hello")).toBeNull();
       expect(normalizeOrigin("https://giveprotocol.io/donate")).toBeNull();
       expect(normalizeOrigin("https://user:pass@giveprotocol.io")).toBeNull();
     });
