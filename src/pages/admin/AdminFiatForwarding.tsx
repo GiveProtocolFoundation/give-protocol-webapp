@@ -160,9 +160,7 @@ function TransitionGrantForm({
               id="forwarding-method"
               value={paymentMethod}
               onChange={(e) =>
-                setPaymentMethod(
-                  e.target.value as FiatForwardingPaymentMethod,
-                )
+                setPaymentMethod(e.target.value as FiatForwardingPaymentMethod)
               }
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
             >
@@ -1154,10 +1152,7 @@ export const AdminFiatForwarding: React.FC = () => {
               </thead>
               <tbody>
                 {previewItems.map((item) => (
-                  <tr
-                    key={item.charityId}
-                    className="border-t border-gray-100"
-                  >
+                  <tr key={item.charityId} className="border-t border-gray-100">
                     <td className="py-2 px-3 font-medium">
                       {item.charityName} ({item.eligibleDonationCount})
                     </td>
@@ -1190,8 +1185,8 @@ export const AdminFiatForwarding: React.FC = () => {
                         </span>
                       ) : (
                         <span className="text-amber-700">
-                          Below {formatUsdCents(item.minGrantCents)} min
-                          (rolls over)
+                          Below {formatUsdCents(item.minGrantCents)} min (rolls
+                          over)
                         </span>
                       )}
                     </td>
@@ -1266,9 +1261,7 @@ export const AdminFiatForwarding: React.FC = () => {
                       <td className="py-3 px-3">
                         <StatusPill status={run.status} />
                       </td>
-                      <td className="py-3 px-3 text-right">
-                        {run.grantCount}
-                      </td>
+                      <td className="py-3 px-3 text-right">{run.grantCount}</td>
                       <td className="py-3 px-3 text-right font-semibold">
                         {formatUsdCents(run.totalNetGrantCents)}
                       </td>
