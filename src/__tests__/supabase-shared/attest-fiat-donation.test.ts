@@ -65,14 +65,13 @@ function makeEnvReader(
   overrides: Record<string, string> = {},
   omitKeys: string[] = [],
 ): (key: string) => string | undefined {
-  const merged: Record<string, string> = {
-    ...BASE_VALID_ENV,
-    ...overrides,
-  };
+  const envMap = new Map<string, string>(
+    Object.entries({ ...BASE_VALID_ENV, ...overrides }),
+  );
   for (const key of omitKeys) {
-    delete merged[key];
+    envMap.delete(key);
   }
-  return (key: string) => merged[key];
+  return (key: string) => envMap.get(key);
 }
 
 describe("attest-fiat-donation: loadAttestationEnvConfig", () => {
