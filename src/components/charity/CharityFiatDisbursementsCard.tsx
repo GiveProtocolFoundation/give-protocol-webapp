@@ -161,7 +161,10 @@ export const CharityFiatDisbursementsCard: React.FC<
                 {t("charity.fiatDisbursements.status", "Status")}
               </th>
               <th scope="col" className="py-2.5 px-4">
-                {t("charity.fiatDisbursements.methodReference", "Method & Reference")}
+                {t(
+                  "charity.fiatDisbursements.methodReference",
+                  "Method & Reference",
+                )}
               </th>
               <th scope="col" className="py-2.5 px-4">
                 {t("charity.fiatDisbursements.updated", "Updated")}

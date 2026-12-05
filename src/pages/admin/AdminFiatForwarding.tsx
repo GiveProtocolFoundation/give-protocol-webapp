@@ -510,9 +510,13 @@ function RunDetailPanel({
 
       <Card className="p-6">
         <h3 className="text-base font-semibold text-gray-900 mb-3">
-          {t("admin.fiatForwarding.auditLog", "Immutable Audit Log ({{count}})", {
-            count: auditLog.length,
-          })}
+          {t(
+            "admin.fiatForwarding.auditLog",
+            "Immutable Audit Log ({{count}})",
+            {
+              count: auditLog.length,
+            },
+          )}
         </h3>
         <AuditLogTable entries={auditLog} />
       </Card>
@@ -527,7 +531,10 @@ function AuditLogTable({ entries }: { entries: FiatForwardingAuditEntry[] }) {
   if (entries.length === 0) {
     return (
       <p className="text-sm text-gray-500">
-        {t("admin.fiatForwarding.noAuditEntries", "No audit entries recorded yet.")}
+        {t(
+          "admin.fiatForwarding.noAuditEntries",
+          "No audit entries recorded yet.",
+        )}
       </p>
     );
   }
@@ -858,7 +865,9 @@ function PpaRulesTab({
         </div>
 
         <div className="rounded-md bg-gray-50 p-3 text-sm text-gray-700 sm:col-span-2">
-          <strong>{t("admin.fiatForwarding.currencyPolicy", "Currency Policy:")}</strong>{" "}
+          <strong>
+            {t("admin.fiatForwarding.currencyPolicy", "Currency Policy:")}
+          </strong>{" "}
           {t(
             "admin.fiatForwarding.currencyPolicyDesc",
             "USD only (enforced at database and RPC layers per PPA §6.4).",
@@ -1149,9 +1158,13 @@ export const AdminFiatForwarding: React.FC = () => {
           }`}
         >
           <ArrowRightLeft className="h-4 w-4" />
-          {t("admin.fiatForwarding.forwardingRuns", "Forwarding Runs ({{count}})", {
-            count: runs.length,
-          })}
+          {t(
+            "admin.fiatForwarding.forwardingRuns",
+            "Forwarding Runs ({{count}})",
+            {
+              count: runs.length,
+            },
+          )}
         </button>
         <button
           type="button"
@@ -1165,9 +1178,13 @@ export const AdminFiatForwarding: React.FC = () => {
           }`}
         >
           <BookOpen className="h-4 w-4" />
-          {t("admin.fiatForwarding.fiatFundLedger", "Fiat Fund Ledger ({{count}})", {
-            count: balances.length,
-          })}
+          {t(
+            "admin.fiatForwarding.fiatFundLedger",
+            "Fiat Fund Ledger ({{count}})",
+            {
+              count: balances.length,
+            },
+          )}
         </button>
         <button
           type="button"
@@ -1332,7 +1349,10 @@ export const AdminFiatForwarding: React.FC = () => {
             >
               {creatingRun
                 ? t("admin.fiatForwarding.creatingRun", "Creating Run...")
-                : t("admin.fiatForwarding.createRunButton", "Create Monthly Run")}
+                : t(
+                    "admin.fiatForwarding.createRunButton",
+                    "Create Monthly Run",
+                  )}
             </Button>
           </div>
         </Card>
@@ -1345,7 +1365,10 @@ export const AdminFiatForwarding: React.FC = () => {
             <div className="flex items-center gap-2 mb-4">
               <ClipboardList className="h-5 w-5 text-emerald-600" />
               <h2 className="text-lg font-semibold text-gray-900">
-                {t("admin.fiatForwarding.monthlyRuns", "Monthly Forwarding Runs")}
+                {t(
+                  "admin.fiatForwarding.monthlyRuns",
+                  "Monthly Forwarding Runs",
+                )}
               </h2>
             </div>
 
