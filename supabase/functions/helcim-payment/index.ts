@@ -7,13 +7,11 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-// CORS headers for browser requests
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+import {
+  buildCorsHeaders,
+  handleCorsPreflight,
+  isOriginDisallowed,
+} from "../_shared/cors.ts";
 
 interface PaymentRequest {
   checkoutToken: string;
@@ -97,8 +95,7 @@ async function processHelcimPayment(
   });
 
   if (!response.ok) {
-    const errorText = await response.text();
-    console.error("Helcim API error:", errorText);
+    console.error("Helcim API error: HTTP", response.status);
     throw new Error(`Payment processing failed: ${response.status}`);
   }
 
@@ -146,7 +143,16 @@ async function logDonation(
 serve(async (req: Request) => {
   // Handle CORS preflight
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return handleCorsPreflight(req);
+  }
+
+  const corsHeaders = buildCorsHeaders(req);
+
+  if (isOriginDisallowed(req)) {
+    return new Response(JSON.stringify({ error: "Origin not allowed" }), {
+      status: 403,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 
   try {

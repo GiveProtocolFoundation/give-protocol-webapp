@@ -8,16 +8,35 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import {
+  buildCorsHeaders,
+  handleCorsPreflight,
+  isOriginDisallowed,
+} from '../_shared/cors.ts';
+import {
+  SlidingWindowRateLimiter,
+  extractClientIp,
+} from '../_shared/rate-limit.ts';
+import {
   resolveNames,
   buildHelcimReceiptFields,
 } from '../_shared/receipt-context.ts';
 
-// CORS headers for browser requests
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+// Per-isolate abuse control for HelcimPay checkout initialization (GIV-1065):
+// Default 10 initialization requests per 60s per client IP (overrideable via
+// HELCIM_PAY_RATE_LIMIT_MAX / HELCIM_PAY_RATE_LIMIT_WINDOW_MS), layered on top
+// of Supabase Edge gateway limits.
+const RATE_LIMIT_MAX = Math.max(
+  1,
+  Number.parseInt(Deno.env.get('HELCIM_PAY_RATE_LIMIT_MAX') ?? '10', 10) || 10,
+);
+const RATE_LIMIT_WINDOW_MS = Math.max(
+  1_000,
+  Number.parseInt(Deno.env.get('HELCIM_PAY_RATE_LIMIT_WINDOW_MS') ?? '60000', 10) || 60_000,
+);
+const initRateLimiter = new SlidingWindowRateLimiter(
+  RATE_LIMIT_MAX,
+  RATE_LIMIT_WINDOW_MS,
+);
 
 interface InitializeRequest {
   amount: number; // Amount in dollars
@@ -145,7 +164,16 @@ async function initializeHelcimPaySession(
 serve(async (req: Request) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return handleCorsPreflight(req);
+  }
+
+  const corsHeaders = buildCorsHeaders(req);
+
+  if (isOriginDisallowed(req)) {
+    return new Response(
+      JSON.stringify({ success: false, error: 'Origin not allowed' }),
+      { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
   }
 
   try {
@@ -154,6 +182,25 @@ serve(async (req: Request) => {
       return new Response(
         JSON.stringify({ success: false, error: 'Method not allowed' }),
         { status: 405, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // Per-IP abuse control on checkout initialization
+    const rateLimit = initRateLimiter.check(extractClientIp(req));
+    if (!rateLimit.allowed) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: 'Too many payment initialization requests. Please try again shortly.',
+        }),
+        {
+          status: 429,
+          headers: {
+            ...corsHeaders,
+            'Content-Type': 'application/json',
+            'Retry-After': String(rateLimit.retryAfterSeconds),
+          },
+        }
       );
     }
 

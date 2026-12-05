@@ -7,12 +7,11 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-// CORS headers for browser requests
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import {
+  buildCorsHeaders,
+  handleCorsPreflight,
+  isOriginDisallowed,
+} from '../_shared/cors.ts';
 
 interface SubscriptionRequest {
   checkoutToken: string;
@@ -101,8 +100,7 @@ async function getOrCreateCustomer(
   });
 
   if (!createResponse.ok) {
-    const errorText = await createResponse.text();
-    console.error('Failed to create customer:', errorText);
+    console.error('Failed to create customer: HTTP', createResponse.status);
     throw new Error('Failed to create customer profile');
   }
 
@@ -133,8 +131,7 @@ async function storeCard(
   });
 
   if (!response.ok) {
-    const errorText = await response.text();
-    console.error('Failed to store card:', errorText);
+    console.error('Failed to store card: HTTP', response.status);
     throw new Error('Failed to store payment method');
   }
 
@@ -174,8 +171,7 @@ async function createHelcimSubscription(
   });
 
   if (!response.ok) {
-    const errorText = await response.text();
-    console.error('Helcim subscription error:', errorText);
+    console.error('Helcim subscription error: HTTP', response.status);
     throw new Error(`Subscription creation failed: ${response.status}`);
   }
 
@@ -223,7 +219,16 @@ async function logSubscription(
 serve(async (req: Request) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return handleCorsPreflight(req);
+  }
+
+  const corsHeaders = buildCorsHeaders(req);
+
+  if (isOriginDisallowed(req)) {
+    return new Response(
+      JSON.stringify({ error: 'Origin not allowed' }),
+      { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
   }
 
   try {
