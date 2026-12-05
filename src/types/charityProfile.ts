@@ -30,10 +30,10 @@ export interface CharityProfile {
   status: CharityProfileStatus;
   nominations_count: number;
   interested_donors_count: number;
-  authorized_signer_name: string | null;
-  authorized_signer_title: string | null;
-  authorized_signer_email: string | null;
-  authorized_signer_phone: string | null;
+  authorized_signer_name?: string | null;
+  authorized_signer_title?: string | null;
+  authorized_signer_email?: string | null;
+  authorized_signer_phone?: string | null;
   second_contact_name?: string | null;
   second_contact_email?: string | null;
   /** RESERVED for the MVP-CHR-07 second-contact email-verification flow; not written yet. */
