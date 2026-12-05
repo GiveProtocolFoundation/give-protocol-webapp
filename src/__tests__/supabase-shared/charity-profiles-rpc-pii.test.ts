@@ -33,7 +33,9 @@ describe("GIV-1112: charity_profiles SECURITY DEFINER RPC PII protection", () =>
   );
 
   it("does not define any RETURNS SETOF charity_profiles function in the GIV-1112 migration", () => {
-    expect(migrationSql).not.toMatch(/RETURNS\s+SETOF\s+(?:public\.)?charity_profiles/i);
+    expect(migrationSql).not.toMatch(
+      /RETURNS\s+SETOF\s+(?:public\.)?charity_profiles/i,
+    );
   });
 
   it("drops and recreates all three charity_profiles RPCs with explicit RETURNS TABLE projections", () => {
@@ -45,10 +47,16 @@ describe("GIV-1112: charity_profiles SECURITY DEFINER RPC PII protection", () =>
 
     for (const rpc of rpcs) {
       expect(migrationSql).toMatch(
-        new RegExp(`DROP\\s+FUNCTION\\s+IF\\s+EXISTS\\s+public\\.${rpc}\\(`, "i"),
+        new RegExp(
+          `DROP\\s+FUNCTION\\s+IF\\s+EXISTS\\s+public\\.${rpc}\\(`,
+          "i",
+        ),
       );
       expect(migrationSql).toMatch(
-        new RegExp(`CREATE\\s+FUNCTION\\s+public\\.${rpc}\\([\\s\\S]*?RETURNS\\s+TABLE\\s*\\(`, "i"),
+        new RegExp(
+          `CREATE\\s+FUNCTION\\s+public\\.${rpc}\\([\\s\\S]*?RETURNS\\s+TABLE\\s*\\(`,
+          "i",
+        ),
       );
     }
   });
@@ -70,7 +78,9 @@ describe("GIV-1112: charity_profiles SECURITY DEFINER RPC PII protection", () =>
 
   it("excludes all PII columns from every RETURN QUERY SELECT projection", () => {
     const returnQueryBlocks = [
-      ...migrationSql.matchAll(/RETURN\s+QUERY\s+SELECT([\s\S]*?)FROM\s+charity_profiles/gi),
+      ...migrationSql.matchAll(
+        /RETURN\s+QUERY\s+SELECT([\s\S]*?)FROM\s+charity_profiles/gi,
+      ),
     ];
 
     expect(returnQueryBlocks).toHaveLength(3);
@@ -99,7 +109,9 @@ describe("GIV-1112: charity_profiles SECURITY DEFINER RPC PII protection", () =>
     expect(migrationSql).toMatch(/has_table_privilege\(/);
     expect(migrationSql).toMatch(/has_column_privilege\(/);
     expect(migrationSql).toMatch(/has_function_privilege\(/);
-    expect(migrationSql).toMatch(/prorettype\s*=\s*'public\.charity_profiles'::regtype/);
+    expect(migrationSql).toMatch(
+      /prorettype\s*=\s*'public\.charity_profiles'::regtype/,
+    );
     for (const piiCol of PII_COLUMNS) {
       expect(migrationSql).toContain(`'${piiCol}'`);
     }
@@ -113,7 +125,9 @@ describe("GIV-1112: charity_profiles SECURITY DEFINER RPC PII protection", () =>
 
     for (const file of laterMigrations) {
       const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), "utf8");
-      expect(sql).not.toMatch(/RETURNS\s+SETOF\s+(?:public\.)?charity_profiles/i);
+      expect(sql).not.toMatch(
+        /RETURNS\s+SETOF\s+(?:public\.)?charity_profiles/i,
+      );
     }
   });
 
