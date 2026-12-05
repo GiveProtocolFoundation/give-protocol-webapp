@@ -253,7 +253,7 @@ function TransactionMobileCard({
       <p className="text-xs text-gray-500">{organization}</p>
       {transaction.hash && (
         <a
-          href={`https://moonscan.io/tx/${transaction.hash}`}
+          href={`https://basescan.org/tx/${transaction.hash}`}
           target="_blank"
           rel="noopener noreferrer"
           className="text-xs text-emerald-600 hover:text-emerald-900 flex items-center gap-1"
@@ -314,7 +314,7 @@ function TransactionRow({
       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
         {transaction.hash ? (
           <a
-            href={`https://moonscan.io/tx/${transaction.hash}`}
+            href={`https://basescan.org/tx/${transaction.hash}`}
             target="_blank"
             rel="noopener noreferrer"
             className="text-emerald-600 hover:text-emerald-900 flex items-center gap-1"

@@ -51,7 +51,7 @@ const DonationMobileCard: React.FC<{ donation: Transaction }> = ({
     </div>
     {donation.hash && (
       <a
-        href={`https://moonscan.io/tx/${donation.hash}`}
+        href={`https://basescan.org/tx/${donation.hash}`}
         target="_blank"
         rel="noopener noreferrer"
         className="text-xs text-emerald-600 hover:text-emerald-900 block truncate"
@@ -107,7 +107,7 @@ const DonationTable: React.FC<{ donations: Transaction[] }> = ({
           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
             {donation.hash ? (
               <a
-                href={`https://moonscan.io/tx/${donation.hash}`}
+                href={`https://basescan.org/tx/${donation.hash}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-emerald-600 hover:text-emerald-900 truncate block max-w-xs"

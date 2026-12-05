@@ -821,7 +821,7 @@ export const GiveDashboard: React.FC = () => {
                     {contribution.hash ||
                     contribution.metadata?.verificationHash ? (
                       <a
-                        href={`https://moonscan.io/tx/${contribution.hash || contribution.metadata?.verificationHash}`}
+                        href={`https://basescan.org/tx/${contribution.hash || contribution.metadata?.verificationHash}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-emerald-600 hover:text-emerald-900 flex items-center truncate max-w-[100px] mr-1"

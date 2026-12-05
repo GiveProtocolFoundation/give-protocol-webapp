@@ -45,7 +45,7 @@ const DonationTypeSelector: React.FC<{
             onChange={onSelectNative}
             className="sr-only"
           />
-          <span>{t("portfolio.devNative", "DEV (Native)")}</span>
+          <span>{t("portfolio.devNative", "ETH (Native)")}</span>
         </label>
         <label
           className={`flex-1 py-2 px-4 rounded-md text-sm font-medium cursor-pointer text-center ${
@@ -79,7 +79,7 @@ const DonationSummary: React.FC<{
   charityCount: number;
 }> = ({ amount, fee, net, donationType, platformFee, charityCount }) => {
   const { t } = useTranslation();
-  const tokenLabel = donationType === "native" ? "DEV" : "TEST";
+  const tokenLabel = donationType === "native" ? "ETH" : "TEST";
   return (
     <div className="mb-4 bg-gray-50 p-3 rounded-md text-sm">
       <div className="flex justify-between">
@@ -258,7 +258,7 @@ const DonationModal: React.FC<DonationModalProps> = ({
           className="block text-sm font-medium text-gray-700 mb-1 mt-4"
         >
           {t("portfolio.amountLabel", "Amount ({{currency}})", {
-            currency: donationType === "native" ? "DEV" : "TEST",
+            currency: donationType === "native" ? "ETH" : "TEST",
           })}
         </label>
         <input

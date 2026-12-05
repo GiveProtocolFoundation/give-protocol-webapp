@@ -798,7 +798,7 @@ export default {
 
     // Portfolio Funds - public page (GIV-256)
     "portfolio.donationType": "दान प्रकार",
-    "portfolio.devNative": "DEV (नेटिव)",
+    "portfolio.devNative": "ETH (नेटिव)",
     "portfolio.testToken": "TEST टोकन",
     "portfolio.donationAmount": "दान राशि:",
     "portfolio.platformFee": "प्लेटफ़ॉर्म शुल्क ({{percentage}}%):",

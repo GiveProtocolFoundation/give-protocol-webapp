@@ -822,7 +822,7 @@ export default {
 
     // Portfolio Funds - public page (GIV-256)
     "portfolio.donationType": "Loại quyên góp",
-    "portfolio.devNative": "DEV (Gốc)",
+    "portfolio.devNative": "ETH (Gốc)",
     "portfolio.testToken": "TEST Token",
     "portfolio.donationAmount": "Số tiền quyên góp:",
     "portfolio.platformFee": "Phí nền tảng ({{percentage}}%):",
