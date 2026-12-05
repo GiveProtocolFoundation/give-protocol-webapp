@@ -5,6 +5,7 @@ import * as Sentry from "@sentry/react";
 // ---------------------------------------------------------------------------
 let analyticsEnabled = false;
 let replayPaused = false;
+let replaySuppressed = false;
 
 // ---------------------------------------------------------------------------
 // Phase A – error-only baseline (called once at startup)
@@ -111,6 +112,13 @@ export function enableAnalyticsIntegrations(user: { id: string }): void {
   Sentry.setUser({ id: user.id });
 
   analyticsEnabled = true;
+  if (replaySuppressed) {
+    const replay = Sentry.getReplay();
+    if (replay) {
+      replay.stop();
+      replayPaused = true;
+    }
+  }
   console.log("Sentry: Phase B analytics integrations enabled");
 }
 
@@ -124,6 +132,7 @@ export async function disableAnalyticsIntegrations(): Promise<void> {
   if (!import.meta.env.PROD) return;
 
   analyticsEnabled = false;
+  replayPaused = false;
 
   await Sentry.close();
   initSentry();
@@ -141,10 +150,11 @@ export function isAnalyticsEnabled(): boolean {
 
 /**
  * Pauses Sentry session replay. Called when a donation UI component mounts
- * to prevent recording payment-related DOM content. No-op if replay is not
- * active or already paused.
+ * to prevent recording payment-related DOM content. Remembers suppression
+ * state even if analytics consent is granted later while donation UI is mounted.
  */
 export function pauseSentryReplay(): void {
+  replaySuppressed = true;
   if (!analyticsEnabled || replayPaused) return;
   const replay = Sentry.getReplay();
   if (replay) {
@@ -159,6 +169,7 @@ export function pauseSentryReplay(): void {
  * No-op if replay was not paused by {@link pauseSentryReplay}.
  */
 export function resumeSentryReplay(): void {
+  replaySuppressed = false;
   if (!analyticsEnabled || !replayPaused) return;
   const replay = Sentry.getReplay();
   if (replay) {

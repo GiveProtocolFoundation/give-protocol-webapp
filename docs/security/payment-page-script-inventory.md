@@ -6,8 +6,8 @@
 | **Scope** | Every page that can render the donation flow: `DonateWidget`, `DonationModal`, `ScheduledDonationModal`, and `FiatDonationForm`. That covers charity profiles and `/portfolio-funds`. The SPA ships one bundle and one CSP, so this inventory covers the whole site. |
 | **Supports** | PCI DSS v4.0.1 req. 6.4.3 (payment-page script inventory, authorization, integrity) and 11.6.1 (change/tamper detection), SAQ A-EP pack (GIV-311) |
 | **Source of truth** | CSP: `index.html` meta tag (canonical), mirrored in `vercel.json` (production), `netlify.toml`, `nginx.conf`. Sentry config: `src/lib/sentry.ts`. |
-| **Last verified** | 2026-10-27 against `origin/main` @ `agent/giv-1063-csp-gaps` |
-| **Review cadence** | On any PR that changes a CSP location, `index.html`, `src/lib/sentry.ts`, `src/lib/consent/*`, `src/services/helcimService.ts`, `src/services/paypalService.ts`, or `src/components/web3/donation/*`, plus a quarterly review by the ISO |
+| **Last verified** | 2026-12-05 against `698-mvp-sec-06-payment-page-script-controls` (issue #698 / MVP-SEC-06) |
+| **Review cadence** | On any PR that changes a CSP location, `index.html`, `src/lib/sentry.ts`, `src/lib/consent/*`, `src/services/helcimService.ts`, `src/services/paypalService.ts`, `src/components/web3/donation/*`, or `src/components/charity/DonateWidget.tsx`, plus a quarterly review by the ISO |
 
 ## (a) Script inventory
 
@@ -27,7 +27,7 @@ Every script that runs in the browser on a payment page. Card data is entered **
 **Confirmed not present:**
 - **Silktide**: removed in GIV-377. `cypress/e2e/consent-ga4.cy.ts` asserts that no `silktide` script or link tags exist.
 - **PayPal JS SDK**: not loaded. PayPal uses server-side order creation plus a `window.open` approval popup (`usePayPalPayment.ts`).
-- **Google Translate widget**: there is no loader in `src/`, but its origins are still in the CSP (gap G1).
+- **Google Translate widget**: not loaded; origins removed from CSP (G1 ✅).
 - **Sentry CDN loader**: not used. The SDK is bundled.
 
 ## (b) CSP: sources mapped to inventory
@@ -78,8 +78,8 @@ Every script that runs in the browser on a payment page. Card data is entered **
 | Replay off at init, site-wide | `src/lib/sentry.ts` `initSentry()`: `replaysSessionSampleRate: 0`, `replaysOnErrorSampleRate: 0`, `tracesSampleRate: 0`, `integrations: []`, `sendDefaultPii: false` |
 | Replay only after explicit analytics consent | `enableAnalyticsIntegrations()` is called only from `src/lib/consent/SentryConsentReactor.tsx` (tested in `SentryConsentReactor.test.tsx`). Text is masked and media blocked. Withdrawal calls `Sentry.close()`, re-inits Phase A, and reloads the page. |
 | Sentry off in non-prod | `initSentry()` returns early unless `import.meta.env.PROD` |
-| **Replay disabled on donation flows** | `useSentryReplayGuard` hook pauses `Sentry.getReplay().stop()` when any donation component mounts (via `DonationActiveContext`), resumes on unmount (G7 ✅). Unit test in `src/lib/__tests__/sentry-replay-guard.test.tsx`. |
-| Production-build check | `npm run check:replay-suppression` verifies `replaysSessionSampleRate:0` and guard functions in `dist/` (G7 ✅). |
+| **Replay disabled on donation flows** | `useSentryReplayGuard` hook pauses `Sentry.getReplay().stop()` when any donation component mounts (`DonateWidget`, `DonationModal`, `ScheduledDonationModal`, `FiatDonationForm`, via `DonationActiveContext`), and immediately stops replay if analytics consent is granted while a donation component is mounted, resuming on unmount (G7 ✅). Unit test in `src/lib/__tests__/sentry-replay-guard.test.tsx`. |
+| Production-build check | `npm run check:replay-suppression` runs in CI (`.github/workflows/code-quality.yml`) after `npm run build:spa` (with `VITE_SENTRY_DSN` set) and verifies `replaysSessionSampleRate:0`, `replaysOnErrorSampleRate:0`, zero non-zero replay rates, and `maskAllText`/`blockAllMedia` in `dist/` (G7 ✅). |
 
 ## Closed gaps
 

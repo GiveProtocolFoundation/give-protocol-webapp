@@ -170,17 +170,21 @@ const CHECKED_DIRECTIVES = ["script-src", "frame-src"];
 for (const directive of CHECKED_DIRECTIVES) {
   const allowed = new Set(Object.keys(inventory[directive] || {}));
   const actual = parseDirectiveSources(canonical, directive);
+  let unlisted = 0;
 
   for (const source of actual) {
     if (allowed.has(source)) continue;
     console.error(
       `✗ UNLISTED: ${directive} contains "${source}" which is not in csp-inventory.json`,
     );
+    unlisted++;
     failures++;
   }
-  console.log(
-    `✓ ${directive}: all ${actual.length} source(s) are in the inventory`,
-  );
+  if (unlisted === 0) {
+    console.log(
+      `✓ ${directive}: all ${actual.length} source(s) are in the inventory`,
+    );
+  }
 }
 
 // 5. Summary

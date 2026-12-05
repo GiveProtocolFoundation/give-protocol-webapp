@@ -6,6 +6,7 @@ import { DonationModal } from "@/components/web3/donation/DonationModal";
 import { WalletTypeBadge } from "@/components/charity/WalletTypeBadge";
 import { useCharityWallets } from "@/hooks/useCharityWallets";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useRegisterDonationActive } from "@/lib/consent/DonationActiveContext";
 import { CHAIN_IDS } from "@/config/contracts";
 import { PLATFORM_FEE_PERCENT } from "@/config/platformFee";
 import type { CharityWallet } from "@/types/charityWallet";
@@ -48,6 +49,7 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
   onClose,
 }) => {
   const { t } = useTranslation();
+  useRegisterDonationActive();
   const [showDonationModal, setShowDonationModal] = useState(false);
   const [primaryWallet, setPrimaryWallet] = useState<CharityWallet | null>(
     null,

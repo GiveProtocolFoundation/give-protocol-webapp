@@ -28,6 +28,7 @@ import {
 import { AGE_AFFIRMATION_COPY } from "@/constants/ageAffirmation";
 import { ART9_DONATION_CONSENT } from "@/constants/donationConsent";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useRegisterDonationActive } from "@/lib/consent/DonationActiveContext";
 
 interface FiatDonationFormProps {
   /** Unique ID for the charity */
@@ -202,6 +203,7 @@ export function FiatDonationForm({
 }: FiatDonationFormProps): React.ReactElement {
   const isMonthly = frequency === "monthly";
   const isPayPal = currency.processor === "paypal";
+  useRegisterDonationActive();
   const { showToast } = useToast();
   const { t, language } = useTranslation();
 
