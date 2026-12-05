@@ -100,8 +100,8 @@ interface TransitionModalProps {
   }) => void;
 }
 
-/** Modal dialog for recording ACH/wire details or failure reason on a state transition. */
-function TransitionGrantModal({
+/** Form body for recording ACH/wire details or failure reason on a state transition. */
+function TransitionGrantForm({
   grant,
   targetStatus,
   submitting,
@@ -146,6 +146,94 @@ function TransitionGrantModal({
   );
 
   return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {requiresMethodRef && (
+        <>
+          <div>
+            <label
+              htmlFor="forwarding-method"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Transfer Method
+            </label>
+            <select
+              id="forwarding-method"
+              value={paymentMethod}
+              onChange={(e) =>
+                setPaymentMethod(
+                  e.target.value as FiatForwardingPaymentMethod,
+                )
+              }
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            >
+              <option value="ach">ACH</option>
+              <option value="wire">Wire</option>
+            </select>
+          </div>
+          <div>
+            <label
+              htmlFor="forwarding-reference"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Bank / Trace Reference *
+            </label>
+            <Input
+              id="forwarding-reference"
+              value={paymentReference}
+              onChange={(e) => setPaymentReference(e.target.value)}
+              placeholder="e.g. ACH-202611-00421 or WIRE-FED-9918"
+              required
+            />
+          </div>
+        </>
+      )}
+
+      <div>
+        <label
+          htmlFor="forwarding-note"
+          className="block text-sm font-medium text-gray-700 mb-1"
+        >
+          {requiresFailureReason ? "Failure Reason *" : "Audit Note"}
+        </label>
+        <Input
+          id="forwarding-note"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder={
+            requiresFailureReason
+              ? "Describe why the transfer failed (required)"
+              : "Optional audit note"
+          }
+          required={requiresFailureReason}
+        />
+      </div>
+
+      <div className="flex justify-end gap-2 pt-2">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onCancel}
+          disabled={submitting}
+        >
+          Cancel
+        </Button>
+        <Button type="submit" disabled={!canSubmit}>
+          {submitting ? "Saving..." : `Mark as ${targetStatus}`}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Modal dialog for recording ACH/wire details or failure reason on a state transition. */
+function TransitionGrantModal({
+  grant,
+  targetStatus,
+  submitting,
+  onCancel,
+  onConfirm,
+}: TransitionModalProps) {
+  return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
       role="dialog"
@@ -164,82 +252,13 @@ function TransitionGrantModal({
           <strong>{formatUsdCents(grant.netGrantCents)}</strong>
         </p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {requiresMethodRef && (
-            <>
-              <div>
-                <label
-                  htmlFor="forwarding-method"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Transfer Method
-                </label>
-                <select
-                  id="forwarding-method"
-                  value={paymentMethod}
-                  onChange={(e) =>
-                    setPaymentMethod(
-                      e.target.value as FiatForwardingPaymentMethod,
-                    )
-                  }
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
-                >
-                  <option value="ach">ACH</option>
-                  <option value="wire">Wire</option>
-                </select>
-              </div>
-              <div>
-                <label
-                  htmlFor="forwarding-reference"
-                  className="block text-sm font-medium text-gray-700 mb-1"
-                >
-                  Bank / Trace Reference *
-                </label>
-                <Input
-                  id="forwarding-reference"
-                  value={paymentReference}
-                  onChange={(e) => setPaymentReference(e.target.value)}
-                  placeholder="e.g. ACH-202611-00421 or WIRE-FED-9918"
-                  required
-                />
-              </div>
-            </>
-          )}
-
-          <div>
-            <label
-              htmlFor="forwarding-note"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              {requiresFailureReason ? "Failure Reason *" : "Audit Note"}
-            </label>
-            <Input
-              id="forwarding-note"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder={
-                requiresFailureReason
-                  ? "Describe why the transfer failed (required)"
-                  : "Optional audit note"
-              }
-              required={requiresFailureReason}
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={onCancel}
-              disabled={submitting}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={!canSubmit}>
-              {submitting ? "Saving..." : `Mark as ${targetStatus}`}
-            </Button>
-          </div>
-        </form>
+        <TransitionGrantForm
+          grant={grant}
+          targetStatus={targetStatus}
+          submitting={submitting}
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />
       </Card>
     </div>
   );
@@ -292,6 +311,127 @@ function GrantActionButtons({
   );
 }
 
+/** Header showing run period label, PPA §6.4 snapshot, and status. */
+function RunDetailHeader({ run }: { run: FiatForwardingRunDetail["run"] }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div>
+        <h2 className="text-lg font-semibold text-gray-900">
+          Run {run.periodLabel}
+        </h2>
+        <p className="text-xs text-gray-500">
+          PPA §6.4 snapshot: min{" "}
+          {formatUsdCents(run.ppaRulesSnapshot.minGrantCents)} ·{" "}
+          {run.ppaRulesSnapshot.holdingPeriodDays}-day clearing · typical{" "}
+          {run.ppaRulesSnapshot.typicalDisbursementMinDays}–
+          {run.ppaRulesSnapshot.typicalDisbursementMaxDays} days · USD only
+        </p>
+      </div>
+      <StatusPill status={run.status} />
+    </div>
+  );
+}
+
+/** Single grant row in the run detail table. */
+function RunGrantRow({
+  grant,
+  onSelectTransition,
+}: {
+  grant: FiatForwardingGrant;
+  onSelectTransition: (
+    _grant: FiatForwardingGrant,
+    _next: FiatDisbursementStatus,
+  ) => void;
+}) {
+  return (
+    <tr className="border-t border-gray-100">
+      <td className="py-3 px-3">
+        <div className="font-medium text-gray-900">{grant.charityName}</div>
+        <div className="text-xs text-gray-500">
+          {grant.donationCount} donation(s) · fund {grant.fundStatus}
+        </div>
+      </td>
+      <td className="py-3 px-3 text-right">
+        {formatUsdCents(grant.clearedContributionsCents)}
+      </td>
+      <td className="py-3 px-3 text-right text-gray-500">
+        {formatUsdCents(grant.feesCents)}
+      </td>
+      <td className="py-3 px-3 text-right font-semibold">
+        {formatUsdCents(grant.netGrantCents)}
+      </td>
+      <td className="py-3 px-3">
+        <StatusPill status={grant.status} />
+      </td>
+      <td className="py-3 px-3 text-xs text-gray-600">
+        {grant.paymentMethod
+          ? `${grant.paymentMethod.toUpperCase()} · ${grant.paymentReference ?? ""}`
+          : "—"}
+        {grant.failureReason && (
+          <div className="text-red-600">{grant.failureReason}</div>
+        )}
+      </td>
+      <td className="py-3 px-3">
+        <GrantActionButtons
+          grant={grant}
+          onSelectTransition={onSelectTransition}
+        />
+      </td>
+    </tr>
+  );
+}
+
+/** Grants table shown inside the run detail panel. */
+function RunGrantsTable({
+  grants,
+  onSelectTransition,
+}: {
+  grants: FiatForwardingGrant[];
+  onSelectTransition: (
+    _grant: FiatForwardingGrant,
+    _next: FiatDisbursementStatus,
+  ) => void;
+}) {
+  return (
+    <table className="min-w-full text-sm overflow-x-auto">
+      <thead>
+        <tr className="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
+          <th scope="col" className="py-2.5 px-3">
+            Charity
+          </th>
+          <th scope="col" className="py-2.5 px-3 text-right">
+            Cleared
+          </th>
+          <th scope="col" className="py-2.5 px-3 text-right">
+            Fees
+          </th>
+          <th scope="col" className="py-2.5 px-3 text-right">
+            Net Grant
+          </th>
+          <th scope="col" className="py-2.5 px-3">
+            Status
+          </th>
+          <th scope="col" className="py-2.5 px-3">
+            Method / Ref
+          </th>
+          <th scope="col" className="py-2.5 px-3">
+            Actions
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {grants.map((grant) => (
+          <RunGrantRow
+            key={grant.id}
+            grant={grant}
+            onSelectTransition={onSelectTransition}
+          />
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 /** Detail panel showing grants and immutable audit log for a selected monthly run. */
 function RunDetailPanel({
   detail,
@@ -308,92 +448,11 @@ function RunDetailPanel({
   return (
     <div className="space-y-6">
       <Card className="p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 className="text-lg font-semibold text-gray-900">
-              Run {run.periodLabel}
-            </h2>
-            <p className="text-xs text-gray-500">
-              PPA §6.4 snapshot: min{" "}
-              {formatUsdCents(run.ppaRulesSnapshot.minGrantCents)} ·{" "}
-              {run.ppaRulesSnapshot.holdingPeriodDays}-day clearing · typical{" "}
-              {run.ppaRulesSnapshot.typicalDisbursementMinDays}–
-              {run.ppaRulesSnapshot.typicalDisbursementMaxDays} days · USD only
-            </p>
-          </div>
-          <StatusPill status={run.status} />
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
-                <th scope="col" className="py-2.5 px-3">
-                  Charity
-                </th>
-                <th scope="col" className="py-2.5 px-3 text-right">
-                  Cleared
-                </th>
-                <th scope="col" className="py-2.5 px-3 text-right">
-                  Fees
-                </th>
-                <th scope="col" className="py-2.5 px-3 text-right">
-                  Net Grant
-                </th>
-                <th scope="col" className="py-2.5 px-3">
-                  Status
-                </th>
-                <th scope="col" className="py-2.5 px-3">
-                  Method / Ref
-                </th>
-                <th scope="col" className="py-2.5 px-3">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {grants.map((grant) => (
-                <tr key={grant.id} className="border-t border-gray-100">
-                  <td className="py-3 px-3">
-                    <div className="font-medium text-gray-900">
-                      {grant.charityName}
-                    </div>
-                    <div className="text-xs text-gray-500">
-                      {grant.donationCount} donation(s) · fund{" "}
-                      {grant.fundStatus}
-                    </div>
-                  </td>
-                  <td className="py-3 px-3 text-right">
-                    {formatUsdCents(grant.clearedContributionsCents)}
-                  </td>
-                  <td className="py-3 px-3 text-right text-gray-500">
-                    {formatUsdCents(grant.feesCents)}
-                  </td>
-                  <td className="py-3 px-3 text-right font-semibold">
-                    {formatUsdCents(grant.netGrantCents)}
-                  </td>
-                  <td className="py-3 px-3">
-                    <StatusPill status={grant.status} />
-                  </td>
-                  <td className="py-3 px-3 text-xs text-gray-600">
-                    {grant.paymentMethod
-                      ? `${grant.paymentMethod.toUpperCase()} · ${grant.paymentReference ?? ""}`
-                      : "—"}
-                    {grant.failureReason && (
-                      <div className="text-red-600">{grant.failureReason}</div>
-                    )}
-                  </td>
-                  <td className="py-3 px-3">
-                    <GrantActionButtons
-                      grant={grant}
-                      onSelectTransition={onSelectTransition}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <RunDetailHeader run={run} />
+        <RunGrantsTable
+          grants={grants}
+          onSelectTransition={onSelectTransition}
+        />
       </Card>
 
       <Card className="p-6">
@@ -414,44 +473,42 @@ function AuditLogTable({ entries }: { entries: FiatForwardingAuditEntry[] }) {
     );
   }
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full text-xs">
-        <thead>
-          <tr className="text-left text-gray-500 uppercase bg-gray-50">
-            <th scope="col" className="py-2 px-3">
-              Timestamp
-            </th>
-            <th scope="col" className="py-2 px-3">
-              Transition
-            </th>
-            <th scope="col" className="py-2 px-3">
-              Method / Ref
-            </th>
-            <th scope="col" className="py-2 px-3">
-              Note
-            </th>
+    <table className="min-w-full text-xs overflow-x-auto">
+      <thead>
+        <tr className="text-left text-gray-500 uppercase bg-gray-50">
+          <th scope="col" className="py-2 px-3">
+            Timestamp
+          </th>
+          <th scope="col" className="py-2 px-3">
+            Transition
+          </th>
+          <th scope="col" className="py-2 px-3">
+            Method / Ref
+          </th>
+          <th scope="col" className="py-2 px-3">
+            Note
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {entries.map((entry) => (
+          <tr key={entry.id} className="border-t border-gray-100">
+            <td className="py-2 px-3 text-gray-500 whitespace-nowrap">
+              {new Date(entry.createdAt).toLocaleString()}
+            </td>
+            <td className="py-2 px-3 font-medium text-gray-900">
+              {entry.fromStatus ?? "created"} → {entry.toStatus}
+            </td>
+            <td className="py-2 px-3 text-gray-600">
+              {entry.paymentMethod
+                ? `${entry.paymentMethod.toUpperCase()} ${entry.paymentReference ?? ""}`
+                : "—"}
+            </td>
+            <td className="py-2 px-3 text-gray-600">{entry.note ?? "—"}</td>
           </tr>
-        </thead>
-        <tbody>
-          {entries.map((entry) => (
-            <tr key={entry.id} className="border-t border-gray-100">
-              <td className="py-2 px-3 text-gray-500 whitespace-nowrap">
-                {new Date(entry.createdAt).toLocaleString()}
-              </td>
-              <td className="py-2 px-3 font-medium text-gray-900">
-                {entry.fromStatus ?? "created"} → {entry.toStatus}
-              </td>
-              <td className="py-2 px-3 text-gray-600">
-                {entry.paymentMethod
-                  ? `${entry.paymentMethod.toUpperCase()} ${entry.paymentReference ?? ""}`
-                  : "—"}
-              </td>
-              <td className="py-2 px-3 text-gray-600">{entry.note ?? "—"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -479,56 +536,54 @@ function LedgerBalancesTab({
             No charity fiat funds recorded yet.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
-                  <th scope="col" className="py-2.5 px-3">
-                    Charity
-                  </th>
-                  <th scope="col" className="py-2.5 px-3">
-                    Fund / CFIA
-                  </th>
-                  <th scope="col" className="py-2.5 px-3 text-right">
-                    Available
-                  </th>
-                  <th scope="col" className="py-2.5 px-3 text-right">
-                    Pending (&lt;14d)
-                  </th>
-                  <th scope="col" className="py-2.5 px-3 text-right">
-                    Held (Disputes)
-                  </th>
-                  <th scope="col" className="py-2.5 px-3 text-right">
-                    Granted
-                  </th>
+          <table className="min-w-full text-sm overflow-x-auto">
+            <thead>
+              <tr className="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
+                <th scope="col" className="py-2.5 px-3">
+                  Charity
+                </th>
+                <th scope="col" className="py-2.5 px-3">
+                  Fund / CFIA
+                </th>
+                <th scope="col" className="py-2.5 px-3 text-right">
+                  Available
+                </th>
+                <th scope="col" className="py-2.5 px-3 text-right">
+                  Pending (&lt;14d)
+                </th>
+                <th scope="col" className="py-2.5 px-3 text-right">
+                  Held (Disputes)
+                </th>
+                <th scope="col" className="py-2.5 px-3 text-right">
+                  Granted
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {balances.map((b) => (
+                <tr key={b.fundId} className="border-t border-gray-100">
+                  <td className="py-2.5 px-3 font-medium text-gray-900">
+                    {b.charityName}
+                  </td>
+                  <td className="py-2.5 px-3">
+                    <StatusPill status={b.fundStatus} />
+                  </td>
+                  <td className="py-2.5 px-3 text-right font-semibold text-emerald-700">
+                    {formatUsdCents(b.availableCents)}
+                  </td>
+                  <td className="py-2.5 px-3 text-right text-amber-700">
+                    {formatUsdCents(b.pendingCents)}
+                  </td>
+                  <td className="py-2.5 px-3 text-right text-red-700">
+                    {formatUsdCents(b.heldDisputesCents)}
+                  </td>
+                  <td className="py-2.5 px-3 text-right text-gray-700">
+                    {formatUsdCents(b.grantedCents)}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {balances.map((b) => (
-                  <tr key={b.fundId} className="border-t border-gray-100">
-                    <td className="py-2.5 px-3 font-medium text-gray-900">
-                      {b.charityName}
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <StatusPill status={b.fundStatus} />
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-semibold text-emerald-700">
-                      {formatUsdCents(b.availableCents)}
-                    </td>
-                    <td className="py-2.5 px-3 text-right text-amber-700">
-                      {formatUsdCents(b.pendingCents)}
-                    </td>
-                    <td className="py-2.5 px-3 text-right text-red-700">
-                      {formatUsdCents(b.heldDisputesCents)}
-                    </td>
-                    <td className="py-2.5 px-3 text-right text-gray-700">
-                      {formatUsdCents(b.grantedCents)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         )}
       </Card>
 
@@ -539,50 +594,48 @@ function LedgerBalancesTab({
         {entries.length === 0 ? (
           <p className="text-sm text-gray-500">No ledger entries posted yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-xs">
-              <thead>
-                <tr className="text-left text-gray-500 uppercase bg-gray-50">
-                  <th scope="col" className="py-2 px-3">
-                    Occurred
-                  </th>
-                  <th scope="col" className="py-2 px-3">
-                    Type
-                  </th>
-                  <th scope="col" className="py-2 px-3 text-right">
-                    Amount
-                  </th>
-                  <th scope="col" className="py-2 px-3">
-                    Reference
-                  </th>
-                  <th scope="col" className="py-2 px-3">
-                    Note
-                  </th>
+          <table className="min-w-full text-xs overflow-x-auto">
+            <thead>
+              <tr className="text-left text-gray-500 uppercase bg-gray-50">
+                <th scope="col" className="py-2 px-3">
+                  Occurred
+                </th>
+                <th scope="col" className="py-2 px-3">
+                  Type
+                </th>
+                <th scope="col" className="py-2 px-3 text-right">
+                  Amount
+                </th>
+                <th scope="col" className="py-2 px-3">
+                  Reference
+                </th>
+                <th scope="col" className="py-2 px-3">
+                  Note
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {entries.map((entry) => (
+                <tr key={entry.id} className="border-t border-gray-100">
+                  <td className="py-2 px-3 text-gray-500 whitespace-nowrap">
+                    {new Date(entry.occurredAt).toLocaleString()}
+                  </td>
+                  <td className="py-2 px-3 font-medium capitalize">
+                    {entry.entryType.replace("_", " ")}
+                  </td>
+                  <td className="py-2 px-3 text-right font-mono">
+                    {formatUsdCents(entry.amountCents)}
+                  </td>
+                  <td className="py-2 px-3 text-gray-600 font-mono">
+                    {entry.externalReference ?? "—"}
+                  </td>
+                  <td className="py-2 px-3 text-gray-600">
+                    {entry.note ?? "—"}
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {entries.map((entry) => (
-                  <tr key={entry.id} className="border-t border-gray-100">
-                    <td className="py-2 px-3 text-gray-500 whitespace-nowrap">
-                      {new Date(entry.occurredAt).toLocaleString()}
-                    </td>
-                    <td className="py-2 px-3 font-medium capitalize">
-                      {entry.entryType.replace("_", " ")}
-                    </td>
-                    <td className="py-2 px-3 text-right font-mono">
-                      {formatUsdCents(entry.amountCents)}
-                    </td>
-                    <td className="py-2 px-3 text-gray-600 font-mono">
-                      {entry.externalReference ?? "—"}
-                    </td>
-                    <td className="py-2 px-3 text-gray-600">
-                      {entry.note ?? "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         )}
       </Card>
     </div>
@@ -640,84 +693,85 @@ function PpaRulesTab({
         at creation time.
       </p>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label
-              htmlFor="ppa-min-grant"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Minimum Net Grant (USD)
-            </label>
-            <Input
-              id="ppa-min-grant"
-              type="number"
-              min="1"
-              step="0.01"
-              value={minGrantDollars}
-              onChange={(e) => setMinGrantDollars(e.target.value)}
-              required
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="ppa-holding-days"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Minimum Clearing Period (days)
-            </label>
-            <Input
-              id="ppa-holding-days"
-              type="number"
-              min="0"
-              step="1"
-              value={holdingDays}
-              onChange={(e) => setHoldingDays(e.target.value)}
-              required
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="ppa-typical-min"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Typical Disbursement Window Min (days)
-            </label>
-            <Input
-              id="ppa-typical-min"
-              type="number"
-              min="1"
-              step="1"
-              value={typicalMin}
-              onChange={(e) => setTypicalMin(e.target.value)}
-              required
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="ppa-typical-max"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Typical Disbursement Window Max (days)
-            </label>
-            <Input
-              id="ppa-typical-max"
-              type="number"
-              min="1"
-              step="1"
-              value={typicalMax}
-              onChange={(e) => setTypicalMax(e.target.value)}
-              required
-            />
-          </div>
+      <form
+        onSubmit={handleSubmit}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+      >
+        <div>
+          <label
+            htmlFor="ppa-min-grant"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
+            Minimum Net Grant (USD)
+          </label>
+          <Input
+            id="ppa-min-grant"
+            type="number"
+            min="1"
+            step="0.01"
+            value={minGrantDollars}
+            onChange={(e) => setMinGrantDollars(e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="ppa-holding-days"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
+            Minimum Clearing Period (days)
+          </label>
+          <Input
+            id="ppa-holding-days"
+            type="number"
+            min="0"
+            step="1"
+            value={holdingDays}
+            onChange={(e) => setHoldingDays(e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="ppa-typical-min"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
+            Typical Disbursement Window Min (days)
+          </label>
+          <Input
+            id="ppa-typical-min"
+            type="number"
+            min="1"
+            step="1"
+            value={typicalMin}
+            onChange={(e) => setTypicalMin(e.target.value)}
+            required
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="ppa-typical-max"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
+            Typical Disbursement Window Max (days)
+          </label>
+          <Input
+            id="ppa-typical-max"
+            type="number"
+            min="1"
+            step="1"
+            value={typicalMax}
+            onChange={(e) => setTypicalMax(e.target.value)}
+            required
+          />
         </div>
 
-        <div className="rounded-md bg-gray-50 p-3 text-sm text-gray-700">
+        <div className="rounded-md bg-gray-50 p-3 text-sm text-gray-700 sm:col-span-2">
           <strong>Currency Policy:</strong> USD only (enforced at database and
           RPC layers per PPA §6.4).
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end sm:col-span-2">
           <Button type="submit" disabled={saving}>
             {saving ? "Saving..." : "Save PPA §6.4 Rules"}
           </Button>
@@ -1078,75 +1132,73 @@ export const AdminFiatForwarding: React.FC = () => {
               days are currently awaiting forwarding.
             </p>
           ) : (
-            <div className="overflow-x-auto mb-4">
-              <table className="min-w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
-                    <th scope="col" className="py-2 px-3">
-                      Charity
-                    </th>
-                    <th scope="col" className="py-2 px-3 text-right">
-                      Cleared USD
-                    </th>
-                    <th scope="col" className="py-2 px-3 text-right">
-                      Holds
-                    </th>
-                    <th scope="col" className="py-2 px-3 text-right">
-                      Fees (USD)
-                    </th>
-                    <th scope="col" className="py-2 px-3">
-                      PPA §6.4 Status
-                    </th>
+            <table className="min-w-full text-sm overflow-x-auto mb-4">
+              <thead>
+                <tr className="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
+                  <th scope="col" className="py-2 px-3">
+                    Charity
+                  </th>
+                  <th scope="col" className="py-2 px-3 text-right">
+                    Cleared USD
+                  </th>
+                  <th scope="col" className="py-2 px-3 text-right">
+                    Holds
+                  </th>
+                  <th scope="col" className="py-2 px-3 text-right">
+                    Fees (USD)
+                  </th>
+                  <th scope="col" className="py-2 px-3">
+                    PPA §6.4 Status
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {previewItems.map((item) => (
+                  <tr
+                    key={item.charityId}
+                    className="border-t border-gray-100"
+                  >
+                    <td className="py-2 px-3 font-medium">
+                      {item.charityName} ({item.eligibleDonationCount})
+                    </td>
+                    <td className="py-2 px-3 text-right">
+                      {formatUsdCents(item.clearedContributionsCents)}
+                    </td>
+                    <td className="py-2 px-3 text-right text-red-600">
+                      {formatUsdCents(item.activeDisputeHoldsCents)}
+                    </td>
+                    <td className="py-2 px-3 text-right">
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        aria-label={`Fees for ${item.charityName}`}
+                        value={feesByCharityDollars[item.charityId] ?? "0"}
+                        onChange={(e) =>
+                          setFeesByCharityDollars((prev) => ({
+                            ...prev,
+                            [item.charityId]: e.target.value,
+                          }))
+                        }
+                        className="w-24 text-right ml-auto"
+                      />
+                    </td>
+                    <td className="py-2 px-3 text-xs">
+                      {item.meetsMinimum ? (
+                        <span className="text-emerald-700 font-medium">
+                          Eligible
+                        </span>
+                      ) : (
+                        <span className="text-amber-700">
+                          Below {formatUsdCents(item.minGrantCents)} min
+                          (rolls over)
+                        </span>
+                      )}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {previewItems.map((item) => (
-                    <tr
-                      key={item.charityId}
-                      className="border-t border-gray-100"
-                    >
-                      <td className="py-2 px-3 font-medium">
-                        {item.charityName} ({item.eligibleDonationCount})
-                      </td>
-                      <td className="py-2 px-3 text-right">
-                        {formatUsdCents(item.clearedContributionsCents)}
-                      </td>
-                      <td className="py-2 px-3 text-right text-red-600">
-                        {formatUsdCents(item.activeDisputeHoldsCents)}
-                      </td>
-                      <td className="py-2 px-3 text-right">
-                        <Input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          aria-label={`Fees for ${item.charityName}`}
-                          value={feesByCharityDollars[item.charityId] ?? "0"}
-                          onChange={(e) =>
-                            setFeesByCharityDollars((prev) => ({
-                              ...prev,
-                              [item.charityId]: e.target.value,
-                            }))
-                          }
-                          className="w-24 text-right ml-auto"
-                        />
-                      </td>
-                      <td className="py-2 px-3 text-xs">
-                        {item.meetsMinimum ? (
-                          <span className="text-emerald-700 font-medium">
-                            Eligible
-                          </span>
-                        ) : (
-                          <span className="text-amber-700">
-                            Below {formatUsdCents(item.minGrantCents)} min
-                            (rolls over)
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
           )}
 
           <div className="flex justify-end gap-2">
@@ -1182,67 +1234,65 @@ export const AdminFiatForwarding: React.FC = () => {
                 Run&rdquo; to preview eligible cleared contributions.
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
-                      <th scope="col" className="py-2.5 px-3">
-                        Period
-                      </th>
-                      <th scope="col" className="py-2.5 px-3">
-                        Status
-                      </th>
-                      <th scope="col" className="py-2.5 px-3 text-right">
-                        Grants
-                      </th>
-                      <th scope="col" className="py-2.5 px-3 text-right">
-                        Net Total
-                      </th>
-                      <th scope="col" className="py-2.5 px-3">
-                        Progress
-                      </th>
-                      <th scope="col" className="py-2.5 px-3">
-                        Action
-                      </th>
+              <table className="min-w-full text-sm overflow-x-auto">
+                <thead>
+                  <tr className="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
+                    <th scope="col" className="py-2.5 px-3">
+                      Period
+                    </th>
+                    <th scope="col" className="py-2.5 px-3">
+                      Status
+                    </th>
+                    <th scope="col" className="py-2.5 px-3 text-right">
+                      Grants
+                    </th>
+                    <th scope="col" className="py-2.5 px-3 text-right">
+                      Net Total
+                    </th>
+                    <th scope="col" className="py-2.5 px-3">
+                      Progress
+                    </th>
+                    <th scope="col" className="py-2.5 px-3">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {runs.map((run) => (
+                    <tr key={run.id} className="border-t border-gray-100">
+                      <td className="py-3 px-3 font-medium text-gray-900">
+                        {run.periodLabel}
+                      </td>
+                      <td className="py-3 px-3">
+                        <StatusPill status={run.status} />
+                      </td>
+                      <td className="py-3 px-3 text-right">
+                        {run.grantCount}
+                      </td>
+                      <td className="py-3 px-3 text-right font-semibold">
+                        {formatUsdCents(run.totalNetGrantCents)}
+                      </td>
+                      <td className="py-3 px-3 text-xs text-gray-600">
+                        {run.settledCount} settled · {run.sentCount} sent ·{" "}
+                        {run.approvedCount} approved · {run.pendingCount}{" "}
+                        pending
+                        {run.failedCount > 0
+                          ? ` · ${run.failedCount} failed`
+                          : ""}
+                      </td>
+                      <td className="py-3 px-3">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => handleOpenRunDetail(run.id)}
+                        >
+                          Inspect
+                        </Button>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {runs.map((run) => (
-                      <tr key={run.id} className="border-t border-gray-100">
-                        <td className="py-3 px-3 font-medium text-gray-900">
-                          {run.periodLabel}
-                        </td>
-                        <td className="py-3 px-3">
-                          <StatusPill status={run.status} />
-                        </td>
-                        <td className="py-3 px-3 text-right">
-                          {run.grantCount}
-                        </td>
-                        <td className="py-3 px-3 text-right font-semibold">
-                          {formatUsdCents(run.totalNetGrantCents)}
-                        </td>
-                        <td className="py-3 px-3 text-xs text-gray-600">
-                          {run.settledCount} settled · {run.sentCount} sent ·{" "}
-                          {run.approvedCount} approved · {run.pendingCount}{" "}
-                          pending
-                          {run.failedCount > 0
-                            ? ` · ${run.failedCount} failed`
-                            : ""}
-                        </td>
-                        <td className="py-3 px-3">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => handleOpenRunDetail(run.id)}
-                          >
-                            Inspect
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             )}
           </Card>
 

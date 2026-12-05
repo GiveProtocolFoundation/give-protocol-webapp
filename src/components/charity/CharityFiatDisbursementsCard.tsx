@@ -126,40 +126,38 @@ export const CharityFiatDisbursementsCard: React.FC<
       )}
 
       {!loading && grants.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50">
-                <th scope="col" className="py-2.5 px-4">
-                  Period
-                </th>
-                <th scope="col" className="py-2.5 px-4 text-right">
-                  Cleared
-                </th>
-                <th scope="col" className="py-2.5 px-4 text-right">
-                  Fees
-                </th>
-                <th scope="col" className="py-2.5 px-4 text-right">
-                  Net Grant
-                </th>
-                <th scope="col" className="py-2.5 px-4">
-                  Status
-                </th>
-                <th scope="col" className="py-2.5 px-4">
-                  Method &amp; Reference
-                </th>
-                <th scope="col" className="py-2.5 px-4">
-                  Updated
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {grants.map((grant) => (
-                <GrantRow key={grant.id} grant={grant} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <table className="min-w-full text-sm overflow-x-auto">
+          <thead>
+            <tr className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50">
+              <th scope="col" className="py-2.5 px-4">
+                Period
+              </th>
+              <th scope="col" className="py-2.5 px-4 text-right">
+                Cleared
+              </th>
+              <th scope="col" className="py-2.5 px-4 text-right">
+                Fees
+              </th>
+              <th scope="col" className="py-2.5 px-4 text-right">
+                Net Grant
+              </th>
+              <th scope="col" className="py-2.5 px-4">
+                Status
+              </th>
+              <th scope="col" className="py-2.5 px-4">
+                Method &amp; Reference
+              </th>
+              <th scope="col" className="py-2.5 px-4">
+                Updated
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {grants.map((grant) => (
+              <GrantRow key={grant.id} grant={grant} />
+            ))}
+          </tbody>
+        </table>
       )}
     </Card>
   );
