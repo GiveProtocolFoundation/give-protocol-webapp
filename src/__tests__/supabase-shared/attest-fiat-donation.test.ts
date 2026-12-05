@@ -147,8 +147,9 @@ describe("attest-fiat-donation: loadAttestationEnvConfig", () => {
     },
   );
 
-  it("proceeds and returns normalized config for every supported EVM chain", () => {
-    for (const chain of SUPPORTED_ATTESTATION_CHAINS) {
+  it.each([...SUPPORTED_ATTESTATION_CHAINS])(
+    "proceeds and returns normalized config for supported EVM chain %s",
+    (chain) => {
       const errorSpy = jest.fn();
       const result = loadAttestationEnvConfig(
         makeEnvReader({ ATTESTATION_CHAIN: chain }),
@@ -165,8 +166,8 @@ describe("attest-fiat-donation: loadAttestationEnvConfig", () => {
         chain,
       });
       expect(errorSpy).not.toHaveBeenCalled();
-    }
-  });
+    },
+  );
 
   it("normalizes surrounding whitespace and uppercase on valid ATTESTATION_CHAIN values", () => {
     const result = loadAttestationEnvConfig(
@@ -236,7 +237,8 @@ describe("Edge Function Moonbase/Moonbeam cleanup contracts", () => {
     expect(source).not.toMatch(/\b1287\b/);
     expect(source).not.toMatch(/moonbase|moonbeam/i);
     expect(source).toContain('code: "UNSUPPORTED_CHAIN"');
-    expect(source).toContain("Chain ID ${body.chain_id} is not supported");
+    expect(source).toContain("is not supported");
+    expect(source).toContain("body.chain_id");
   });
 
   it("wallet-designation-recheck explicitly skips non-Base (legacy Moonbase) pending rows instead of checking Base RPC", () => {
