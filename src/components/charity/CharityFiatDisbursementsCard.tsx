@@ -1,6 +1,7 @@
 import React from "react";
 import { Card } from "@/components/ui/Card";
 import { formatUsdCents } from "@/services/adminFiatForwardingService";
+import { useTranslation } from "@/hooks/useTranslation";
 import type {
   CharityFiatForwardingGrant,
   FiatDisbursementStatus,
@@ -41,6 +42,7 @@ function GrantStatusBadge({ status }: { status: FiatDisbursementStatus }) {
 
 /** Single row in the charity-facing monthly fiat disbursements table. */
 function GrantRow({ grant }: { grant: CharityFiatForwardingGrant }) {
+  const { t } = useTranslation();
   const methodLabel = grant.paymentMethod
     ? grant.paymentMethod.toUpperCase()
     : "Pending";
@@ -72,7 +74,9 @@ function GrantRow({ grant }: { grant: CharityFiatForwardingGrant }) {
         <div>{methodLabel}</div>
         {grant.paymentReference && (
           <div className="text-xs text-gray-500 font-mono">
-            Ref: {grant.paymentReference}
+            {t("charity.fiatDisbursements.reference", "Ref: {{ref}}", {
+              ref: grant.paymentReference,
+            })}
           </div>
         )}
         {grant.failureReason && (
@@ -96,32 +100,44 @@ function GrantRow({ grant }: { grant: CharityFiatForwardingGrant }) {
 export const CharityFiatDisbursementsCard: React.FC<
   CharityFiatDisbursementsCardProps
 > = ({ grants, loading = false }) => {
+  const { t } = useTranslation();
+
   return (
     <Card className="p-6" data-testid="charity-fiat-disbursements-card">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div className="flex items-center gap-2">
           <Building2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
           <h3 className="text-lg font-semibold text-gray-900">
-            Monthly Fiat Grant Disbursements
+            {t(
+              "charity.fiatDisbursements.title",
+              "Monthly Fiat Grant Disbursements",
+            )}
           </h3>
         </div>
         <span className="inline-flex items-center gap-1 text-xs text-gray-500">
           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-          PPA §6.4: USD only · $10 minimum · 14-day clearing · typical 15–45
-          days
+          {t(
+            "charity.fiatDisbursements.ppaNote",
+            "PPA §6.4: USD only · $10 minimum · 14-day clearing · typical 15–45 days",
+          )}
         </span>
       </div>
 
       {loading && (
         <p className="text-sm text-gray-500 py-4">
-          Loading monthly fiat disbursement status...
+          {t(
+            "charity.fiatDisbursements.loading",
+            "Loading monthly fiat disbursement status...",
+          )}
         </p>
       )}
 
       {!loading && grants.length === 0 && (
         <p className="text-sm text-gray-500 py-4">
-          No monthly fiat forwarding grants recorded yet. Cleared USD donations
-          meeting the $10 minimum are forwarded in monthly ACH/wire batches.
+          {t(
+            "charity.fiatDisbursements.empty",
+            "No monthly fiat forwarding grants recorded yet. Cleared USD donations meeting the $10 minimum are forwarded in monthly ACH/wire batches.",
+          )}
         </p>
       )}
 
@@ -130,25 +146,25 @@ export const CharityFiatDisbursementsCard: React.FC<
           <thead>
             <tr className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50">
               <th scope="col" className="py-2.5 px-4">
-                Period
+                {t("charity.fiatDisbursements.period", "Period")}
               </th>
               <th scope="col" className="py-2.5 px-4 text-right">
-                Cleared
+                {t("charity.fiatDisbursements.cleared", "Cleared")}
               </th>
               <th scope="col" className="py-2.5 px-4 text-right">
-                Fees
+                {t("charity.fiatDisbursements.fees", "Fees")}
               </th>
               <th scope="col" className="py-2.5 px-4 text-right">
-                Net Grant
+                {t("charity.fiatDisbursements.netGrant", "Net Grant")}
               </th>
               <th scope="col" className="py-2.5 px-4">
-                Status
+                {t("charity.fiatDisbursements.status", "Status")}
               </th>
               <th scope="col" className="py-2.5 px-4">
-                Method &amp; Reference
+                {t("charity.fiatDisbursements.methodReference", "Method & Reference")}
               </th>
               <th scope="col" className="py-2.5 px-4">
-                Updated
+                {t("charity.fiatDisbursements.updated", "Updated")}
               </th>
             </tr>
           </thead>

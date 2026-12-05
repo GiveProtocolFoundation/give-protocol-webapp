@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { useToast } from "@/contexts/ToastContext";
+import { useTranslation } from "@/hooks/useTranslation";
 import {
   createFiatForwardingRun,
   formatUsdCents,
@@ -108,6 +109,7 @@ function TransitionGrantForm({
   onCancel,
   onConfirm,
 }: TransitionModalProps) {
+  const { t } = useTranslation();
   const [paymentMethod, setPaymentMethod] =
     useState<FiatForwardingPaymentMethod>(grant.paymentMethod ?? "ach");
   const [paymentReference, setPaymentReference] = useState(
@@ -154,7 +156,7 @@ function TransitionGrantForm({
               htmlFor="forwarding-method"
               className="block text-sm font-medium text-gray-700 mb-1"
             >
-              Transfer Method
+              {t("admin.fiatForwarding.transferMethod", "Transfer Method")}
             </label>
             <select
               id="forwarding-method"
@@ -164,8 +166,12 @@ function TransitionGrantForm({
               }
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
             >
-              <option value="ach">ACH</option>
-              <option value="wire">Wire</option>
+              <option value="ach">
+                {t("admin.fiatForwarding.methodAch", "ACH")}
+              </option>
+              <option value="wire">
+                {t("admin.fiatForwarding.methodWire", "Wire")}
+              </option>
             </select>
           </div>
           <div>
@@ -173,13 +179,19 @@ function TransitionGrantForm({
               htmlFor="forwarding-reference"
               className="block text-sm font-medium text-gray-700 mb-1"
             >
-              Bank / Trace Reference *
+              {t(
+                "admin.fiatForwarding.bankTraceReference",
+                "Bank / Trace Reference *",
+              )}
             </label>
             <Input
               id="forwarding-reference"
               value={paymentReference}
               onChange={(e) => setPaymentReference(e.target.value)}
-              placeholder="e.g. ACH-202611-00421 or WIRE-FED-9918"
+              placeholder={t(
+                "admin.fiatForwarding.referencePlaceholder",
+                "e.g. ACH-202611-00421 or WIRE-FED-9918",
+              )}
               required
             />
           </div>
@@ -191,7 +203,9 @@ function TransitionGrantForm({
           htmlFor="forwarding-note"
           className="block text-sm font-medium text-gray-700 mb-1"
         >
-          {requiresFailureReason ? "Failure Reason *" : "Audit Note"}
+          {requiresFailureReason
+            ? t("admin.fiatForwarding.failureReasonLabel", "Failure Reason *")
+            : t("admin.fiatForwarding.auditNoteLabel", "Audit Note")}
         </label>
         <Input
           id="forwarding-note"
@@ -199,8 +213,14 @@ function TransitionGrantForm({
           onChange={(e) => setNote(e.target.value)}
           placeholder={
             requiresFailureReason
-              ? "Describe why the transfer failed (required)"
-              : "Optional audit note"
+              ? t(
+                  "admin.fiatForwarding.failureReasonPlaceholder",
+                  "Describe why the transfer failed (required)",
+                )
+              : t(
+                  "admin.fiatForwarding.auditNotePlaceholder",
+                  "Optional audit note",
+                )
           }
           required={requiresFailureReason}
         />
@@ -213,10 +233,14 @@ function TransitionGrantForm({
           onClick={onCancel}
           disabled={submitting}
         >
-          Cancel
+          {t("common.cancel", "Cancel")}
         </Button>
         <Button type="submit" disabled={!canSubmit}>
-          {submitting ? "Saving..." : `Mark as ${targetStatus}`}
+          {submitting
+            ? t("admin.fiatForwarding.saving", "Saving...")
+            : t("admin.fiatForwarding.markAs", "Mark as {{status}}", {
+                status: targetStatus,
+              })}
         </Button>
       </div>
     </form>
@@ -231,6 +255,8 @@ function TransitionGrantModal({
   onCancel,
   onConfirm,
 }: TransitionModalProps) {
+  const { t } = useTranslation();
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
@@ -243,10 +269,12 @@ function TransitionGrantModal({
           id="transition-grant-title"
           className="text-lg font-semibold text-gray-900 mb-2"
         >
-          Transition Grant to <span className="capitalize">{targetStatus}</span>
+          {t("admin.fiatForwarding.transitionGrantTo", "Transition Grant to")}{" "}
+          <span className="capitalize">{targetStatus}</span>
         </h3>
         <p className="text-sm text-gray-600 mb-4">
-          {grant.charityName} · {grant.periodLabel} · Net grant{" "}
+          {grant.charityName} · {grant.periodLabel} ·{" "}
+          {t("admin.fiatForwarding.netGrant", "Net grant")}{" "}
           <strong>{formatUsdCents(grant.netGrantCents)}</strong>
         </p>
 
@@ -273,8 +301,14 @@ function GrantActionButtons({
     _next: FiatDisbursementStatus,
   ) => void;
 }) {
+  const { t } = useTranslation();
+
   if (grant.status === "settled" || grant.status === "failed") {
-    return <span className="text-xs text-gray-400">Terminal</span>;
+    return (
+      <span className="text-xs text-gray-400">
+        {t("admin.fiatForwarding.terminal", "Terminal")}
+      </span>
+    );
   }
 
   return (
@@ -282,19 +316,19 @@ function GrantActionButtons({
       {grant.status === "pending" && (
         <Button size="sm" onClick={() => onSelectTransition(grant, "approved")}>
           <CheckCircle2 className="h-3.5 w-3.5 mr-1" />
-          Approve
+          {t("admin.fiatForwarding.approve", "Approve")}
         </Button>
       )}
       {grant.status === "approved" && (
         <Button size="sm" onClick={() => onSelectTransition(grant, "sent")}>
           <Send className="h-3.5 w-3.5 mr-1" />
-          Mark Sent
+          {t("admin.fiatForwarding.markSent", "Mark Sent")}
         </Button>
       )}
       {grant.status === "sent" && (
         <Button size="sm" onClick={() => onSelectTransition(grant, "settled")}>
           <CheckCircle2 className="h-3.5 w-3.5 mr-1" />
-          Settle
+          {t("admin.fiatForwarding.settle", "Settle")}
         </Button>
       )}
       <Button
@@ -303,7 +337,7 @@ function GrantActionButtons({
         onClick={() => onSelectTransition(grant, "failed")}
       >
         <XCircle className="h-3.5 w-3.5 mr-1" />
-        Fail
+        {t("admin.fiatForwarding.fail", "Fail")}
       </Button>
     </div>
   );
@@ -311,18 +345,27 @@ function GrantActionButtons({
 
 /** Header showing run period label, PPA §6.4 snapshot, and status. */
 function RunDetailHeader({ run }: { run: FiatForwardingRunDetail["run"] }) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
       <div>
         <h2 className="text-lg font-semibold text-gray-900">
-          Run {run.periodLabel}
+          {t("admin.fiatForwarding.run", "Run {{period}}", {
+            period: run.periodLabel,
+          })}
         </h2>
         <p className="text-xs text-gray-500">
-          PPA §6.4 snapshot: min{" "}
-          {formatUsdCents(run.ppaRulesSnapshot.minGrantCents)} ·{" "}
-          {run.ppaRulesSnapshot.holdingPeriodDays}-day clearing · typical{" "}
-          {run.ppaRulesSnapshot.typicalDisbursementMinDays}–
-          {run.ppaRulesSnapshot.typicalDisbursementMaxDays} days · USD only
+          {t(
+            "admin.fiatForwarding.ppaSnapshot",
+            "PPA §6.4 snapshot: min {{min}} · {{days}}-day clearing · typical {{minDays}}–{{maxDays}} days · USD only",
+            {
+              min: formatUsdCents(run.ppaRulesSnapshot.minGrantCents),
+              days: run.ppaRulesSnapshot.holdingPeriodDays,
+              minDays: run.ppaRulesSnapshot.typicalDisbursementMinDays,
+              maxDays: run.ppaRulesSnapshot.typicalDisbursementMaxDays,
+            },
+          )}
         </p>
       </div>
       <StatusPill status={run.status} />
@@ -341,12 +384,21 @@ function RunGrantRow({
     _next: FiatDisbursementStatus,
   ) => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <tr className="border-t border-gray-100">
       <td className="py-3 px-3">
         <div className="font-medium text-gray-900">{grant.charityName}</div>
         <div className="text-xs text-gray-500">
-          {grant.donationCount} donation(s) · fund {grant.fundStatus}
+          {t(
+            "admin.fiatForwarding.donationFund",
+            "{{count}} donation(s) · fund {{fundStatus}}",
+            {
+              count: grant.donationCount,
+              fundStatus: grant.fundStatus,
+            },
+          )}
         </div>
       </td>
       <td className="py-3 px-3 text-right">
@@ -390,30 +442,32 @@ function RunGrantsTable({
     _next: FiatDisbursementStatus,
   ) => void;
 }) {
+  const { t } = useTranslation();
+
   return (
     <table className="min-w-full text-sm overflow-x-auto">
       <thead>
         <tr className="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
           <th scope="col" className="py-2.5 px-3">
-            Charity
+            {t("admin.fiatForwarding.charity", "Charity")}
           </th>
           <th scope="col" className="py-2.5 px-3 text-right">
-            Cleared
+            {t("admin.fiatForwarding.cleared", "Cleared")}
           </th>
           <th scope="col" className="py-2.5 px-3 text-right">
-            Fees
+            {t("admin.fiatForwarding.fees", "Fees")}
           </th>
           <th scope="col" className="py-2.5 px-3 text-right">
-            Net Grant
+            {t("admin.fiatForwarding.netGrantColumn", "Net Grant")}
           </th>
           <th scope="col" className="py-2.5 px-3">
-            Status
+            {t("admin.fiatForwarding.status", "Status")}
           </th>
           <th scope="col" className="py-2.5 px-3">
-            Method / Ref
+            {t("admin.fiatForwarding.methodRef", "Method / Ref")}
           </th>
           <th scope="col" className="py-2.5 px-3">
-            Actions
+            {t("admin.fiatForwarding.actions", "Actions")}
           </th>
         </tr>
       </thead>
@@ -441,6 +495,7 @@ function RunDetailPanel({
     _next: FiatDisbursementStatus,
   ) => void;
 }) {
+  const { t } = useTranslation();
   const { run, grants, auditLog } = detail;
 
   return (
@@ -455,7 +510,9 @@ function RunDetailPanel({
 
       <Card className="p-6">
         <h3 className="text-base font-semibold text-gray-900 mb-3">
-          Immutable Audit Log ({auditLog.length})
+          {t("admin.fiatForwarding.auditLog", "Immutable Audit Log ({{count}})", {
+            count: auditLog.length,
+          })}
         </h3>
         <AuditLogTable entries={auditLog} />
       </Card>
@@ -465,9 +522,13 @@ function RunDetailPanel({
 
 /** Read-only immutable audit log table. */
 function AuditLogTable({ entries }: { entries: FiatForwardingAuditEntry[] }) {
+  const { t } = useTranslation();
+
   if (entries.length === 0) {
     return (
-      <p className="text-sm text-gray-500">No audit entries recorded yet.</p>
+      <p className="text-sm text-gray-500">
+        {t("admin.fiatForwarding.noAuditEntries", "No audit entries recorded yet.")}
+      </p>
     );
   }
   return (
@@ -475,16 +536,16 @@ function AuditLogTable({ entries }: { entries: FiatForwardingAuditEntry[] }) {
       <thead>
         <tr className="text-left text-gray-500 uppercase bg-gray-50">
           <th scope="col" className="py-2 px-3">
-            Timestamp
+            {t("admin.fiatForwarding.timestamp", "Timestamp")}
           </th>
           <th scope="col" className="py-2 px-3">
-            Transition
+            {t("admin.fiatForwarding.transition", "Transition")}
           </th>
           <th scope="col" className="py-2 px-3">
-            Method / Ref
+            {t("admin.fiatForwarding.methodRef", "Method / Ref")}
           </th>
           <th scope="col" className="py-2 px-3">
-            Note
+            {t("admin.fiatForwarding.note", "Note")}
           </th>
         </tr>
       </thead>
@@ -495,7 +556,8 @@ function AuditLogTable({ entries }: { entries: FiatForwardingAuditEntry[] }) {
               {new Date(entry.createdAt).toLocaleString()}
             </td>
             <td className="py-2 px-3 font-medium text-gray-900">
-              {entry.fromStatus ?? "created"} → {entry.toStatus}
+              {entry.fromStatus ?? t("admin.fiatForwarding.created", "created")}{" "}
+              → {entry.toStatus}
             </td>
             <td className="py-2 px-3 text-gray-600">
               {entry.paymentMethod
@@ -518,42 +580,52 @@ function LedgerBalancesTab({
   balances: CharityFiatBalance[];
   entries: CharityFiatLedgerEntry[];
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-6">
       <Card className="p-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-1">
-          Per-Charity Fiat Fund Balances (GIV-1053)
+          {t(
+            "admin.fiatForwarding.fundBalances",
+            "Per-Charity Fiat Fund Balances (GIV-1053)",
+          )}
         </h2>
         <p className="text-xs text-gray-500 mb-4">
-          Derived directly from posted append-only ledger entries. Fund
-          activation is gated on recorded CFIA acceptance.
+          {t(
+            "admin.fiatForwarding.fundBalancesDesc",
+            "Derived directly from posted append-only ledger entries. Fund activation is gated on recorded CFIA acceptance.",
+          )}
         </p>
 
         {balances.length === 0 ? (
           <p className="text-sm text-gray-500">
-            No charity fiat funds recorded yet.
+            {t(
+              "admin.fiatForwarding.noFunds",
+              "No charity fiat funds recorded yet.",
+            )}
           </p>
         ) : (
           <table className="min-w-full text-sm overflow-x-auto">
             <thead>
               <tr className="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
                 <th scope="col" className="py-2.5 px-3">
-                  Charity
+                  {t("admin.fiatForwarding.charity", "Charity")}
                 </th>
                 <th scope="col" className="py-2.5 px-3">
-                  Fund / CFIA
+                  {t("admin.fiatForwarding.fundCfia", "Fund / CFIA")}
                 </th>
                 <th scope="col" className="py-2.5 px-3 text-right">
-                  Available
+                  {t("admin.fiatForwarding.available", "Available")}
                 </th>
                 <th scope="col" className="py-2.5 px-3 text-right">
-                  Pending (&lt;14d)
+                  {t("admin.fiatForwarding.pending14d", "Pending (<14d)")}
                 </th>
                 <th scope="col" className="py-2.5 px-3 text-right">
-                  Held (Disputes)
+                  {t("admin.fiatForwarding.heldDisputes", "Held (Disputes)")}
                 </th>
                 <th scope="col" className="py-2.5 px-3 text-right">
-                  Granted
+                  {t("admin.fiatForwarding.granted", "Granted")}
                 </th>
               </tr>
             </thead>
@@ -587,28 +659,37 @@ function LedgerBalancesTab({
 
       <Card className="p-6">
         <h3 className="text-base font-semibold text-gray-900 mb-3">
-          Recent Append-Only Ledger Entries ({entries.length})
+          {t(
+            "admin.fiatForwarding.ledgerEntries",
+            "Recent Append-Only Ledger Entries ({{count}})",
+            { count: entries.length },
+          )}
         </h3>
         {entries.length === 0 ? (
-          <p className="text-sm text-gray-500">No ledger entries posted yet.</p>
+          <p className="text-sm text-gray-500">
+            {t(
+              "admin.fiatForwarding.noLedgerEntries",
+              "No ledger entries posted yet.",
+            )}
+          </p>
         ) : (
           <table className="min-w-full text-xs overflow-x-auto">
             <thead>
               <tr className="text-left text-gray-500 uppercase bg-gray-50">
                 <th scope="col" className="py-2 px-3">
-                  Occurred
+                  {t("admin.fiatForwarding.occurred", "Occurred")}
                 </th>
                 <th scope="col" className="py-2 px-3">
-                  Type
+                  {t("admin.fiatForwarding.type", "Type")}
                 </th>
                 <th scope="col" className="py-2 px-3 text-right">
-                  Amount
+                  {t("admin.fiatForwarding.amount", "Amount")}
                 </th>
                 <th scope="col" className="py-2 px-3">
-                  Reference
+                  {t("admin.fiatForwarding.reference", "Reference")}
                 </th>
                 <th scope="col" className="py-2 px-3">
-                  Note
+                  {t("admin.fiatForwarding.note", "Note")}
                 </th>
               </tr>
             </thead>
@@ -655,6 +736,7 @@ function PpaRulesTab({
   }) => Promise<void>;
   saving: boolean;
 }) {
+  const { t } = useTranslation();
   const [minGrantDollars, setMinGrantDollars] = useState(
     String(rules.minGrantCents / 100),
   );
@@ -684,11 +766,13 @@ function PpaRulesTab({
   return (
     <Card className="p-6 max-w-2xl">
       <h2 className="text-lg font-semibold text-gray-900 mb-1">
-        PPA §6.4 Fiat Forwarding Rules
+        {t("admin.fiatForwarding.ppaRules", "PPA §6.4 Fiat Forwarding Rules")}
       </h2>
       <p className="text-sm text-gray-500 mb-6">
-        Each monthly forwarding run records an immutable snapshot of these rules
-        at creation time.
+        {t(
+          "admin.fiatForwarding.ppaRulesDesc",
+          "Each monthly forwarding run records an immutable snapshot of these rules at creation time.",
+        )}
       </p>
 
       <form
@@ -700,7 +784,7 @@ function PpaRulesTab({
             htmlFor="ppa-min-grant"
             className="block text-sm font-medium text-gray-700 mb-1"
           >
-            Minimum Net Grant (USD)
+            {t("admin.fiatForwarding.minNetGrant", "Minimum Net Grant (USD)")}
           </label>
           <Input
             id="ppa-min-grant"
@@ -717,7 +801,10 @@ function PpaRulesTab({
             htmlFor="ppa-holding-days"
             className="block text-sm font-medium text-gray-700 mb-1"
           >
-            Minimum Clearing Period (days)
+            {t(
+              "admin.fiatForwarding.minClearingPeriod",
+              "Minimum Clearing Period (days)",
+            )}
           </label>
           <Input
             id="ppa-holding-days"
@@ -734,7 +821,10 @@ function PpaRulesTab({
             htmlFor="ppa-typical-min"
             className="block text-sm font-medium text-gray-700 mb-1"
           >
-            Typical Disbursement Window Min (days)
+            {t(
+              "admin.fiatForwarding.typicalMin",
+              "Typical Disbursement Window Min (days)",
+            )}
           </label>
           <Input
             id="ppa-typical-min"
@@ -751,7 +841,10 @@ function PpaRulesTab({
             htmlFor="ppa-typical-max"
             className="block text-sm font-medium text-gray-700 mb-1"
           >
-            Typical Disbursement Window Max (days)
+            {t(
+              "admin.fiatForwarding.typicalMax",
+              "Typical Disbursement Window Max (days)",
+            )}
           </label>
           <Input
             id="ppa-typical-max"
@@ -765,13 +858,18 @@ function PpaRulesTab({
         </div>
 
         <div className="rounded-md bg-gray-50 p-3 text-sm text-gray-700 sm:col-span-2">
-          <strong>Currency Policy:</strong> USD only (enforced at database and
-          RPC layers per PPA §6.4).
+          <strong>{t("admin.fiatForwarding.currencyPolicy", "Currency Policy:")}</strong>{" "}
+          {t(
+            "admin.fiatForwarding.currencyPolicyDesc",
+            "USD only (enforced at database and RPC layers per PPA §6.4).",
+          )}
         </div>
 
         <div className="flex justify-end sm:col-span-2">
           <Button type="submit" disabled={saving}>
-            {saving ? "Saving..." : "Save PPA §6.4 Rules"}
+            {saving
+              ? t("admin.fiatForwarding.saving", "Saving...")
+              : t("admin.fiatForwarding.saveRules", "Save PPA §6.4 Rules")}
           </Button>
         </div>
       </form>
@@ -788,6 +886,7 @@ function PpaRulesTab({
  * state transitions, immutable audit log, and derived ledger balances.
  */
 export const AdminFiatForwarding: React.FC = () => {
+  const { t } = useTranslation();
   const { showToast } = useToast();
   const showToastRef = useRef(showToast);
   showToastRef.current = showToast;
@@ -1009,24 +1108,29 @@ export const AdminFiatForwarding: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
-            Monthly Fiat Forwarding
+            {t("admin.fiatForwarding.title", "Monthly Fiat Forwarding")}
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Manual-at-MVP monthly ACH/wire batch workflow · PPA §6.4 (
-            {formatUsdCents(rules.minGrantCents)} min · ≥
-            {rules.holdingPeriodDays}d clearing ·{" "}
-            {rules.typicalDisbursementMinDays}–
-            {rules.typicalDisbursementMaxDays}d typical · USD only)
+            {t(
+              "admin.fiatForwarding.subtitle",
+              "Manual-at-MVP monthly ACH/wire batch workflow · PPA §6.4 ({{min}} min · ≥{{days}}d clearing · {{minDays}}–{{maxDays}}d typical · USD only)",
+              {
+                min: formatUsdCents(rules.minGrantCents),
+                days: rules.holdingPeriodDays,
+                minDays: rules.typicalDisbursementMinDays,
+                maxDays: rules.typicalDisbursementMaxDays,
+              },
+            )}
           </p>
         </div>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={loadAll}>
             <RefreshCw className="h-4 w-4 mr-1.5" />
-            Refresh
+            {t("admin.fiatForwarding.refresh", "Refresh")}
           </Button>
           <Button onClick={handlePreviewNewRun}>
             <Plus className="h-4 w-4 mr-1.5" />
-            New Monthly Run
+            {t("admin.fiatForwarding.newMonthlyRun", "New Monthly Run")}
           </Button>
         </div>
       </div>
@@ -1045,7 +1149,9 @@ export const AdminFiatForwarding: React.FC = () => {
           }`}
         >
           <ArrowRightLeft className="h-4 w-4" />
-          Forwarding Runs ({runs.length})
+          {t("admin.fiatForwarding.forwardingRuns", "Forwarding Runs ({{count}})", {
+            count: runs.length,
+          })}
         </button>
         <button
           type="button"
@@ -1059,7 +1165,9 @@ export const AdminFiatForwarding: React.FC = () => {
           }`}
         >
           <BookOpen className="h-4 w-4" />
-          Fiat Fund Ledger ({balances.length})
+          {t("admin.fiatForwarding.fiatFundLedger", "Fiat Fund Ledger ({{count}})", {
+            count: balances.length,
+          })}
         </button>
         <button
           type="button"
@@ -1073,7 +1181,7 @@ export const AdminFiatForwarding: React.FC = () => {
           }`}
         >
           <Settings className="h-4 w-4" />
-          PPA §6.4 Rules
+          {t("admin.fiatForwarding.ppaRulesTab", "PPA §6.4 Rules")}
         </button>
       </div>
 
@@ -1082,14 +1190,17 @@ export const AdminFiatForwarding: React.FC = () => {
         <Card className="p-6 border-2 border-emerald-200">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-900">
-              Create Monthly Forwarding Run
+              {t(
+                "admin.fiatForwarding.createRun",
+                "Create Monthly Forwarding Run",
+              )}
             </h2>
             <Button
               variant="secondary"
               size="sm"
               onClick={() => setShowNewRun(false)}
             >
-              Close
+              {t("admin.fiatForwarding.close", "Close")}
             </Button>
           </div>
 
@@ -1099,7 +1210,7 @@ export const AdminFiatForwarding: React.FC = () => {
                 htmlFor="run-period-label"
                 className="block text-sm font-medium text-gray-700 mb-1"
               >
-                Period (YYYY-MM)
+                {t("admin.fiatForwarding.periodLabel", "Period (YYYY-MM)")}
               </label>
               <Input
                 id="run-period-label"
@@ -1113,40 +1224,46 @@ export const AdminFiatForwarding: React.FC = () => {
                 htmlFor="run-notes"
                 className="block text-sm font-medium text-gray-700 mb-1"
               >
-                Batch Notes
+                {t("admin.fiatForwarding.batchNotes", "Batch Notes")}
               </label>
               <Input
                 id="run-notes"
                 value={runNotes}
                 onChange={(e) => setRunNotes(e.target.value)}
-                placeholder="Optional operator notes for this monthly batch"
+                placeholder={t(
+                  "admin.fiatForwarding.batchNotesPlaceholder",
+                  "Optional operator notes for this monthly batch",
+                )}
               />
             </div>
           </div>
 
           {previewItems.length === 0 ? (
             <p className="text-sm text-gray-500 py-3">
-              No cleared USD contributions older than {rules.holdingPeriodDays}{" "}
-              days are currently awaiting forwarding.
+              {t(
+                "admin.fiatForwarding.noCleared",
+                "No cleared USD contributions older than {{days}} days are currently awaiting forwarding.",
+                { days: rules.holdingPeriodDays },
+              )}
             </p>
           ) : (
             <table className="min-w-full text-sm overflow-x-auto mb-4">
               <thead>
                 <tr className="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
                   <th scope="col" className="py-2 px-3">
-                    Charity
+                    {t("admin.fiatForwarding.charity", "Charity")}
                   </th>
                   <th scope="col" className="py-2 px-3 text-right">
-                    Cleared USD
+                    {t("admin.fiatForwarding.clearedUsd", "Cleared USD")}
                   </th>
                   <th scope="col" className="py-2 px-3 text-right">
-                    Holds
+                    {t("admin.fiatForwarding.holds", "Holds")}
                   </th>
                   <th scope="col" className="py-2 px-3 text-right">
-                    Fees (USD)
+                    {t("admin.fiatForwarding.feesUsd", "Fees (USD)")}
                   </th>
                   <th scope="col" className="py-2 px-3">
-                    PPA §6.4 Status
+                    {t("admin.fiatForwarding.ppaStatus", "PPA §6.4 Status")}
                   </th>
                 </tr>
               </thead>
@@ -1167,7 +1284,11 @@ export const AdminFiatForwarding: React.FC = () => {
                         type="number"
                         min="0"
                         step="0.01"
-                        aria-label={`Fees for ${item.charityName}`}
+                        aria-label={t(
+                          "admin.fiatForwarding.feesFor",
+                          "Fees for {{charity}}",
+                          { charity: item.charityName },
+                        )}
                         value={feesByCharityDollars[item.charityId] ?? "0"}
                         onChange={(e) =>
                           setFeesByCharityDollars((prev) => ({
@@ -1181,12 +1302,15 @@ export const AdminFiatForwarding: React.FC = () => {
                     <td className="py-2 px-3 text-xs">
                       {item.meetsMinimum ? (
                         <span className="text-emerald-700 font-medium">
-                          Eligible
+                          {t("admin.fiatForwarding.eligible", "Eligible")}
                         </span>
                       ) : (
                         <span className="text-amber-700">
-                          Below {formatUsdCents(item.minGrantCents)} min (rolls
-                          over)
+                          {t(
+                            "admin.fiatForwarding.below",
+                            "Below {{min}} min (rolls over)",
+                            { min: formatUsdCents(item.minGrantCents) },
+                          )}
                         </span>
                       )}
                     </td>
@@ -1198,7 +1322,7 @@ export const AdminFiatForwarding: React.FC = () => {
 
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={handlePreviewNewRun}>
-              Refresh Preview
+              {t("admin.fiatForwarding.refreshPreview", "Refresh Preview")}
             </Button>
             <Button
               onClick={handleCreateRun}
@@ -1206,7 +1330,9 @@ export const AdminFiatForwarding: React.FC = () => {
                 creatingRun || !previewItems.some((item) => item.meetsMinimum)
               }
             >
-              {creatingRun ? "Creating Run..." : "Create Monthly Run"}
+              {creatingRun
+                ? t("admin.fiatForwarding.creatingRun", "Creating Run...")
+                : t("admin.fiatForwarding.createRunButton", "Create Monthly Run")}
             </Button>
           </div>
         </Card>
@@ -1219,36 +1345,38 @@ export const AdminFiatForwarding: React.FC = () => {
             <div className="flex items-center gap-2 mb-4">
               <ClipboardList className="h-5 w-5 text-emerald-600" />
               <h2 className="text-lg font-semibold text-gray-900">
-                Monthly Forwarding Runs
+                {t("admin.fiatForwarding.monthlyRuns", "Monthly Forwarding Runs")}
               </h2>
             </div>
 
             {runs.length === 0 ? (
               <p className="text-sm text-gray-500">
-                No monthly forwarding runs created yet. Click &ldquo;New Monthly
-                Run&rdquo; to preview eligible cleared contributions.
+                {t(
+                  "admin.fiatForwarding.noRuns",
+                  "No monthly forwarding runs created yet. Click “New Monthly Run” to preview eligible cleared contributions.",
+                )}
               </p>
             ) : (
               <table className="min-w-full text-sm overflow-x-auto">
                 <thead>
                   <tr className="text-left text-xs font-medium text-gray-500 uppercase bg-gray-50">
                     <th scope="col" className="py-2.5 px-3">
-                      Period
+                      {t("admin.fiatForwarding.periodColumn", "Period")}
                     </th>
                     <th scope="col" className="py-2.5 px-3">
-                      Status
+                      {t("admin.fiatForwarding.status", "Status")}
                     </th>
                     <th scope="col" className="py-2.5 px-3 text-right">
-                      Grants
+                      {t("admin.fiatForwarding.grants", "Grants")}
                     </th>
                     <th scope="col" className="py-2.5 px-3 text-right">
-                      Net Total
+                      {t("admin.fiatForwarding.netTotal", "Net Total")}
                     </th>
                     <th scope="col" className="py-2.5 px-3">
-                      Progress
+                      {t("admin.fiatForwarding.progress", "Progress")}
                     </th>
                     <th scope="col" className="py-2.5 px-3">
-                      Action
+                      {t("admin.fiatForwarding.action", "Action")}
                     </th>
                   </tr>
                 </thead>
@@ -1266,12 +1394,20 @@ export const AdminFiatForwarding: React.FC = () => {
                         {formatUsdCents(run.totalNetGrantCents)}
                       </td>
                       <td className="py-3 px-3 text-xs text-gray-600">
-                        {run.settledCount} settled · {run.sentCount} sent ·{" "}
-                        {run.approvedCount} approved · {run.pendingCount}{" "}
-                        pending
-                        {run.failedCount > 0
-                          ? ` · ${run.failedCount} failed`
-                          : ""}
+                        {t(
+                          "admin.fiatForwarding.progressSummary",
+                          "{{settled}} settled · {{sent}} sent · {{approved}} approved · {{pending}} pending{{failed}}",
+                          {
+                            settled: run.settledCount,
+                            sent: run.sentCount,
+                            approved: run.approvedCount,
+                            pending: run.pendingCount,
+                            failed:
+                              run.failedCount > 0
+                                ? ` · ${run.failedCount} failed`
+                                : "",
+                          },
+                        )}
                       </td>
                       <td className="py-3 px-3">
                         <Button
@@ -1279,7 +1415,7 @@ export const AdminFiatForwarding: React.FC = () => {
                           variant="secondary"
                           onClick={() => handleOpenRunDetail(run.id)}
                         >
-                          Inspect
+                          {t("admin.fiatForwarding.inspect", "Inspect")}
                         </Button>
                       </td>
                     </tr>
