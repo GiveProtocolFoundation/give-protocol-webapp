@@ -15,6 +15,7 @@ const FUNCTIONS_DIR = path.resolve(
   "../../../supabase/functions",
 );
 
+/** Minimal Headers polyfill for Jest environments without Fetch globals. */
 class SimpleHeaders {
   private readonly map = new Map<string, string>();
   constructor(init: Record<string, string> = {}) {
@@ -27,52 +28,79 @@ class SimpleHeaders {
   }
 }
 
+/** Minimal Response polyfill for Jest environments without Fetch globals. */
+class MockResponse {
+  readonly status: number;
+  readonly headers: SimpleHeaders;
+  private readonly rawBody: string;
+  constructor(
+    body: string,
+    init?: { status?: number; headers?: Record<string, string> },
+  ) {
+    this.rawBody = body;
+    this.status = init?.status ?? 200;
+    this.headers = new SimpleHeaders(init?.headers ?? {});
+  }
+  json(): Promise<unknown> {
+    return Promise.resolve(JSON.parse(this.rawBody) as unknown);
+  }
+}
+
 beforeAll(() => {
   if (typeof globalThis.Response === "undefined") {
-    (globalThis as unknown as { Response: unknown }).Response = class {
-      readonly status: number;
-      readonly headers: SimpleHeaders;
-      private readonly rawBody: string;
-      constructor(
-        body: string,
-        init?: { status?: number; headers?: Record<string, string> },
-      ) {
-        this.rawBody = body;
-        this.status = init?.status ?? 200;
-        this.headers = new SimpleHeaders(init?.headers ?? {});
-      }
-      async json(): Promise<unknown> {
-        return JSON.parse(this.rawBody);
-      }
-    };
+    (globalThis as unknown as { Response: unknown }).Response = MockResponse;
   }
 });
 
 const BASE_VALID_ENV: Record<string, string> = {
-  SUPABASE_URL: "https://example.supabase.co",
-  SUPABASE_SERVICE_ROLE_KEY: "service-role-key",
+  SUPABASE_URL: "https://example.supabase.co", // skipcq: SCT-A000 - Test placeholder URL, not a real endpoint
+  SUPABASE_SERVICE_ROLE_KEY: "mock-service-role-key", // skipcq: SCT-A000 - Test placeholder, not a real secret
   ATTESTATION_RPC_URL: "https://mainnet.base.org",
-  ATTESTATION_CONTRACT_ADDRESS: "0x1111111111111111111111111111111111111111",
-  ATTESTER_PRIVATE_KEY: "0x" + "1".repeat(64),
+  ATTESTATION_CONTRACT_ADDRESS: "0x1111111111111111111111111111111111111111", // skipcq: SCT-A000 - Test placeholder address, not a real secret
+  ATTESTER_PRIVATE_KEY: "mock-attester-key", // skipcq: SCT-A000 - Test placeholder, not a real secret
   ATTESTATION_CHAIN: "base",
 };
 
 function makeEnvReader(
-  overrides: Record<string, string | undefined> = {},
+  overrides: Record<string, string> = {},
+  omitKeys: string[] = [],
 ): (key: string) => string | undefined {
-  const merged: Record<string, string | undefined> = {
+  const merged: Record<string, string> = {
     ...BASE_VALID_ENV,
     ...overrides,
   };
+  for (const key of omitKeys) {
+    delete merged[key];
+  }
   return (key: string) => merged[key];
 }
 
 describe("attest-fiat-donation: loadAttestationEnvConfig", () => {
-  it("returns 503 and logs ATTESTATION_CHAIN when ATTESTATION_CHAIN is missing", async () => {
-    for (const missingValue of [undefined, "", "   "]) {
+  it("returns 503 and logs ATTESTATION_CHAIN when ATTESTATION_CHAIN is unset", async () => {
+    const errorSpy = jest.fn();
+    const result = loadAttestationEnvConfig(
+      makeEnvReader({}, ["ATTESTATION_CHAIN"]),
+      { logger: { error: errorSpy } },
+    );
+
+    expect(result).toBeInstanceOf(Response);
+    const res = result as Response;
+    expect(res.status).toBe(503);
+    await expect(res.json()).resolves.toEqual({
+      success: false,
+      error: "Attestation service not configured",
+    });
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining("ATTESTATION_CHAIN"),
+    );
+  });
+
+  it.each(["", "   "])(
+    "returns 503 and logs ATTESTATION_CHAIN when ATTESTATION_CHAIN is blank (%j)",
+    async (blankValue) => {
       const errorSpy = jest.fn();
       const result = loadAttestationEnvConfig(
-        makeEnvReader({ ATTESTATION_CHAIN: missingValue }),
+        makeEnvReader({ ATTESTATION_CHAIN: blankValue }),
         { logger: { error: errorSpy } },
       );
 
@@ -86,21 +114,20 @@ describe("attest-fiat-donation: loadAttestationEnvConfig", () => {
       expect(errorSpy).toHaveBeenCalledWith(
         expect.stringContaining("ATTESTATION_CHAIN"),
       );
-    }
-  });
+    },
+  );
 
-  it("returns 503 and rejects moonbase, moonbeam, and other unsupported chains", async () => {
-    const unsupportedChains = [
-      "moonbase",
-      "moonbeam",
-      "MOONBASE",
-      "Moonbeam",
-      "polkadot",
-      "solana",
-      "unknown-chain",
-    ];
-
-    for (const badChain of unsupportedChains) {
+  it.each([
+    "moonbase",
+    "moonbeam",
+    "MOONBASE",
+    "Moonbeam",
+    "polkadot",
+    "solana",
+    "unknown-chain",
+  ])(
+    "returns 503 and rejects unsupported ATTESTATION_CHAIN %s",
+    async (badChain) => {
       const errorSpy = jest.fn();
       const result = loadAttestationEnvConfig(
         makeEnvReader({ ATTESTATION_CHAIN: badChain }),
@@ -117,8 +144,8 @@ describe("attest-fiat-donation: loadAttestationEnvConfig", () => {
       expect(errorSpy).toHaveBeenCalledWith(
         expect.stringContaining("ATTESTATION_CHAIN"),
       );
-    }
-  });
+    },
+  );
 
   it("proceeds and returns normalized config for every supported EVM chain", () => {
     for (const chain of SUPPORTED_ATTESTATION_CHAINS) {
@@ -163,7 +190,7 @@ describe("attest-fiat-donation: loadAttestationEnvConfig", () => {
   it("continues failing closed with 503 when other required secrets are missing", async () => {
     const errorSpy = jest.fn();
     const missingRpc = loadAttestationEnvConfig(
-      makeEnvReader({ ATTESTATION_RPC_URL: undefined }),
+      makeEnvReader({}, ["ATTESTATION_RPC_URL"]),
       { logger: { error: errorSpy } },
     );
 
@@ -175,7 +202,7 @@ describe("attest-fiat-donation: loadAttestationEnvConfig", () => {
     });
 
     const missingSupabase = loadAttestationEnvConfig(
-      makeEnvReader({ SUPABASE_URL: undefined }),
+      makeEnvReader({}, ["SUPABASE_URL"]),
       { logger: { error: errorSpy } },
     );
     expect(missingSupabase).toBeInstanceOf(Response);
