@@ -4,7 +4,7 @@ import { jest } from "@jest/globals";
 
 export const useWalletBalance = jest.fn(() => ({
   native: undefined,
-  nativeSymbol: "DEV",
+  nativeSymbol: "ETH",
   usdValue: undefined,
   isLoading: false,
   error: null,

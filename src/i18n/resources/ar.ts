@@ -792,7 +792,7 @@ export default {
 
     // Portfolio Funds - public page (GIV-256)
     "portfolio.donationType": "نوع التبرع",
-    "portfolio.devNative": "DEV (أصلي)",
+    "portfolio.devNative": "ETH (أصلي)",
     "portfolio.testToken": "رمز TEST",
     "portfolio.donationAmount": "مبلغ التبرع:",
     "portfolio.platformFee": "رسوم المنصة ({{percentage}}%):",

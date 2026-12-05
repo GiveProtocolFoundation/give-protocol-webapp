@@ -766,7 +766,7 @@ export default {
 
     // Portfolio Funds - public page (GIV-256)
     "portfolio.donationType": "捐赠类型",
-    "portfolio.devNative": "DEV（原生）",
+    "portfolio.devNative": "ETH（原生）",
     "portfolio.testToken": "TEST 代币",
     "portfolio.donationAmount": "捐赠金额：",
     "portfolio.platformFee": "平台费用（{{percentage}}%）：",

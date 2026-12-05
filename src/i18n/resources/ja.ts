@@ -820,7 +820,7 @@ export default {
 
     // Portfolio Funds - public page (GIV-256)
     "portfolio.donationType": "寄付タイプ",
-    "portfolio.devNative": "DEV（ネイティブ）",
+    "portfolio.devNative": "ETH（ネイティブ）",
     "portfolio.testToken": "TEST トークン",
     "portfolio.donationAmount": "寄付金額：",
     "portfolio.platformFee": "プラットフォーム手数料 ({{percentage}}%)：",

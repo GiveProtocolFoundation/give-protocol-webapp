@@ -117,7 +117,7 @@ export const WalletDropdown: React.FC<WalletDropdownProps> = ({
   onSignIn,
   anchorRef,
 }) => {
-  const tokenSymbol = NETWORK_TOKENS[network] || "DEV";
+  const tokenSymbol = NETWORK_TOKENS[network] || "ETH";
   const providerName = PROVIDER_NAMES[provider] || provider;
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ top: 0, right: 0 });

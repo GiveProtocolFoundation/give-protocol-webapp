@@ -79,7 +79,7 @@ describe("DonationHistory Component", () => {
     const hashLinks = screen.getAllByRole("link", { name: /0x123abc/i });
     expect(hashLinks[0]).toHaveAttribute(
       "href",
-      "https://moonscan.io/tx/0x123abc...",
+      "https://basescan.org/tx/0x123abc...",
     );
     expect(hashLinks[0]).toHaveAttribute("target", "_blank");
   });

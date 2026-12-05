@@ -861,7 +861,7 @@ export default {
 
     // Portfolio Funds - public page (GIV-256)
     "portfolio.donationType": "Type de Don",
-    "portfolio.devNative": "DEV (Natif)",
+    "portfolio.devNative": "ETH (Natif)",
     "portfolio.testToken": "Jeton TEST",
     "portfolio.donationAmount": "Montant du Don :",
     "portfolio.platformFee": "Frais de Plateforme ({{percentage}}%) :",

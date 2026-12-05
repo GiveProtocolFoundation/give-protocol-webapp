@@ -13,6 +13,10 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { ethers } from 'https://esm.sh/ethers@6';
+import {
+  loadAttestationEnvConfig,
+  type AttestationEnvConfig,
+} from '../_shared/attestation-config.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -60,14 +64,7 @@ interface AttestationItem {
   currencyBytes: string;
 }
 
-interface EnvConfig {
-  supabaseUrl: string;
-  supabaseKey: string;
-  rpcUrl: string;
-  contractAddress: string;
-  privateKey: string;
-  chain: string;
-}
+type EnvConfig = AttestationEnvConfig;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -385,25 +382,9 @@ async function confirmAndUpdateRows(
  * Read and validate required environment variables
  */
 function loadEnvConfig(): EnvConfig | Response {
-  const supabaseUrl = Deno.env.get('SUPABASE_URL');
-  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-
-  if (!supabaseUrl || !supabaseKey) {
-    console.error('Missing Supabase configuration');
-    return jsonError(503, 'Service unavailable');
-  }
-
-  const rpcUrl = Deno.env.get('ATTESTATION_RPC_URL');
-  const contractAddress = Deno.env.get('ATTESTATION_CONTRACT_ADDRESS');
-  const privateKey = Deno.env.get('ATTESTER_PRIVATE_KEY');
-  const chain = Deno.env.get('ATTESTATION_CHAIN') || 'moonbase';
-
-  if (!rpcUrl || !contractAddress || !privateKey) {
-    console.error('Missing attestation configuration (RPC_URL, CONTRACT_ADDRESS, or PRIVATE_KEY)');
-    return jsonError(503, 'Attestation service not configured');
-  }
-
-  return { supabaseUrl, supabaseKey, rpcUrl, contractAddress, privateKey, chain };
+  return loadAttestationEnvConfig((key) => Deno.env.get(key), {
+    headers: jsonHeaders,
+  });
 }
 
 // ---------------------------------------------------------------------------

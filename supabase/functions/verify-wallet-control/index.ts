@@ -36,13 +36,11 @@ const CHAIN_RPC_MAP: Record<number, string> = {
   // Mainnets
   8453: "https://mainnet.base.org", // Base
   10: "https://mainnet.optimism.io", // Optimism
-  1284: "https://rpc.api.moonbeam.network", // Moonbeam
   43114: "https://api.avax.network/ext/bc/C/rpc", // Avalanche
   1: "https://eth.llamarpc.com", // Ethereum
   // Testnets
   84532: "https://sepolia.base.org", // Base Sepolia
   11155420: "https://sepolia.optimism.io", // Optimism Sepolia
-  1287: "https://rpc.api.moonbase.moonbeam.network", // Moonbase Alpha
   43113: "https://api.avax-test.network/ext/bc/C/rpc", // Avalanche Fuji
 };
 

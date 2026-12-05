@@ -62,7 +62,7 @@ When adding or modifying user-facing text:
 `.env` file required:
 
 - `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
-- `VITE_MOONBASE_RPC_URL`
+- Chain RPC URLs (e.g., `VITE_BASE_RPC_URL`, `VITE_POLYGON_RPC_URL`, `VITE_ETHEREUM_RPC_URL`, `VITE_ARBITRUM_RPC_URL`, `VITE_AVALANCHE_RPC_URL` — optional, see `.env.example`)
 
 ## Code Quality Rules
 
