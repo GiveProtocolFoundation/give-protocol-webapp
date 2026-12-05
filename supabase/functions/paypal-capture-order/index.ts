@@ -375,7 +375,7 @@ async function persistDonation(
       fund_id: params.checkoutSession.fund_id,
       cause_name: params.causeName,
       fund_name: params.fundName,
-      disbursement_status: "received",
+      disbursement_status: "pending",
       created_at: new Date().toISOString(),
     })
     .select("id")
