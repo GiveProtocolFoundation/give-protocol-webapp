@@ -16,18 +16,12 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  buildCorsHeaders,
+  handleCorsPreflight,
+  isOriginDisallowed,
+} from "../_shared/cors.ts";
 import { resolveNames } from "../_shared/receipt-context.ts";
-
-// CORS headers for browser requests
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
-/** JSON content-type header merged with CORS */
-const jsonHeaders = { ...corsHeaders, "Content-Type": "application/json" };
 
 // ---------------------------------------------------------------------------
 // Request / response types
@@ -361,7 +355,17 @@ async function logFiatSubscription(
 serve(async (req: Request) => {
   // Handle CORS preflight
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return handleCorsPreflight(req);
+  }
+
+  const corsHeaders = buildCorsHeaders(req);
+  const jsonHeaders = { ...corsHeaders, "Content-Type": "application/json" };
+
+  if (isOriginDisallowed(req)) {
+    return new Response(
+      JSON.stringify({ success: false, error: "Origin not allowed" }),
+      { status: 403, headers: jsonHeaders },
+    );
   }
 
   try {
