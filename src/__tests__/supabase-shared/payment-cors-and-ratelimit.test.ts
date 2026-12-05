@@ -200,7 +200,9 @@ describe("GIV-1065: payment-path Edge Functions contract & logging audit", () =>
     );
 
     it("does not return wildcard Access-Control-Allow-Origin: *", () => {
-      expect(source).not.toMatch(/Access-Control-Allow-Origin['"]?\s*:\s*['"]\*['"]/);
+      expect(source).not.toMatch(
+        /Access-Control-Allow-Origin['"]?\s*:\s*['"]\*['"]/,
+      );
     });
 
     it("uses the shared ../_shared/cors.ts helper for preflight and origin checks", () => {
@@ -211,7 +213,8 @@ describe("GIV-1065: payment-path Edge Functions contract & logging audit", () =>
     });
 
     it("does not log cardNumber, cardToken, or raw Helcim errorText", () => {
-      const logStatements = source.match(/console\.(log|warn|error|info|debug)\([^)]*\)/g) ?? [];
+      const logStatements =
+        source.match(/console\.(log|warn|error|info|debug)\([^)]*\)/g) ?? [];
       for (const stmt of logStatements) {
         expect(stmt).not.toMatch(/\b(cardNumber|cardToken|errorText)\b/);
       }
