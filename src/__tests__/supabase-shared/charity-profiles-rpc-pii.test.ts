@@ -4,12 +4,13 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, it, expect, beforeEach, jest } from "@jest/globals";
 import { supabase } from "@/lib/supabase";
 import { getCharityProfileByEin } from "../../services/charityProfileService";
 
 const MIGRATIONS_DIR = path.resolve(
-  __dirname,
+  path.dirname(fileURLToPath(import.meta.url)),
   "../../../supabase/migrations",
 );
 const GIV1112_MIGRATION =
