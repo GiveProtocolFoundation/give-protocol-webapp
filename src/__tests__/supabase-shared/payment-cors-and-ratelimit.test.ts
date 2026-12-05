@@ -4,6 +4,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, it, expect, beforeAll } from "@jest/globals";
 import {
   DEFAULT_ALLOWED_ORIGINS,
@@ -20,7 +21,10 @@ import {
   extractClientIp,
 } from "../../../supabase/functions/_shared/rate-limit.ts";
 
-const FUNCTIONS_DIR = path.resolve(__dirname, "../../../supabase/functions");
+const FUNCTIONS_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../supabase/functions",
+);
 const PAYMENT_FUNCTIONS = [
   "helcim-pay",
   "helcim-payment",
