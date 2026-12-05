@@ -49,10 +49,10 @@ function collectSourceFiles(dir: string): string[] {
  * `平台费用为0%`, `プラットフォーム手数料は0%`).
  */
 const CONFLICTING_FEE_PATTERNS: readonly RegExp[] = [
-  /(\d+(?:\.\d+)?)\s*%\s*(?:platform|protocol)\s+fee/gi,
-  /(?:platform|protocol)\s+fee[^.\n]{0,30}?(\d+(?:\.\d+)?)\s*%/gi,
-  /(\d+(?:\.\d+)?)\s*%\s*(?:Plattformgebühr|de\s+tarifa\s+de\s+plataforma|de\s+frais\s+de\s+plateforme|प्लेटफ़ॉर्म\s+शुल्क)/gi,
-  /(?:رسوم\s+منصة|プラットフォーム手数料は|플랫폼\s+수수료|ค่าธรรมเนียมแพลตฟอร์ม|Phí\s+nền\s+tảng|平台费用为|平台手續費為)\s*(\d+(?:\.\d+)?)\s*%/gi,
+  /(\d+(?:\.\d+)?)\s*%\s*(?:platform|protocol)\s+fee/giu,
+  /(?:platform|protocol)\s+fee[^.\n]{0,30}?(\d+(?:\.\d+)?)\s*%/giu,
+  /(\d+(?:\.\d+)?)\s*%\s*(?:Plattformgebühr|de\s+tarifa\s+de\s+plataforma|de\s+frais\s+de\s+plateforme|प्लेटफ़ॉर्म\s+शुल्क)/giu,
+  /(?:رسوم\s+منصة|プラットフォーム手数料は|플랫폼\s+수수료|ค่าธรรมเนียมแพลตฟอร์ม|Phí\s+nền\s+tảng|平台费用为|平台手續費為)\s*(\d+(?:\.\d+)?)\s*%/giu,
 ];
 
 describe("Platform fee single-source-of-truth guard", () => {

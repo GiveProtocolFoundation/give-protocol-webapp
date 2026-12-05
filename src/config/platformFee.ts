@@ -100,7 +100,7 @@ function resolveProxyAddress(
   verifiedAddress: string,
 ): string {
   const configured = getChainContractAddresses(chainId).DONATION;
-  if (configured && configured.startsWith("0x") && configured.length === 42) {
+  if (configured?.startsWith("0x") && configured.length === 42) {
     return configured;
   }
   return verifiedAddress;

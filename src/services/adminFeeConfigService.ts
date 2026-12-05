@@ -118,7 +118,7 @@ export function clearFeeConfigCache(): void {
  * Throws if the value is malformed or exceeds `Number.MAX_SAFE_INTEGER`.
  */
 export function parseHexUint(hex: unknown): number {
-  if (typeof hex !== "string" || !/^0x[0-9a-fA-F]+$/.test(hex)) {
+  if (typeof hex !== "string" || !/^0x[0-9a-fA-F]+$/u.test(hex)) {
     throw new Error(`Invalid hex uint response: ${String(hex)}`);
   }
   const big = BigInt(hex);
@@ -137,7 +137,7 @@ export function decodeFeeUpdatedLogData(data: string): {
   newRateBps: number;
 } {
   const clean = data.startsWith("0x") ? data.slice(2) : data;
-  if (clean.length < 128 || !/^[0-9a-fA-F]+$/.test(clean)) {
+  if (clean.length < 128 || !/^[0-9a-fA-F]+$/u.test(clean)) {
     throw new Error(`Malformed PlatformFeeRateUpdated log data: ${data}`);
   }
   const oldRateBps = parseHexUint(`0x${clean.slice(0, 64)}`);
@@ -211,7 +211,7 @@ export async function fetchChainFeeStatus(
       const effectiveFeeBps = parseHexUint(feeHex);
 
       // Optional MAX_FEE_RATE() read — fall back to documented constant if unavailable.
-      let maxFeeBps = PLATFORM_FEE_MAX_BPS;
+      let maxFeeBps: number;
       try {
         const maxHex = await rpcCall(
           rpcUrl,

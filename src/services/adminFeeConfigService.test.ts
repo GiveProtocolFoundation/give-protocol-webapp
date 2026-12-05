@@ -37,13 +37,17 @@ function toUint256Hex(value: number): string {
   return `0x${value.toString(16).padStart(64, "0")}`;
 }
 
-function makeJsonResponse(payload: unknown, ok = true, status = 200): Response {
-  return {
+function makeJsonResponse(
+  payload: unknown,
+  ok = true,
+  status = 200,
+): Promise<Response> {
+  return Promise.resolve({
     ok,
     status,
     statusText: ok ? "OK" : "Error",
-    json: async () => payload,
-  } as Response;
+    json: () => Promise.resolve(payload),
+  } as Response);
 }
 
 describe("adminFeeConfigService", () => {
@@ -72,7 +76,7 @@ describe("adminFeeConfigService", () => {
 
   describe("fetchChainFeeStatus", () => {
     it("reports match when on-chain platformFeeRate() equals PLATFORM_FEE_BPS", async () => {
-      const mockFetch = jest.fn<typeof fetch>(async (_url, init) => {
+      const mockFetch = jest.fn<typeof fetch>((_url, init) => {
         const body = JSON.parse(String(init?.body)) as {
           method: string;
           params: Array<{ data?: string }>;
@@ -136,7 +140,7 @@ describe("adminFeeConfigService", () => {
     });
 
     it("reports mismatch honestly when on-chain rate differs from recorded rate", async () => {
-      const mockFetch = jest.fn<typeof fetch>(async (_url, init) => {
+      const mockFetch = jest.fn<typeof fetch>((_url, init) => {
         const body = JSON.parse(String(init?.body)) as {
           method: string;
           params: Array<{ data?: string }>;
@@ -178,7 +182,7 @@ describe("adminFeeConfigService", () => {
     });
 
     it("reports error and config source when all RPC endpoints fail", async () => {
-      const mockFetch = jest.fn<typeof fetch>(async () => {
+      const mockFetch = jest.fn<typeof fetch>(() => {
         throw new Error("network unreachable");
       });
 
@@ -195,7 +199,7 @@ describe("adminFeeConfigService", () => {
     });
 
     it("falls back to secondary RPC when primary fails", async () => {
-      const mockFetch = jest.fn<typeof fetch>(async (url, init) => {
+      const mockFetch = jest.fn<typeof fetch>((url, init) => {
         if (String(url).includes("primary")) {
           return makeJsonResponse({}, false, 503);
         }
@@ -234,7 +238,7 @@ describe("adminFeeConfigService", () => {
         },
       ];
 
-      const mockFetch = jest.fn<typeof fetch>(async (url, init) => {
+      const mockFetch = jest.fn<typeof fetch>((url, init) => {
         if (String(url).includes("polygon")) {
           throw new Error("timeout");
         }

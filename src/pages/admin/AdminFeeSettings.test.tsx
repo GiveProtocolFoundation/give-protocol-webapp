@@ -17,7 +17,7 @@ function toUint256Hex(value: number): string {
 }
 
 function makeRpcMock(rateByHost: Record<string, number | "error">) {
-  return jest.fn<typeof fetch>(async (url, init) => {
+  return jest.fn<typeof fetch>((url, init) => {
     const urlStr = String(url);
     const matchedEntry = Object.entries(rateByHost).find(([host]) =>
       urlStr.includes(host),
@@ -34,44 +34,44 @@ function makeRpcMock(rateByHost: Record<string, number | "error">) {
     };
 
     if (body.method === "eth_blockNumber") {
-      return {
+      return Promise.resolve({
         ok: true,
         status: 200,
         statusText: "OK",
-        json: async () => ({ result: "0x123456" }),
-      } as Response;
+        json: () => Promise.resolve({ result: "0x123456" }),
+      } as Response);
     }
 
     if (
       body.method === "eth_call" &&
       body.params[0]?.data === PLATFORM_FEE_RATE_SELECTOR
     ) {
-      return {
+      return Promise.resolve({
         ok: true,
         status: 200,
         statusText: "OK",
-        json: async () => ({ result: toUint256Hex(behavior) }),
-      } as Response;
+        json: () => Promise.resolve({ result: toUint256Hex(behavior) }),
+      } as Response);
     }
 
     if (
       body.method === "eth_call" &&
       body.params[0]?.data === MAX_FEE_RATE_SELECTOR
     ) {
-      return {
+      return Promise.resolve({
         ok: true,
         status: 200,
         statusText: "OK",
-        json: async () => ({ result: toUint256Hex(500) }),
-      } as Response;
+        json: () => Promise.resolve({ result: toUint256Hex(500) }),
+      } as Response);
     }
 
-    return {
+    return Promise.resolve({
       ok: true,
       status: 200,
       statusText: "OK",
-      json: async () => ({ result: [] }),
-    } as Response;
+      json: () => Promise.resolve({ result: [] }),
+    } as Response);
   });
 }
 
