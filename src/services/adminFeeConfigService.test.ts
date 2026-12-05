@@ -25,7 +25,10 @@ const TEST_CONTRACT: MonitoredFeeContract = {
   proposerAddress: "0x47bC8683b0D86296Cd596BfD2c670C0eD6D2De81",
   executorAddress: "0x47bC8683b0D86296Cd596BfD2c670C0eD6D2De81",
   timelockDelaySeconds: 259_200,
-  rpcUrls: ["https://rpc.example.test/primary", "https://rpc.example.test/backup"],
+  rpcUrls: [
+    "https://rpc.example.test/primary",
+    "https://rpc.example.test/backup",
+  ],
   blockExplorerUrl: "https://basescan.org",
   opsHistory: [],
 };
@@ -87,7 +90,9 @@ describe("adminFeeConfigService", () => {
           body.method === "eth_call" &&
           body.params[0]?.data === MAX_FEE_RATE_SELECTOR
         ) {
-          return makeJsonResponse({ result: toUint256Hex(PLATFORM_FEE_MAX_BPS) });
+          return makeJsonResponse({
+            result: toUint256Hex(PLATFORM_FEE_MAX_BPS),
+          });
         }
         if (body.method === "eth_getLogs") {
           const eventData = `0x${(100).toString(16).padStart(64, "0")}${(50).toString(16).padStart(64, "0")}`;

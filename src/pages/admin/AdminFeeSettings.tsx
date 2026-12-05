@@ -295,7 +295,10 @@ export const AdminFeeSettings: React.FC = () => {
       <Card className="overflow-hidden">
         <div className="border-b border-gray-200 px-6 py-4">
           <h2 className="text-lg font-semibold text-gray-900">
-            {t("admin.fees.chainsHeading", "Effective Fee per Chain & Contract")}
+            {t(
+              "admin.fees.chainsHeading",
+              "Effective Fee per Chain & Contract",
+            )}
           </h2>
           {snapshot && (
             <p className="mt-0.5 text-xs text-gray-500">
@@ -613,7 +616,10 @@ export const AdminFeeSettings: React.FC = () => {
 
           <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
             <dt className="font-semibold text-gray-900">
-              {t("admin.fees.timelock.delayTitle", "2. Mandatory 72-Hour Delay")}
+              {t(
+                "admin.fees.timelock.delayTitle",
+                "2. Mandatory 72-Hour Delay",
+              )}
             </dt>
             <dd className="mt-1 text-gray-700">
               {t(

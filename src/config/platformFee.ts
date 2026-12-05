@@ -95,7 +95,10 @@ export const TIMELOCK_MIN_DELAY_HOURS = 72;
  * when present and falling back to the verified deployment address from
  * `give-protocol-contracts/deployments/upgrade-config.json`.
  */
-function resolveProxyAddress(chainId: ChainId, verifiedAddress: string): string {
+function resolveProxyAddress(
+  chainId: ChainId,
+  verifiedAddress: string,
+): string {
   const configured = getChainContractAddresses(chainId).DONATION;
   if (configured && configured.startsWith("0x") && configured.length === 42) {
     return configured;
@@ -182,7 +185,10 @@ export const FEE_MONITORED_CONTRACTS: readonly MonitoredFeeContract[] = [
     proposerAddress: "0x399B5C9f102eA825f6960BF9Ec2d0A679B9e8266",
     executorAddress: "0x399B5C9f102eA825f6960BF9Ec2d0A679B9e8266",
     timelockDelaySeconds: TIMELOCK_MIN_DELAY_SECONDS,
-    rpcUrls: ["https://eth.drpc.org", ...CHAIN_CONFIGS[CHAIN_IDS.ETHEREUM].rpcUrls],
+    rpcUrls: [
+      "https://eth.drpc.org",
+      ...CHAIN_CONFIGS[CHAIN_IDS.ETHEREUM].rpcUrls,
+    ],
     blockExplorerUrl: CHAIN_CONFIGS[CHAIN_IDS.ETHEREUM].blockExplorerUrls[0],
     opsHistory: [
       {

@@ -114,9 +114,7 @@ const AdminPlatformNews = lazy(() => import("@/pages/admin/AdminPlatformNews"));
 const AdminFiatForwarding = lazy(
   () => import("@/pages/admin/AdminFiatForwarding"),
 );
-const AdminFeeSettings = lazy(
-  () => import("@/pages/admin/AdminFeeSettings"),
-);
+const AdminFeeSettings = lazy(() => import("@/pages/admin/AdminFeeSettings"));
 const AdminCharityRequests = lazy(
   () => import("@/pages/admin/AdminCharityRequests"),
 );

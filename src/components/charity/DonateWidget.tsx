@@ -72,7 +72,8 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
   const resolvedAddress = walletAddress ?? "";
   // Jurisdiction gating (GIV-1052): only US charities can receive donations
   // for now. Non-US charities are blocked regardless of wallet status.
-  const isUsCharity = country === "US" || country === null || country === undefined;
+  const isUsCharity =
+    country === "US" || country === null || country === undefined;
 
   // Donation gating decision:
   //   - 'active'                                          → allow
@@ -90,10 +91,10 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
   const allowDonate =
     isUsCharity &&
     (walletDesignationStatus === "active" ||
-    // During a wallet change cooldown the OLD wallet stays active for donations.
-    walletDesignationStatus === "pending_change_cooldown" ||
-    (walletDesignationStatus == null && hasLegacyWallet) ||
-    showLegacyBanner);
+      // During a wallet change cooldown the OLD wallet stays active for donations.
+      walletDesignationStatus === "pending_change_cooldown" ||
+      (walletDesignationStatus == null && hasLegacyWallet) ||
+      showLegacyBanner);
 
   const body = (
     <div className="space-y-4">

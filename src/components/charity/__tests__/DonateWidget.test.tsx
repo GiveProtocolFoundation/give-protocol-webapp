@@ -173,9 +173,7 @@ describe("DonateWidget", () => {
         country: "US",
       });
       expect(
-        screen.queryByText(
-          /Donations to charities outside the United States/,
-        ),
+        screen.queryByText(/Donations to charities outside the United States/),
       ).not.toBeInTheDocument();
     });
 
@@ -206,9 +204,7 @@ describe("DonateWidget", () => {
         screen.queryByText(/hasn.t set up an official receiving wallet/),
       ).not.toBeInTheDocument();
       expect(
-        screen.getByText(
-          /Donations to charities outside the United States/,
-        ),
+        screen.getByText(/Donations to charities outside the United States/),
       ).toBeInTheDocument();
     });
   });
