@@ -34,11 +34,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { ENV } from "@/config/env";
 
 type View =
-  | "select"
-  | "donor"
-  | "charity"
-  | "forgotPassword"
-  | "forgotUsername";
+  "select" | "donor" | "charity" | "forgotPassword" | "forgotUsername";
 
 type SortKey = "date" | "type" | "status" | "organization";
 
