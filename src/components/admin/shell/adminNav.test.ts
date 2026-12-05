@@ -89,4 +89,10 @@ describe("resolveAdminPageMeta", () => {
     const meta = resolveAdminPageMeta("/admin/portfolio-funds/123/edit");
     expect(meta.titleKey).toBe("admin.portfolio.title");
   });
+
+  it("resolves the Fee Configuration route under Operations", () => {
+    const meta = resolveAdminPageMeta("/admin/fee-settings");
+    expect(meta.titleKey).toBe("admin.nav.feeSettings");
+    expect(meta.breadcrumbKey).toBe("admin.nav.operations");
+  });
 });

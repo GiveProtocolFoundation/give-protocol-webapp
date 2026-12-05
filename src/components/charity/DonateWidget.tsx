@@ -7,6 +7,7 @@ import { WalletTypeBadge } from "@/components/charity/WalletTypeBadge";
 import { useCharityWallets } from "@/hooks/useCharityWallets";
 import { useTranslation } from "@/hooks/useTranslation";
 import { CHAIN_IDS } from "@/config/contracts";
+import { PLATFORM_FEE_PERCENT } from "@/config/platformFee";
 import type { CharityWallet } from "@/types/charityWallet";
 
 interface DonateWidgetProps {
@@ -71,7 +72,8 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
   const resolvedAddress = walletAddress ?? "";
   // Jurisdiction gating (GIV-1052): only US charities can receive donations
   // for now. Non-US charities are blocked regardless of wallet status.
-  const isUsCharity = country === "US" || country === null || country === undefined;
+  const isUsCharity =
+    country === "US" || country === null || country === undefined;
 
   // Donation gating decision:
   //   - 'active'                                          → allow
@@ -89,10 +91,10 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
   const allowDonate =
     isUsCharity &&
     (walletDesignationStatus === "active" ||
-    // During a wallet change cooldown the OLD wallet stays active for donations.
-    walletDesignationStatus === "pending_change_cooldown" ||
-    (walletDesignationStatus == null && hasLegacyWallet) ||
-    showLegacyBanner);
+      // During a wallet change cooldown the OLD wallet stays active for donations.
+      walletDesignationStatus === "pending_change_cooldown" ||
+      (walletDesignationStatus == null && hasLegacyWallet) ||
+      showLegacyBanner);
 
   const body = (
     <div className="space-y-4">
@@ -153,7 +155,8 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
       <p className="text-xs text-gray-400 text-center">
         {t(
           "charity.profile.donate.feeNote",
-          "0% platform fee on direct donations. Network gas fees apply.",
+          "{{percentage}}% platform fee on direct donations. Network gas fees apply.",
+          { percentage: PLATFORM_FEE_PERCENT },
         )}
       </p>
     </div>

@@ -1571,7 +1571,7 @@ export default {
     "charity.profile.donate.walletLegacy":
       "この団体はレガシーウォレットアドレスを使用しています。",
     "charity.profile.donate.feeNote":
-      "直接寄付のプラットフォーム手数料は0%です。ネットワーク手数料が適用されます。",
+      "直接寄付のプラットフォーム手数料は{{percentage}}%です。ネットワーク手数料が適用されます。",
     "charity.profile.donate.jurisdictionUnavailable":
       "米国以外の慈善団体への寄付は、Give Protocolではまだご利用いただけません。",
     "portfolio.title": "ポートフォリオファンド",

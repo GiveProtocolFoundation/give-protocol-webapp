@@ -8,6 +8,7 @@ import {
   Wallet,
   ShieldCheck,
   SlidersHorizontal,
+  Percent,
   type LucideIcon,
 } from "lucide-react";
 
@@ -110,6 +111,14 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     icon: ShieldCheck,
   },
   {
+    id: "fee-settings",
+    labelKey: "admin.nav.feeSettings",
+    labelFallback: "Fee Configuration",
+    to: "/admin/fee-settings",
+    group: "operations",
+    icon: Percent,
+  },
+  {
     id: "settings",
     labelKey: "admin.nav.settings",
     labelFallback: "System Settings",
@@ -195,6 +204,10 @@ export function resolveAdminPageMeta(pathname: string): AdminPageMeta {
     "/admin/fiat-forwarding": {
       key: "admin.nav.fiatForwarding",
       fallback: "Fiat Forwarding",
+    },
+    "/admin/fee-settings": {
+      key: "admin.nav.feeSettings",
+      fallback: "Fee Configuration",
     },
   };
 

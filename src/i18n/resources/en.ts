@@ -1925,7 +1925,7 @@ export default {
     "charity.profile.donate.walletLegacy":
       "This charity is using a legacy wallet address.",
     "charity.profile.donate.feeNote":
-      "0% platform fee on direct donations. Network gas fees apply.",
+      "{{percentage}}% platform fee on direct donations. Network gas fees apply.",
     "charity.profile.donate.jurisdictionUnavailable":
       "Donations to charities outside the United States are not yet available on Give Protocol.",
 
@@ -2190,5 +2190,75 @@ export default {
     "charity.fiatDisbursements.status": "Status",
     "charity.fiatDisbursements.methodReference": "Method & Reference",
     "charity.fiatDisbursements.updated": "Updated",
+    "admin.nav.feeSettings": "Fee Configuration",
+    "admin.fees.title": "Platform Fee Configuration",
+    "admin.fees.readOnlyBadge": "Read-only",
+    "admin.fees.subtitle":
+      "Single source of truth for Give Protocol's recorded platform fee, live on-chain proxy reads, and timelock change path.",
+    "admin.fees.refresh": "Refresh On-Chain Reads",
+    "admin.fees.refreshing": "Refreshing…",
+    "admin.fees.recordedRateLabel": "Recorded Platform Fee",
+    "admin.fees.bpsFormat": "({{bps}} bps)",
+    "admin.fees.configSourceNote": "Source: {{path}}",
+    "admin.fees.decisionLabel": "Governance Decision",
+    "admin.fees.decidedAt": "Approved {{timestamp}}",
+    "admin.fees.contractCapLabel": "On-Chain Maximum Cap",
+    "admin.fees.contractCapNote":
+      "Enforced on-chain by DurationDonation.MAX_FEE_RATE",
+    "admin.fees.mismatchBannerTitle":
+      "On-chain fee mismatch detected on {{count}} of {{total}} chains",
+    "admin.fees.mismatchBannerBody":
+      "One or more live DurationDonation proxies currently charge a different platformFeeRate() than the recorded rate of {{percent}} ({{bps}} bps). Schedule and execute a timelocked updatePlatformFeeRate({{bps}}) operation to align live contracts.",
+    "admin.fees.rpcErrorBannerTitle":
+      "Could not verify on-chain fee on {{count}} of {{total}} chains",
+    "admin.fees.rpcErrorBannerBody":
+      "Public RPC reads failed for the affected chains below. Their live rate is unknown and is not treated as matching.",
+    "admin.fees.chainsHeading": "Effective Fee per Chain & Contract",
+    "admin.fees.lastChecked": "Last checked {{timestamp}}",
+    "admin.fees.col.chain": "Chain",
+    "admin.fees.col.contract": "Contract",
+    "admin.fees.col.effectiveFee": "Effective Fee",
+    "admin.fees.col.source": "Source",
+    "admin.fees.col.recordedRate": "Recorded Rate",
+    "admin.fees.col.status": "Status",
+    "admin.fees.chainId": "Chain ID {{id}}",
+    "admin.fees.unavailable": "Unavailable",
+    "admin.fees.source.onChain": "On-chain read",
+    "admin.fees.source.config": "Config fallback",
+    "admin.fees.blockNumber": "Block #{{block}}",
+    "admin.fees.status.match": "Match",
+    "admin.fees.status.mismatch": "MISMATCH",
+    "admin.fees.status.error": "RPC Error",
+    "admin.fees.historyHeading": "Fee Change History",
+    "admin.fees.onChainEventsHeading": "On-Chain PlatformFeeRateUpdated Events",
+    "admin.fees.eventTransition":
+      "{{oldPct}} ({{oldBps}} bps) -> {{newPct}} ({{newBps}} bps)",
+    "admin.fees.eventsUnavailableNote":
+      "No on-chain PlatformFeeRateUpdated events were returned. Public RPC endpoints on {{count}} chain(s) restricted full-range eth_getLogs queries; inspect the proxy contract on each block explorer for complete event logs.",
+    "admin.fees.noOnChainEvents":
+      "No on-chain PlatformFeeRateUpdated events have been emitted on any monitored proxy yet.",
+    "admin.fees.opsRecordsHeading":
+      "Recorded Timelock Ops (deployments/upgrade-ops-*.json)",
+    "admin.fees.opsRecordsSubtitle":
+      "No updatePlatformFeeRate timelock operation has been recorded in upgrade-ops-*.json yet. The most recent executed proxy upgrades preserved slot 5 (platformFeeRate) unchanged:",
+    "admin.fees.opsCol.op": "Operation",
+    "admin.fees.opsCol.eta": "Timelock ETA",
+    "admin.fees.opsCol.executedTx": "Executed Tx",
+    "admin.fees.opsCol.feeImpact": "Fee Impact",
+    "admin.fees.opsPending": "Pending",
+    "admin.fees.opsFeeChanged": "Updated fee rate",
+    "admin.fees.opsFeeUnchanged": "Unchanged (slot 5 preserved)",
+    "admin.fees.timelockHeading": "Timelock Change Path",
+    "admin.fees.timelockIntro":
+      "Platform fee changes cannot be executed from this admin interface. This page has no write path and never holds or requests a wallet signature or private key.",
+    "admin.fees.timelock.whoTitle": "1. Who Proposes & Executes",
+    "admin.fees.timelock.whoBody":
+      "Each DurationDonation proxy is owned by its chain's OpenZeppelin TimelockController. Only accounts holding PROPOSER_ROLE may schedule an updatePlatformFeeRate(uint256) call, and only EXECUTOR_ROLE may execute it after the delay elapses (Base: 0x47bC…De81; Polygon, Ethereum, Arbitrum, Avalanche: 0x399B…8266).",
+    "admin.fees.timelock.delayTitle": "2. Mandatory 72-Hour Delay",
+    "admin.fees.timelock.delayBody":
+      "Every chain's TimelockController enforces a minimum delay of {{hours}} hours ({{seconds}} seconds) between scheduling and execution. The contract also caps any proposed rate at MAX_FEE_RATE = {{maxBps}} bps ({{maxPct}}).",
+    "admin.fees.timelock.verifyTitle": "3. Post-Execution Verification",
+    "admin.fees.timelock.verifyBody":
+      "After executing the timelocked updatePlatformFeeRate({{bps}}) transaction on each chain, verify the PlatformFeeRateUpdated(oldRate, {{bps}}) event on the block explorer, record the executed tx hash in give-protocol-contracts/deployments/upgrade-ops-<chain>.json, and click Refresh On-Chain Reads above to confirm every chain reports Match.",
   },
 };
