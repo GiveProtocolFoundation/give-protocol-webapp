@@ -9,6 +9,7 @@
 /scripts/validate-csp.mjs             @drigobl @civicmastery
 /scripts/csp-inventory.json           @drigobl @civicmastery
 /scripts/validate-csp-negative.test.mjs @drigobl @civicmastery
+/scripts/check-replay-suppression.mjs @drigobl @civicmastery
 
 # Security utilities
 /src/utils/security/                  @drigobl @civicmastery
@@ -25,6 +26,7 @@
 
 # Donation UI components
 /src/components/web3/donation/        @drigobl @civicmastery
+/src/components/charity/DonateWidget.tsx @drigobl @civicmastery
 
 # Security documentation
 /docs/security/                       @drigobl @civicmastery

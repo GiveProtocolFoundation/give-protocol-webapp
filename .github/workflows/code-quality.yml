@@ -69,6 +69,11 @@ jobs:
       - name: CSP inventory negative test
         run: npm run validate:csp:negative
 
+      - name: Production-build Sentry replay suppression check
+        env:
+          VITE_SENTRY_DSN: https://00000000000000000000000000000000@o0.ingest.sentry.io/0
+        run: npm run build:spa && npm run check:replay-suppression
+
       - name: Run TypeScript compiler check
         run: npx tsc --noEmit
 

@@ -1,6 +1,7 @@
 import React, { useCallback } from "react";
 import { ScheduledDonationForm } from "./ScheduledDonationForm";
 import { TransactionModal } from "@/components/web3/common/TransactionModal";
+import { useRegisterDonationActive } from "@/lib/consent/DonationActiveContext";
 
 interface ScheduledDonationModalProps {
   charityName: string;
@@ -24,6 +25,8 @@ export const ScheduledDonationModal: React.FC<ScheduledDonationModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  useRegisterDonationActive();
+
   const handleSuccess = useCallback(() => {
     onSuccess?.();
     onClose();
