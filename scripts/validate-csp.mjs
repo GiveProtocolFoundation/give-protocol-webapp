@@ -192,4 +192,6 @@ console.log();
 if (failures > 0) {
   throw new Error(`CSP validation FAILED — ${failures} issue(s) found.`);
 }
-console.log("PASSED — all CSP locations are consistent, hardened, and inventoried.");
+console.log(
+  "PASSED — all CSP locations are consistent, hardened, and inventoried.",
+);

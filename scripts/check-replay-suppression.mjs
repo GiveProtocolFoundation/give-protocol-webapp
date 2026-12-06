@@ -38,8 +38,10 @@ try {
   );
 }
 
-const NON_ZERO_SESSION_RATE = /replaysSessionSampleRate\s*:\s*(?!0(?:\b|[^\d.]))[\d.]+/g;
-const NON_ZERO_ERROR_RATE = /replaysOnErrorSampleRate\s*:\s*(?!0(?:\b|[^\d.]))[\d.]+/g;
+const NON_ZERO_SESSION_RATE =
+  /replaysSessionSampleRate\s*:\s*(?!0(?:\b|[^\d.]))[\d.]+/g;
+const NON_ZERO_ERROR_RATE =
+  /replaysOnErrorSampleRate\s*:\s*(?!0(?:\b|[^\d.]))[\d.]+/g;
 
 // Walk dist/ to inspect first-party JS chunks (skip vendor chunks containing Sentry SDK internals)
 function walkDir(dir) {
