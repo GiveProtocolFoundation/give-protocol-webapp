@@ -104,8 +104,9 @@ describe("nameMatches", () => {
 
 describe("extractAltNames", () => {
   it("extracts a.k.a. names from remarks", () => {
-    expect(extractAltNames("a.k.a. 'ZHOU, William'; a.k.a. 'YAN, Steven'."))
-      .toEqual(["ZHOU, William", "YAN, Steven"]);
+    expect(
+      extractAltNames("a.k.a. 'ZHOU, William'; a.k.a. 'YAN, Steven'."),
+    ).toEqual(["ZHOU, William", "YAN, Steven"]);
   });
 });
 
@@ -147,9 +148,10 @@ describe("parsePrograms", () => {
 
 describe("screenNames", () => {
   it("returns match metadata for flagged names", () => {
-    const [result] = screenNames(["Behzad Mesri"], [
-      entity({ name: "MESRI, Behzad", programs: ["IRGC"] }),
-    ]);
+    const [result] = screenNames(
+      ["Behzad Mesri"],
+      [entity({ name: "MESRI, Behzad", programs: ["IRGC"] })],
+    );
     expect(result.matched).toBe(true);
     expect(result.matchedName).toBe("MESRI, Behzad");
     expect(result.matchedPrograms).toEqual(["IRGC"]);

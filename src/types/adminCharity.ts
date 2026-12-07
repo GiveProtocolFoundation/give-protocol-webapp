@@ -6,11 +6,7 @@
  * - suspended: admin suspended a previously approved charity
  */
 export type AdminCharityVerificationStatus =
-  | "pending"
-  | "verified"
-  | "approved"
-  | "rejected"
-  | "suspended";
+  "pending" | "verified" | "approved" | "rejected" | "suspended";
 
 /** A single charity row returned by admin_list_charities RPC */
 export interface AdminCharityListItem {

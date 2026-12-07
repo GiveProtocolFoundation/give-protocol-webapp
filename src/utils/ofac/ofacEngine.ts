@@ -87,7 +87,14 @@ const ORG_STOPWORDS = new Set([
 ]);
 
 /** DC-address currency prefixes whose addresses are hex / case-insensitive. */
-const HEX_CURRENCIES = new Set(["ETH", "MATIC", "AVAX", "BNB", "USDC", "USDT_ETH"]);
+const HEX_CURRENCIES = new Set([
+  "ETH",
+  "MATIC",
+  "AVAX",
+  "BNB",
+  "USDC",
+  "USDT_ETH",
+]);
 
 /**
  * Normalize a name for comparison: strip diacritics, lowercase, replace

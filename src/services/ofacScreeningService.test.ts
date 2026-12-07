@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, jest } from "@jest/globals";
 import { supabase } from "@/lib/supabase";
-import { screenCharity, getCharitySanctionsScreen } from "./ofacScreeningService";
+import {
+  screenCharity,
+  getCharitySanctionsScreen,
+} from "./ofacScreeningService";
 
 interface InvokeArgs {
   body: Record<string, unknown>;

@@ -739,7 +739,11 @@ function QuickActionCard({
 // ---------------------------------------------------------------------------
 
 /** Loading indicator badge for GDPR cron check. */
-function GdprLoadingBadge({ message }: { message: string }): React.ReactElement {
+function GdprLoadingBadge({
+  message,
+}: {
+  message: string;
+}): React.ReactElement {
   return (
     <div
       data-testid="gdpr-cron-status-loading"
@@ -764,7 +768,9 @@ function GdprStatusDot({
       {pingDot && (
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1fae7f] opacity-75" />
       )}
-      <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${dotClass}`} />
+      <span
+        className={`relative inline-flex h-2.5 w-2.5 rounded-full ${dotClass}`}
+      />
     </span>
   );
 }
@@ -788,17 +794,34 @@ function GdprStatusDetails({
         <span className="text-[13px] font-semibold text-[#16201c]">
           {t("admin.dashboard.gdprCronTitle", "GDPR Erasure Cron")}
         </span>
-        <span className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}>
+        <span
+          className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`}
+        >
           {badgeText}
         </span>
       </div>
       <div className="text-[11.5px] text-[#6b7873]">
-        {t("admin.dashboard.gdprCronScheduleDesc", "Nightly at 02:00 UTC (pg_cron · Art. 17 & Art. 5(1)(e))")}
+        {t(
+          "admin.dashboard.gdprCronScheduleDesc",
+          "Nightly at 02:00 UTC (pg_cron · Art. 17 & Art. 5(1)(e))",
+        )}
         {lastRunTime && (
-          <> · {t("admin.dashboard.gdprCronLastRun", "Last run: {{time}}", { time: lastRunTime })}</>
+          <>
+            {" "}
+            ·{" "}
+            {t("admin.dashboard.gdprCronLastRun", "Last run: {{time}}", {
+              time: lastRunTime,
+            })}
+          </>
         )}
         {totalErasures !== undefined && totalErasures > 0 && (
-          <> · {t("admin.dashboard.gdprTotalErasures", "{{count}} erased total", { count: totalErasures })}</>
+          <>
+            {" "}
+            ·{" "}
+            {t("admin.dashboard.gdprTotalErasures", "{{count}} erased total", {
+              count: totalErasures,
+            })}
+          </>
         )}
       </div>
     </div>
@@ -816,7 +839,9 @@ function GdprStatusActions({
     <div className="flex items-center gap-3 text-[12px] text-[#6b7873]">
       {pendingCount !== undefined && pendingCount > 0 ? (
         <span className="rounded bg-[#fff8ec] px-2 py-0.5 font-medium text-[#b37400]">
-          {t("admin.dashboard.gdprPendingDue", "{{count}} erasure due", { count: pendingCount })}
+          {t("admin.dashboard.gdprPendingDue", "{{count}} erasure due", {
+            count: pendingCount,
+          })}
         </span>
       ) : (
         <span className="text-[#8a948f]">
@@ -850,7 +875,10 @@ function GdprCronIndicator({
   if (loading && !status) {
     return (
       <GdprLoadingBadge
-        message={t("admin.dashboard.gdprCronChecking", "Checking GDPR erasure cron status...")}
+        message={t(
+          "admin.dashboard.gdprCronChecking",
+          "Checking GDPR erasure cron status...",
+        )}
       />
     );
   }
