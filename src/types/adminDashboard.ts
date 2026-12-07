@@ -57,7 +57,9 @@ export type AdminAlertType =
   | "expired_validation"
   | "pending_validation"
   | "removal_request"
-  | "donation_flag";
+  | "donation_flag"
+  | "sanctions_flagged"
+  | "sanctions_unavailable";
 
 /** A single pending admin alert */
 export interface AdminAlert {

@@ -31,6 +31,9 @@ const makeRow = (
   created_at: "2026-01-01T00:00:00Z",
   updated_at: "2026-01-01T00:00:00Z",
   total_count: 1,
+  charity_profile_id: null,
+  latest_screen_status: null,
+  latest_screen_at: null,
   ...overrides,
 });
 

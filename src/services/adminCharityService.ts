@@ -46,6 +46,9 @@ function mapCharityRow(row: AdminCharityListRow): AdminCharityListItem {
     signerPhone: row.signer_phone ?? null,
     claimedAt: row.claimed_at ?? null,
     charityProfileStatus: row.charity_profile_status ?? null,
+    charityProfileId: row.charity_profile_id ?? null,
+    latestScreenStatus: row.latest_screen_status ?? null,
+    latestScreenAt: row.latest_screen_at ?? null,
   };
 }
 

@@ -369,6 +369,8 @@ const ALERT_ROUTES: Record<string, string> = {
   pending_validation: "/admin/volunteer-validation",
   removal_request: "/admin/donors",
   donation_flag: "/admin/donations",
+  sanctions_flagged: "/admin/charities",
+  sanctions_unavailable: "/admin/charities",
 };
 
 /** One priority alert banner for a grouped alert. */

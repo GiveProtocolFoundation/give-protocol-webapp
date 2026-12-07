@@ -8,6 +8,8 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useAdminCharities } from "@/hooks/useAdminCharities";
 import { useAdminStats } from "@/components/admin/shell";
 import { logRead } from "@/services/adminAuditService";
+import { screenCharity } from "@/services/ofacScreeningService";
+import { useToast } from "@/contexts/ToastContext";
 import type {
   AdminCharityListItem,
   AdminCharityListFilters,
@@ -108,6 +110,43 @@ function StatusBadge({
       className={`inline-block rounded-md px-2 py-0.5 text-[11.5px] font-semibold ${CHIP_TONES[toneForStatus(status)]}`}
     >
       {labels[status] ?? status}
+    </span>
+  );
+}
+
+/** OFAC sanctions screen status pill for the verification queue (GIV-1076). */
+function ScreenStatusBadge({
+  status,
+}: {
+  status: AdminCharityListItem["latestScreenStatus"];
+}): React.ReactElement {
+  const { t } = useTranslation();
+  if (status === null) {
+    return (
+      <span
+        className={`inline-block rounded-md px-2 py-0.5 text-[11.5px] font-semibold ${CHIP_TONES.neutral}`}
+      >
+        {t("admin.charity.screenNotRun", "OFAC: Not screened")}
+      </span>
+    );
+  }
+  const tone: ChipTone =
+    status === "flagged"
+      ? "danger"
+      : status === "unavailable"
+        ? "warning"
+        : "success";
+  const label =
+    status === "flagged"
+      ? t("admin.charity.screenFlagged", "OFAC: Flagged")
+      : status === "unavailable"
+        ? t("admin.charity.screenUnavailable", "OFAC: Unavailable")
+        : t("admin.charity.screenPassed", "OFAC: Passed");
+  return (
+    <span
+      className={`inline-block rounded-md px-2 py-0.5 text-[11.5px] font-semibold ${CHIP_TONES[tone]}`}
+    >
+      {label}
     </span>
   );
 }
@@ -341,9 +380,13 @@ function ReviewModal({
 function CharityRow({
   charity,
   onReview,
+  onRescreen,
+  rescreening,
 }: {
   charity: AdminCharityListItem;
   onReview: (_charity: AdminCharityListItem) => void;
+  onRescreen: (_charity: AdminCharityListItem) => void;
+  rescreening: boolean;
 }): React.ReactElement {
   const { t } = useTranslation();
   const displayName =
@@ -355,6 +398,11 @@ function CharityRow({
   const handleReview = useCallback(
     () => onReview(charity),
     [charity, onReview],
+  );
+
+  const handleRescreen = useCallback(
+    () => onRescreen(charity),
+    [charity, onRescreen],
   );
 
   return (
@@ -378,8 +426,9 @@ function CharityRow({
           </div>
         </div>
       </div>
-      <span>
+      <span className="flex flex-col items-start gap-1">
         <StatusBadge status={charity.verificationStatus} />
+        <ScreenStatusBadge status={charity.latestScreenStatus} />
       </span>
       <span
         className="text-right font-mono-data text-[13px] text-[#9aa5a0]"
@@ -396,7 +445,17 @@ function CharityRow({
       >
         {formatRelativeTime(charity.createdAt)}
       </span>
-      <span className="text-right">
+      <span className="flex justify-end gap-2">
+        {charity.charityProfileId !== null && (
+          <button
+            type="button"
+            onClick={handleRescreen}
+            disabled={rescreening}
+            className="rounded-lg border border-[#e4e8e6] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#7c8884] transition-colors hover:border-[#1fae7f] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {t("admin.charity.rescreen", "Re-screen")}
+          </button>
+        )}
         <button
           type="button"
           onClick={handleReview}
@@ -429,6 +488,7 @@ const AdminCharityManagement: React.FC = () => {
     reinstateCharity,
   } = useAdminCharities();
   const { data: stats } = useAdminStats();
+  const { showToast } = useToast();
 
   const [filters, setFilters] = useState<AdminCharityListFilters>({
     page: 1,
@@ -438,6 +498,7 @@ const AdminCharityManagement: React.FC = () => {
   const [searchInput, setSearchInput] = useState("");
   const [reviewCharity, setReviewCharity] =
     useState<AdminCharityListItem | null>(null);
+  const [rescreeningId, setRescreeningId] = useState<string | null>(null);
 
   // Audit: active filter keys for PII access logging
   const serializedFilterKeys = useMemo(() => {
@@ -515,6 +576,29 @@ const AdminCharityManagement: React.FC = () => {
   const handleCloseReview = useCallback(() => {
     setReviewCharity(null);
   }, []);
+
+  const handleRescreen = useCallback(
+    async (charity: AdminCharityListItem) => {
+      if (!charity.charityProfileId) return;
+      setRescreeningId(charity.id);
+      const outcome = await screenCharity({
+        charityProfileId: charity.charityProfileId,
+        orgName: charity.name,
+        officers: charity.signerName ? [charity.signerName] : [],
+        walletAddresses: charity.walletAddress ? [charity.walletAddress] : [],
+        flow: "admin_review",
+      });
+      setRescreeningId(null);
+      if (!outcome.ok) {
+        showToast(
+          "error",
+          t("admin.charity.rescreenFailed", "Re-screen failed"),
+        );
+      }
+      await fetchCharities(filters);
+    },
+    [fetchCharities, filters, showToast, t],
+  );
 
   const handleModalAction = useCallback(
     async (action: string, reasonText: string) => {
@@ -645,6 +729,8 @@ const AdminCharityManagement: React.FC = () => {
               key={charity.id}
               charity={charity}
               onReview={handleReview}
+              onRescreen={handleRescreen}
+              rescreening={rescreeningId === charity.id}
             />
           ))}
       </div>
