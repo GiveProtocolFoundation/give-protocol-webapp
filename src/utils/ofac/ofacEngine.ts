@@ -114,12 +114,23 @@ export function normalizeName(input: string): string {
     .trim();
 }
 
+/**
+ * Splits a normalized name into non-stopword tokens for token-set matching.
+ * @param input - Raw name to tokenize.
+ * @returns Meaningful tokens with organizational stopwords removed.
+ */
 function meaningfulTokens(input: string): string[] {
   return normalizeName(input)
     .split(" ")
     .filter((token) => token.length > 0 && !ORG_STOPWORDS.has(token));
 }
 
+/**
+ * Whether two token arrays hold the same tokens in any order.
+ * @param a - First token array.
+ * @param b - Second token array.
+ * @returns True when both arrays contain identical token sets.
+ */
 function tokenSetsEqual(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false;
   const sa = [...a].sort();
@@ -368,6 +379,11 @@ export function screen(
 export function parseSdnCsv(text: string): SdnEntry[] {
   const entries: SdnEntry[] = [];
 
+  /**
+   * Maps one parsed SDN CSV row to a structured entry, or null for non-data rows.
+   * @param row - CSV columns for a single SDN record.
+   * @returns Structured SDN entry, or null when the row is not a data row.
+   */
   const rowToEntry = (row: string[]): SdnEntry | null => {
     if (row.length < 4) return null;
     const entityNumber = (row[0] ?? "").trim();
@@ -392,11 +408,17 @@ export function parseSdnCsv(text: string): SdnEntry[] {
   let field = "";
   let inQuotes = false;
 
+  /**
+   * Pushes the buffered CSV field onto the current row and resets the buffer.
+   */
   const flushField = (): void => {
     row.push(field);
     field = "";
   };
 
+  /**
+   * Finalizes the current CSV row into an SDN entry and resets the row buffer.
+   */
   const flushRow = (): void => {
     flushField();
     if (row.length > 0) {
