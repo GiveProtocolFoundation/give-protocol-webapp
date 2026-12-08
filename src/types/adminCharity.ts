@@ -6,11 +6,7 @@
  * - suspended: admin suspended a previously approved charity
  */
 export type AdminCharityVerificationStatus =
-  | "pending"
-  | "verified"
-  | "approved"
-  | "rejected"
-  | "suspended";
+  "pending" | "verified" | "approved" | "rejected" | "suspended";
 
 /** A single charity row returned by admin_list_charities RPC */
 export interface AdminCharityListItem {
@@ -39,6 +35,12 @@ export interface AdminCharityListItem {
   claimedAt: string | null;
   /** Status from charity_profiles table (GIV-372) */
   charityProfileStatus: string | null;
+  /** charity_profiles.id (GIV-1076) */
+  charityProfileId: string | null;
+  /** Latest OFAC sanctions screen status: passed | flagged | unavailable (GIV-1076) */
+  latestScreenStatus: "passed" | "flagged" | "unavailable" | null;
+  /** When the latest OFAC screen ran (GIV-1076) */
+  latestScreenAt: string | null;
 }
 
 /** Filters for admin_list_charities RPC */
@@ -90,4 +92,8 @@ export interface AdminCharityListRow {
   signer_phone: string | null;
   claimed_at: string | null;
   charity_profile_status: string | null;
+  /** GIV-1076 columns */
+  charity_profile_id: string | null;
+  latest_screen_status: "passed" | "flagged" | "unavailable" | null;
+  latest_screen_at: string | null;
 }

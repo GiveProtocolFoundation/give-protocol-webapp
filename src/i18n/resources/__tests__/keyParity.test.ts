@@ -78,6 +78,13 @@ const KNOWN_UNTRANSLATED_KEYS = new Set<string>([
   "admin.dashboard.cronInactive",
   // GIV-1051: CFIA acceptance flow — pending final legal text & translation
   "cfia.signaturePad.ariaLabel",
+  // GIV-1076: OFAC screening admin-queue labels — translations pending
+  "admin.charity.screenPassed",
+  "admin.charity.screenFlagged",
+  "admin.charity.screenUnavailable",
+  "admin.charity.screenNotRun",
+  "admin.charity.rescreen",
+  "admin.charity.rescreenFailed",
   "cfia.signaturePad.placeholder",
   "cfia.signaturePad.clear",
   "cfia.signaturePad.clearButton",

@@ -29,6 +29,9 @@ const mockCharity: AdminCharityListItem = {
   signerPhone: null,
   claimedAt: "2025-01-15T00:00:00Z",
   charityProfileStatus: "claimed-pending",
+  charityProfileId: "cp-1",
+  latestScreenStatus: null,
+  latestScreenAt: null,
 };
 
 const mockVerifiedCharity: AdminCharityListItem = {

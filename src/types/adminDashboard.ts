@@ -21,10 +21,7 @@ export interface AdminDashboardStats {
 
 /** Activity event types returned by get_admin_recent_activity() */
 export type AdminActivityEventType =
-  | "donation"
-  | "registration"
-  | "verification"
-  | "volunteer_hours";
+  "donation" | "registration" | "verification" | "volunteer_hours";
 
 /** A single activity event from get_admin_recent_activity() */
 export interface AdminActivityEvent {
@@ -57,7 +54,9 @@ export type AdminAlertType =
   | "expired_validation"
   | "pending_validation"
   | "removal_request"
-  | "donation_flag";
+  | "donation_flag"
+  | "sanctions_flagged"
+  | "sanctions_unavailable";
 
 /** A single pending admin alert */
 export interface AdminAlert {

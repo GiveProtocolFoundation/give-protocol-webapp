@@ -87,7 +87,14 @@ const ORG_STOPWORDS = new Set([
 ]);
 
 /** DC-address currency prefixes whose addresses are hex / case-insensitive. */
-const HEX_CURRENCIES = new Set(["ETH", "MATIC", "AVAX", "BNB", "USDC", "USDT_ETH"]);
+const HEX_CURRENCIES = new Set([
+  "ETH",
+  "MATIC",
+  "AVAX",
+  "BNB",
+  "USDC",
+  "USDT_ETH",
+]);
 
 /**
  * Normalize a name for comparison: strip diacritics, lowercase, replace
@@ -100,19 +107,30 @@ export function normalizeName(input: string): string {
   if (!input) return "";
   return input
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/gu, "")
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .replace(/\s+/g, " ")
+    .replace(/[^a-z0-9\s]/gu, " ")
+    .replace(/\s+/gu, " ")
     .trim();
 }
 
+/**
+ * Splits a normalized name into non-stopword tokens for token-set matching.
+ * @param input - Raw name to tokenize.
+ * @returns Meaningful tokens with organizational stopwords removed.
+ */
 function meaningfulTokens(input: string): string[] {
   return normalizeName(input)
     .split(" ")
     .filter((token) => token.length > 0 && !ORG_STOPWORDS.has(token));
 }
 
+/**
+ * Whether two token arrays hold the same tokens in any order.
+ * @param a - First token array.
+ * @param b - Second token array.
+ * @returns True when both arrays contain identical token sets.
+ */
 function tokenSetsEqual(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false;
   const sa = [...a].sort();
@@ -159,7 +177,7 @@ export function nameMatches(candidate: string, entry: SdnEntry): boolean {
  * @returns True when the address is a 40-hex-char 0x-prefixed string.
  */
 export function isEvmHexAddress(address: string): boolean {
-  return /^0x[0-9a-fA-F]{40}$/.test(address.trim());
+  return /^0x[0-9a-fA-F]{40}$/u.test(address.trim());
 }
 
 /**
@@ -179,12 +197,12 @@ export function normalizeAddressKey(
   const isHexCurrency = Boolean(
     currency && HEX_CURRENCIES.has(currency.toUpperCase()),
   );
-  const isHexString = /^0x[0-9a-fA-F]+$/.test(trimmed);
+  const isHexString = /^0x[0-9a-fA-F]+$/u.test(trimmed);
   if (isHexCurrency || isHexString) return trimmed.toLowerCase();
   return trimmed;
 }
 
-const ALT_NAME_RE = /a\.k\.a\.\s+'([^']+)'/g;
+const ALT_NAME_RE = /a\.k\.a\.\s+'([^']+)'/gu;
 
 /**
  * Extract "a.k.a." alternate names from an SDN remarks string.
@@ -203,7 +221,7 @@ export function extractAltNames(remark: string): string[] {
 }
 
 const DC_ADDRESS_RE =
-  /Digital Currency Address\s*-\s*([A-Z0-9]{2,10})\s+([A-Za-z0-9]{3,})/g;
+  /Digital Currency Address\s*-\s*([A-Z0-9]{2,10})\s+([A-Za-z0-9]{3,})/gu;
 
 /**
  * Extract digital-currency addresses from an SDN remarks string. OFAC lists
@@ -239,8 +257,8 @@ export function parsePrograms(programField: string): string[] {
   const normalized = programField.trim();
   if (!normalized || normalized === "-0-") return [];
   return normalized
-    .replace(/\]\s*\[/g, "|")
-    .replace(/\[|\]/g, "")
+    .replace(/\]\s*\[/gu, "|")
+    .replace(/\[|\]/gu, "")
     .split("|")
     .map((program) => program.trim())
     .filter((program) => program.length > 0 && program !== "-0-");
@@ -361,10 +379,15 @@ export function screen(
 export function parseSdnCsv(text: string): SdnEntry[] {
   const entries: SdnEntry[] = [];
 
+  /**
+   * Maps one parsed SDN CSV row to a structured entry, or null for non-data rows.
+   * @param row - CSV columns for a single SDN record.
+   * @returns Structured SDN entry, or null when the row is not a data row.
+   */
   const rowToEntry = (row: string[]): SdnEntry | null => {
     if (row.length < 4) return null;
     const entityNumber = (row[0] ?? "").trim();
-    if (!/^\d+$/.test(entityNumber)) return null;
+    if (!/^\d+$/u.test(entityNumber)) return null;
     const name = (row[1] ?? "").trim();
     if (!name) return null;
     const entryType = (row[2] ?? "").trim();
@@ -385,11 +408,17 @@ export function parseSdnCsv(text: string): SdnEntry[] {
   let field = "";
   let inQuotes = false;
 
+  /**
+   * Pushes the buffered CSV field onto the current row and resets the buffer.
+   */
   const flushField = (): void => {
     row.push(field);
     field = "";
   };
 
+  /**
+   * Finalizes the current CSV row into an SDN entry and resets the row buffer.
+   */
   const flushRow = (): void => {
     flushField();
     if (row.length > 0) {
