@@ -541,7 +541,7 @@ describe("charityProfileService", () => {
         error: {
           message: "Edge Function returned a non-2xx status code",
           context: {
-            json: async () => ({
+            json: () => Promise.resolve({
               success: false,
               error: "Charity profile is already claimed (status: verified)",
             }),
