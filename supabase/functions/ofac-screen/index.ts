@@ -19,7 +19,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { screenSubjectAgainstDb } from "../_shared/ofac-screening.ts";
+import {
+  screenAndRecordSanctions,
+  type ScreenFlow,
+} from "../_shared/ofac-screening.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,11 +30,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-
-type ScreenFlow =
-  | "charity_onboarding"
-  | "wallet_attribution"
-  | "admin_review";
 
 interface RequestBody {
   charity_profile_id: string;
@@ -155,31 +153,15 @@ serve(async (req: Request) => {
       : "charity_onboarding"
     : "charity_onboarding";
 
-  const subject = {
+  const { outcome, recorded } = await screenAndRecordSanctions(serviceClient, {
+    charityProfileId: body.charity_profile_id,
+    flow,
     orgName: body.org_name,
     officers: body.officers ?? [],
     wallets: body.wallet_addresses ?? [],
-  };
+  });
 
-  const outcome = await screenSubjectAgainstDb(serviceClient, subject);
-
-  const record = {
-    charity_profile_id: body.charity_profile_id,
-    flow,
-    org_name: body.org_name,
-    officer_names: subject.officers,
-    wallet_addresses: subject.wallets,
-    status: outcome.status,
-    result: outcome.result ?? {},
-    snapshot_at: outcome.snapshotAt,
-  };
-
-  const { error: insertError } = await serviceClient
-    .from("charity_sanctions_screens")
-    .insert(record);
-
-  if (insertError) {
-    console.error("Failed to record OFAC screen:", insertError);
+  if (!recorded) {
     return jsonResponse(
       { success: false, error: "Failed to record screening result" },
       500,

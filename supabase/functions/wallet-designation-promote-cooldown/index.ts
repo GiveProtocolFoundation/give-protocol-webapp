@@ -26,6 +26,10 @@ import {
   sendChangeCompletedEmail,
   sendCooldownReminderEmail,
 } from "../_shared/wallet-designation-cooldown-emails.ts";
+import {
+  collectOfficerNames,
+  screenAndRecordSanctions,
+} from "../_shared/ofac-screening.ts";
 
 const REMINDER_24H_FROM_START_MS = 24 * 60 * 60 * 1000;
 const REMINDER_48H_FROM_START_MS = 48 * 60 * 60 * 1000;
@@ -41,7 +45,9 @@ interface CooldownProfileRow {
   id: string;
   name: string;
   wallet_address: string | null;
+  authorized_signer_name: string | null;
   authorized_signer_email: string | null;
+  second_contact_name: string | null;
   second_contact_email: string | null;
   pending_wallet_address: string | null;
   pending_wallet_started_at: string | null;
@@ -82,6 +88,35 @@ async function promoteOne(
       profileId: profile.id,
       outcome: "skipped",
       reason: "pending_address_missing",
+    };
+  }
+
+  // Re-screen the pending wallet before promotion (MVP-CHR-07 / Policy §7).
+  // Fail-closed: if the wallet was added to OFAC during the 72h cooldown or
+  // screening is unavailable, skip promotion so the existing verified wallet
+  // stays active and the admin alert queue is notified.
+  const sanctionsCheck = await screenAndRecordSanctions(serviceClient, {
+    charityProfileId: profile.id,
+    flow: "wallet_attribution",
+    orgName: profile.name,
+    officers: collectOfficerNames(
+      profile.authorized_signer_name,
+      profile.second_contact_name,
+    ),
+    wallets: [profile.pending_wallet_address],
+  });
+  if (sanctionsCheck.outcome.status === "flagged" || sanctionsCheck.outcome.flagged) {
+    return {
+      profileId: profile.id,
+      outcome: "skipped",
+      reason: "sanctions_flagged",
+    };
+  }
+  if (sanctionsCheck.outcome.status === "unavailable" || !sanctionsCheck.recorded) {
+    return {
+      profileId: profile.id,
+      outcome: "skipped",
+      reason: "sanctions_unavailable",
     };
   }
 
@@ -289,7 +324,7 @@ serve(async (req: Request) => {
   const { data: profilesData, error: loadError } = await serviceClient
     .from("charity_profiles")
     .select(
-      "id, name, wallet_address, authorized_signer_email, second_contact_email, pending_wallet_address, pending_wallet_started_at, pending_wallet_effective_at, pending_wallet_reminder_24h_at, pending_wallet_reminder_48h_at",
+      "id, name, wallet_address, authorized_signer_name, authorized_signer_email, second_contact_name, second_contact_email, pending_wallet_address, pending_wallet_started_at, pending_wallet_effective_at, pending_wallet_reminder_24h_at, pending_wallet_reminder_48h_at",
     )
     .eq("wallet_designation_status", "pending_change_cooldown");
   if (loadError) {

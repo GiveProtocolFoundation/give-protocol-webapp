@@ -12,6 +12,7 @@ import {
 describe("charityProfileService", () => {
   beforeEach(() => {
     (supabase.rpc as ReturnType<typeof jest.fn>).mockReset();
+    (supabase.functions.invoke as ReturnType<typeof jest.fn>).mockReset();
   });
 
   describe("getCharityProfileByEin", () => {
@@ -488,42 +489,64 @@ describe("charityProfileService", () => {
       secondContactEmail: "john@example.com",
     };
 
-    it("returns an error for empty EIN without calling RPC", async () => {
+    it("returns an error for empty EIN without calling charity-claim", async () => {
       const result = await claimCharityProfileForUser({ ...params, ein: "  " });
       expect(result).toEqual({
         profile: null,
         error: "Charity EIN is required.",
       });
-      expect(supabase.rpc).not.toHaveBeenCalled();
+      expect(supabase.functions.invoke).not.toHaveBeenCalled();
     });
 
-    it("calls the claim RPC and returns the claimed profile", async () => {
+    it("invokes charity-claim Edge Function and returns the claimed profile", async () => {
       const row = { id: "cp-1", ein: "12-3456789", name: "Test Charity" };
-      (supabase.rpc as ReturnType<typeof jest.fn>).mockResolvedValue({
-        data: [row],
+      (
+        supabase.functions.invoke as ReturnType<typeof jest.fn>
+      ).mockResolvedValue({
+        data: {
+          success: true,
+          profile: row,
+          screening: {
+            status: "passed",
+            flagged: false,
+            snapshotAt: "2026-12-07T00:00:00Z",
+            recorded: true,
+          },
+        },
         error: null,
       });
 
       const result = await claimCharityProfileForUser(params);
 
-      expect(supabase.rpc).toHaveBeenCalledWith("claim_charity_profile", {
-        p_ein: "12-3456789",
-        p_signer_name: "Jane Doe",
-        p_signer_email: "jane@example.com",
-        p_signer_phone: null,
-        p_public_contact_email: null,
-        p_second_contact_name: "John Smith",
-        p_second_contact_email: "john@example.com",
+      expect(supabase.functions.invoke).toHaveBeenCalledWith("charity-claim", {
+        body: {
+          ein: "12-3456789",
+          signerName: "Jane Doe",
+          signerEmail: "jane@example.com",
+          signerPhone: null,
+          publicContactEmail: null,
+          secondContactName: "John Smith",
+          secondContactEmail: "john@example.com",
+        },
       });
       expect(result.profile).toEqual(row);
       expect(result.error).toBeNull();
     });
 
-    it("returns the RPC error message on failure", async () => {
-      (supabase.rpc as ReturnType<typeof jest.fn>).mockResolvedValue({
+    it("extracts structured JSON error from Edge Function HTTP error context", async () => {
+      (
+        supabase.functions.invoke as ReturnType<typeof jest.fn>
+      ).mockResolvedValue({
         data: null,
         error: {
-          message: "Charity profile is already claimed (status: verified)",
+          message: "Edge Function returned a non-2xx status code",
+          context: {
+            json: () =>
+              Promise.resolve({
+                success: false,
+                error: "Charity profile is already claimed (status: verified)",
+              }),
+          },
         },
       });
 
@@ -535,10 +558,40 @@ describe("charityProfileService", () => {
       );
     });
 
-    it("returns the exception message when RPC throws", async () => {
-      (supabase.rpc as ReturnType<typeof jest.fn>).mockRejectedValue(
-        new Error("Network error"),
-      );
+    it("falls back to wrapper error message when context is absent", async () => {
+      (
+        supabase.functions.invoke as ReturnType<typeof jest.fn>
+      ).mockResolvedValue({
+        data: null,
+        error: {
+          message: "Function invocation failed",
+        },
+      });
+
+      const result = await claimCharityProfileForUser(params);
+
+      expect(result.profile).toBeNull();
+      expect(result.error).toBe("Function invocation failed");
+    });
+
+    it("returns error when charity-claim responds with success: false", async () => {
+      (
+        supabase.functions.invoke as ReturnType<typeof jest.fn>
+      ).mockResolvedValue({
+        data: { success: false, error: "Charity profile not found" },
+        error: null,
+      });
+
+      const result = await claimCharityProfileForUser(params);
+
+      expect(result.profile).toBeNull();
+      expect(result.error).toBe("Charity profile not found");
+    });
+
+    it("returns the exception message when invoke throws", async () => {
+      (
+        supabase.functions.invoke as ReturnType<typeof jest.fn>
+      ).mockRejectedValue(new Error("Network error"));
 
       const result = await claimCharityProfileForUser(params);
 
