@@ -27,7 +27,10 @@ function replay(...sqls) {
 test("identifiers: quoted keep case, unquoted fold, schema defaults to public", () => {
   assert.equal(ident('"Users can read"'), "Users can read");
   assert.equal(ident("MyFunc"), "myfunc");
-  assert.deepEqual(qualified('"auth"."users"'), { schema: "auth", name: "users" });
+  assert.deepEqual(qualified('"auth"."users"'), {
+    schema: "auth",
+    name: "users",
+  });
   assert.deepEqual(qualified("foo"), { schema: "public", name: "foo" });
 });
 

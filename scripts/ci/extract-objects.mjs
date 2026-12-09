@@ -240,9 +240,7 @@ export function actualFromCatalog(text) {
   const keys = new Set();
   for (const r of list) {
     const parts =
-      r.kind === "function"
-        ? [r.schema, r.name]
-        : [r.schema, r.tbl, r.name];
+      r.kind === "function" ? [r.schema, r.name] : [r.schema, r.tbl, r.name];
     keys.add(`${r.kind}:${parts.map(truncateIdent).join(".")}`);
   }
   return Array.from(keys).sort();
