@@ -11,19 +11,25 @@ import {
 import { Logger } from "@/utils/logger";
 
 /**
- * The current CFIA legal text version identifier.
- * Updated when new legal text is finalized and deployed.
- * While the legal text is not yet finalized, this placeholder prevents
- * the flow from activating (the UI checks CFIA_ENABLED below).
+ * The current Platform Participation Agreement (PPA) legal text version
+ * identifier (MVP-CHR-09). Updated when new legal text is finalized and
+ * deployed. While legal sign-off is pending, PPA_ENABLED remains false so the
+ * acceptance flow stays hidden from the UI.
  */
-export const CFIA_CURRENT_VERSION = "cfia-v1.0-draft";
+export const PPA_CURRENT_VERSION = "ppa-v3.1";
 
 /**
- * Feature gate: set to true once the CFIA legal text is finalized
- * and ready for charity acceptance. Until then, the entire flow
- * is hidden from the UI.
+ * Feature gate: set to true once the PPA v3.1 legal text is signed off by
+ * counsel and ready for charity acceptance. Until then, the entire flow is
+ * hidden from the UI.
  */
-export const CFIA_ENABLED = false;
+export const PPA_ENABLED = false;
+
+/** @deprecated Use PPA_CURRENT_VERSION instead. */
+export const CFIA_CURRENT_VERSION = PPA_CURRENT_VERSION;
+
+/** @deprecated Use PPA_ENABLED instead. */
+export const CFIA_ENABLED = PPA_ENABLED;
 
 interface UseCfiaAcceptanceResult {
   /** Current flow state */
@@ -61,17 +67,17 @@ export function useCfiaAcceptance(
   useEffect(() => {
     let cancelled = false;
 
-    /** Loads the existing CFIA acceptance from the database. */
+    /** Loads the existing PPA acceptance from the database (`cfia_acceptances`). */
     const load = async () => {
-      if (!charityProfileId || !CFIA_ENABLED) {
-        setFlowState(CFIA_ENABLED ? "loading" : "not_available");
+      if (!charityProfileId || !PPA_ENABLED) {
+        setFlowState(PPA_ENABLED ? "loading" : "not_available");
         return;
       }
 
       try {
         const existing = await getCfiaAcceptance(
           charityProfileId,
-          CFIA_CURRENT_VERSION,
+          PPA_CURRENT_VERSION,
         );
         if (cancelled) return;
 
@@ -121,7 +127,7 @@ export function useCfiaAcceptance(
       try {
         const result = await recordCfiaAcceptance({
           charityProfileId,
-          legalTextVersion: CFIA_CURRENT_VERSION,
+          legalTextVersion: PPA_CURRENT_VERSION,
           ...params,
         });
 
@@ -152,7 +158,7 @@ export function useCfiaAcceptance(
   return {
     flowState,
     acceptance,
-    isEnabled: CFIA_ENABLED,
+    isEnabled: PPA_ENABLED,
     submit,
     proceedToSigning,
     backToReviewing,
