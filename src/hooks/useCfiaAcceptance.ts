@@ -39,7 +39,12 @@ interface UseCfiaAcceptanceResult {
   /** Whether the CFIA feature is enabled */
   isEnabled: boolean;
   /** Submit a new acceptance */
-  submit: (_params: Omit<RecordCfiaAcceptanceParams, "charityProfileId" | "legalTextVersion">) => Promise<boolean>;
+  submit: (
+    _params: Omit<
+      RecordCfiaAcceptanceParams,
+      "charityProfileId" | "legalTextVersion"
+    >,
+  ) => Promise<boolean>;
   /** Advance from reviewing to signing */
   proceedToSigning: () => void;
   /** Go back from signing to reviewing */
@@ -138,9 +143,7 @@ export function useCfiaAcceptance(
         }
 
         setFlowState("error");
-        setErrorMessage(
-          "Failed to record acceptance. Please try again.",
-        );
+        setErrorMessage("Failed to record acceptance. Please try again.");
         return false;
       } catch (err) {
         Logger.error("CFIA acceptance submission failed", {

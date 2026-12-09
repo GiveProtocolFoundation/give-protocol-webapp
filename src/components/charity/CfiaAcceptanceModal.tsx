@@ -68,10 +68,7 @@ export const PpaAcceptanceModal: React.FC<PpaAcceptanceModalProps> = ({
   const [signatureData, setSignatureData] = useState("");
   const [hasScrolledToEnd, setHasScrolledToEnd] = useState(false);
 
-  const canProceedToSign = useMemo(
-    () => hasScrolledToEnd,
-    [hasScrolledToEnd],
-  );
+  const canProceedToSign = useMemo(() => hasScrolledToEnd, [hasScrolledToEnd]);
 
   const canSubmit = useMemo(
     () =>
@@ -182,10 +179,7 @@ export const PpaAcceptanceModal: React.FC<PpaAcceptanceModalProps> = ({
         />
       )}
       {flowState === "error" && (
-        <ErrorView
-          message={errorMessage}
-          onRetry={handleBackToReviewing}
-        />
+        <ErrorView message={errorMessage} onRetry={handleBackToReviewing} />
       )}
     </Modal>
   );
@@ -240,13 +234,12 @@ function ReviewStep({
           })}
         </span>
       </div>
-      <Button
-        onClick={onProceed}
-        disabled={!hasScrolledToEnd}
-        fullWidth
-      >
+      <Button onClick={onProceed} disabled={!hasScrolledToEnd} fullWidth>
         {hasScrolledToEnd
-          ? t("ppa.modal.proceedToSign", "I have read the agreement - proceed to sign")
+          ? t(
+              "ppa.modal.proceedToSign",
+              "I have read the agreement - proceed to sign",
+            )
           : t("ppa.modal.scrollToEnd", "Scroll to the end to continue")}
       </Button>
     </div>
@@ -388,10 +381,7 @@ function AcceptedView({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center justify-center py-8 gap-4 text-center">
-      <CheckCircle2
-        className="h-12 w-12 text-emerald-600"
-        aria-hidden="true"
-      />
+      <CheckCircle2 className="h-12 w-12 text-emerald-600" aria-hidden="true" />
       <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
         {t("ppa.modal.acceptedTitle", "Agreement Accepted")}
       </h3>
@@ -407,9 +397,7 @@ function AcceptedView({
           },
         )}
       </p>
-      <Button onClick={onClose}>
-        {t("ppa.modal.close", "Close")}
-      </Button>
+      <Button onClick={onClose}>{t("ppa.modal.close", "Close")}</Button>
     </div>
   );
 }
@@ -425,10 +413,7 @@ function ErrorView({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center justify-center py-8 gap-4 text-center">
-      <AlertCircle
-        className="h-12 w-12 text-red-500"
-        aria-hidden="true"
-      />
+      <AlertCircle className="h-12 w-12 text-red-500" aria-hidden="true" />
       <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
         {t("ppa.modal.errorTitle", "Something went wrong")}
       </h3>
@@ -436,9 +421,7 @@ function ErrorView({
         {message ??
           t("ppa.modal.errorDefault", "An error occurred. Please try again.")}
       </p>
-      <Button onClick={onRetry}>
-        {t("ppa.modal.retry", "Try Again")}
-      </Button>
+      <Button onClick={onRetry}>{t("ppa.modal.retry", "Try Again")}</Button>
     </div>
   );
 }
@@ -453,10 +436,7 @@ function LegalTextPlaceholder() {
   return (
     <div className="space-y-4">
       <h3 className="text-base font-semibold">
-        {t(
-          "ppa.legalText.title",
-          "Platform Participation Agreement",
-        )}
+        {t("ppa.legalText.title", "Platform Participation Agreement")}
       </h3>
       <p className="text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 rounded-lg p-3 text-xs font-medium">
         {t(
@@ -467,7 +447,7 @@ function LegalTextPlaceholder() {
       <p>
         {t(
           "ppa.legalText.placeholder1",
-          "This Platform Participation Agreement (the \"Agreement\") is entered into between Give Protocol Foundation (\"Platform\") and the undersigned charitable organization (\"Charity\").",
+          'This Platform Participation Agreement (the "Agreement") is entered into between Give Protocol Foundation ("Platform") and the undersigned charitable organization ("Charity").',
         )}
       </p>
       <p>
@@ -483,10 +463,7 @@ function LegalTextPlaceholder() {
         )}
       </p>
       <p className="text-xs text-gray-400 italic">
-        {t(
-          "ppa.legalText.endMarker",
-          "--- End of agreement text ---",
-        )}
+        {t("ppa.legalText.endMarker", "--- End of agreement text ---")}
       </p>
     </div>
   );

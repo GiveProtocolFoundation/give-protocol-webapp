@@ -161,10 +161,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
           onTouchStart={handlePointerDown}
           onTouchMove={handlePointerMove}
           onTouchEnd={handlePointerUp}
-          aria-label={t(
-            "ppa.signaturePad.ariaLabel",
-            "Signature drawing area",
-          )}
+          aria-label={t("ppa.signaturePad.ariaLabel", "Signature drawing area")}
           role="img"
         />
         {/* Baseline hint */}
