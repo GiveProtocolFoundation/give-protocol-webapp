@@ -161,52 +161,89 @@ function dropTable(objects, schema, table) {
 }
 
 /**
+ * Builds a key for a table-scoped object (trigger or policy).
+ *
+ * @param {string} kind - `trigger` or `policy`.
+ * @param {string} table - Possibly qualified table name.
+ * @param {string} name - Object name as written in SQL.
+ * @returns {string} Object key.
+ */
+function tableKey(kind, table, name) {
+  const t = qualified(table);
+  return `${kind}:${t.schema}.${t.name}.${ident(name)}`;
+}
+
+/**
+ * Builds a key for a function.
+ *
+ * @param {string} fn - Possibly qualified function name.
+ * @returns {string} Object key.
+ */
+function functionKey(fn) {
+  const q = qualified(fn);
+  return `function:${q.schema}.${q.name}`;
+}
+
+/**
+ * One handler per statement kind, keyed by the regex group that names it.
+ * Each receives the running set and the match groups.
+ */
+const HANDLERS = [
+  ["cfn", (o, g) => o.add(functionKey(g.cfn))],
+  [
+    "dfn",
+    (o, g) => {
+      for (const target of dropFunctionTargets(g.dfn)) {
+        o.delete(functionKey(target));
+      }
+    },
+  ],
+  [
+    "afn",
+    (o, g) => {
+      const q = qualified(g.afn);
+      o.delete(functionKey(g.afn));
+      o.add(`function:${q.schema}.${ident(g.afnto)}`);
+    },
+  ],
+  ["ctg", (o, g) => o.add(tableKey("trigger", g.ctgt, g.ctg))],
+  ["dtg", (o, g) => o.delete(tableKey("trigger", g.dtgt, g.dtg))],
+  ["cpo", (o, g) => o.add(tableKey("policy", g.cpot, g.cpo))],
+  ["dpo", (o, g) => o.delete(tableKey("policy", g.dpot, g.dpo))],
+  [
+    "apo",
+    (o, g) => {
+      o.delete(tableKey("policy", g.apot, g.apo));
+      o.add(tableKey("policy", g.apot, g.apoto));
+    },
+  ],
+  [
+    "dtb",
+    (o, g) => {
+      const t = qualified(g.dtb);
+      dropTable(o, t.schema, t.name);
+    },
+  ],
+  [
+    "atb",
+    (o, g) => {
+      const t = qualified(g.atb);
+      renameTable(o, t.schema, t.name, ident(g.atbto));
+    },
+  ],
+];
+
+/**
  * Applies one migration's statements to the running object set.
  *
  * @param {Set<string>} objects - Current object keys, mutated in place.
  * @param {string} sql - Migration text.
  */
 export function applyMigration(objects, sql) {
-  const re = statementRegex();
   const cleaned = stripComments(sql);
-  let m = null;
-  while ((m = re.exec(cleaned)) !== null) {
-    const g = m.groups;
-    if (g.cfn) {
-      const q = qualified(g.cfn);
-      objects.add(`function:${q.schema}.${q.name}`);
-    } else if (g.dfn) {
-      for (const target of dropFunctionTargets(g.dfn)) {
-        const q = qualified(target);
-        objects.delete(`function:${q.schema}.${q.name}`);
-      }
-    } else if (g.afn) {
-      const q = qualified(g.afn);
-      objects.delete(`function:${q.schema}.${q.name}`);
-      objects.add(`function:${q.schema}.${ident(g.afnto)}`);
-    } else if (g.ctg) {
-      const t = qualified(g.ctgt);
-      objects.add(`trigger:${t.schema}.${t.name}.${ident(g.ctg)}`);
-    } else if (g.dtg) {
-      const t = qualified(g.dtgt);
-      objects.delete(`trigger:${t.schema}.${t.name}.${ident(g.dtg)}`);
-    } else if (g.cpo) {
-      const t = qualified(g.cpot);
-      objects.add(`policy:${t.schema}.${t.name}.${ident(g.cpo)}`);
-    } else if (g.dpo) {
-      const t = qualified(g.dpot);
-      objects.delete(`policy:${t.schema}.${t.name}.${ident(g.dpo)}`);
-    } else if (g.apo) {
-      const t = qualified(g.apot);
-      objects.delete(`policy:${t.schema}.${t.name}.${ident(g.apo)}`);
-      objects.add(`policy:${t.schema}.${t.name}.${ident(g.apoto)}`);
-    } else if (g.dtb) {
-      const t = qualified(g.dtb);
-      dropTable(objects, t.schema, t.name);
-    } else if (g.atb) {
-      const t = qualified(g.atb);
-      renameTable(objects, t.schema, t.name, ident(g.atbto));
-    }
+  for (const m of cleaned.matchAll(statementRegex())) {
+    const handler = HANDLERS.find(([group]) => m.groups[group]);
+    if (handler) handler[1](objects, m.groups);
   }
 }
 
