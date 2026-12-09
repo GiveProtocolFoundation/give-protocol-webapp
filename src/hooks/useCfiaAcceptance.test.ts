@@ -4,8 +4,6 @@ import { supabase } from "@/lib/supabase";
 import {
   PPA_CURRENT_VERSION,
   PPA_ENABLED,
-  CFIA_CURRENT_VERSION,
-  CFIA_ENABLED,
   useCfiaAcceptance,
 } from "./useCfiaAcceptance";
 
@@ -16,9 +14,7 @@ describe("useCfiaAcceptance (MVP-CHR-09 PPA v3.1)", () => {
 
   it("exposes PPA v3.1 version and keeps the feature flag disabled pending legal sign-off", () => {
     expect(PPA_CURRENT_VERSION).toBe("ppa-v3.1");
-    expect(CFIA_CURRENT_VERSION).toBe("ppa-v3.1");
     expect(PPA_ENABLED).toBe(false);
-    expect(CFIA_ENABLED).toBe(false);
   });
 
   it("stays in not_available state without querying the DB while PPA_ENABLED is false", async () => {
