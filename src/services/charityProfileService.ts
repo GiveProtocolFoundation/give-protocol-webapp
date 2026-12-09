@@ -90,11 +90,45 @@ export interface ClaimCharityProfileResult {
 }
 
 /**
+ * Extract an error message from a failed Supabase Edge Function invocation,
+ * preferring a structured `{ error }` JSON payload when available.
+ *
+ * @param error - Error object returned by `supabase.functions.invoke`
+ * @returns Human-readable error message
+ */
+async function extractEdgeFunctionError(error: unknown): Promise<string> {
+  if (typeof error === "object" && error !== null) {
+    const withContext = error as {
+      message?: string;
+      context?: { json?: () => Promise<unknown> };
+    };
+    if (typeof withContext.context?.json === "function") {
+      try {
+        const payload = (await withContext.context.json()) as {
+          error?: unknown;
+        } | null;
+        if (payload && typeof payload.error === "string" && payload.error) {
+          return payload.error;
+        }
+      } catch {
+        // Fall back to the wrapper error message when body is not JSON.
+      }
+    }
+    if (typeof withContext.message === "string" && withContext.message) {
+      return withContext.message;
+    }
+  }
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
  * Claims an unclaimed registry charity for the authenticated user via the
- * `claim_charity_profile` RPC (SECURITY DEFINER). The RPC itself ensures the
- * `charity_profiles` row exists (get-or-create) and enforces the GIV-1050
- * second-contact requirement. This is the single write path shared by the
- * email/password claim form and the signed-in OAuth claim page.
+ * `charity-claim` Edge Function, which executes the `claim_charity_profile`
+ * RPC (SECURITY DEFINER, enforcing the GIV-1050 second-contact requirement)
+ * and immediately runs server-side OFAC sanctions screening
+ * (`flow: "charity_onboarding"`, MVP-CHR-01 / GIV-1048). This is the single
+ * write path shared by the email/password claim form and the signed-in OAuth
+ * claim page.
  *
  * @param params - The claim parameters (EIN, signer, and second contact)
  * @returns The claimed profile, or an error message when the claim fails
@@ -108,23 +142,43 @@ export async function claimCharityProfileForUser(
   }
 
   try {
-    const { data, error } = await supabase.rpc("claim_charity_profile", {
-      p_ein: ein,
-      p_signer_name: params.signerName,
-      p_signer_email: params.signerEmail,
-      p_signer_phone: params.signerPhone ?? null,
-      p_public_contact_email: params.publicContactEmail ?? null,
-      p_second_contact_name: params.secondContactName,
-      p_second_contact_email: params.secondContactEmail,
+    const { data, error } = await supabase.functions.invoke("charity-claim", {
+      body: {
+        ein,
+        signerName: params.signerName,
+        signerEmail: params.signerEmail,
+        signerPhone: params.signerPhone ?? null,
+        publicContactEmail: params.publicContactEmail ?? null,
+        secondContactName: params.secondContactName,
+        secondContactEmail: params.secondContactEmail,
+      },
     });
 
     if (error) {
-      Logger.error("Failed to claim charity profile via RPC", { error, ein });
-      return { profile: null, error: error.message };
+      const errorMessage = await extractEdgeFunctionError(error);
+      Logger.error("Failed to claim charity profile via charity-claim", {
+        error: errorMessage,
+        ein,
+      });
+      return { profile: null, error: errorMessage };
     }
 
-    const rows = (data || []) as CharityProfile[];
-    return { profile: rows[0] || null, error: null };
+    const resp = data as {
+      success?: boolean;
+      profile?: CharityProfile | null;
+      error?: string;
+    } | null;
+
+    if (!resp?.success) {
+      const errorMessage = resp?.error ?? "Failed to claim charity profile.";
+      Logger.error("charity-claim returned unsuccessful response", {
+        error: errorMessage,
+        ein,
+      });
+      return { profile: null, error: errorMessage };
+    }
+
+    return { profile: resp.profile ?? null, error: null };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     Logger.error("Charity profile claim threw", { error: message, ein });

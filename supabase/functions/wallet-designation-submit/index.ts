@@ -25,6 +25,10 @@ import { buildDesignationMessage } from "../_shared/wallet-designation-message.t
 import { promoteToPendingEmail } from "../_shared/wallet-designation-promote.ts";
 import { sendChangeConfirmationEmail } from "../_shared/wallet-designation-cooldown-emails.ts";
 import { buildNoticeRecipients } from "../_shared/wallet-designation-recipients.ts";
+import {
+  collectOfficerNames,
+  screenAndRecordSanctions,
+} from "../_shared/ofac-screening.ts";
 
 const PENDING_CONTRACT_SIG_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const BASE_CHAIN_ID = 8453;
@@ -62,7 +66,9 @@ interface CharityProfileRow {
   id: string;
   name: string;
   claimed_by: string | null;
+  authorized_signer_name: string | null;
   authorized_signer_email: string | null;
+  second_contact_name: string | null;
   second_contact_email: string | null;
   wallet_address: string | null;
   wallet_designation_status: string;
@@ -212,7 +218,7 @@ serve(async (req: Request) => {
   const { data: profileData, error: profileError } = await serviceClient
     .from("charity_profiles")
     .select(
-      "id, name, claimed_by, authorized_signer_email, second_contact_email, wallet_address, wallet_designation_status, pending_wallet_address",
+      "id, name, claimed_by, authorized_signer_name, authorized_signer_email, second_contact_name, second_contact_email, wallet_address, wallet_designation_status, pending_wallet_address",
     )
     .eq("id", nonce.charity_profile_id)
     .maybeSingle();
@@ -289,6 +295,45 @@ serve(async (req: Request) => {
       nonce.candidate_address,
       messageHash,
       body.signature,
+    );
+  }
+
+  // Automatic OFAC sanctions screening (MVP-CHR-07 / GIV-1048).
+  // Fail-closed: flagged wallets are rejected (403) and unavailable/unrecorded
+  // screens return 503 so no unscreened payout wallet can advance. Every run
+  // persists an immutable row in `charity_sanctions_screens`, surfacing
+  // `sanctions_flagged` / `sanctions_unavailable` alerts in the admin queue.
+  const sanctionsCheck = await screenAndRecordSanctions(serviceClient, {
+    charityProfileId: profile.id,
+    flow: "wallet_attribution",
+    orgName: profile.name,
+    officers: collectOfficerNames(
+      profile.authorized_signer_name,
+      profile.second_contact_name,
+    ),
+    wallets: [nonce.candidate_address],
+  });
+
+  if (sanctionsCheck.outcome.status === "flagged" || sanctionsCheck.outcome.flagged) {
+    return jsonResponse(
+      {
+        success: false,
+        code: "sanctions_flagged",
+        error:
+          "This payout wallet cannot be designated because it was flagged by sanctions screening. Our compliance team has been notified.",
+      },
+      403,
+    );
+  }
+  if (sanctionsCheck.outcome.status === "unavailable" || !sanctionsCheck.recorded) {
+    return jsonResponse(
+      {
+        success: false,
+        code: "sanctions_unavailable",
+        error:
+          "Sanctions screening is temporarily unavailable. Please try again shortly.",
+      },
+      503,
     );
   }
 
