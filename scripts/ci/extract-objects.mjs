@@ -118,7 +118,7 @@ function dropFunctionTargets(list) {
   return list
     .replace(/\([^)]*\)/g, "")
     .split(",")
-    .map((s) => s.trim())
+    .map((target) => target.trim())
     .filter(Boolean);
 }
 
@@ -169,19 +169,19 @@ function dropTable(objects, schema, table) {
  * @returns {string} Object key.
  */
 function tableKey(kind, table, name) {
-  const t = qualified(table);
-  return `${kind}:${t.schema}.${t.name}.${ident(name)}`;
+  const parsed = qualified(table);
+  return `${kind}:${parsed.schema}.${parsed.name}.${ident(name)}`;
 }
 
 /**
  * Builds a key for a function.
  *
- * @param {string} fn - Possibly qualified function name.
+ * @param {string} fnName - Possibly qualified function name.
  * @returns {string} Object key.
  */
-function functionKey(fn) {
-  const q = qualified(fn);
-  return `function:${q.schema}.${q.name}`;
+function functionKey(fnName) {
+  const parsed = qualified(fnName);
+  return `function:${parsed.schema}.${parsed.name}`;
 }
 
 /**
@@ -189,46 +189,62 @@ function functionKey(fn) {
  * Each receives the running set and the match groups.
  */
 const HANDLERS = [
-  ["cfn", (o, g) => o.add(functionKey(g.cfn))],
+  ["cfn", (objects, groups) => objects.add(functionKey(groups.cfn))],
   [
     "dfn",
-    (o, g) => {
-      for (const target of dropFunctionTargets(g.dfn)) {
-        o.delete(functionKey(target));
+    (objects, groups) => {
+      for (const target of dropFunctionTargets(groups.dfn)) {
+        objects.delete(functionKey(target));
       }
     },
   ],
   [
     "afn",
-    (o, g) => {
-      const q = qualified(g.afn);
-      o.delete(functionKey(g.afn));
-      o.add(`function:${q.schema}.${ident(g.afnto)}`);
+    (objects, groups) => {
+      const parsed = qualified(groups.afn);
+      objects.delete(functionKey(groups.afn));
+      objects.add(`function:${parsed.schema}.${ident(groups.afnto)}`);
     },
   ],
-  ["ctg", (o, g) => o.add(tableKey("trigger", g.ctgt, g.ctg))],
-  ["dtg", (o, g) => o.delete(tableKey("trigger", g.dtgt, g.dtg))],
-  ["cpo", (o, g) => o.add(tableKey("policy", g.cpot, g.cpo))],
-  ["dpo", (o, g) => o.delete(tableKey("policy", g.dpot, g.dpo))],
+  [
+    "ctg",
+    (objects, groups) =>
+      objects.add(tableKey("trigger", groups.ctgt, groups.ctg)),
+  ],
+  [
+    "dtg",
+    (objects, groups) =>
+      objects.delete(tableKey("trigger", groups.dtgt, groups.dtg)),
+  ],
+  [
+    "cpo",
+    (objects, groups) =>
+      objects.add(tableKey("policy", groups.cpot, groups.cpo)),
+  ],
+  [
+    "dpo",
+    (objects, groups) =>
+      objects.delete(tableKey("policy", groups.dpot, groups.dpo)),
+  ],
   [
     "apo",
-    (o, g) => {
-      o.delete(tableKey("policy", g.apot, g.apo));
-      o.add(tableKey("policy", g.apot, g.apoto));
+    (objects, groups) => {
+      objects.delete(tableKey("policy", groups.apot, groups.apo));
+      objects.add(tableKey("policy", groups.apot, groups.apoto));
     },
   ],
   [
     "dtb",
-    (o, g) => {
-      const t = qualified(g.dtb);
-      dropTable(o, t.schema, t.name);
+    (objects, groups) => {
+      const parsed = qualified(groups.dtb);
+      dropTable(objects, parsed.schema, parsed.name);
     },
   ],
   [
     "atb",
-    (o, g) => {
-      const t = qualified(g.atb);
-      renameTable(o, t.schema, t.name, ident(g.atbto));
+    (objects, groups) => {
+      const parsed = qualified(groups.atb);
+      renameTable(objects, parsed.schema, parsed.name, ident(groups.atbto));
     },
   ],
 ];
@@ -241,9 +257,9 @@ const HANDLERS = [
  */
 export function applyMigration(objects, sql) {
   const cleaned = stripComments(sql);
-  for (const m of cleaned.matchAll(statementRegex())) {
-    const handler = HANDLERS.find(([group]) => m.groups[group]);
-    if (handler) handler[1](objects, m.groups);
+  for (const match of cleaned.matchAll(statementRegex())) {
+    const handler = HANDLERS.find(([group]) => match.groups[group]);
+    if (handler) handler[1](objects, match.groups);
   }
 }
 
@@ -256,7 +272,7 @@ export function applyMigration(objects, sql) {
 export function expectedFromDir(dir) {
   const objects = new Set();
   const files = readdirSync(dir)
-    .filter((f) => f.endsWith(".sql"))
+    .filter((file) => file.endsWith(".sql"))
     .sort();
   for (const file of files) {
     applyMigration(objects, readFileSync(join(dir, file), "utf8"));
@@ -275,10 +291,12 @@ export function actualFromCatalog(text) {
   const rows = JSON.parse(text);
   const list = Array.isArray(rows) ? rows : (rows.result ?? []);
   const keys = new Set();
-  for (const r of list) {
+  for (const row of list) {
     const parts =
-      r.kind === "function" ? [r.schema, r.name] : [r.schema, r.tbl, r.name];
-    keys.add(`${r.kind}:${parts.map(truncateIdent).join(".")}`);
+      row.kind === "function"
+        ? [row.schema, row.name]
+        : [row.schema, row.tbl, row.name];
+    keys.add(`${row.kind}:${parts.map(truncateIdent).join(".")}`);
   }
   return Array.from(keys).sort();
 }
