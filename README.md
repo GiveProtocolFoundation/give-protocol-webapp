@@ -293,11 +293,10 @@ This is the **webapp** repository in the Give Protocol multi-repo architecture:
 | Repository                                                                                   | Purpose                           |
 | -------------------------------------------------------------------------------------------- | --------------------------------- |
 | [give-protocol-webapp](https://github.com/GiveProtocolFoundation/give-protocol-webapp)       | React web application (this repo) |
-| [give-protocol-backend](https://github.com/GiveProtocolFoundation/give-protocol-backend)     | Database and admin                |
 | [give-protocol-contracts](https://github.com/GiveProtocolFoundation/give-protocol-contracts) | Smart contracts                   |
 | [give-protocol-docs](https://github.com/GiveProtocolFoundation/give-protocol-docs)           | Documentation site                |
 
-**Boundary rules:** Database schema migrations go in the backend repo. Edge functions (Deno) go in this repo under `supabase/functions/`. Smart contracts go in the contracts repo.
+**Boundary rules:** This repo owns the Supabase backend: database schema migrations in `supabase/migrations/` and Edge Functions (Deno) in `supabase/functions/`. Smart contracts go in the contracts repo. `give-protocol-backend` is archived; it holds no live code and none of its migrations are recorded in production.
 
 ## License
 

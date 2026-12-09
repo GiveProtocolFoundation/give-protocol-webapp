@@ -289,5 +289,5 @@
 
 - [ ] CEO or founder approves customer-facing tone.
 - [ ] Legal / compliance reviewer confirms IRS Pub. 1771 language on Templates 3 & 4.
-- [ ] Engineering child issue opened for wire-up (Backend / edge functions in `give-protocol-backend`).
+- [ ] Engineering child issue opened for wire-up (Backend / edge functions in this repo, `supabase/functions/`).
 - [ ] Translation regen follow-up ticket filed once EN copy is locked.

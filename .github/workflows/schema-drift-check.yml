@@ -46,6 +46,39 @@ jobs:
           echo "Comparing expected tables (from migrations) against actual tables (from db dump)..."
           diff -u expected_tables.txt actual_tables.txt
 
+      # Tables alone cannot show logic drift. Production once ran a sign-up
+      # trigger that granted the admin role and existed in no migration here,
+      # while the table diff above stayed empty. These steps compare functions,
+      # triggers (including auth.users) and RLS policies.
+      - name: Test object extractor
+        if: ${{ !cancelled() }}
+        run: node --test scripts/ci/extract-objects.test.mjs
+
+      - name: Extract Expected Objects from Migrations
+        if: ${{ !cancelled() }}
+        run: |
+          node scripts/ci/extract-objects.mjs --dir supabase/migrations > expected_objects.txt
+
+      - name: Read Actual Objects from Catalog
+        if: ${{ !cancelled() }}
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          jq -n --rawfile q scripts/ci/catalog-objects.sql '{query: $q}' > catalog_request.json
+          curl -sS --fail-with-body \
+            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -X POST "https://api.supabase.com/v1/projects/${{ env.PROJECT_ID }}/database/query" \
+            --data @catalog_request.json > catalog.json
+          node scripts/ci/extract-objects.mjs --catalog catalog.json > actual_objects.txt
+
+      - name: Detect Object Drift (Diff Expected vs Actual)
+        if: ${{ !cancelled() }}
+        run: |
+          echo "Comparing functions, triggers and policies (from migrations) against the production catalog..."
+          echo "Lines starting with - exist only in migrations; lines starting with + exist only in production."
+          diff -u expected_objects.txt actual_objects.txt
+
       # The dump is schema-only (no data) and is what reconciliation work
       # (GIV-972 and later) needs: without it, a red run shows only the table
       # name diff, not the DDL behind it. Keep the artifact short-lived.
@@ -59,3 +92,5 @@ jobs:
             db_dump.sql
             expected_tables.txt
             actual_tables.txt
+            expected_objects.txt
+            actual_objects.txt
