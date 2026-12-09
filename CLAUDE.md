@@ -4,12 +4,13 @@ Give Protocol Web App - Progressive Web Application for blockchain-based charita
 
 ## Repository Structure
 
-This is the **webapp** repository, one of four Give Protocol repositories:
+This is the **webapp** repository, one of three active Give Protocol repositories:
 
-- **give-protocol-webapp** (this repo): React/Vite Progressive Web App
+- **give-protocol-webapp** (this repo): React/Vite Progressive Web App, plus the Supabase backend (`supabase/migrations/`, `supabase/functions/`)
 - **give-protocol-contracts**: Solidity smart contracts and Hardhat infrastructure
 - **give-protocol-docs**: Jekyll documentation site
-- **give-protocol-backend**: Supabase backend and admin functions
+
+`give-protocol-backend` is archived. All schema changes go in this repo's `supabase/migrations/`; the daily Schema Drift Check compares tables, functions, triggers and RLS policies against production.
 
 ## Essential Commands
 
