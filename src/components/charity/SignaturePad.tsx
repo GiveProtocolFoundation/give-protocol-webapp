@@ -161,10 +161,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
           onTouchStart={handlePointerDown}
           onTouchMove={handlePointerMove}
           onTouchEnd={handlePointerUp}
-          aria-label={t(
-            "cfia.signaturePad.ariaLabel",
-            "Signature drawing area",
-          )}
+          aria-label={t("ppa.signaturePad.ariaLabel", "Signature drawing area")}
           role="img"
         />
         {/* Baseline hint */}
@@ -173,7 +170,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
             className="absolute inset-0 flex items-center justify-center text-sm text-gray-400 dark:text-gray-500 pointer-events-none select-none"
             aria-hidden="true"
           >
-            {t("cfia.signaturePad.placeholder", "Sign here")}
+            {t("ppa.signaturePad.placeholder", "Sign here")}
           </p>
         )}
       </div>
@@ -182,10 +179,10 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
         onClick={handleClear}
         disabled={disabled || !hasStrokes}
         className="self-end inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-        aria-label={t("cfia.signaturePad.clear", "Clear signature")}
+        aria-label={t("ppa.signaturePad.clear", "Clear signature")}
       >
         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-        {t("cfia.signaturePad.clearButton", "Clear")}
+        {t("ppa.signaturePad.clearButton", "Clear")}
       </button>
     </div>
   );

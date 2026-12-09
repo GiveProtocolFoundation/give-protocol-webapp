@@ -6,8 +6,8 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { getDesignationState } from "@/services/walletDesignationService";
 import { META_KEY, loadOnboardingState } from "./charityDashboardState";
 import type { OnboardingState } from "./charityDashboardState";
-import { CFIA_ENABLED } from "@/hooks/useCfiaAcceptance";
-import { CfiaAcceptanceModal } from "./CfiaAcceptanceModal";
+import { PPA_ENABLED } from "@/hooks/useCfiaAcceptance";
+import { PpaAcceptanceModal } from "./CfiaAcceptanceModal";
 
 interface ChecklistItemDef {
   id: string;
@@ -76,10 +76,10 @@ const CHECKLIST_ITEMS: ChecklistItemDef[] = [
     descriptionKey: "charity.onboarding.item.acceptTerms.description",
     descriptionDefault:
       "Read and confirm the Give Protocol charity terms and conditions.",
-    actionLabelKey: "cfia.onboarding.acceptCfia",
-    actionLabelDefault: "Accept CFIA",
+    actionLabelKey: "ppa.onboarding.acceptPpa",
+    actionLabelDefault: "Accept PPA",
     /** Custom action id — handled by the checklist directly, not via tab nav */
-    actionTab: "__cfia__",
+    actionTab: "__ppa__",
     auto: true,
   },
 ];
@@ -338,14 +338,14 @@ export const CharityOnboardingChecklist: React.FC<
 
   const allComplete = completedCount === REQUIRED_ITEMS.length;
 
-  // CFIA acceptance modal state (feature-gated)
-  const [cfiaModalOpen, setCfiaModalOpen] = useState(false);
+  // PPA acceptance modal state (feature-gated)
+  const [ppaModalOpen, setPpaModalOpen] = useState(false);
 
-  /** Wraps onNavigateTab to intercept the __cfia__ sentinel for CFIA modal. */
+  /** Wraps onNavigateTab to intercept the __ppa__ sentinel for the PPA modal. */
   const handleNavigate = useCallback(
     (tab: string) => {
-      if (tab === "__cfia__" && CFIA_ENABLED && charityProfileId) {
-        setCfiaModalOpen(true);
+      if (tab === "__ppa__" && PPA_ENABLED && charityProfileId) {
+        setPpaModalOpen(true);
         return;
       }
       onNavigateTab?.(tab);
@@ -353,13 +353,13 @@ export const CharityOnboardingChecklist: React.FC<
     [onNavigateTab, charityProfileId],
   );
 
-  const handleCfiaClose = useCallback(() => {
-    setCfiaModalOpen(false);
+  const handlePpaClose = useCallback(() => {
+    setPpaModalOpen(false);
   }, []);
 
-  /** Called when the CFIA acceptance is recorded; auto-completes the checklist item. */
-  const handleCfiaAccepted = useCallback(() => {
-    setCfiaModalOpen(false);
+  /** Called when the PPA acceptance is recorded; auto-completes the checklist item. */
+  const handlePpaAccepted = useCallback(() => {
+    setPpaModalOpen(false);
     if (!completedItems.has("accept_terms")) {
       setCompletedItems((prev) => {
         const next = new Set([...prev, "accept_terms"]);
@@ -410,15 +410,15 @@ export const CharityOnboardingChecklist: React.FC<
         </div>
       )}
 
-      {/* CFIA acceptance modal (feature-gated) */}
-      {CFIA_ENABLED && charityProfileId && (
-        <CfiaAcceptanceModal
-          isOpen={cfiaModalOpen}
-          onClose={handleCfiaClose}
+      {/* PPA acceptance modal (feature-gated) */}
+      {PPA_ENABLED && charityProfileId && (
+        <PpaAcceptanceModal
+          isOpen={ppaModalOpen}
+          onClose={handlePpaClose}
           charityProfileId={charityProfileId}
           defaultSignerName={defaultSignerName}
           defaultSignerEmail={defaultSignerEmail}
-          onAccepted={handleCfiaAccepted}
+          onAccepted={handlePpaAccepted}
         />
       )}
     </section>

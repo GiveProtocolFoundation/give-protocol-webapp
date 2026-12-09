@@ -12,10 +12,10 @@ import { Button } from "@/components/ui/Button";
 import { SignaturePad } from "./SignaturePad";
 import {
   useCfiaAcceptance,
-  CFIA_CURRENT_VERSION,
+  PPA_CURRENT_VERSION,
 } from "@/hooks/useCfiaAcceptance";
 
-interface CfiaAcceptanceModalProps {
+interface PpaAcceptanceModalProps {
   /** Whether the modal is open */
   isOpen: boolean;
   /** Callback when the modal should close */
@@ -33,16 +33,17 @@ interface CfiaAcceptanceModalProps {
 }
 
 /**
- * Modal that walks the authorized signer through the CFIA acceptance flow:
- * 1. Review the legal text (placeholder until finalized)
+ * Modal that walks the authorized signer through the Platform Participation
+ * Agreement (PPA v3.1, MVP-CHR-09) acceptance flow:
+ * 1. Review the legal text (placeholder until legal sign-off)
  * 2. Confirm signer identity
  * 3. Draw signature
  * 4. Submit
  *
- * @param props - CfiaAcceptanceModalProps
- * @returns The CFIA acceptance modal element
+ * @param props - PpaAcceptanceModalProps
+ * @returns The PPA acceptance modal element
  */
-export const CfiaAcceptanceModal: React.FC<CfiaAcceptanceModalProps> = ({
+export const PpaAcceptanceModal: React.FC<PpaAcceptanceModalProps> = ({
   isOpen,
   onClose,
   charityProfileId,
@@ -67,10 +68,7 @@ export const CfiaAcceptanceModal: React.FC<CfiaAcceptanceModalProps> = ({
   const [signatureData, setSignatureData] = useState("");
   const [hasScrolledToEnd, setHasScrolledToEnd] = useState(false);
 
-  const canProceedToSign = useMemo(
-    () => hasScrolledToEnd,
-    [hasScrolledToEnd],
-  );
+  const canProceedToSign = useMemo(() => hasScrolledToEnd, [hasScrolledToEnd]);
 
   const canSubmit = useMemo(
     () =>
@@ -147,7 +145,7 @@ export const CfiaAcceptanceModal: React.FC<CfiaAcceptanceModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={t("cfia.modal.title", "Charitable Fundraising Industry Agreement")}
+      title={t("ppa.modal.title", "Platform Participation Agreement")}
       size="lg"
       closeOnBackdrop={false}
     >
@@ -181,10 +179,7 @@ export const CfiaAcceptanceModal: React.FC<CfiaAcceptanceModalProps> = ({
         />
       )}
       {flowState === "error" && (
-        <ErrorView
-          message={errorMessage}
-          onRetry={handleBackToReviewing}
-        />
+        <ErrorView message={errorMessage} onRetry={handleBackToReviewing} />
       )}
     </Modal>
   );
@@ -200,13 +195,13 @@ function LoadingView() {
         aria-hidden="true"
       />
       <p className="text-sm text-gray-500 dark:text-gray-400">
-        {t("cfia.modal.loading", "Loading agreement status...")}
+        {t("ppa.modal.loading", "Loading agreement status...")}
       </p>
     </div>
   );
 }
 
-/** Step 1: Read the CFIA legal text. Must scroll to bottom before proceeding. */
+/** Step 1: Read the PPA legal text. Must scroll to bottom before proceeding. */
 function ReviewStep({
   hasScrolledToEnd,
   onScroll,
@@ -221,7 +216,7 @@ function ReviewStep({
     <div className="flex flex-col gap-4">
       <p className="text-sm text-gray-600 dark:text-gray-300">
         {t(
-          "cfia.modal.reviewIntro",
+          "ppa.modal.reviewIntro",
           "Please read the agreement below in full. You must scroll to the end before proceeding.",
         )}
       </p>
@@ -234,19 +229,18 @@ function ReviewStep({
       <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
         <FileText className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
         <span>
-          {t("cfia.modal.version", "Version: {{version}}", {
-            version: CFIA_CURRENT_VERSION,
+          {t("ppa.modal.version", "Version: {{version}}", {
+            version: PPA_CURRENT_VERSION,
           })}
         </span>
       </div>
-      <Button
-        onClick={onProceed}
-        disabled={!hasScrolledToEnd}
-        fullWidth
-      >
+      <Button onClick={onProceed} disabled={!hasScrolledToEnd} fullWidth>
         {hasScrolledToEnd
-          ? t("cfia.modal.proceedToSign", "I have read the agreement - proceed to sign")
-          : t("cfia.modal.scrollToEnd", "Scroll to the end to continue")}
+          ? t(
+              "ppa.modal.proceedToSign",
+              "I have read the agreement - proceed to sign",
+            )
+          : t("ppa.modal.scrollToEnd", "Scroll to the end to continue")}
       </Button>
     </div>
   );
@@ -281,7 +275,7 @@ function SigningStep({
     <div className="flex flex-col gap-4">
       <p className="text-sm text-gray-600 dark:text-gray-300">
         {t(
-          "cfia.modal.signingIntro",
+          "ppa.modal.signingIntro",
           "Confirm your identity as the authorized signer and provide your signature below.",
         )}
       </p>
@@ -289,24 +283,24 @@ function SigningStep({
       {/* Signer identity fields */}
       <fieldset className="flex flex-col gap-3">
         <legend className="sr-only">
-          {t("cfia.modal.signerLegend", "Authorized signer details")}
+          {t("ppa.modal.signerLegend", "Authorized signer details")}
         </legend>
         <label className="flex flex-col gap-1">
           <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
-            {t("cfia.modal.signerName", "Full name")}
+            {t("ppa.modal.signerName", "Full name")}
           </span>
           <input
             type="text"
             value={signerName}
             onChange={onSignerNameChange}
             className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            placeholder={t("cfia.modal.signerNamePlaceholder", "Jane Smith")}
+            placeholder={t("ppa.modal.signerNamePlaceholder", "Jane Smith")}
             required
           />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
-            {t("cfia.modal.signerTitle", "Title / Role")}
+            {t("ppa.modal.signerTitle", "Title / Role")}
           </span>
           <input
             type="text"
@@ -314,7 +308,7 @@ function SigningStep({
             onChange={onSignerTitleChange}
             className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             placeholder={t(
-              "cfia.modal.signerTitlePlaceholder",
+              "ppa.modal.signerTitlePlaceholder",
               "Executive Director",
             )}
             required
@@ -322,7 +316,7 @@ function SigningStep({
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
-            {t("cfia.modal.signerEmail", "Email")}
+            {t("ppa.modal.signerEmail", "Email")}
           </span>
           <input
             type="email"
@@ -330,7 +324,7 @@ function SigningStep({
             onChange={onSignerEmailChange}
             className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             placeholder={t(
-              "cfia.modal.signerEmailPlaceholder",
+              "ppa.modal.signerEmailPlaceholder",
               "jane@example.org",
             )}
             required
@@ -342,7 +336,7 @@ function SigningStep({
       <div className="flex flex-col gap-1">
         <span className="text-xs font-medium text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
           <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
-          {t("cfia.modal.signatureLabel", "Signature")}
+          {t("ppa.modal.signatureLabel", "Signature")}
         </span>
         <SignaturePad onSignatureChange={onSignatureChange} />
       </div>
@@ -350,10 +344,10 @@ function SigningStep({
       {/* Actions */}
       <div className="flex gap-3 pt-2">
         <Button variant="secondary" onClick={onBack}>
-          {t("cfia.modal.back", "Back")}
+          {t("ppa.modal.back", "Back")}
         </Button>
         <Button onClick={onSubmit} disabled={!canSubmit} fullWidth>
-          {t("cfia.modal.submit", "Accept and Sign")}
+          {t("ppa.modal.submit", "Accept and Sign")}
         </Button>
       </div>
     </div>
@@ -370,7 +364,7 @@ function SubmittingView() {
         aria-hidden="true"
       />
       <p className="text-sm text-gray-500 dark:text-gray-400">
-        {t("cfia.modal.submitting", "Recording your acceptance...")}
+        {t("ppa.modal.submitting", "Recording your acceptance...")}
       </p>
     </div>
   );
@@ -387,17 +381,14 @@ function AcceptedView({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center justify-center py-8 gap-4 text-center">
-      <CheckCircle2
-        className="h-12 w-12 text-emerald-600"
-        aria-hidden="true"
-      />
+      <CheckCircle2 className="h-12 w-12 text-emerald-600" aria-hidden="true" />
       <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-        {t("cfia.modal.acceptedTitle", "Agreement Accepted")}
+        {t("ppa.modal.acceptedTitle", "Agreement Accepted")}
       </h3>
       <p className="text-sm text-gray-600 dark:text-gray-300 max-w-sm">
         {t(
-          "cfia.modal.acceptedBody",
-          "The Charitable Fundraising Industry Agreement has been accepted by {{name}} on {{date}}.",
+          "ppa.modal.acceptedBody",
+          "The Platform Participation Agreement has been accepted by {{name}} on {{date}}.",
           {
             name: acceptance?.signer_name ?? "",
             date: acceptance?.accepted_at
@@ -406,9 +397,7 @@ function AcceptedView({
           },
         )}
       </p>
-      <Button onClick={onClose}>
-        {t("cfia.modal.close", "Close")}
-      </Button>
+      <Button onClick={onClose}>{t("ppa.modal.close", "Close")}</Button>
     </div>
   );
 }
@@ -424,69 +413,61 @@ function ErrorView({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center justify-center py-8 gap-4 text-center">
-      <AlertCircle
-        className="h-12 w-12 text-red-500"
-        aria-hidden="true"
-      />
+      <AlertCircle className="h-12 w-12 text-red-500" aria-hidden="true" />
       <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-        {t("cfia.modal.errorTitle", "Something went wrong")}
+        {t("ppa.modal.errorTitle", "Something went wrong")}
       </h3>
       <p className="text-sm text-gray-600 dark:text-gray-300 max-w-sm">
         {message ??
-          t("cfia.modal.errorDefault", "An error occurred. Please try again.")}
+          t("ppa.modal.errorDefault", "An error occurred. Please try again.")}
       </p>
-      <Button onClick={onRetry}>
-        {t("cfia.modal.retry", "Try Again")}
-      </Button>
+      <Button onClick={onRetry}>{t("ppa.modal.retry", "Try Again")}</Button>
     </div>
   );
 }
 
 /**
- * Placeholder for the CFIA legal text.
- * This will be replaced with the actual finalized legal text
- * once the legal-drafting session delivers it.
+ * Placeholder for the Platform Participation Agreement (PPA v3.1) legal text.
+ * This will be replaced with the finalized legal text once legal sign-off is
+ * complete and PPA_ENABLED is turned on.
  */
 function LegalTextPlaceholder() {
   const { t } = useTranslation();
   return (
     <div className="space-y-4">
       <h3 className="text-base font-semibold">
-        {t(
-          "cfia.legalText.title",
-          "Charitable Fundraising Industry Agreement",
-        )}
+        {t("ppa.legalText.title", "Platform Participation Agreement")}
       </h3>
       <p className="text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 rounded-lg p-3 text-xs font-medium">
         {t(
-          "cfia.legalText.draftNotice",
-          "This is a placeholder. The final legal text has not yet been delivered. This agreement cannot be activated until the legal text is finalized.",
+          "ppa.legalText.draftNotice",
+          "This is a placeholder. The final PPA v3.1 legal text has not yet been activated. This agreement cannot be enabled until legal sign-off is complete.",
         )}
       </p>
       <p>
         {t(
-          "cfia.legalText.placeholder1",
-          "This Charitable Fundraising Industry Agreement (the \"Agreement\") is entered into between Give Protocol Foundation (\"Platform\") and the undersigned charitable organization (\"Charity\").",
+          "ppa.legalText.placeholder1",
+          'This Platform Participation Agreement (the "Agreement") is entered into between Give Protocol Foundation ("Platform") and the undersigned charitable organization ("Charity").',
         )}
       </p>
       <p>
         {t(
-          "cfia.legalText.placeholder2",
+          "ppa.legalText.placeholder2",
           "By signing below, the Charity acknowledges and agrees to the terms and conditions governing the use of the Give Protocol platform for the purpose of receiving charitable donations.",
         )}
       </p>
       <p>
         {t(
-          "cfia.legalText.placeholder3",
-          "[Full legal text will be inserted here upon finalization by legal counsel. Sections will cover: platform obligations, charity obligations, fee structure, data handling, dispute resolution, termination, and governing law.]",
+          "ppa.legalText.placeholder3",
+          "[Full PPA v3.1 legal text will be inserted here upon final sign-off by legal counsel. Sections cover: platform obligations, charity obligations, fee structure, payout details, data handling, dispute resolution, termination, and governing law.]",
         )}
       </p>
       <p className="text-xs text-gray-400 italic">
-        {t(
-          "cfia.legalText.endMarker",
-          "--- End of agreement text ---",
-        )}
+        {t("ppa.legalText.endMarker", "--- End of agreement text ---")}
       </p>
     </div>
   );
 }
+
+/** @deprecated Use PpaAcceptanceModal instead. */
+export const CfiaAcceptanceModal = PpaAcceptanceModal;

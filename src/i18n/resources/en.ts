@@ -2030,50 +2030,50 @@ export default {
     "team.comingSoonDesc":
       "We are updating our team directory. Check back shortly to meet the people behind Give Protocol.",
 
-    // CFIA acceptance flow (GIV-1051)
-    "cfia.signaturePad.ariaLabel": "Signature drawing area",
-    "cfia.signaturePad.placeholder": "Sign here",
-    "cfia.signaturePad.clear": "Clear signature",
-    "cfia.signaturePad.clearButton": "Clear",
-    "cfia.modal.title": "Charitable Fundraising Industry Agreement",
-    "cfia.modal.loading": "Loading agreement status\u2026",
-    "cfia.modal.reviewIntro":
+    // Platform Participation Agreement (PPA v3.1) acceptance flow (MVP-CHR-09)
+    "ppa.signaturePad.ariaLabel": "Signature drawing area",
+    "ppa.signaturePad.placeholder": "Sign here",
+    "ppa.signaturePad.clear": "Clear signature",
+    "ppa.signaturePad.clearButton": "Clear",
+    "ppa.modal.title": "Platform Participation Agreement",
+    "ppa.modal.loading": "Loading agreement status\u2026",
+    "ppa.modal.reviewIntro":
       "Please read the agreement below in full. You must scroll to the end before proceeding.",
-    "cfia.modal.version": "Version: {{version}}",
-    "cfia.modal.proceedToSign":
+    "ppa.modal.version": "Version: {{version}}",
+    "ppa.modal.proceedToSign":
       "I have read the agreement \u2014 proceed to sign",
-    "cfia.modal.scrollToEnd": "Scroll to the end to continue",
-    "cfia.modal.signingIntro":
+    "ppa.modal.scrollToEnd": "Scroll to the end to continue",
+    "ppa.modal.signingIntro":
       "Confirm your identity as the authorized signer and provide your signature below.",
-    "cfia.modal.signerLegend": "Authorized signer details",
-    "cfia.modal.signerName": "Full name",
-    "cfia.modal.signerNamePlaceholder": "Jane Smith",
-    "cfia.modal.signerTitle": "Title / Role",
-    "cfia.modal.signerTitlePlaceholder": "Executive Director",
-    "cfia.modal.signerEmail": "Email",
-    "cfia.modal.signerEmailPlaceholder": "jane@example.org",
-    "cfia.modal.signatureLabel": "Signature",
-    "cfia.modal.back": "Back",
-    "cfia.modal.submit": "Accept and Sign",
-    "cfia.modal.submitting": "Recording your acceptance\u2026",
-    "cfia.modal.acceptedTitle": "Agreement Accepted",
-    "cfia.modal.acceptedBody":
-      "The Charitable Fundraising Industry Agreement has been accepted by {{name}} on {{date}}.",
-    "cfia.modal.close": "Close",
-    "cfia.modal.errorTitle": "Something went wrong",
-    "cfia.modal.errorDefault": "An error occurred. Please try again.",
-    "cfia.modal.retry": "Try Again",
-    "cfia.legalText.title": "Charitable Fundraising Industry Agreement",
-    "cfia.legalText.draftNotice":
-      "This is a placeholder. The final legal text has not yet been delivered. This agreement cannot be activated until the legal text is finalized.",
-    "cfia.legalText.placeholder1":
-      'This Charitable Fundraising Industry Agreement (the "Agreement") is entered into between Give Protocol Foundation ("Platform") and the undersigned charitable organization ("Charity").',
-    "cfia.legalText.placeholder2":
+    "ppa.modal.signerLegend": "Authorized signer details",
+    "ppa.modal.signerName": "Full name",
+    "ppa.modal.signerNamePlaceholder": "Jane Smith",
+    "ppa.modal.signerTitle": "Title / Role",
+    "ppa.modal.signerTitlePlaceholder": "Executive Director",
+    "ppa.modal.signerEmail": "Email",
+    "ppa.modal.signerEmailPlaceholder": "jane@example.org",
+    "ppa.modal.signatureLabel": "Signature",
+    "ppa.modal.back": "Back",
+    "ppa.modal.submit": "Accept and Sign",
+    "ppa.modal.submitting": "Recording your acceptance\u2026",
+    "ppa.modal.acceptedTitle": "Agreement Accepted",
+    "ppa.modal.acceptedBody":
+      "The Platform Participation Agreement has been accepted by {{name}} on {{date}}.",
+    "ppa.modal.close": "Close",
+    "ppa.modal.errorTitle": "Something went wrong",
+    "ppa.modal.errorDefault": "An error occurred. Please try again.",
+    "ppa.modal.retry": "Try Again",
+    "ppa.legalText.title": "Platform Participation Agreement",
+    "ppa.legalText.draftNotice":
+      "This is a placeholder. The final PPA v3.1 legal text has not yet been activated. This agreement cannot be enabled until legal sign-off is complete.",
+    "ppa.legalText.placeholder1":
+      'This Platform Participation Agreement (the "Agreement") is entered into between Give Protocol Foundation ("Platform") and the undersigned charitable organization ("Charity").',
+    "ppa.legalText.placeholder2":
       "By signing below, the Charity acknowledges and agrees to the terms and conditions governing the use of the Give Protocol platform for the purpose of receiving charitable donations.",
-    "cfia.legalText.placeholder3":
-      "[Full legal text will be inserted here upon finalization by legal counsel. Sections will cover: platform obligations, charity obligations, fee structure, data handling, dispute resolution, termination, and governing law.]",
-    "cfia.legalText.endMarker": "--- End of agreement text ---",
-    "cfia.onboarding.acceptCfia": "Accept CFIA",
+    "ppa.legalText.placeholder3":
+      "[Full PPA v3.1 legal text will be inserted here upon final sign-off by legal counsel. Sections cover: platform obligations, charity obligations, fee structure, payout details, data handling, dispute resolution, termination, and governing law.]",
+    "ppa.legalText.endMarker": "--- End of agreement text ---",
+    "ppa.onboarding.acceptPpa": "Accept PPA",
 
     // Fiat forwarding (GIV-1053/GIV-1054) — admin workflow
     "admin.fiatForwarding.title": "Monthly Fiat Forwarding",
@@ -2154,9 +2154,9 @@ export default {
     "admin.fiatForwarding.fundBalances":
       "Per-Charity Fiat Fund Balances (GIV-1053)",
     "admin.fiatForwarding.fundBalancesDesc":
-      "Derived directly from posted append-only ledger entries. Fund activation is gated on recorded CFIA acceptance.",
+      "Derived directly from posted append-only ledger entries. Fund activation is gated on recorded PPA acceptance.",
     "admin.fiatForwarding.noFunds": "No charity fiat funds recorded yet.",
-    "admin.fiatForwarding.fundCfia": "Fund / CFIA",
+    "admin.fiatForwarding.fundPpa": "Fund / PPA",
     "admin.fiatForwarding.available": "Available",
     "admin.fiatForwarding.pending14d": "Pending (<14d)",
     "admin.fiatForwarding.heldDisputes": "Held (Disputes)",

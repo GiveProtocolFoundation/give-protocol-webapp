@@ -601,7 +601,7 @@ function LedgerBalancesTab({
         <p className="text-xs text-gray-500 mb-4">
           {t(
             "admin.fiatForwarding.fundBalancesDesc",
-            "Derived directly from posted append-only ledger entries. Fund activation is gated on recorded CFIA acceptance.",
+            "Derived directly from posted append-only ledger entries. Fund activation is gated on recorded PPA acceptance.",
           )}
         </p>
 
@@ -620,7 +620,7 @@ function LedgerBalancesTab({
                   {t("admin.fiatForwarding.charity", "Charity")}
                 </th>
                 <th scope="col" className="py-2.5 px-3">
-                  {t("admin.fiatForwarding.fundCfia", "Fund / CFIA")}
+                  {t("admin.fiatForwarding.fundPpa", "Fund / PPA")}
                 </th>
                 <th scope="col" className="py-2.5 px-3 text-right">
                   {t("admin.fiatForwarding.available", "Available")}
