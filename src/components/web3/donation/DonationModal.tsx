@@ -52,6 +52,7 @@ import {
   type FiatCurrencyConfig,
   getFiatCurrencyByCode,
   formatCurrencyAmount,
+  getFiatMinimum,
   isZeroDecimalCurrency,
 } from "@/config/fiatCurrencies";
 
@@ -371,6 +372,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
         symbol: "$",
         processor: "helcim" as const,
         presets: [25, 50, 100, 250],
+        minimum: 5,
         enabled: true,
       }
     );
@@ -609,6 +611,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
                 onAmountSelect={handleAmountChange}
                 directFiat
                 presets={selectedFiatCurrency.presets}
+                minimum={getFiatMinimum(selectedFiatCurrency)}
                 currencySymbol={selectedFiatCurrency.symbol}
                 zeroDecimal={isZeroDecimalCurrency(selectedFiatCurrency.code)}
               />

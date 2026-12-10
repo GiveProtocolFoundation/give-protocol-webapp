@@ -10,6 +10,6 @@ verify_jwt = false
 
 [functions.helcim-webhook]
 # Called by Helcim, which sends no Supabase JWT. The function verifies the
-# HMAC signature itself and rejects every request when HELCIM_WEBHOOK_SECRET
-# is unset. MVP-OPS-06.
+# Standard Webhooks signature itself and rejects every request when
+# HELCIM_WEBHOOK_VERIFIER_TOKEN is unset. MVP-OPS-06.
 verify_jwt = false

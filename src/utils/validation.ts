@@ -31,16 +31,30 @@ export function validateAmount(amount: number): boolean {
 /** Maximum accepted donation amount on every payment path (GIV-984). */
 export const MAX_DONATION_AMOUNT = 1000000;
 
+/** A minimum donation amount and how to show it, e.g. { value: 5, label: "$5" }. */
+export interface DonationMinimum {
+  value: number;
+  label: string;
+}
+
 /**
  * Returns the live validation error for a donation amount, or null when valid.
  * Shared by the crypto and fiat donation paths so both enforce the same
- * 0 < amount <= 1,000,000 bound (GIV-984).
+ * 0 < amount <= 1,000,000 bound (GIV-984). The card path also passes its
+ * per-currency minimum.
  * @param amount - The numeric amount to validate
+ * @param minimum - Optional smallest accepted amount
  * @returns Error message when invalid, null when valid
  */
-export function getDonationAmountError(amount: number): string | null {
+export function getDonationAmountError(
+  amount: number,
+  minimum?: DonationMinimum,
+): string | null {
   if (Number.isNaN(amount) || amount <= 0) {
     return "Please enter an amount greater than 0";
+  }
+  if (minimum !== undefined && amount < minimum.value) {
+    return `Minimum donation is ${minimum.label}`;
   }
   if (!Number.isFinite(amount) || amount > MAX_DONATION_AMOUNT) {
     return `Maximum donation amount is ${MAX_DONATION_AMOUNT.toLocaleString("en-US")}`;

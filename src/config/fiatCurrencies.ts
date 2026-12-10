@@ -9,6 +9,12 @@ export interface FiatCurrencyConfig {
   symbol: string;
   processor: "helcim" | "paypal";
   presets: number[];
+  /**
+   * Smallest accepted card gift, in major units: USD 5, and roughly USD 5
+   * in other currencies, rounded up. Keeps processor fees to a modest share
+   * of small gifts and sits above typical card-testing amounts.
+   */
+  minimum: number;
   enabled: boolean;
 }
 
@@ -20,6 +26,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     symbol: "$",
     processor: "helcim",
     presets: [25, 50, 100, 250],
+    minimum: 5,
     enabled: true,
   },
   {
@@ -28,6 +35,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     symbol: "€",
     processor: "paypal",
     presets: [25, 50, 100, 250],
+    minimum: 5,
     enabled: true,
   },
   {
@@ -36,6 +44,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     symbol: "£",
     processor: "paypal",
     presets: [20, 50, 100, 200],
+    minimum: 5,
     enabled: true,
   },
   {
@@ -44,6 +53,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     symbol: "C$",
     processor: "paypal",
     presets: [25, 50, 100, 250],
+    minimum: 7,
     enabled: true,
   },
   {
@@ -52,6 +62,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     symbol: "A$",
     processor: "paypal",
     presets: [25, 50, 100, 250],
+    minimum: 8,
     enabled: true,
   },
   {
@@ -60,6 +71,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     symbol: "¥",
     processor: "paypal",
     presets: [3000, 5000, 10000, 30000],
+    minimum: 800,
     enabled: true,
   },
   {
@@ -68,6 +80,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     symbol: "CHF",
     processor: "paypal",
     presets: [25, 50, 100, 250],
+    minimum: 5,
     enabled: true,
   },
   {
@@ -76,6 +89,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     symbol: "₹",
     processor: "paypal",
     presets: [500, 1000, 2500, 5000],
+    minimum: 450,
     enabled: true,
   },
   {
@@ -84,6 +98,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     symbol: "₩",
     processor: "paypal",
     presets: [10000, 30000, 50000, 100000],
+    minimum: 7000,
     enabled: true,
   },
   {
@@ -91,7 +106,8 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     name: "Nigerian Naira",
     symbol: "₦",
     processor: "paypal",
-    presets: [5000, 10000, 25000, 50000],
+    presets: [10000, 25000, 50000, 100000],
+    minimum: 8000,
     enabled: true,
   },
 ];
@@ -145,4 +161,19 @@ export function formatCurrencyAmount(
     maximumFractionDigits: decimals,
   }).format(amount);
   return `${currency.symbol}${formatted}`;
+}
+
+/**
+ * Minimum card gift for a currency, with its display label
+ * @param currency - Currency config
+ * @returns Minimum value and a label like "$5" or "¥800"
+ */
+export function getFiatMinimum(currency: FiatCurrencyConfig): {
+  value: number;
+  label: string;
+} {
+  return {
+    value: currency.minimum,
+    label: `${currency.symbol}${currency.minimum.toLocaleString("en-US")}`,
+  };
 }

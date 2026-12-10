@@ -19,6 +19,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { resolveNames } from '../_shared/receipt-context.ts';
+import { fiatMinimumError } from '../_shared/fiat-minimums.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -254,6 +255,14 @@ serve(async (req: Request) => {
           success: false,
           error: 'Invalid request. Required: amount (number > 0), currency (3-letter code), donationType',
         }),
+        { status: 400, headers: jsonHeaders },
+      );
+    }
+
+    const minimumError = fiatMinimumError(body.amount, body.currency);
+    if (minimumError) {
+      return new Response(
+        JSON.stringify({ success: false, error: minimumError }),
         { status: 400, headers: jsonHeaders },
       );
     }

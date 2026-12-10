@@ -1,7 +1,10 @@
 import React, { useCallback, useMemo, useState, useRef } from "react";
 import { TokenConfig } from "@/config/tokens";
 import { useCurrencyContext } from "@/contexts/CurrencyContext";
-import { getDonationAmountError } from "@/utils/validation";
+import {
+  type DonationMinimum,
+  getDonationAmountError,
+} from "@/utils/validation";
 import { formatFiat } from "@/utils/formatters";
 import { cn } from "@/utils/cn";
 
@@ -16,6 +19,8 @@ interface FiatPresetsProps {
   currencySymbol?: string;
   /** Whether amounts are zero-decimal (no cents, e.g., JPY, KRW) */
   zeroDecimal?: boolean;
+  /** Smallest accepted amount in directFiat (card) mode */
+  minimum?: DonationMinimum;
 }
 
 const PRESET_AMOUNTS = [10, 50, 100, 500];
@@ -36,6 +41,7 @@ export function FiatPresets({
   presets,
   currencySymbol,
   zeroDecimal = false,
+  minimum,
 }: FiatPresetsProps): React.ReactElement {
   const { selectedCurrency, tokenPrices, convertFromFiat } =
     useCurrencyContext();
@@ -108,8 +114,8 @@ export function FiatPresets({
   // converted crypto amount is validated by DualAmountInput instead.
   const customAmountError = useMemo(() => {
     if (!directFiat || customValue.trim() === "") return null;
-    return getDonationAmountError(Number.parseFloat(customValue));
-  }, [directFiat, customValue]);
+    return getDonationAmountError(Number.parseFloat(customValue), minimum);
+  }, [directFiat, customValue, minimum]);
   const hasCustomAmountError = customAmountError !== null;
 
   /** Format a preset amount for display */

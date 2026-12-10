@@ -24,6 +24,7 @@ import {
   type FiatCurrencyConfig,
   formatCurrencyAmount,
   getFiatCurrencyByCode,
+  getFiatMinimum,
 } from "@/config/fiatCurrencies";
 import { AGE_AFFIRMATION_COPY } from "@/constants/ageAffirmation";
 import { ART9_DONATION_CONSENT } from "@/constants/donationConsent";
@@ -177,6 +178,7 @@ const DEFAULT_CURRENCY: FiatCurrencyConfig = getFiatCurrencyByCode("USD") ?? {
   symbol: "$",
   processor: "helcim",
   presets: [25, 50, 100, 250],
+  minimum: 5,
   enabled: true,
 };
 
@@ -298,8 +300,12 @@ export function FiatDonationForm({
       setEmailError("");
     }
 
-    // GIV-984: fiat path enforces the same 0 < amount <= 1,000,000 bound
-    const amountError = getDonationAmountError(amount);
+    // GIV-984: fiat path enforces the same 0 < amount <= 1,000,000 bound,
+    // plus the per-currency card minimum
+    const amountError = getDonationAmountError(
+      amount,
+      getFiatMinimum(currency),
+    );
     if (amountError) {
       setFormError(amountError);
       isValid = false;
@@ -308,7 +314,7 @@ export function FiatDonationForm({
     }
 
     return isValid;
-  }, [name, email, amount]);
+  }, [name, email, amount, currency]);
 
   const handleNameChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -661,6 +667,7 @@ export function FiatDonationForm({
           isBusy ||
           !isReady ||
           !validateAmount(amount) ||
+          amount < currency.minimum ||
           !ageAffirmed ||
           !art9Consented
         }

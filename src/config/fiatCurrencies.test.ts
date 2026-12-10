@@ -4,6 +4,7 @@ import {
   getEnabledCurrencies,
   isZeroDecimalCurrency,
   formatCurrencyAmount,
+  getFiatMinimum,
 } from "./fiatCurrencies";
 import type { FiatCurrencyConfig } from "./fiatCurrencies";
 
@@ -105,6 +106,7 @@ describe("fiatCurrencies", () => {
         symbol: "$",
         processor: "helcim",
         presets: [25, 50, 100],
+        minimum: 5,
         enabled: true,
       };
       expect(formatCurrencyAmount(25, usd)).toBe("$25.00");
@@ -117,6 +119,7 @@ describe("fiatCurrencies", () => {
         symbol: "¥",
         processor: "paypal",
         presets: [3000, 5000],
+        minimum: 5,
         enabled: true,
       };
       expect(formatCurrencyAmount(3000, jpy)).toBe("¥3,000");
@@ -129,6 +132,7 @@ describe("fiatCurrencies", () => {
         symbol: "$",
         processor: "helcim",
         presets: [25],
+        minimum: 5,
         enabled: true,
       };
       expect(formatCurrencyAmount(1000000, usd)).toBe("$1,000,000.00");
@@ -141,9 +145,50 @@ describe("fiatCurrencies", () => {
         symbol: "₩",
         processor: "paypal",
         presets: [10000],
+        minimum: 5,
         enabled: true,
       };
       expect(formatCurrencyAmount(50000, krw)).toBe("₩50,000");
     });
+  });
+});
+
+describe("card minimums", () => {
+  it("is USD 5 for USD", () => {
+    const usd = getFiatCurrencyByCode("USD");
+    if (!usd) throw new Error("USD missing");
+    expect(getFiatMinimum(usd)).toEqual({ value: 5, label: "$5" });
+  });
+
+  it("formats whole-unit currencies with separators", () => {
+    const krw = getFiatCurrencyByCode("KRW");
+    if (!krw) throw new Error("KRW missing");
+    expect(getFiatMinimum(krw).label).toBe("₩7,000");
+  });
+
+  it("every currency has a positive minimum below its smallest preset", () => {
+    for (const c of FIAT_CURRENCIES) {
+      expect(c.minimum).toBeGreaterThan(0);
+      expect(Math.min(...c.presets)).toBeGreaterThanOrEqual(c.minimum);
+    }
+  });
+
+  it("matches the server-side minimums in supabase/functions/_shared", () => {
+    // Kept in sync by hand; see _shared/fiat-minimums.ts
+    const server: Record<string, number> = {
+      USD: 5,
+      EUR: 5,
+      GBP: 5,
+      CAD: 7,
+      AUD: 8,
+      JPY: 800,
+      CHF: 5,
+      INR: 450,
+      KRW: 7000,
+      NGN: 8000,
+    };
+    for (const c of FIAT_CURRENCIES) {
+      expect(c.minimum).toBe(server[c.code]);
+    }
   });
 });
