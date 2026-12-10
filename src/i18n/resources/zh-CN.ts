@@ -1773,7 +1773,6 @@ export default {
     "volunteer.validationQueue": "审核队列",
     "volunteer.myApplications": "我的志愿申请",
     "volunteer.browseOpportunities": "浏览机会",
-    "volunteer.unknownOpportunity": "未知机会",
     "volunteer.opportunityNotFound": "未找到该机会。",
     "volunteer.loadOpportunityFailed": "加载机会详情失败。",
     "volunteer.updateFailed": "更新机会失败",

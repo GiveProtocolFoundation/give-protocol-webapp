@@ -1891,7 +1891,6 @@ export default {
     "volunteer.validationQueue": "承認待ちキュー",
     "volunteer.myApplications": "応募したボランティア",
     "volunteer.browseOpportunities": "募集を探す",
-    "volunteer.unknownOpportunity": "不明な募集",
     "volunteer.opportunityNotFound": "募集が見つかりません。",
     "volunteer.loadOpportunityFailed": "募集の詳細を読み込めませんでした。",
     "volunteer.updateFailed": "募集の更新に失敗しました",

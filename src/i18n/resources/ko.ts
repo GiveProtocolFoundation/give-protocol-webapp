@@ -1848,7 +1848,6 @@ export default {
     "volunteer.validationQueue": "검증 대기열",
     "volunteer.myApplications": "내 봉사 지원 내역",
     "volunteer.browseOpportunities": "봉사 기회 둘러보기",
-    "volunteer.unknownOpportunity": "알 수 없는 기회",
     "volunteer.opportunityNotFound": "기회를 찾을 수 없습니다.",
     "volunteer.loadOpportunityFailed": "기회 정보를 불러오지 못했습니다.",
     "volunteer.updateFailed": "기회 업데이트에 실패했습니다",

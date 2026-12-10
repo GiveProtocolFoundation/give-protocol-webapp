@@ -2275,7 +2275,6 @@ export default {
     "volunteer.validationQueue": "Validation Queue",
     "volunteer.myApplications": "My Volunteer Applications",
     "volunteer.browseOpportunities": "Browse Opportunities",
-    "volunteer.unknownOpportunity": "Unknown Opportunity",
     "volunteer.opportunityNotFound": "Opportunity not found.",
     "volunteer.loadOpportunityFailed": "Failed to load opportunity details.",
     "volunteer.updateFailed": "Failed to update opportunity",

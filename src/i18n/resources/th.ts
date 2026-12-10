@@ -1808,7 +1808,6 @@ export default {
     "volunteer.validationQueue": "คิวการตรวจสอบ",
     "volunteer.myApplications": "ใบสมัครอาสาสมัครของฉัน",
     "volunteer.browseOpportunities": "ค้นหาโอกาสอาสาสมัคร",
-    "volunteer.unknownOpportunity": "ไม่ทราบโอกาส",
     "volunteer.opportunityNotFound": "ไม่พบโอกาสอาสาสมัคร",
     "volunteer.loadOpportunityFailed": "ไม่สามารถโหลดรายละเอียดโอกาสได้",
     "volunteer.updateFailed": "อัปเดตโอกาสไม่สำเร็จ",

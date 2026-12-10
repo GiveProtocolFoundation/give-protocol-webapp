@@ -1840,7 +1840,6 @@ export default {
     "volunteer.validationQueue": "सत्यापन कतार",
     "volunteer.myApplications": "मेरे स्वयंसेवक आवेदन",
     "volunteer.browseOpportunities": "अवसर देखें",
-    "volunteer.unknownOpportunity": "अज्ञात अवसर",
     "volunteer.opportunityNotFound": "अवसर नहीं मिला।",
     "volunteer.loadOpportunityFailed": "अवसर का विवरण लोड करने में विफल।",
     "volunteer.updateFailed": "अवसर अपडेट करने में विफल",

@@ -1838,7 +1838,6 @@ export default {
     "volunteer.validationQueue": "قائمة انتظار التحقق",
     "volunteer.myApplications": "طلبات التطوع الخاصة بي",
     "volunteer.browseOpportunities": "تصفح الفرص",
-    "volunteer.unknownOpportunity": "فرصة غير معروفة",
     "volunteer.opportunityNotFound": "لم يتم العثور على الفرصة.",
     "volunteer.loadOpportunityFailed": "تعذر تحميل تفاصيل الفرصة.",
     "volunteer.updateFailed": "فشل تحديث الفرصة",

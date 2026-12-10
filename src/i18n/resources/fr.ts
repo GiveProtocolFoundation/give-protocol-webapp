@@ -1978,7 +1978,6 @@ export default {
     "volunteer.validationQueue": "File de validation",
     "volunteer.myApplications": "Mes candidatures de bénévolat",
     "volunteer.browseOpportunities": "Parcourir les opportunités",
-    "volunteer.unknownOpportunity": "Opportunité inconnue",
     "volunteer.opportunityNotFound": "Opportunité introuvable.",
     "volunteer.loadOpportunityFailed":
       "Impossible de charger les détails de l'opportunité.",

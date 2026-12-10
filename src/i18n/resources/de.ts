@@ -1994,7 +1994,6 @@ export default {
     "volunteer.validationQueue": "Validierungswarteschlange",
     "volunteer.myApplications": "Meine Freiwilligenbewerbungen",
     "volunteer.browseOpportunities": "Möglichkeiten durchsuchen",
-    "volunteer.unknownOpportunity": "Unbekannte Möglichkeit",
     "volunteer.opportunityNotFound": "Möglichkeit nicht gefunden.",
     "volunteer.loadOpportunityFailed":
       "Details der Möglichkeit konnten nicht geladen werden.",

@@ -1894,7 +1894,6 @@ export default {
     "volunteer.validationQueue": "Hàng đợi xác minh",
     "volunteer.myApplications": "Đơn đăng ký tình nguyện của tôi",
     "volunteer.browseOpportunities": "Khám phá cơ hội",
-    "volunteer.unknownOpportunity": "Cơ hội không xác định",
     "volunteer.opportunityNotFound": "Không tìm thấy cơ hội.",
     "volunteer.loadOpportunityFailed": "Không thể tải chi tiết cơ hội.",
     "volunteer.updateFailed": "Cập nhật cơ hội thất bại",

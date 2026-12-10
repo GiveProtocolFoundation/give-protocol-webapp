@@ -1777,7 +1777,6 @@ export default {
     "volunteer.validationQueue": "審核佇列",
     "volunteer.myApplications": "我的志工申請",
     "volunteer.browseOpportunities": "瀏覽機會",
-    "volunteer.unknownOpportunity": "未知機會",
     "volunteer.opportunityNotFound": "找不到該機會。",
     "volunteer.loadOpportunityFailed": "載入機會詳情失敗。",
     "volunteer.updateFailed": "更新機會失敗",

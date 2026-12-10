@@ -1943,7 +1943,6 @@ export default {
     "volunteer.validationQueue": "Cola de validación",
     "volunteer.myApplications": "Mis solicitudes de voluntariado",
     "volunteer.browseOpportunities": "Explorar oportunidades",
-    "volunteer.unknownOpportunity": "Oportunidad desconocida",
     "volunteer.opportunityNotFound": "Oportunidad no encontrada.",
     "volunteer.loadOpportunityFailed":
       "No se pudieron cargar los detalles de la oportunidad.",
