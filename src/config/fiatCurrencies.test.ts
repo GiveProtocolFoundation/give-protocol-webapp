@@ -176,7 +176,16 @@ describe("card minimums", () => {
   it("matches the server-side minimums in supabase/functions/_shared", () => {
     // Kept in sync by hand; see _shared/fiat-minimums.ts
     const server: Record<string, number> = {
-      USD: 5, EUR: 5, GBP: 5, CAD: 7, AUD: 8, JPY: 800, CHF: 5, INR: 450, KRW: 7000, NGN: 8000,
+      USD: 5,
+      EUR: 5,
+      GBP: 5,
+      CAD: 7,
+      AUD: 8,
+      JPY: 800,
+      CHF: 5,
+      INR: 450,
+      KRW: 7000,
+      NGN: 8000,
     };
     for (const c of FIAT_CURRENCIES) {
       expect(c.minimum).toBe(server[c.code]);
