@@ -80,7 +80,10 @@ export const ApplicationsTab: React.FC<ApplicationsTabProps> = ({
                     {t("volunteer.appliedFor", "Applied for")}:{" "}
                     <span className="font-medium">
                       {application.opportunity?.title ||
-                        t("volunteer.unknownOpportunity", "Unknown Opportunity")}
+                        t(
+                          "volunteer.unknownOpportunity",
+                          "Unknown Opportunity",
+                        )}
                     </span>
                   </p>
                   {application.experience && (

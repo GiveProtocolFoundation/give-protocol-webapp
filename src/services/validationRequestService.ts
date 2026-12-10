@@ -308,8 +308,7 @@ export async function processValidationResponse(
             : null,
           hoursSubmitted: Number(hoursData.hours ?? 0),
           activityDate: String(hoursData.activity_date ?? ""),
-          activityDescription:
-            (hoursData.description as string | null) ?? null,
+          activityDescription: (hoursData.description as string | null) ?? null,
           newStatus,
           reason: reasonText,
           validationRequestId: input.requestId,

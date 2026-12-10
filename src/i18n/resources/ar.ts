@@ -1860,14 +1860,15 @@ export default {
     "volunteer.cancelValidation": "إلغاء الطلب",
     "volunteer.resubmitValidation": "إعادة التقديم",
     "modal.validation.adjustTitle": "تعديل واعتماد الساعات",
-    "modal.validation.adjustPrompt": "قم بتعديل الساعات المعتمدة قبل الموافقة. ستبقى الساعات المقدمة أصلاً مسجلة لأغراض التدقيق.",
+    "modal.validation.adjustPrompt":
+      "قم بتعديل الساعات المعتمدة قبل الموافقة. ستبقى الساعات المقدمة أصلاً مسجلة لأغراض التدقيق.",
     "modal.validation.submittedHoursLabel": "الساعات المقدمة",
     "modal.validation.approvedHoursLabel": "الساعات المعتمدة",
     "modal.validation.adjustmentNoteLabel": "ملاحظة التعديل (اختياري)",
     "modal.validation.adjustmentNotePlaceholder": "اشرح سبب تعديل الساعات...",
     "modal.validation.adjustHours": "تعديل الساعات",
     "modal.validation.confirmAdjustment": "اعتماد الساعات المعدلة",
-    "modal.validation.invalidAdjustedHours": "يجب أن تكون الساعات بين 0.25 و 24",
-
+    "modal.validation.invalidAdjustedHours":
+      "يجب أن تكون الساعات بين 0.25 و 24",
   },
 };

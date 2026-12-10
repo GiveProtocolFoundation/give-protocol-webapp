@@ -1916,14 +1916,15 @@ export default {
     "volunteer.cancelValidation": "Hủy yêu cầu",
     "volunteer.resubmitValidation": "Gửi lại",
     "modal.validation.adjustTitle": "Điều chỉnh & duyệt giờ",
-    "modal.validation.adjustPrompt": "Điều chỉnh số giờ xác minh trước khi duyệt. Số giờ ban đầu vẫn được lưu lại để đối chiếu.",
+    "modal.validation.adjustPrompt":
+      "Điều chỉnh số giờ xác minh trước khi duyệt. Số giờ ban đầu vẫn được lưu lại để đối chiếu.",
     "modal.validation.submittedHoursLabel": "Số giờ đã gửi",
     "modal.validation.approvedHoursLabel": "Số giờ được duyệt",
     "modal.validation.adjustmentNoteLabel": "Ghi chú điều chỉnh (tùy chọn)",
-    "modal.validation.adjustmentNotePlaceholder": "Giải thích lý do điều chỉnh số giờ...",
+    "modal.validation.adjustmentNotePlaceholder":
+      "Giải thích lý do điều chỉnh số giờ...",
     "modal.validation.adjustHours": "Điều chỉnh giờ",
     "modal.validation.confirmAdjustment": "Duyệt số giờ đã điều chỉnh",
     "modal.validation.invalidAdjustedHours": "Số giờ phải từ 0.25 đến 24",
-
   },
 };

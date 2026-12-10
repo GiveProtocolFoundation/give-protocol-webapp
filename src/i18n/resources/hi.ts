@@ -1862,14 +1862,15 @@ export default {
     "volunteer.cancelValidation": "अनुरोध रद्द करें",
     "volunteer.resubmitValidation": "पुनः जमा करें",
     "modal.validation.adjustTitle": "घंटे समायोजित और स्वीकृत करें",
-    "modal.validation.adjustPrompt": "स्वीकृति से पहले सत्यापित घंटे समायोजित करें। मूल रूप से जमा किए गए घंटे ऑडिट के लिए दर्ज रहेंगे।",
+    "modal.validation.adjustPrompt":
+      "स्वीकृति से पहले सत्यापित घंटे समायोजित करें। मूल रूप से जमा किए गए घंटे ऑडिट के लिए दर्ज रहेंगे।",
     "modal.validation.submittedHoursLabel": "जमा किए गए घंटे",
     "modal.validation.approvedHoursLabel": "स्वीकृत घंटे",
     "modal.validation.adjustmentNoteLabel": "समायोजन नोट (वैकल्पिक)",
-    "modal.validation.adjustmentNotePlaceholder": "बताएं कि घंटे क्यों समायोजित किए गए...",
+    "modal.validation.adjustmentNotePlaceholder":
+      "बताएं कि घंटे क्यों समायोजित किए गए...",
     "modal.validation.adjustHours": "घंटे समायोजित करें",
     "modal.validation.confirmAdjustment": "समायोजित घंटे स्वीकृत करें",
     "modal.validation.invalidAdjustedHours": "घंटे 0.25 और 24 के बीच होने चाहिए",
-
   },
 };

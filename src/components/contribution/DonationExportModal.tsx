@@ -15,9 +15,19 @@ const ExportFormFields: React.FC<{
   onFilenameChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
   onStartDateChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
   onEndDateChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
-  onIncludePersonalInfoChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
+  onIncludePersonalInfoChange: (
+    _e: React.ChangeEvent<HTMLInputElement>,
+  ) => void;
   t: (_key: string, _fallback?: string) => string;
-}> = ({ filename, options, onFilenameChange, onStartDateChange, onEndDateChange, onIncludePersonalInfoChange, t }) => (
+}> = ({
+  filename,
+  options,
+  onFilenameChange,
+  onStartDateChange,
+  onEndDateChange,
+  onIncludePersonalInfoChange,
+  t,
+}) => (
   <main className="p-6 space-y-4">
     <label className="block text-sm font-medium text-gray-700 mb-1">
       {t("export.filename")}
@@ -67,10 +77,25 @@ const ExportFormFields: React.FC<{
       <li>{t("contributions.details")}</li>
       <li>{t("contributions.status")}</li>
       {options.includePersonalInfo && (
-        <li>{t("export.walletAddresses", "Wallet addresses (sender and recipient)")}</li>
+        <li>
+          {t(
+            "export.walletAddresses",
+            "Wallet addresses (sender and recipient)",
+          )}
+        </li>
       )}
-      <li>{t("export.volunteerDetails", "Volunteer contribution details (when applicable)")}</li>
-      <li>{t("export.verificationHashes", "Verification hashes (when applicable)")}</li>
+      <li>
+        {t(
+          "export.volunteerDetails",
+          "Volunteer contribution details (when applicable)",
+        )}
+      </li>
+      <li>
+        {t(
+          "export.verificationHashes",
+          "Verification hashes (when applicable)",
+        )}
+      </li>
     </ul>
   </main>
 );
@@ -147,7 +172,13 @@ export const DonationExportModal: React.FC<DonationExportModalProps> = ({
       );
     }
     onClose();
-  }, [donations, options.dateRange, options.includePersonalInfo, filename, onClose]);
+  }, [
+    donations,
+    options.dateRange,
+    options.includePersonalInfo,
+    filename,
+    onClose,
+  ]);
 
   const handleFilenameChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {

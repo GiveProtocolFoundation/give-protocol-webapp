@@ -1870,14 +1870,16 @@ export default {
     "volunteer.cancelValidation": "요청 취소",
     "volunteer.resubmitValidation": "다시 제출",
     "modal.validation.adjustTitle": "시간 조정 및 승인",
-    "modal.validation.adjustPrompt": "승인 전에 확인 시간을 조정하세요. 원래 제출된 시간은 감사 기록으로 유지됩니다.",
+    "modal.validation.adjustPrompt":
+      "승인 전에 확인 시간을 조정하세요. 원래 제출된 시간은 감사 기록으로 유지됩니다.",
     "modal.validation.submittedHoursLabel": "제출된 시간",
     "modal.validation.approvedHoursLabel": "승인된 시간",
     "modal.validation.adjustmentNoteLabel": "조정 메모 (선택)",
-    "modal.validation.adjustmentNotePlaceholder": "시간을 조정한 이유를 입력하세요...",
+    "modal.validation.adjustmentNotePlaceholder":
+      "시간을 조정한 이유를 입력하세요...",
     "modal.validation.adjustHours": "시간 조정",
     "modal.validation.confirmAdjustment": "조정된 시간 승인",
-    "modal.validation.invalidAdjustedHours": "시간은 0.25에서 24 사이여야 합니다",
-
+    "modal.validation.invalidAdjustedHours":
+      "시간은 0.25에서 24 사이여야 합니다",
   },
 };

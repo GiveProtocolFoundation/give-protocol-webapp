@@ -1027,13 +1027,7 @@ interface VolunteerApplicationFormProps {
 }
 
 type AgeRange =
-  | "under-18"
-  | "18-24"
-  | "25-34"
-  | "35-44"
-  | "45-54"
-  | "55-64"
-  | "65+";
+  "under-18" | "18-24" | "25-34" | "35-44" | "45-54" | "55-64" | "65+";
 
 interface FormData {
   // Personal Information

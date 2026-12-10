@@ -1,9 +1,7 @@
 // Contribution Types
 /** The source type of a contribution (donation, formal volunteering, or self-reported hours). */
 export type ContributionSourceType =
-  | "donation"
-  | "formal_volunteer"
-  | "self_reported";
+  "donation" | "formal_volunteer" | "self_reported";
 
 /** Filter options for querying contribution history. */
 export interface ContributionFilters {

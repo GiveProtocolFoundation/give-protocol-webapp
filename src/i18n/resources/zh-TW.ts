@@ -1799,7 +1799,8 @@ export default {
     "volunteer.cancelValidation": "取消請求",
     "volunteer.resubmitValidation": "重新提交",
     "modal.validation.adjustTitle": "調整並核准時數",
-    "modal.validation.adjustPrompt": "核准前可調整驗證時數。原始提交時數將保留以供稽核。",
+    "modal.validation.adjustPrompt":
+      "核准前可調整驗證時數。原始提交時數將保留以供稽核。",
     "modal.validation.submittedHoursLabel": "提交時數",
     "modal.validation.approvedHoursLabel": "核准時數",
     "modal.validation.adjustmentNoteLabel": "調整說明（選填）",
@@ -1807,6 +1808,5 @@ export default {
     "modal.validation.adjustHours": "調整時數",
     "modal.validation.confirmAdjustment": "核准調整後的時數",
     "modal.validation.invalidAdjustedHours": "時數必須介於 0.25 至 24 小時之間",
-
   },
 };

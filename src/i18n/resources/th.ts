@@ -1830,7 +1830,8 @@ export default {
     "volunteer.cancelValidation": "ยกเลิกคำขอ",
     "volunteer.resubmitValidation": "ส่งใหม่",
     "modal.validation.adjustTitle": "ปรับและอนุมัติชั่วโมง",
-    "modal.validation.adjustPrompt": "ปรับชั่วโมงที่ยืนยันก่อนอนุมัติ ชั่วโมงที่ส่งมาเดิมจะยังคงถูกบันทึกไว้เพื่อการตรวจสอบ",
+    "modal.validation.adjustPrompt":
+      "ปรับชั่วโมงที่ยืนยันก่อนอนุมัติ ชั่วโมงที่ส่งมาเดิมจะยังคงถูกบันทึกไว้เพื่อการตรวจสอบ",
     "modal.validation.submittedHoursLabel": "ชั่วโมงที่ส่ง",
     "modal.validation.approvedHoursLabel": "ชั่วโมงที่อนุมัติ",
     "modal.validation.adjustmentNoteLabel": "หมายเหตุการปรับแก้ (ไม่บังคับ)",
@@ -1838,6 +1839,5 @@ export default {
     "modal.validation.adjustHours": "ปรับชั่วโมง",
     "modal.validation.confirmAdjustment": "อนุมัติชั่วโมงที่ปรับแล้ว",
     "modal.validation.invalidAdjustedHours": "ชั่วโมงต้องอยู่ระหว่าง 0.25 ถึง 24",
-
   },
 };

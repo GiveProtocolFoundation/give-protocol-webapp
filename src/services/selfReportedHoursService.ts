@@ -40,8 +40,7 @@ function mapRowToSelfReportedHours(
       : undefined,
     organizationName: row.organization_name as string | undefined,
     organizationContactEmail: row.organization_contact_email as
-      | string
-      | undefined,
+      string | undefined,
     validationStatus: row.validation_status as ValidationStatus,
     validationRequestId: row.validation_request_id as string | undefined,
     validatedAt: row.validated_at

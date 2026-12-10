@@ -77,8 +77,11 @@ function formatMetadataFields(metadata: Record<string, unknown>) {
   return {
     organization: metadata.organization || "",
     verificationHash: metadata.verificationHash || "",
-    blockNumber: typeof metadata.blockNumber === "number" || typeof metadata.blockNumber === "string"
-      ? String(metadata.blockNumber) : "",
+    blockNumber:
+      typeof metadata.blockNumber === "number" ||
+      typeof metadata.blockNumber === "string"
+        ? String(metadata.blockNumber)
+        : "",
     description: metadata.description || metadata.category || "",
   };
 }
@@ -106,8 +109,10 @@ function formatFiatFields(metadata: Record<string, unknown>) {
  */
 function formatVolunteerFields(metadata: Record<string, unknown>) {
   return {
-    volunteerHours: typeof metadata.hours === "number" || typeof metadata.hours === "string"
-      ? String(metadata.hours) : "",
+    volunteerHours:
+      typeof metadata.hours === "number" || typeof metadata.hours === "string"
+        ? String(metadata.hours)
+        : "",
     startTime: metadata.startTime || "",
     endTime: metadata.endTime || "",
     skills: Array.isArray(metadata.skills) ? metadata.skills.join("; ") : "",

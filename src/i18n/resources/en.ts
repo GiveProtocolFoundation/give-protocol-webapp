@@ -2280,8 +2280,7 @@ export default {
     "volunteer.loadOpportunityFailed": "Failed to load opportunity details.",
     "volunteer.updateFailed": "Failed to update opportunity",
     "volunteer.editOpportunity": "Edit Volunteer Opportunity",
-    "volunteer.alreadyApplied":
-      "You have already applied to this opportunity.",
+    "volunteer.alreadyApplied": "You have already applied to this opportunity.",
     "volunteer.applicationApproved": "Volunteer application approved.",
     "volunteer.applicationApproveError":
       "Failed to approve volunteer application.",

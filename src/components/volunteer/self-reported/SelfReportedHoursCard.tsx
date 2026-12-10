@@ -85,8 +85,7 @@ const HoursCardBody: React.FC<{
           </span>
           {hasAdjustedHours && (
             <span className="text-xs text-gray-500">
-              ({record.hours}{" "}
-              {t("volunteer.submittedLabel", "submitted")})
+              ({record.hours} {t("volunteer.submittedLabel", "submitted")})
             </span>
           )}
         </div>

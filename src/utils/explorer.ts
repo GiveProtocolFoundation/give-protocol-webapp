@@ -14,7 +14,8 @@ export function getTransactionExplorerUrl(
   chainId?: number | null,
 ): string {
   const explorerBase =
-    (chainId ? getEVMChainConfig(chainId)?.blockExplorerUrls?.[0] : undefined) ||
-    DEFAULT_EXPLORER_BASE;
+    (chainId
+      ? getEVMChainConfig(chainId)?.blockExplorerUrls?.[0]
+      : undefined) || DEFAULT_EXPLORER_BASE;
   return `${explorerBase.replace(/\/+$/, "")}/tx/${txHash}`;
 }

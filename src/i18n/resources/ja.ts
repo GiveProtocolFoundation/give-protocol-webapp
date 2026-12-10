@@ -1913,14 +1913,15 @@ export default {
     "volunteer.cancelValidation": "申請をキャンセル",
     "volunteer.resubmitValidation": "再申請",
     "modal.validation.adjustTitle": "時間を調整して承認",
-    "modal.validation.adjustPrompt": "承認前に認証時間を調整してください。元の申請時間は監査のため記録されます。",
+    "modal.validation.adjustPrompt":
+      "承認前に認証時間を調整してください。元の申請時間は監査のため記録されます。",
     "modal.validation.submittedHoursLabel": "申請時間",
     "modal.validation.approvedHoursLabel": "承認時間",
     "modal.validation.adjustmentNoteLabel": "調整メモ（任意）",
     "modal.validation.adjustmentNotePlaceholder": "時間を調整した理由を入力...",
     "modal.validation.adjustHours": "時間を調整",
     "modal.validation.confirmAdjustment": "調整後の時間を承認",
-    "modal.validation.invalidAdjustedHours": "時間は0.25から24の間で入力してください",
-
+    "modal.validation.invalidAdjustedHours":
+      "時間は0.25から24の間で入力してください",
   },
 };

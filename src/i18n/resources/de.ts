@@ -1996,17 +1996,23 @@ export default {
     "volunteer.browseOpportunities": "Möglichkeiten durchsuchen",
     "volunteer.unknownOpportunity": "Unbekannte Möglichkeit",
     "volunteer.opportunityNotFound": "Möglichkeit nicht gefunden.",
-    "volunteer.loadOpportunityFailed": "Details der Möglichkeit konnten nicht geladen werden.",
+    "volunteer.loadOpportunityFailed":
+      "Details der Möglichkeit konnten nicht geladen werden.",
     "volunteer.updateFailed": "Möglichkeit konnte nicht aktualisiert werden",
     "volunteer.editOpportunity": "Freiwilligenmöglichkeit bearbeiten",
-    "volunteer.alreadyApplied": "Sie haben sich bereits für diese Möglichkeit beworben.",
+    "volunteer.alreadyApplied":
+      "Sie haben sich bereits für diese Möglichkeit beworben.",
     "volunteer.applicationApproved": "Freiwilligenbewerbung genehmigt.",
-    "volunteer.applicationApproveError": "Freiwilligenbewerbung konnte nicht genehmigt werden.",
+    "volunteer.applicationApproveError":
+      "Freiwilligenbewerbung konnte nicht genehmigt werden.",
     "volunteer.applicationRejected": "Freiwilligenbewerbung abgelehnt.",
-    "volunteer.applicationRejectError": "Freiwilligenbewerbung konnte nicht abgelehnt werden.",
-    "volunteer.hoursVerifyError": "Freiwilligenstunden konnten nicht bestätigt werden.",
+    "volunteer.applicationRejectError":
+      "Freiwilligenbewerbung konnte nicht abgelehnt werden.",
+    "volunteer.hoursVerifyError":
+      "Freiwilligenstunden konnten nicht bestätigt werden.",
     "volunteer.hoursVerifiedToast": "Freiwilligenstunden bestätigt.",
-    "volunteer.hoursRejectError": "Freiwilligenstunden konnten nicht abgelehnt werden.",
+    "volunteer.hoursRejectError":
+      "Freiwilligenstunden konnten nicht abgelehnt werden.",
     "volunteer.hoursRejectedToast": "Freiwilligenstunden abgelehnt.",
     "volunteer.hourSingular": "Stunde",
     "volunteer.submittedLabel": "eingereicht",
@@ -2016,14 +2022,16 @@ export default {
     "volunteer.cancelValidation": "Anfrage abbrechen",
     "volunteer.resubmitValidation": "Erneut einreichen",
     "modal.validation.adjustTitle": "Stunden anpassen & genehmigen",
-    "modal.validation.adjustPrompt": "Passen Sie die bestätigten Stunden vor der Genehmigung an. Die ursprünglich eingereichten Stunden bleiben zur Nachvollziehbarkeit gespeichert.",
+    "modal.validation.adjustPrompt":
+      "Passen Sie die bestätigten Stunden vor der Genehmigung an. Die ursprünglich eingereichten Stunden bleiben zur Nachvollziehbarkeit gespeichert.",
     "modal.validation.submittedHoursLabel": "Eingereichte Stunden",
     "modal.validation.approvedHoursLabel": "Genehmigte Stunden",
     "modal.validation.adjustmentNoteLabel": "Anpassungshinweis (optional)",
-    "modal.validation.adjustmentNotePlaceholder": "Erklären Sie, warum die Stunden angepasst wurden...",
+    "modal.validation.adjustmentNotePlaceholder":
+      "Erklären Sie, warum die Stunden angepasst wurden...",
     "modal.validation.adjustHours": "Stunden anpassen",
     "modal.validation.confirmAdjustment": "Angepasste Stunden genehmigen",
-    "modal.validation.invalidAdjustedHours": "Die Stunden müssen zwischen 0,25 und 24 liegen",
-
+    "modal.validation.invalidAdjustedHours":
+      "Die Stunden müssen zwischen 0,25 und 24 liegen",
   },
 };

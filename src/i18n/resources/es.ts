@@ -1945,17 +1945,22 @@ export default {
     "volunteer.browseOpportunities": "Explorar oportunidades",
     "volunteer.unknownOpportunity": "Oportunidad desconocida",
     "volunteer.opportunityNotFound": "Oportunidad no encontrada.",
-    "volunteer.loadOpportunityFailed": "No se pudieron cargar los detalles de la oportunidad.",
+    "volunteer.loadOpportunityFailed":
+      "No se pudieron cargar los detalles de la oportunidad.",
     "volunteer.updateFailed": "No se pudo actualizar la oportunidad",
     "volunteer.editOpportunity": "Editar oportunidad de voluntariado",
     "volunteer.alreadyApplied": "Ya has solicitado esta oportunidad.",
     "volunteer.applicationApproved": "Solicitud de voluntariado aprobada.",
-    "volunteer.applicationApproveError": "No se pudo aprobar la solicitud de voluntariado.",
+    "volunteer.applicationApproveError":
+      "No se pudo aprobar la solicitud de voluntariado.",
     "volunteer.applicationRejected": "Solicitud de voluntariado rechazada.",
-    "volunteer.applicationRejectError": "No se pudo rechazar la solicitud de voluntariado.",
-    "volunteer.hoursVerifyError": "No se pudieron verificar las horas de voluntariado.",
+    "volunteer.applicationRejectError":
+      "No se pudo rechazar la solicitud de voluntariado.",
+    "volunteer.hoursVerifyError":
+      "No se pudieron verificar las horas de voluntariado.",
     "volunteer.hoursVerifiedToast": "Horas de voluntariado verificadas.",
-    "volunteer.hoursRejectError": "No se pudieron rechazar las horas de voluntariado.",
+    "volunteer.hoursRejectError":
+      "No se pudieron rechazar las horas de voluntariado.",
     "volunteer.hoursRejectedToast": "Horas de voluntariado rechazadas.",
     "volunteer.hourSingular": "hora",
     "volunteer.submittedLabel": "enviadas",
@@ -1965,14 +1970,16 @@ export default {
     "volunteer.cancelValidation": "Cancelar solicitud",
     "volunteer.resubmitValidation": "Reenviar",
     "modal.validation.adjustTitle": "Ajustar y aprobar horas",
-    "modal.validation.adjustPrompt": "Ajusta las horas verificadas antes de aprobar. Las horas enviadas originalmente quedarán registradas para auditoría.",
+    "modal.validation.adjustPrompt":
+      "Ajusta las horas verificadas antes de aprobar. Las horas enviadas originalmente quedarán registradas para auditoría.",
     "modal.validation.submittedHoursLabel": "Horas enviadas",
     "modal.validation.approvedHoursLabel": "Horas aprobadas",
     "modal.validation.adjustmentNoteLabel": "Nota de ajuste (opcional)",
-    "modal.validation.adjustmentNotePlaceholder": "Explica por qué se ajustaron las horas...",
+    "modal.validation.adjustmentNotePlaceholder":
+      "Explica por qué se ajustaron las horas...",
     "modal.validation.adjustHours": "Ajustar horas",
     "modal.validation.confirmAdjustment": "Aprobar horas ajustadas",
-    "modal.validation.invalidAdjustedHours": "Las horas deben estar entre 0.25 y 24",
-
+    "modal.validation.invalidAdjustedHours":
+      "Las horas deben estar entre 0.25 y 24",
   },
 };

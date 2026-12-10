@@ -1795,7 +1795,8 @@ export default {
     "volunteer.cancelValidation": "取消请求",
     "volunteer.resubmitValidation": "重新提交",
     "modal.validation.adjustTitle": "调整并批准时长",
-    "modal.validation.adjustPrompt": "批准前可调整核实时长。原始提交时长将被保留以供审计。",
+    "modal.validation.adjustPrompt":
+      "批准前可调整核实时长。原始提交时长将被保留以供审计。",
     "modal.validation.submittedHoursLabel": "提交时长",
     "modal.validation.approvedHoursLabel": "批准时长",
     "modal.validation.adjustmentNoteLabel": "调整说明（可选）",
@@ -1803,6 +1804,5 @@ export default {
     "modal.validation.adjustHours": "调整时长",
     "modal.validation.confirmAdjustment": "批准调整后的时长",
     "modal.validation.invalidAdjustedHours": "时长必须在 0.25 到 24 小时之间",
-
   },
 };
