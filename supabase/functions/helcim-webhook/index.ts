@@ -1,52 +1,45 @@
 /**
  * Supabase Edge Function: helcim-webhook
  * @module helcim-webhook
- * @description Receives Helcim webhook events for refunds and disputes.
- * Helcim sends webhook notifications for transaction lifecycle events.
+ * @description Receives Helcim webhook deliveries (MVP-OPS-06).
  *
- * Supported events:
- *   - transaction.refund: A refund was processed externally (e.g. via Helcim dashboard)
- *   - transaction.dispute: A chargeback/dispute was opened
- *   - transaction.dispute.resolved: A dispute was resolved
+ * Helcim documents two events, `cardTransaction` and `terminalCancel`. A
+ * cardTransaction body carries only the card transaction `id`, so the handler
+ * fetches the transaction from the Helcim API and acts on what it finds:
+ *   - a refund or reverse of a recorded donation: record it as a
+ *     processor-initiated refund and run finalize_fiat_refund;
+ *   - an approved purchase with no fiat_donations row: log it for
+ *     reconciliation (MVP-OPS-04);
+ *   - anything else: acknowledge and ignore.
  *
- * Webhook verification: Helcim webhooks include a signature header that
- * is verified against the webhook secret stored in env.
+ * Helcim sends no dispute or chargeback events. Chargebacks are recorded by
+ * an admin through admin_record_fiat_dispute / admin_resolve_fiat_dispute.
+ *
+ * Verification follows Standard Webhooks (see ./verify.ts). Requests are
+ * rejected when HELCIM_WEBHOOK_VERIFIER_TOKEN is unset.
  *
  * @see https://devdocs.helcim.com/docs/webhooks
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { verifyHelcimWebhook } from "./verify.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-helcim-signature",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const jsonHeaders = { "Content-Type": "application/json" };
 
-const jsonHeaders = { ...corsHeaders, "Content-Type": "application/json" };
-
-/** Helcim's chargeback fee, refunded if the dispute is won. Recovered under PPA 9.5(e). */
-const HELCIM_CHARGEBACK_FEE_CENTS = 1500;
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-interface HelcimWebhookPayload {
-  eventType: string;
-  data: {
-    transactionId?: string | number;
-    originalTransactionId?: string | number;
-    amount?: number | string;
-    currency?: string;
-    status?: string;
-    disputeId?: string;
-    disputeReason?: string;
-    disputeStatus?: string;
-    [key: string]: unknown;
-  };
+/** Helcim card transaction, as returned by GET /v2/card-transactions/{id}. */
+interface HelcimCardTransaction {
+  transactionId?: number | string;
+  status?: string;
+  type?: string;
+  amount?: number | string;
+  currency?: string;
+  /**
+   * Not in Helcim's published schema, which lists only purchase, preauth
+   * and verify types. Read defensively; confirm in the sandbox.
+   */
+  originalTransactionId?: number | string;
+  parentTransactionId?: number | string;
 }
 
 // ---------------------------------------------------------------------------
@@ -79,65 +72,63 @@ function jsonError(status: number, error: string): Response {
 }
 
 /**
- * Verify Helcim webhook signature using HMAC-SHA256
- * @param rawBody - Raw request body string
- * @param signature - Signature from x-helcim-signature header
- * @param secret - Webhook secret from environment
- * @returns Whether the signature is valid
+ * Fetch a card transaction from Helcim.
+ * @param id - Card transaction id from the webhook body
+ * @param apiToken - Helcim API token
+ * @returns The transaction
+ * @throws If Helcim does not return it
  */
-async function verifyHelcimSignature(
-  rawBody: string,
-  signature: string,
-  secret: string,
-): Promise<boolean> {
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
+async function fetchCardTransaction(
+  id: string,
+  apiToken: string,
+): Promise<HelcimCardTransaction> {
+  const response = await fetch(
+    `https://api.helcim.com/v2/card-transactions/${encodeURIComponent(id)}`,
+    { headers: { "api-token": apiToken, accept: "application/json" } },
   );
-  const sig = await crypto.subtle.sign("HMAC", key, encoder.encode(rawBody));
-  const computed = Array.from(new Uint8Array(sig))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-  return computed === signature;
+  if (!response.ok) {
+    throw new Error(
+      `Helcim card transaction ${id} lookup failed (${response.status})`,
+    );
+  }
+  return (await response.json()) as HelcimCardTransaction;
 }
 
 // ---------------------------------------------------------------------------
-// Event handlers
+// Handlers
 // ---------------------------------------------------------------------------
 
 /**
- * Handle an externally-initiated refund event from Helcim
- * @param supabase - Supabase client
- * @param data - Webhook event data
+ * Record a refund or reverse made at Helcim outside the app.
+ * @param supabase - Service-role client
+ * @param txn - The refund transaction
+ * @returns Response for Helcim
  */
-async function handleRefundEvent(
+async function handleRefund(
   supabase: ReturnType<typeof createClient>,
-  data: HelcimWebhookPayload["data"],
+  txn: HelcimCardTransaction,
 ): Promise<Response> {
-  const originalTxId = String(data.originalTransactionId || "");
-  const refundTxId = String(data.transactionId || "");
-  const amountCents = data.amount
-    ? Math.round(Number(data.amount) * 100)
-    : 0;
+  const originalTxId = String(
+    txn.originalTransactionId ?? txn.parentTransactionId ?? "",
+  );
+  const refundTxId = String(txn.transactionId ?? "");
+  const amountCents = txn.amount ? Math.round(Number(txn.amount) * 100) : 0;
 
   if (!originalTxId) {
-    return jsonError(400, "Missing originalTransactionId in refund event");
+    console.warn(
+      `Helcim ${txn.type} ${refundTxId} has no original transaction reference; reconcile manually`,
+    );
+    return jsonOk({ message: "Refund without original reference — logged", refundTxId });
   }
 
-  // Look up the donation by original transaction ID
   const { data: donation, error: donationErr } = await supabase
     .from("fiat_donations")
     .select("id, amount_cents, currency, status, donor_email, donor_name")
     .eq("transaction_id", originalTxId)
-    .single();
+    .maybeSingle();
 
   if (donationErr || !donation) {
-    console.error("Donation not found for Helcim refund:", originalTxId, donationErr);
-    // Return 200 to avoid Helcim retries for unknown transactions
+    console.warn("Donation not found for Helcim refund:", originalTxId, donationErr);
     return jsonOk({ message: "Donation not found — skipped", originalTxId });
   }
 
@@ -154,20 +145,20 @@ async function handleRefundEvent(
     return jsonOk({ message: "Refund already recorded", donationId: donation.id });
   }
 
-  // Record the refund made at Helcim outside the app
+  const refundedAt = new Date().toISOString();
   const { data: refund, error: refundErr } = await supabase
     .from("fiat_refunds")
     .insert({
       donation_id: donation.id,
       amount_cents: amountCents || donation.amount_cents,
       currency: donation.currency,
-      reason: "External refund via Helcim",
+      reason: `External ${txn.type} via Helcim`,
       refund_category: "processor_initiated",
       status: "completed",
       processor: "helcim",
       processor_refund_id: refundTxId,
-      processor_response: data,
-      refunded_at: new Date().toISOString(),
+      processor_response: txn,
+      refunded_at: refundedAt,
     })
     .select("id")
     .single();
@@ -186,7 +177,6 @@ async function handleRefundEvent(
     return jsonError(500, "Refund recorded but bookkeeping failed");
   }
 
-  // Fire-and-forget: send refund receipt
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (donation.donor_email && supabaseUrl && supabaseKey) {
@@ -204,172 +194,39 @@ async function handleRefundEvent(
         originalTransactionId: originalTxId,
         refundTransactionId: refundTxId,
         processor: "helcim",
-        refundDate: new Date().toISOString(),
+        refundDate: refundedAt,
       }),
     }).catch((err) => console.error("Refund receipt trigger failed:", err));
   }
 
-  return jsonOk({
-    message: "Refund recorded",
-    refundId: refund.id,
-    donationId: donation.id,
-  });
+  return jsonOk({ message: "Refund recorded", refundId: refund.id, donationId: donation.id });
 }
 
 /**
- * Handle a dispute/chargeback event from Helcim
- * @param supabase - Supabase client
- * @param data - Webhook event data
+ * Log an approved Helcim purchase that has no fiat_donations row, so a
+ * payment taken but not recorded is visible for reconciliation.
+ * @param supabase - Service-role client
+ * @param txn - The purchase transaction
+ * @returns Response for Helcim
  */
-async function handleDisputeEvent(
+async function checkPurchaseRecorded(
   supabase: ReturnType<typeof createClient>,
-  data: HelcimWebhookPayload["data"],
+  txn: HelcimCardTransaction,
 ): Promise<Response> {
-  const txId = String(data.originalTransactionId || data.transactionId || "");
-  const disputeId = String(data.disputeId || "");
-  const amountCents = data.amount
-    ? Math.round(Number(data.amount) * 100)
-    : 0;
-
-  if (!txId) {
-    return jsonError(400, "Missing transactionId in dispute event");
-  }
-
-  // Look up the donation
-  const { data: donation, error: donationErr } = await supabase
+  const txId = String(txn.transactionId ?? "");
+  const { data: donation } = await supabase
     .from("fiat_donations")
-    .select("id, amount_cents, currency, charity_id")
-    .eq("transaction_id", txId)
-    .single();
-
-  if (donationErr || !donation) {
-    console.error("Donation not found for Helcim dispute:", txId);
-    return jsonOk({ message: "Donation not found — skipped", txId });
-  }
-
-  // Check for existing dispute
-  if (disputeId) {
-    const { data: existing } = await supabase
-      .from("fiat_disputes")
-      .select("id")
-      .eq("processor_dispute_id", disputeId)
-      .single();
-
-    if (existing) {
-      return jsonOk({ message: "Dispute already recorded", disputeId: existing.id });
-    }
-  }
-
-  // Create dispute record
-  const disputeAmountCents = amountCents || donation.amount_cents;
-  const { data: dispute, error: disputeErr } = await supabase
-    .from("fiat_disputes")
-    .insert({
-      donation_id: donation.id,
-      amount_cents: disputeAmountCents,
-      currency: donation.currency,
-      processor: "helcim",
-      processor_dispute_id: disputeId || `helcim-${txId}-${Date.now()}`,
-      dispute_reason: data.disputeReason || "chargeback",
-      status: "open",
-      processor_response: data,
-    })
     .select("id")
-    .single();
+    .eq("transaction_id", txId)
+    .maybeSingle();
 
-  if (disputeErr) {
-    console.error("Failed to create dispute record:", disputeErr);
-    return jsonError(500, "Failed to record dispute");
+  if (!donation) {
+    console.warn(
+      `Helcim purchase ${txId} (${txn.amount} ${txn.currency}) has no fiat_donations row; reconcile`,
+    );
+    return jsonOk({ message: "Purchase not recorded — logged", transactionId: txId });
   }
-
-  // Hold back the PPA 9.5(e) amount: disputed + chargeback fee - Platform Fee
-  const { data: hold, error: holdErr } = await supabase.rpc("open_fiat_dispute_hold", {
-    p_dispute_id: dispute.id,
-    p_dispute_fee_cents: HELCIM_CHARGEBACK_FEE_CENTS,
-  });
-  if (holdErr) {
-    console.error("open_fiat_dispute_hold error:", holdErr);
-    return jsonError(500, "Dispute recorded but hold failed");
-  }
-
-  return jsonOk({
-    message: "Dispute recorded and disbursement hold created",
-    disputeId: dispute.id,
-    donationId: donation.id,
-    holdAmount: (hold as { hold_cents?: number } | null)?.hold_cents ?? 0,
-  });
-}
-
-/**
- * Handle a dispute resolution event from Helcim
- * @param supabase - Supabase client
- * @param data - Webhook event data
- */
-async function handleDisputeResolvedEvent(
-  supabase: ReturnType<typeof createClient>,
-  data: HelcimWebhookPayload["data"],
-): Promise<Response> {
-  const disputeId = String(data.disputeId || "");
-  if (!disputeId) {
-    return jsonError(400, "Missing disputeId in dispute.resolved event");
-  }
-
-  // Look up the dispute
-  const { data: dispute, error: disputeErr } = await supabase
-    .from("fiat_disputes")
-    .select("id, donation_id, amount_cents, currency, status")
-    .eq("processor_dispute_id", disputeId)
-    .single();
-
-  if (disputeErr || !dispute) {
-    return jsonOk({ message: "Dispute not found — skipped", disputeId });
-  }
-
-  // Determine resolution status
-  const disputeStatus = String(data.disputeStatus || "").toLowerCase();
-  let resolvedStatus: string;
-  if (disputeStatus.includes("won") || disputeStatus.includes("merchant")) {
-    resolvedStatus = "resolved_won";
-  } else if (disputeStatus.includes("settled") || disputeStatus.includes("partial")) {
-    resolvedStatus = "resolved_settled";
-  } else {
-    resolvedStatus = "resolved_lost";
-  }
-
-  // Won: release the hold, or credit it back if it was already netted.
-  // Lost or settled: the hold stands and is netted from the next grant.
-  const { error: resolveErr } = await supabase.rpc("resolve_fiat_dispute_hold", {
-    p_dispute_id: dispute.id,
-    p_status: resolvedStatus,
-  });
-  if (resolveErr) {
-    console.error("resolve_fiat_dispute_hold error:", resolveErr);
-    return jsonError(500, "Failed to resolve dispute hold");
-  }
-
-  await supabase
-    .from("fiat_disputes")
-    .update({ processor_response: data })
-    .eq("id", dispute.id);
-
-  if (resolvedStatus === "resolved_lost") {
-    await supabase
-      .from("fiat_donations")
-      .update({ status: "refunded" })
-      .eq("id", dispute.donation_id);
-
-    // Attestations are OUT of MVP (spec section 2): nothing to reverse on-chain.
-    await supabase
-      .from("fiat_disputes")
-      .update({ attestation_reversal_status: "skipped" })
-      .eq("id", dispute.id);
-  }
-
-  return jsonOk({
-    message: `Dispute resolved: ${resolvedStatus}`,
-    disputeId: dispute.id,
-    resolution: resolvedStatus,
-  });
+  return jsonOk({ message: "Purchase already recorded", donationId: donation.id });
 }
 
 // ---------------------------------------------------------------------------
@@ -377,73 +234,72 @@ async function handleDisputeResolvedEvent(
 // ---------------------------------------------------------------------------
 
 serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
-
   if (req.method !== "POST") {
     return jsonError(405, "Method not allowed");
   }
 
   try {
-    // Read raw body for signature verification
     const rawBody = await req.text();
 
-    // Verify webhook signature
-    // Fail closed: without a secret every request would be accepted unsigned.
-    const webhookSecret = Deno.env.get("HELCIM_WEBHOOK_SECRET");
-    if (!webhookSecret) {
-      console.error("HELCIM_WEBHOOK_SECRET is not configured; rejecting webhook");
+    // Fail closed: without a token every request would be accepted unsigned.
+    const verifierToken = Deno.env.get("HELCIM_WEBHOOK_VERIFIER_TOKEN");
+    if (!verifierToken) {
+      console.error("HELCIM_WEBHOOK_VERIFIER_TOKEN is not configured; rejecting webhook");
       return jsonError(503, "Webhook verification not configured");
     }
-    const signature = req.headers.get("x-helcim-signature") || "";
-    const isValid = await verifyHelcimSignature(
+
+    const verified = await verifyHelcimWebhook(
+      verifierToken,
+      {
+        id: req.headers.get("webhook-id"),
+        timestamp: req.headers.get("webhook-timestamp"),
+        signature: req.headers.get("webhook-signature"),
+      },
       rawBody,
-      signature,
-      webhookSecret,
     );
-    if (!isValid) {
-      console.error("Invalid Helcim webhook signature");
+    if (!verified.ok) {
+      console.error("Rejected Helcim webhook:", verified.reason);
       return jsonError(401, "Invalid webhook signature");
     }
 
-    // Parse body
-    let payload: HelcimWebhookPayload;
+    let payload: { id?: string | number; type?: string };
     try {
-      payload = JSON.parse(rawBody) as HelcimWebhookPayload;
+      payload = JSON.parse(rawBody);
     } catch {
       return jsonError(400, "Invalid JSON body");
     }
 
-    if (!payload.eventType || !payload.data) {
-      return jsonError(400, "Missing eventType or data in webhook payload");
+    if (payload.type !== "cardTransaction") {
+      return jsonOk({ message: "Event type not handled", type: payload.type ?? null });
+    }
+    if (payload.id === undefined || payload.id === null || String(payload.id) === "") {
+      return jsonError(400, "Missing card transaction id");
     }
 
-    // Initialize Supabase
+    const apiToken = Deno.env.get("HELCIM_API_TOKEN");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!supabaseUrl || !supabaseKey) {
-      return jsonError(503, "Database service unavailable");
+    if (!apiToken || !supabaseUrl || !supabaseKey) {
+      // 5xx so Helcim retries once configuration is fixed
+      return jsonError(503, "Service not configured");
     }
-    const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Route event
-    console.log("Helcim webhook received:", payload.eventType);
+    // A lookup failure returns 5xx, so Helcim retries the delivery.
+    const txn = await fetchCardTransaction(String(payload.id), apiToken);
+    const supabase = createClient(supabaseUrl, supabaseKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
 
-    switch (payload.eventType) {
-      case "transaction.refund":
-        return await handleRefundEvent(supabase, payload.data);
+    const type = String(txn.type ?? "").toLowerCase();
+    const approved = String(txn.status ?? "").toUpperCase() === "APPROVED";
 
-      case "transaction.dispute":
-        return await handleDisputeEvent(supabase, payload.data);
-
-      case "transaction.dispute.resolved":
-        return await handleDisputeResolvedEvent(supabase, payload.data);
-
-      default:
-        console.log("Unhandled Helcim event type:", payload.eventType);
-        return jsonOk({ message: "Event type not handled", eventType: payload.eventType });
+    if (approved && (type === "refund" || type === "reverse")) {
+      return await handleRefund(supabase, txn);
     }
+    if (approved && type === "purchase") {
+      return await checkPurchaseRecorded(supabase, txn);
+    }
+    return jsonOk({ message: "Card transaction not actionable", type, status: txn.status ?? null });
   } catch (error) {
     console.error("Helcim webhook error:", error);
     const msg = error instanceof Error ? error.message : "Webhook processing failed";

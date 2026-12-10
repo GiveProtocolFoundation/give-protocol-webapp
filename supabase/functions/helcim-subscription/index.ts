@@ -7,6 +7,7 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { fiatMinimumError } from '../_shared/fiat-minimums.ts';
 import {
   buildCorsHeaders,
   handleCorsPreflight,
@@ -247,6 +248,15 @@ serve(async (req: Request) => {
     if (!validateRequest(body)) {
       return new Response(
         JSON.stringify({ error: 'Invalid request body' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // amount is in cents here
+    const minimumError = fiatMinimumError(body.amount / 100, 'USD');
+    if (minimumError) {
+      return new Response(
+        JSON.stringify({ error: minimumError }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }

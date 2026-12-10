@@ -288,3 +288,26 @@ describe("isValidAmount", () => {
     expect(isValidAmount(1000000)).toBe(true);
   });
 });
+
+describe("getDonationAmountError with a minimum (card path)", () => {
+  const usdMin = { value: 5, label: "$5" };
+
+  it("accepts the minimum and above", () => {
+    expect(getDonationAmountError(5, usdMin)).toBeNull();
+    expect(getDonationAmountError(25, usdMin)).toBeNull();
+  });
+
+  it("rejects amounts below the minimum with the label", () => {
+    expect(getDonationAmountError(4.99, usdMin)).toBe("Minimum donation is $5");
+    expect(getDonationAmountError(1, usdMin)).toBe("Minimum donation is $5");
+  });
+
+  it("still reports zero and the maximum first", () => {
+    expect(getDonationAmountError(0, usdMin)).toBe(
+      "Please enter an amount greater than 0",
+    );
+    expect(getDonationAmountError(MAX_DONATION_AMOUNT + 1, usdMin)).toBe(
+      "Maximum donation amount is 1,000,000",
+    );
+  });
+});
