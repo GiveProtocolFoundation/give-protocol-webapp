@@ -128,22 +128,30 @@ async function handleRefundEvent(
   // Look up the donation by original transaction ID
   const { data: donation, error: donationErr } = await supabase
     .from("fiat_donations")
-    .select("id, amount_cents, currency, status, charity_id, attestation_hash, donor_email, donor_name")
+    .select("id, amount_cents, currency, status, donor_email, donor_name")
     .eq("transaction_id", originalTxId)
     .single();
 
   if (donationErr || !donation) {
-    console.error("Donation not found for Helcim refund:", originalTxId);
+    console.error("Donation not found for Helcim refund:", originalTxId, donationErr);
     // Return 200 to avoid Helcim retries for unknown transactions
     return jsonOk({ message: "Donation not found — skipped", originalTxId });
   }
 
-  // Skip if already refunded
-  if (donation.status === "refunded") {
-    return jsonOk({ message: "Donation already refunded", donationId: donation.id });
+  // Skip refunds already recorded, including ones process-refund initiated
+  const { data: existingRefund } = await supabase
+    .from("fiat_refunds")
+    .select("id")
+    .eq("donation_id", donation.id)
+    .not("status", "in", "(failed,denied)")
+    .limit(1)
+    .maybeSingle();
+
+  if (donation.status === "refunded" || existingRefund) {
+    return jsonOk({ message: "Refund already recorded", donationId: donation.id });
   }
 
-  // Create refund record (external refund — skip approval flow)
+  // Record the refund made at Helcim outside the app
   const { data: refund, error: refundErr } = await supabase
     .from("fiat_refunds")
     .insert({
@@ -151,6 +159,7 @@ async function handleRefundEvent(
       amount_cents: amountCents || donation.amount_cents,
       currency: donation.currency,
       reason: "External refund via Helcim",
+      refund_category: "processor_initiated",
       status: "completed",
       processor: "helcim",
       processor_refund_id: refundTxId,
@@ -165,43 +174,18 @@ async function handleRefundEvent(
     return jsonError(500, "Failed to record refund");
   }
 
-  // Update donation status
-  await supabase
-    .from("fiat_donations")
-    .update({ status: "refunded" })
-    .eq("id", donation.id);
-
-  // Create disbursement hold
-  await supabase.from("disbursement_holds").insert({
-    charity_id: donation.charity_id,
-    refund_id: refund.id,
-    hold_amount_cents: amountCents || donation.amount_cents,
-    currency: donation.currency,
-    status: "active",
-    note: "External Helcim refund via webhook",
+  // Shared bookkeeping: donation refunded; recovery hold only if already granted
+  const { error: finalizeErr } = await supabase.rpc("finalize_fiat_refund", {
+    p_refund_id: refund.id,
   });
-
-  // Fire-and-forget: reverse attestation if applicable
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (donation.attestation_hash && supabaseUrl && supabaseKey) {
-    fetch(`${supabaseUrl}/functions/v1/reverse-attestation`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${supabaseKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        refundId: refund.id,
-        donationId: donation.id,
-        attestationHash: donation.attestation_hash,
-      }),
-    }).catch((err) =>
-      console.error("Attestation reversal trigger failed:", err),
-    );
+  if (finalizeErr) {
+    console.error("finalize_fiat_refund error:", finalizeErr);
+    return jsonError(500, "Refund recorded but bookkeeping failed");
   }
 
   // Fire-and-forget: send refund receipt
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (donation.donor_email && supabaseUrl && supabaseKey) {
     fetch(`${supabaseUrl}/functions/v1/refund-receipt`, {
       method: "POST",
@@ -373,7 +357,7 @@ async function handleDisputeResolvedEvent(
       .eq("status", "active");
   }
 
-  // If lost: apply the hold and reverse attestation
+  // If lost: apply the hold
   if (resolvedStatus === "resolved_lost") {
     await supabase
       .from("disbursement_holds")
@@ -391,31 +375,11 @@ async function handleDisputeResolvedEvent(
       .update({ status: "refunded" })
       .eq("id", dispute.donation_id);
 
-    // Look up attestation hash for reversal
-    const { data: donation } = await supabase
-      .from("fiat_donations")
-      .select("attestation_hash")
-      .eq("id", dispute.donation_id)
-      .single();
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (donation?.attestation_hash && supabaseUrl && supabaseKey) {
-      fetch(`${supabaseUrl}/functions/v1/reverse-attestation`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${supabaseKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          disputeId: dispute.id,
-          donationId: dispute.donation_id,
-          attestationHash: donation.attestation_hash,
-        }),
-      }).catch((err) =>
-        console.error("Attestation reversal trigger failed:", err),
-      );
-    }
+    // Attestations are OUT of MVP (spec section 2): nothing to reverse on-chain.
+    await supabase
+      .from("fiat_disputes")
+      .update({ attestation_reversal_status: "skipped" })
+      .eq("id", dispute.id);
 
     // Update dispute netting
     await supabase
@@ -452,18 +416,21 @@ serve(async (req: Request) => {
     const rawBody = await req.text();
 
     // Verify webhook signature
+    // Fail closed: without a secret every request would be accepted unsigned.
     const webhookSecret = Deno.env.get("HELCIM_WEBHOOK_SECRET");
-    if (webhookSecret) {
-      const signature = req.headers.get("x-helcim-signature") || "";
-      const isValid = await verifyHelcimSignature(
-        rawBody,
-        signature,
-        webhookSecret,
-      );
-      if (!isValid) {
-        console.error("Invalid Helcim webhook signature");
-        return jsonError(401, "Invalid webhook signature");
-      }
+    if (!webhookSecret) {
+      console.error("HELCIM_WEBHOOK_SECRET is not configured; rejecting webhook");
+      return jsonError(503, "Webhook verification not configured");
+    }
+    const signature = req.headers.get("x-helcim-signature") || "";
+    const isValid = await verifyHelcimSignature(
+      rawBody,
+      signature,
+      webhookSecret,
+    );
+    if (!isValid) {
+      console.error("Invalid Helcim webhook signature");
+      return jsonError(401, "Invalid webhook signature");
     }
 
     // Parse body

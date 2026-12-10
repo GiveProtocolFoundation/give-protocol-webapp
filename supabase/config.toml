@@ -7,3 +7,9 @@ verify_jwt = false
 # (x-cron-secret or Bearer service-role key), so gateway JWT verification is
 # disabled. GIV-1075.
 verify_jwt = false
+
+[functions.helcim-webhook]
+# Called by Helcim, which sends no Supabase JWT. The function verifies the
+# HMAC signature itself and rejects every request when HELCIM_WEBHOOK_SECRET
+# is unset. MVP-OPS-06.
+verify_jwt = false
