@@ -1131,6 +1131,7 @@ export const VolunteerApplicationForm: React.FC<
     Record<string, string>
   >({});
   const [loading, setLoading] = useState(false);
+  const [alreadyApplied, setAlreadyApplied] = useState(false);
   const [currentSkillInput, setCurrentSkillInput] = useState("");
   const [showSkillPlaceholder, setShowSkillPlaceholder] = useState(true);
   const [draftSavedAt, setDraftSavedAt] = useState<Date | null>(null);
@@ -1146,6 +1147,35 @@ export const VolunteerApplicationForm: React.FC<
       }));
     }
   }, [profile]);
+
+  // Check if user already has a pending/approved application for this opportunity
+  useEffect(() => {
+    if (!user?.id || !opportunityId) return;
+    let cancelled = false;
+
+    const checkExisting = async () => {
+      try {
+        const table = supabase.from("volunteer_applications");
+        if (typeof table?.select !== "function") return;
+        const { data } = await table
+          .select("id")
+          .eq("opportunity_id", opportunityId)
+          .eq("applicant_id", user.id)
+          .in("status", ["pending", "approved"])
+          .limit(1);
+        if (!cancelled && Array.isArray(data) && data.length > 0) {
+          setAlreadyApplied(true);
+        }
+      } catch {
+        // Non-blocking pre-check
+      }
+    };
+
+    checkExisting();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, opportunityId]);
 
   // Update placeholder visibility
   useEffect(() => {
@@ -1373,6 +1403,17 @@ export const VolunteerApplicationForm: React.FC<
 
       setLoading(true);
       try {
+        if (alreadyApplied) {
+          showToast(
+            "error",
+            t(
+              "volunteer.alreadyApplied",
+              "You have already applied to this opportunity.",
+            ),
+          );
+          return;
+        }
+
         const fullName = `${formData.firstName} ${formData.lastName}`;
         // GIV-409: populate encrypted shadow columns alongside plaintext.
         // Plaintext full_name + email RETAINED (NOT NULL columns + CharityPortal.tsx:847 reads full_name).
@@ -1453,6 +1494,7 @@ export const VolunteerApplicationForm: React.FC<
       validateForm,
       user,
       profile,
+      alreadyApplied,
       opportunityId,
       charityId,
       draftKey,

@@ -42,6 +42,10 @@ export interface UnifiedContribution {
   organizationName: string;
   // Donation-specific
   amount?: number;
+  amountUsd?: number;
+  tokenSymbol?: string;
+  txHash?: string;
+  chainId?: number;
   // Volunteer-specific
   hours?: number;
   activityType?: string;
@@ -113,11 +117,15 @@ export async function getUserContributionStats(
       { data: selfReported, error: selfReportedError },
       { data: endorsements, error: endorsementsError },
     ] = await Promise.all([
-      supabase.from("donations").select("amount").eq("donor_id", userId),
+      supabase
+        .from("donations")
+        .select("amount, amount_usd")
+        .eq("donor_id", userId),
       supabase
         .from("fiat_donations")
         .select("amount_cents")
-        .eq("donor_id", userId),
+        .eq("donor_id", userId)
+        .eq("status", "completed"),
       supabase
         .from("volunteer_hours")
         .select("hours, charity_id")
@@ -125,7 +133,9 @@ export async function getUserContributionStats(
         .eq("status", "approved"),
       supabase
         .from("self_reported_hours")
-        .select("hours, validation_status, organization_id, organization_name")
+        .select(
+          "hours, approved_hours, validation_status, organization_id, organization_name",
+        )
         .eq("volunteer_id", userId),
       supabase
         .from("skill_endorsements")
@@ -164,9 +174,12 @@ export async function getUserContributionStats(
       });
     }
 
-    // Calculate crypto donation stats
+    // Calculate crypto donation stats (prefer USD equivalent when recorded)
     const totalDonated =
-      donations?.reduce((sum, d) => sum + (d.amount || 0), 0) || 0;
+      donations?.reduce(
+        (sum, d) => sum + (Number(d.amount_usd ?? d.amount) || 0),
+        0,
+      ) || 0;
     const donationCount = donations?.length || 0;
 
     // Calculate fiat donation stats
@@ -188,20 +201,26 @@ export async function getUserContributionStats(
     };
 
     selfReported?.forEach((record) => {
-      const hours = record.hours || 0;
-      selfReportedStats.total += hours;
+      const submittedHours = Number(record.hours) || 0;
+      const effectiveHours =
+        record.validation_status === "validated" &&
+        record.approved_hours !== null &&
+        record.approved_hours !== undefined
+          ? Number(record.approved_hours)
+          : submittedHours;
+      selfReportedStats.total += effectiveHours;
 
       switch (record.validation_status) {
         case "validated": {
-          selfReportedStats.validated += hours;
+          selfReportedStats.validated += effectiveHours;
           break;
         }
         case "pending": {
-          selfReportedStats.pending += hours;
+          selfReportedStats.pending += submittedHours;
           break;
         }
         default: {
-          selfReportedStats.unvalidated += hours;
+          selfReportedStats.unvalidated += submittedHours;
           break;
         }
       }
@@ -245,7 +264,7 @@ async function fetchDonationContributions(
   filters: ContributionFilters,
 ): Promise<UnifiedContribution[]> {
   let query = supabase.from("donations").select(`
-    id, amount, created_at, donor_id, charity_id,
+    id, amount, amount_usd, token_symbol, tx_hash, chain_id, created_at, donor_id, charity_id,
     charity:charity_id ( charity_details ( name ) )
   `);
 
@@ -274,6 +293,16 @@ async function fetchDonationContributions(
       organizationId: d.charity_id,
       organizationName: charityData?.charity_details?.name || "Unknown Charity",
       amount: d.amount,
+      amountUsd:
+        d.amount_usd !== null && d.amount_usd !== undefined
+          ? Number(d.amount_usd)
+          : undefined,
+      tokenSymbol: (d.token_symbol as string | null) || undefined,
+      txHash: (d.tx_hash as string | null) || undefined,
+      chainId:
+        d.chain_id !== null && d.chain_id !== undefined
+          ? Number(d.chain_id)
+          : undefined,
       status: "completed" as const,
       createdAt: d.created_at,
     };
@@ -335,7 +364,8 @@ async function fetchFormalVolunteerContributions(
   filters: ContributionFilters,
 ): Promise<UnifiedContribution[]> {
   let query = supabase.from("volunteer_hours").select(`
-    id, hours, date_performed, description, status, created_at, volunteer_id, charity_id
+    id, hours, date_performed, description, status, created_at, volunteer_id, charity_id,
+    charity:charity_id ( charity_details ( name ) )
   `);
 
   if (filters.userId) query = query.eq("volunteer_id", filters.userId);
@@ -351,19 +381,24 @@ async function fetchFormalVolunteerContributions(
     return [];
   }
 
-  return (data || []).map((h) => ({
-    id: h.id,
-    type: "formal_volunteer" as const,
-    userId: h.volunteer_id,
-    date: h.date_performed,
-    organizationId: h.charity_id,
-    organizationName: "Organization",
-    hours: h.hours,
-    description: h.description,
-    status: (h.status === "approved" ? "completed" : "pending") as
-      "completed" | "pending",
-    createdAt: h.created_at,
-  }));
+  return (data || []).map((h) => {
+    const charityData = h.charity as {
+      charity_details?: { name?: string };
+    } | null;
+    return {
+      id: h.id,
+      type: "formal_volunteer" as const,
+      userId: h.volunteer_id,
+      date: h.date_performed,
+      organizationId: h.charity_id,
+      organizationName: charityData?.charity_details?.name || "Organization",
+      hours: h.hours,
+      description: h.description,
+      status: (h.status === "approved" ? "completed" : "pending") as
+        "completed" | "pending",
+      createdAt: h.created_at,
+    };
+  });
 }
 
 /**
@@ -384,7 +419,7 @@ async function fetchSelfReportedContributions(
   filters: ContributionFilters,
 ): Promise<UnifiedContribution[]> {
   let query = supabase.from("self_reported_hours").select(`
-    id, hours, activity_date, activity_type, description,
+    id, hours, approved_hours, activity_date, activity_type, description,
     validation_status, created_at, volunteer_id, organization_id, organization_name
   `);
 
@@ -411,7 +446,12 @@ async function fetchSelfReportedContributions(
     date: h.activity_date,
     organizationId: h.organization_id || undefined,
     organizationName: h.organization_name || "Unknown Organization",
-    hours: h.hours,
+    hours:
+      h.validation_status === "validated" &&
+      h.approved_hours !== null &&
+      h.approved_hours !== undefined
+        ? Number(h.approved_hours)
+        : h.hours,
     activityType: h.activity_type,
     description: h.description,
     validationStatus: h.validation_status,

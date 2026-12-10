@@ -418,7 +418,7 @@ describe("VolunteerApplicationForm", () => {
 
     it("shows error toast when supabase insert fails", async () => {
       const fromSpy = supabase.from as jest.Mock;
-      fromSpy.mockImplementationOnce(() => ({
+      fromSpy.mockImplementation(() => ({
         insert: jest
           .fn()
           .mockResolvedValue({ error: { message: "DB write failed" } }),

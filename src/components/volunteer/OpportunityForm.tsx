@@ -54,15 +54,18 @@ const FormSelect: React.FC<FormSelectProps> = ({
 );
 
 interface OpportunityFormProps {
+  opportunityId?: string;
   onSuccess?: () => void;
   onCancel?: () => void;
 }
 
-/** Form for creating new volunteer opportunities with validation and limit checking. */
+/** Form for creating or editing volunteer opportunities with validation and limit checking. */
 export const OpportunityForm: React.FC<OpportunityFormProps> = ({
+  opportunityId,
   onSuccess,
   onCancel,
 }) => {
+  const isEditMode = Boolean(opportunityId);
   const { profile } = useProfile();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -75,6 +78,7 @@ export const OpportunityForm: React.FC<OpportunityFormProps> = ({
     location: "",
     type: OpportunityType._REMOTE,
     workLanguage: WorkLanguage.ENGLISH,
+    status: "active",
     imageUrl: "",
     imagePath: "",
     schedule: "",
@@ -90,6 +94,8 @@ export const OpportunityForm: React.FC<OpportunityFormProps> = ({
   });
 
   const [loading, setLoading] = useState(false);
+  const [loadingOpportunity, setLoadingOpportunity] = useState(isEditMode);
+  const [initialStatus, setInitialStatus] = useState<string>("active");
   const [error, setError] = useState<string | null>(null);
   const [validationErrors, setValidationErrors] = useState<
     Record<string, string>
@@ -97,6 +103,84 @@ export const OpportunityForm: React.FC<OpportunityFormProps> = ({
   const [activeOpportunityCount, setActiveOpportunityCount] =
     useState<number>(0);
   const [checkingLimit, setCheckingLimit] = useState(true);
+
+  // Load existing opportunity when editing
+  useEffect(() => {
+    if (!opportunityId || !profile?.id) {
+      setLoadingOpportunity(false);
+      return;
+    }
+
+    const loadOpportunity = async () => {
+      try {
+        setLoadingOpportunity(true);
+        const { data, error: fetchError } = await supabase
+          .from("volunteer_opportunities")
+          .select("*")
+          .eq("id", opportunityId)
+          .eq("charity_id", profile.id)
+          .single();
+
+        if (fetchError || !data) {
+          setError(
+            t("volunteer.opportunityNotFound", "Opportunity not found."),
+          );
+          return;
+        }
+
+        const loadedStatus = (data.status as string) || "active";
+        setInitialStatus(loadedStatus);
+        setFormData({
+          title: (data.title as string) || "",
+          description: (data.description as string) || "<p></p>",
+          skills: Array.isArray(data.skills)
+            ? (data.skills as string[]).join(", ")
+            : "",
+          commitment:
+            (data.commitment as CommitmentType) || CommitmentType._SHORT_TERM,
+          location: (data.location as string) || "",
+          type: (data.type as OpportunityType) || OpportunityType._REMOTE,
+          workLanguage:
+            (data.work_language as WorkLanguage) || WorkLanguage.ENGLISH,
+          status: loadedStatus,
+          imageUrl: (data.image_url as string) || "",
+          imagePath: (data.image_path as string) || "",
+          schedule: (data.schedule as string) || "",
+          startDate: (data.start_date as string) || "",
+          endDate: (data.end_date as string) || "",
+          applicationDeadline: (data.application_deadline as string) || "",
+          volunteersNeeded:
+            data.volunteers_needed !== null &&
+            data.volunteers_needed !== undefined
+              ? String(data.volunteers_needed)
+              : "",
+          minimumAge:
+            data.minimum_age !== null && data.minimum_age !== undefined
+              ? String(data.minimum_age)
+              : "",
+          requirements: (data.requirements as string) || "",
+          benefits: (data.benefits as string) || "",
+          backgroundCheckRequired: Boolean(data.background_check_required),
+          trainingProvided: Boolean(data.training_provided),
+        });
+      } catch (err) {
+        Logger.error("Failed to load volunteer opportunity", {
+          error: err,
+          opportunityId,
+        });
+        setError(
+          t(
+            "volunteer.loadOpportunityFailed",
+            "Failed to load opportunity details.",
+          ),
+        );
+      } finally {
+        setLoadingOpportunity(false);
+      }
+    };
+
+    loadOpportunity();
+  }, [opportunityId, profile?.id, t]);
 
   // Check how many active opportunities the charity already has
   useEffect(() => {
@@ -131,7 +215,10 @@ export const OpportunityForm: React.FC<OpportunityFormProps> = ({
     checkOpportunityLimit();
   }, [profile?.id]);
 
+  const isActivatingClosedOpportunity =
+    isEditMode && initialStatus !== "active" && formData.status === "active";
   const hasReachedLimit =
+    (!isEditMode || isActivatingClosedOpportunity) &&
     activeOpportunityCount >= MAX_OPPORTUNITIES_PER_CHARITY;
 
   // Safely strip HTML by removing individual characters that could form HTML
@@ -289,46 +376,66 @@ export const OpportunityForm: React.FC<OpportunityFormProps> = ({
           );
         }
 
-        Logger.info("Creating volunteer opportunity", {
-          charityId: profile.id,
+        const payload = {
           title: formData.title.trim(),
-        });
+          description: formData.description.trim(),
+          skills: formData.skills
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          commitment: formData.commitment,
+          location: formData.location.trim(),
+          type: formData.type,
+          work_language: formData.workLanguage,
+          status: isEditMode ? formData.status : "active",
+          image_url: formData.imageUrl || null,
+          image_path: formData.imagePath || null,
+          schedule: formData.schedule.trim() || null,
+          start_date: formData.startDate || null,
+          end_date: formData.endDate || null,
+          application_deadline: formData.applicationDeadline || null,
+          volunteers_needed: parseOptionalInt(formData.volunteersNeeded),
+          minimum_age: parseOptionalInt(formData.minimumAge),
+          requirements: formData.requirements.trim() || null,
+          benefits: formData.benefits.trim() || null,
+          background_check_required: formData.backgroundCheckRequired,
+          training_provided: formData.trainingProvided,
+        };
 
-        const { error: submitError } = await supabase
-          .from("volunteer_opportunities")
-          .insert({
-            charity_id: profile.id,
-            title: formData.title.trim(),
-            description: formData.description.trim(),
-            skills: formData.skills
-              .split(",")
-              .map((s) => s.trim())
-              .filter(Boolean),
-            commitment: formData.commitment,
-            location: formData.location.trim(),
-            type: formData.type,
-            work_language: formData.workLanguage,
-            status: "active",
-            image_url: formData.imageUrl || null,
-            image_path: formData.imagePath || null,
-            schedule: formData.schedule.trim() || null,
-            start_date: formData.startDate || null,
-            end_date: formData.endDate || null,
-            application_deadline: formData.applicationDeadline || null,
-            volunteers_needed: parseOptionalInt(formData.volunteersNeeded),
-            minimum_age: parseOptionalInt(formData.minimumAge),
-            requirements: formData.requirements.trim() || null,
-            benefits: formData.benefits.trim() || null,
-            background_check_required: formData.backgroundCheckRequired,
-            training_provided: formData.trainingProvided,
-          });
+        Logger.info(
+          isEditMode
+            ? "Updating volunteer opportunity"
+            : "Creating volunteer opportunity",
+          {
+            charityId: profile.id,
+            opportunityId,
+            title: payload.title,
+          },
+        );
+
+        const { error: submitError } = isEditMode
+          ? await supabase
+              .from("volunteer_opportunities")
+              .update(payload)
+              .eq("id", opportunityId as string)
+              .eq("charity_id", profile.id)
+          : await supabase.from("volunteer_opportunities").insert({
+              charity_id: profile.id,
+              ...payload,
+            });
 
         if (submitError) throw submitError;
 
-        Logger.info("Volunteer opportunity created", {
-          charityId: profile.id,
-          title: formData.title,
-        });
+        Logger.info(
+          isEditMode
+            ? "Volunteer opportunity updated"
+            : "Volunteer opportunity created",
+          {
+            charityId: profile.id,
+            opportunityId,
+            title: formData.title,
+          },
+        );
 
         if (onSuccess) {
           onSuccess();
@@ -339,14 +446,30 @@ export const OpportunityForm: React.FC<OpportunityFormProps> = ({
         const errorMessage =
           err instanceof Error
             ? err.message
-            : t("volunteer.createFailed", "Failed to create opportunity");
+            : isEditMode
+              ? t("volunteer.updateFailed", "Failed to update opportunity")
+              : t("volunteer.createFailed", "Failed to create opportunity");
         setError(errorMessage);
-        Logger.error("Failed to create volunteer opportunity", { error: err });
+        Logger.error(
+          isEditMode
+            ? "Failed to update volunteer opportunity"
+            : "Failed to create volunteer opportunity",
+          { error: err },
+        );
       } finally {
         setLoading(false);
       }
     },
-    [formData, profile?.id, onSuccess, navigate, t, validateField],
+    [
+      formData,
+      isEditMode,
+      opportunityId,
+      profile?.id,
+      onSuccess,
+      navigate,
+      t,
+      validateField,
+    ],
   );
 
   /** Converts a snake_case language code to Title Case display name. */
@@ -360,12 +483,16 @@ export const OpportunityForm: React.FC<OpportunityFormProps> = ({
   /** Returns the appropriate submit button label based on form state. */
   const getSubmitButtonText = (): string => {
     if (loading) {
-      return t("common.creating", "Creating...");
+      return isEditMode
+        ? t("common.saving", "Saving...")
+        : t("common.creating", "Creating...");
     }
-    if (checkingLimit) {
+    if (checkingLimit || loadingOpportunity) {
       return t("common.loading", "Loading...");
     }
-    return t("volunteer.createOpportunity", "Create Opportunity");
+    return isEditMode
+      ? t("common.saveChanges", "Save Changes")
+      : t("volunteer.createOpportunity", "Create Opportunity");
   };
 
   return (
@@ -374,7 +501,9 @@ export const OpportunityForm: React.FC<OpportunityFormProps> = ({
       className="bg-white rounded-lg shadow-md p-6 space-y-6"
     >
       <h2 className="text-xl font-semibold text-gray-900">
-        {t("volunteer.createOpportunity", "Create Volunteer Opportunity")}
+        {isEditMode
+          ? t("volunteer.editOpportunity", "Edit Volunteer Opportunity")
+          : t("volunteer.createOpportunity", "Create Volunteer Opportunity")}
       </h2>
 
       {hasReachedLimit && (
@@ -533,6 +662,19 @@ export const OpportunityForm: React.FC<OpportunityFormProps> = ({
         </FormSelect>
       </div>
 
+      {isEditMode && (
+        <FormSelect
+          label={t("contributions.status", "Status")}
+          name="status"
+          value={formData.status}
+          onChange={handleChange}
+        >
+          <option value="active">{t("status.active", "Active")}</option>
+          <option value="filled">{t("status.filled", "Filled")}</option>
+          <option value="closed">{t("status.closed", "Closed")}</option>
+        </FormSelect>
+      )}
+
       <OpportunityDetailFields
         values={formData}
         errors={validationErrors}
@@ -548,7 +690,9 @@ export const OpportunityForm: React.FC<OpportunityFormProps> = ({
 
         <Button
           type="submit"
-          disabled={loading || hasReachedLimit || checkingLimit}
+          disabled={
+            loading || hasReachedLimit || checkingLimit || loadingOpportunity
+          }
         >
           {getSubmitButtonText()}
         </Button>

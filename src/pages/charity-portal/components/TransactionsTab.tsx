@@ -6,6 +6,7 @@ import { Transaction } from "@/types/contribution";
 import { formatDate } from "@/utils/date";
 import { useTranslation } from "@/hooks/useTranslation";
 import { CurrencyDisplay } from "@/components/CurrencyDisplay";
+import { getTransactionExplorerUrl } from "@/utils/explorer";
 
 interface SortConfig {
   key: "date" | "type" | "status" | "organization" | null;
@@ -253,7 +254,10 @@ function TransactionMobileCard({
       <p className="text-xs text-gray-500">{organization}</p>
       {transaction.hash && (
         <a
-          href={`https://basescan.org/tx/${transaction.hash}`}
+          href={getTransactionExplorerUrl(
+            transaction.hash,
+            transaction.chainId,
+          )}
           target="_blank"
           rel="noopener noreferrer"
           className="text-xs text-emerald-600 hover:text-emerald-900 flex items-center gap-1"
@@ -314,7 +318,10 @@ function TransactionRow({
       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
         {transaction.hash ? (
           <a
-            href={`https://basescan.org/tx/${transaction.hash}`}
+            href={getTransactionExplorerUrl(
+              transaction.hash,
+              transaction.chainId,
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="text-emerald-600 hover:text-emerald-900 flex items-center gap-1"

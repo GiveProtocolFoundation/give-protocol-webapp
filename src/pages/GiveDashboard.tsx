@@ -25,6 +25,8 @@ import { CurrencyDisplay } from "@/components/CurrencyDisplay";
 import { WalletAliasSettings } from "@/components/settings/WalletAliasSettings";
 import { ScheduledDonations } from "@/components/donor/ScheduledDonations";
 import { SelfReportedHoursDashboard } from "@/components/volunteer/self-reported";
+import { MyVolunteerApplications } from "@/components/volunteer/MyVolunteerApplications";
+import { getTransactionExplorerUrl } from "@/utils/explorer";
 import {
   useUserContributionStats,
   useUnifiedContributions,
@@ -103,9 +105,11 @@ function mapContributionToTransaction(c: UnifiedContribution): Transaction {
   if (c.type === "donation") {
     return {
       id: c.id,
+      hash: c.txHash,
+      chainId: c.chainId,
       amount: c.amount || 0,
-      cryptoType: "ETH",
-      fiatValue: c.amount || 0,
+      cryptoType: c.tokenSymbol || "ETH",
+      fiatValue: c.amountUsd ?? c.amount ?? 0,
       timestamp: c.date,
       status: c.status === "completed" ? "completed" : "pending",
       purpose: "Donation",
@@ -728,6 +732,9 @@ export const GiveDashboard: React.FC = () => {
         </div>
       )}
 
+      {/* My Volunteer Applications */}
+      <MyVolunteerApplications />
+
       {/* Contributions - Flattened to reduce nesting */}
       <div className="bg-white rounded-lg shadow-md mb-8 overflow-x-auto">
         <ContributionsFilterBar
@@ -817,7 +824,12 @@ export const GiveDashboard: React.FC = () => {
                     {contribution.hash ||
                     contribution.metadata?.verificationHash ? (
                       <a
-                        href={`https://basescan.org/tx/${contribution.hash || contribution.metadata?.verificationHash}`}
+                        href={getTransactionExplorerUrl(
+                          contribution.hash ||
+                            contribution.metadata?.verificationHash ||
+                            "",
+                          contribution.chainId,
+                        )}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-emerald-600 hover:text-emerald-900 flex items-center truncate max-w-[100px] mr-1"

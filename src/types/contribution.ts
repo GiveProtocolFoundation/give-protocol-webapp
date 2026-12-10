@@ -90,6 +90,7 @@ export interface VolunteerLeader {
 export interface Transaction {
   id: string;
   hash?: string;
+  chainId?: number;
   from?: string;
   to?: string;
   amount: number;

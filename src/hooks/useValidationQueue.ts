@@ -20,7 +20,11 @@ interface UseValidationQueueReturn {
   loading: boolean;
   error: string | null;
   selectedIds: Set<string>;
-  approveRequest: (_requestId: string) => Promise<boolean>;
+  approveRequest: (
+    _requestId: string,
+    _approvedHours?: number,
+    _adjustmentNote?: string,
+  ) => Promise<boolean>;
   rejectRequest: (
     _requestId: string,
     _reason: RejectionReason,
@@ -89,7 +93,11 @@ export function useValidationQueue(
   }, [fetchQueue]);
 
   const approveRequest = useCallback(
-    async (requestId: string): Promise<boolean> => {
+    async (
+      requestId: string,
+      approvedHours?: number,
+      adjustmentNote?: string,
+    ): Promise<boolean> => {
       if (!profile?.user_id) {
         showToast("error", "Error", "You must be logged in");
         return false;
@@ -97,13 +105,20 @@ export function useValidationQueue(
 
       try {
         await processValidationResponse(
-          { requestId, approved: true },
+          {
+            requestId,
+            approved: true,
+            approvedHours,
+            adjustmentNote,
+          },
           profile.user_id,
         );
         showToast(
           "success",
           "Approved",
-          "Volunteer hours validated successfully",
+          approvedHours !== undefined
+            ? "Volunteer hours adjusted and validated successfully"
+            : "Volunteer hours validated successfully",
         );
         await fetchQueue();
         return true;

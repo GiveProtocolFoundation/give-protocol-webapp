@@ -9,6 +9,7 @@ import {
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { ClipboardCheck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { useTranslation } from "@/hooks/useTranslation";
 
 interface ValidationQueueDashboardProps {
   organizationId: string;
@@ -19,39 +20,45 @@ const QueueDashboardHeader: React.FC<{
   queueCount: number;
   loading: boolean;
   onRefresh: () => void;
-}> = ({ queueCount, loading, onRefresh }) => (
-  <div className="flex items-center justify-between mb-6">
-    <div className="flex items-center gap-3">
-      <ClipboardCheck className="h-6 w-6 text-emerald-600" />
-      <div>
-        <h2 className="text-xl font-semibold text-gray-900">
-          Validation Queue
-        </h2>
-        <p className="text-sm text-gray-500">
-          Review and validate volunteer hour submissions
-        </p>
+}> = ({ queueCount, loading, onRefresh }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center gap-3">
+        <ClipboardCheck className="h-6 w-6 text-emerald-600" />
+        <div>
+          <h2 className="text-xl font-semibold text-gray-900">
+            {t("volunteer.validationQueue", "Validation Queue")}
+          </h2>
+          <p className="text-sm text-gray-500">
+            {t(
+              "volunteer.hoursVerificationDescription",
+              "Review and verify volunteer hour submissions",
+            )}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-3">
+        {queueCount > 0 && (
+          <span className="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-sm font-medium">
+            {queueCount} {t("status.pending", "pending")}
+          </span>
+        )}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onRefresh}
+          disabled={loading}
+          icon={
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          }
+        >
+          {t("common.refresh", "Refresh")}
+        </Button>
       </div>
     </div>
-    <div className="flex items-center gap-3">
-      {queueCount > 0 && (
-        <span className="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-sm font-medium">
-          {queueCount} pending
-        </span>
-      )}
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={onRefresh}
-        disabled={loading}
-        icon={
-          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-        }
-      >
-        Refresh
-      </Button>
-    </div>
-  </div>
-);
+  );
+};
 
 /**
  * Main dashboard for managing validation requests
@@ -109,8 +116,12 @@ export const ValidationQueueDashboard: React.FC<
   );
 
   const handleApproveFromModal = useCallback(
-    async (requestId: string): Promise<boolean> => {
-      return await approveRequest(requestId);
+    async (
+      requestId: string,
+      approvedHours?: number,
+      adjustmentNote?: string,
+    ): Promise<boolean> => {
+      return await approveRequest(requestId, approvedHours, adjustmentNote);
     },
     [approveRequest],
   );

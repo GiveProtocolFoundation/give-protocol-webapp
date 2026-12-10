@@ -128,15 +128,26 @@ export const DonationExportModal: React.FC<DonationExportModalProps> = ({
       (d) => d.purpose && d.purpose !== "Donation",
     );
 
+    const includePersonal = options.includePersonalInfo ?? true;
+
     if (hasVolunteerTransactions) {
       // Use enhanced export for mixed transaction types
-      exportEnhancedTransactionsToCSV(filteredDonations, `${filename}.csv`);
+      exportEnhancedTransactionsToCSV(
+        filteredDonations,
+        `${filename}.csv`,
+        false,
+        includePersonal,
+      );
     } else {
       // Use standard export for donation-only exports
-      exportDonationsToCSV(filteredDonations, `${filename}.csv`);
+      exportDonationsToCSV(
+        filteredDonations,
+        `${filename}.csv`,
+        includePersonal,
+      );
     }
     onClose();
-  }, [donations, options.dateRange, filename, onClose]);
+  }, [donations, options.dateRange, options.includePersonalInfo, filename, onClose]);
 
   const handleFilenameChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {

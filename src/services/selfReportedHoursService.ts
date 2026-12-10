@@ -48,6 +48,11 @@ function mapRowToSelfReportedHours(
       ? new Date(row.validated_at as string).getTime()
       : undefined,
     validatedBy: row.validated_by as string | undefined,
+    approvedHours:
+      row.approved_hours !== null && row.approved_hours !== undefined
+        ? Number(row.approved_hours)
+        : undefined,
+    adjustmentNote: row.adjustment_note as string | undefined,
     rejectionReason:
       row.rejection_reason as SelfReportedHours["rejectionReason"],
     rejectionNotes: row.rejection_notes as string | undefined,
@@ -466,7 +471,7 @@ export async function getVolunteerHoursStats(
 ): Promise<VolunteerHoursStats> {
   const { data, error } = await supabase
     .from("self_reported_hours")
-    .select("hours, validation_status")
+    .select("hours, approved_hours, validation_status")
     .eq("volunteer_id", volunteerId);
 
   if (error) {
@@ -501,7 +506,11 @@ export async function getVolunteerHoursStats(
 
     switch (status) {
       case ValidationStatus.VALIDATED: {
-        stats.totalValidatedHours += hours;
+        const effectiveHours =
+          record.approved_hours !== null && record.approved_hours !== undefined
+            ? Number(record.approved_hours)
+            : hours;
+        stats.totalValidatedHours += effectiveHours;
         break;
       }
       case ValidationStatus.PENDING: {

@@ -68,6 +68,8 @@ interface VolunteerHoursEmailRequest {
   volunteerDashboardUrl?: string | null;
   /** BCP 47 locale of the volunteer. Defaults to "en". */
   locale?: string | null;
+  /** Optional validation_requests.id for charity-responder authorization. */
+  validationRequestId?: string | null;
 }
 
 interface EmailContent {
@@ -357,13 +359,17 @@ serve(async (req: Request) => {
         ? reqObj.volunteerDashboardUrl
         : null,
     locale: typeof reqObj.locale === "string" ? reqObj.locale : null,
+    validationRequestId:
+      typeof reqObj.validationRequestId === "string"
+        ? reqObj.validationRequestId
+        : null,
   };
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  // Verify caller has admin role
+  // Verify caller is either a platform admin OR the owning charity for the validation request
   const callerToken = authHeader.replace("Bearer ", "");
   const { data: callerData, error: callerError } =
     await supabase.auth.getUser(callerToken);
@@ -374,9 +380,33 @@ serve(async (req: Request) => {
   const callerRole =
     (callerData.user.app_metadata?.role as string | undefined) ??
     (callerData.user.user_metadata?.role as string | undefined);
-  if (callerRole !== "admin") {
+
+  let authorized = callerRole === "admin";
+  if (!authorized && request.validationRequestId) {
+    const { data: valReq } = await supabase
+      .from("validation_requests")
+      .select("organization_id, volunteer_id")
+      .eq("id", request.validationRequestId)
+      .maybeSingle();
+
+    if (valReq && valReq.volunteer_id === request.volunteerId) {
+      const { data: charityProfile } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("id", valReq.organization_id)
+        .eq("user_id", callerData.user.id)
+        .eq("type", "charity")
+        .maybeSingle();
+
+      if (charityProfile) {
+        authorized = true;
+      }
+    }
+  }
+
+  if (!authorized) {
     return jsonResponse(
-      { success: false, error: "Forbidden: admin access required" },
+      { success: false, error: "Forbidden: admin or owning charity access required" },
       403,
     );
   }

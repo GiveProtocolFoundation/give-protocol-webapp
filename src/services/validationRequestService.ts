@@ -6,7 +6,10 @@ import {
   ValidationQueueItem,
   ValidationStatus,
   RejectionReason,
+  REJECTION_REASON_LABELS,
   VALIDATION_WINDOW_DAYS,
+  MIN_HOURS_PER_RECORD,
+  MAX_HOURS_PER_RECORD,
 } from "@/types/selfReportedHours";
 import { generateVerificationHash } from "@/utils/volunteer";
 import { Logger } from "@/utils/logger";
@@ -30,6 +33,11 @@ function mapRowToValidationRequest(
       ? new Date(row.responded_at as string).getTime()
       : undefined,
     respondedBy: row.responded_by as string | undefined,
+    approvedHours:
+      row.approved_hours !== null && row.approved_hours !== undefined
+        ? Number(row.approved_hours)
+        : undefined,
+    adjustmentNote: row.adjustment_note as string | undefined,
     rejectionReason: row.rejection_reason as RejectionReason | undefined,
     rejectionNotes: row.rejection_notes as string | undefined,
     isResubmission: Boolean(row.is_resubmission),
@@ -163,7 +171,7 @@ export async function processValidationResponse(
   // Get the request
   const { data: request, error: requestError } = await supabase
     .from("validation_requests")
-    .select("self_reported_hours_id, status, organization_id")
+    .select("self_reported_hours_id, status, organization_id, volunteer_id")
     .eq("id", input.requestId)
     .single();
 
@@ -179,8 +187,35 @@ export async function processValidationResponse(
     throw new Error("This request has already been processed");
   }
 
+  if (
+    input.approved &&
+    input.approvedHours !== undefined &&
+    (input.approvedHours < MIN_HOURS_PER_RECORD ||
+      input.approvedHours > MAX_HOURS_PER_RECORD)
+  ) {
+    throw new Error(
+      `Approved hours must be between ${MIN_HOURS_PER_RECORD} and ${MAX_HOURS_PER_RECORD}`,
+    );
+  }
+
   const newStatus = input.approved ? "approved" : "rejected";
   const now = new Date().toISOString();
+
+  // Fetch the underlying self-reported hours record (for hash + email notification)
+  const { data: hoursData } = await supabase
+    .from("self_reported_hours")
+    .select("*")
+    .eq("id", request.self_reported_hours_id)
+    .single();
+
+  const normalizedApprovedHours =
+    input.approved && input.approvedHours !== undefined
+      ? input.approvedHours
+      : null;
+  const normalizedAdjustmentNote =
+    input.approved && input.adjustmentNote?.trim()
+      ? input.adjustmentNote.trim()
+      : null;
 
   // Update the validation request
   const { error: updateRequestError } = await supabase
@@ -189,6 +224,8 @@ export async function processValidationResponse(
       status: newStatus,
       responded_at: now,
       responded_by: respondedBy,
+      approved_hours: normalizedApprovedHours,
+      adjustment_note: normalizedAdjustmentNote,
       rejection_reason: input.rejectionReason || null,
       rejection_notes: input.rejectionNotes || null,
     })
@@ -207,6 +244,8 @@ export async function processValidationResponse(
     validation_status: input.approved
       ? ValidationStatus.VALIDATED
       : ValidationStatus.REJECTED,
+    approved_hours: normalizedApprovedHours,
+    adjustment_note: normalizedAdjustmentNote,
     rejection_reason: input.rejectionReason || null,
     rejection_notes: input.rejectionNotes || null,
   };
@@ -215,19 +254,12 @@ export async function processValidationResponse(
     hoursUpdate.validated_at = now;
     hoursUpdate.validated_by = respondedBy;
 
-    // Generate verification hash for validated records
-    const { data: hoursData } = await supabase
-      .from("self_reported_hours")
-      .select("*")
-      .eq("id", request.self_reported_hours_id)
-      .single();
-
     if (hoursData) {
       hoursUpdate.verification_hash = generateVerificationHash({
         hoursId: request.self_reported_hours_id,
         volunteerId: hoursData.volunteer_id,
         organizationId: request.organization_id,
-        hours: hoursData.hours,
+        hours: normalizedApprovedHours ?? hoursData.hours,
         activityDate: hoursData.activity_date,
         activityType: hoursData.activity_type,
         validatedAt: now,
@@ -249,6 +281,46 @@ export async function processValidationResponse(
     throw new Error(
       `Failed to update hours record: ${updateHoursError.message}`,
     );
+  }
+
+  // Fire-and-forget email notification to the volunteer
+  if (hoursData && request.volunteer_id) {
+    const reasonText = input.approved
+      ? normalizedAdjustmentNote
+      : [
+          input.rejectionReason
+            ? REJECTION_REASON_LABELS[input.rejectionReason]
+            : null,
+          input.rejectionNotes?.trim() || null,
+        ]
+          .filter(Boolean)
+          .join(": ") || null;
+
+    supabase.functions
+      .invoke("volunteer-hours-email", {
+        body: {
+          volunteerId: request.volunteer_id,
+          volunteerDisplayName: null,
+          orgName: (hoursData.organization_name as string | null) ?? null,
+          hoursReported: Number(hoursData.hours ?? 0),
+          hoursApproved: input.approved
+            ? (normalizedApprovedHours ?? Number(hoursData.hours ?? 0))
+            : null,
+          hoursSubmitted: Number(hoursData.hours ?? 0),
+          activityDate: String(hoursData.activity_date ?? ""),
+          activityDescription:
+            (hoursData.description as string | null) ?? null,
+          newStatus,
+          reason: reasonText,
+          validationRequestId: input.requestId,
+        },
+      })
+      .catch((emailErr) => {
+        Logger.warn("Failed to invoke volunteer-hours-email", {
+          error: emailErr,
+          requestId: input.requestId,
+        });
+      });
   }
 }
 

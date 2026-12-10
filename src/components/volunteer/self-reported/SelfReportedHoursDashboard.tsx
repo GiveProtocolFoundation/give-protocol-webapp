@@ -6,7 +6,12 @@ import { SelfReportedHoursForm } from "./SelfReportedHoursForm";
 import {
   SelfReportedHoursInput,
   SelfReportedHoursDisplay,
+  ACTIVITY_TYPE_LABELS,
+  REJECTION_REASON_LABELS,
+  ValidationStatus,
 } from "@/types/selfReportedHours";
+import { formatDate } from "@/utils/date";
+import { ValidationStatusBadge } from "./ValidationStatusBadge";
 import { Button } from "@/components/ui/Button";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { Plus, X, Info } from "lucide-react";
@@ -37,6 +42,8 @@ export const SelfReportedHoursDashboard: React.FC<
     createHours,
     updateHours,
     deleteHours,
+    cancelValidation,
+    resubmitValidation,
     getHoursById,
   } = useSelfReportedHours();
 
@@ -123,6 +130,20 @@ export const SelfReportedHoursDashboard: React.FC<
     setViewMode("list");
     setSelectedRecord(null);
   }, []);
+
+  const handleCancelValidation = useCallback(
+    async (requestId: string) => {
+      await cancelValidation(requestId);
+    },
+    [cancelValidation],
+  );
+
+  const handleResubmitValidation = useCallback(
+    async (requestId: string) => {
+      await resubmitValidation(requestId);
+    },
+    [resubmitValidation],
+  );
 
   if (collapsed) {
     return null;
@@ -240,6 +261,8 @@ export const SelfReportedHoursDashboard: React.FC<
               onView={handleView}
               onEdit={handleEdit}
               onDelete={handleDelete}
+              onCancelValidation={handleCancelValidation}
+              onResubmitValidation={handleResubmitValidation}
             />
           </>
         )}
@@ -285,11 +308,96 @@ export const SelfReportedHoursDashboard: React.FC<
                 {t("volunteer.backToList", "Back to List")}
               </Button>
             </div>
-            {/* View details - simplified for now */}
-            <div className="space-y-4">
-              <pre className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg text-sm overflow-auto text-gray-900 dark:text-gray-100">
-                {JSON.stringify(selectedRecord, null, 2)}
-              </pre>
+            <div className="space-y-4 bg-gray-50 dark:bg-gray-800 p-5 rounded-lg">
+              <div className="flex items-center gap-3 flex-wrap">
+                <ValidationStatusBadge
+                  status={selectedRecord.validationStatus}
+                  daysUntilExpiration={selectedRecord.daysUntilExpiration}
+                />
+                <span className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                  {selectedRecord.approvedHours ?? selectedRecord.hours}{" "}
+                  {t("volunteer.hours", "hours")}
+                </span>
+                {selectedRecord.approvedHours !== undefined &&
+                  selectedRecord.approvedHours !== selectedRecord.hours && (
+                    <span className="text-sm text-gray-500">
+                      ({selectedRecord.hours}{" "}
+                      {t("volunteer.submittedLabel", "submitted")})
+                    </span>
+                  )}
+              </div>
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div>
+                  <dt className="text-gray-500">
+                    {t("volunteer.organization", "Organization")}
+                  </dt>
+                  <dd className="font-medium text-gray-900 dark:text-gray-100">
+                    {selectedRecord.organizationDisplayName}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-gray-500">
+                    {t("volunteer.activityTypeFilter", "Activity Type")}
+                  </dt>
+                  <dd className="font-medium text-gray-900 dark:text-gray-100">
+                    {ACTIVITY_TYPE_LABELS[selectedRecord.activityType] ||
+                      selectedRecord.activityType}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-gray-500">
+                    {t("contributions.date", "Date")}
+                  </dt>
+                  <dd className="font-medium text-gray-900 dark:text-gray-100">
+                    {formatDate(selectedRecord.activityDate, false)}
+                  </dd>
+                </div>
+                {selectedRecord.location && (
+                  <div>
+                    <dt className="text-gray-500">
+                      {t("volunteer.detail.location", "Location")}
+                    </dt>
+                    <dd className="font-medium text-gray-900 dark:text-gray-100">
+                      {selectedRecord.location}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              <div>
+                <p className="text-sm text-gray-500 mb-1">
+                  {t("volunteer.description", "Description")}
+                </p>
+                <p className="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
+                  {selectedRecord.description}
+                </p>
+              </div>
+              {selectedRecord.adjustmentNote && (
+                <div className="p-3 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 rounded text-sm text-amber-800 dark:text-amber-300">
+                  <span className="font-medium">
+                    {t("volunteer.adjustmentNote", "Adjustment note")}:
+                  </span>{" "}
+                  {selectedRecord.adjustmentNote}
+                </div>
+              )}
+              {selectedRecord.validationStatus === ValidationStatus.REJECTED &&
+                (selectedRecord.rejectionReason ||
+                  selectedRecord.rejectionNotes) && (
+                  <div className="p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded text-sm text-red-700 dark:text-red-300">
+                    <span className="font-medium">
+                      {t("volunteer.rejectionReason", "Rejection reason")}:
+                    </span>{" "}
+                    {[
+                      selectedRecord.rejectionReason
+                        ? REJECTION_REASON_LABELS[
+                            selectedRecord.rejectionReason
+                          ]
+                        : null,
+                      selectedRecord.rejectionNotes,
+                    ]
+                      .filter(Boolean)
+                      .join(" — ")}
+                  </div>
+                )}
             </div>
           </div>
         )}

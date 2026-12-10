@@ -132,6 +132,8 @@ export interface SelfReportedHours {
   validationRequestId?: UUID;
   validatedAt?: Timestamp;
   validatedBy?: UUID;
+  approvedHours?: number;
+  adjustmentNote?: string;
   rejectionReason?: RejectionReason;
   rejectionNotes?: string;
 
@@ -159,6 +161,8 @@ export interface ValidationRequest {
 
   respondedAt?: Timestamp;
   respondedBy?: UUID;
+  approvedHours?: number;
+  adjustmentNote?: string;
   rejectionReason?: RejectionReason;
   rejectionNotes?: string;
 
@@ -197,6 +201,8 @@ export interface SelfReportedHoursInput {
 export interface ValidationResponseInput {
   requestId: UUID;
   approved: boolean;
+  approvedHours?: number;
+  adjustmentNote?: string;
   rejectionReason?: RejectionReason;
   rejectionNotes?: string;
 }

@@ -248,11 +248,19 @@ export function exportEnhancedTransactionsToCSV(
   transactions: Transaction[],
   filename?: string,
   includeAllFields = false,
+  includePersonalInfo = true,
 ): void {
-  const formattedData = formatTransactionsForEnhancedExport(transactions);
-  const fieldsToInclude = includeAllFields
+  const sanitized = includePersonalInfo
+    ? transactions
+    : transactions.map((tx) => ({ ...tx, from: undefined, to: undefined }));
+  const formattedData = formatTransactionsForEnhancedExport(sanitized);
+  const baseFields = includeAllFields
     ? undefined
-    : getFieldsToInclude(transactions);
+    : getFieldsToInclude(sanitized);
+  const fieldsToInclude =
+    baseFields && !includePersonalInfo
+      ? { ...baseFields, senderAddress: false, recipientAddress: false }
+      : baseFields;
   const csvData = convertToCSVWithFields(formattedData, fieldsToInclude);
   const defaultFilename = `contributions_${new Date().toISOString().split("T")[0]}.csv`;
 
