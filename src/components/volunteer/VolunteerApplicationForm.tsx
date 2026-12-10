@@ -1144,9 +1144,10 @@ export const VolunteerApplicationForm: React.FC<
 
   // Check if user already has a pending/approved application for this opportunity
   useEffect(() => {
-    if (!user?.id || !opportunityId) return;
+    if (!user?.id || !opportunityId) return undefined;
     let cancelled = false;
 
+    /** Flag whether the user already has a pending or approved application. */
     const checkExisting = async () => {
       try {
         const table = supabase.from("volunteer_applications");

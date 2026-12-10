@@ -42,10 +42,11 @@ export const MyVolunteerApplications: React.FC = () => {
   useEffect(() => {
     if (!user?.id) {
       setLoading(false);
-      return;
+      return undefined;
     }
 
     let cancelled = false;
+    /** Load the signed-in volunteer's own applications. */
     const fetchOwnApplications = async () => {
       try {
         const { data, error } = await supabase

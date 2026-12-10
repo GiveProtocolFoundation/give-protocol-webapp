@@ -111,6 +111,7 @@ export const OpportunityForm: React.FC<OpportunityFormProps> = ({
       return;
     }
 
+    /** Load the opportunity being edited into the form. */
     const loadOpportunity = async () => {
       try {
         setLoadingOpportunity(true);

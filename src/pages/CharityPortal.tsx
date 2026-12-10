@@ -1543,6 +1543,11 @@ export const CharityPortal: React.FC = () => {
   );
 
   const handleExportHours = useCallback(() => {
+    /**
+     * Quote a CSV cell and neutralise spreadsheet formula prefixes.
+     * @param val - Cell text
+     * @returns Escaped cell
+     */
     const escapeCell = (val: string): string => {
       const safe = /^[=+\-@\t\r]/.test(val) ? `'${val}` : val;
       return `"${safe.replace(/"/g, '""')}"`;
