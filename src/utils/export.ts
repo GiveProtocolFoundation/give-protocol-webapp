@@ -26,6 +26,7 @@ export interface DonationExportData {
  */
 export function formatDonationsForExport(
   donations: Transaction[],
+  includePersonalInfo = true,
 ): DonationExportData[] {
   return donations.map((donation) => ({
     date: formatDate(donation.timestamp, true), // true for including time
@@ -36,8 +37,8 @@ export function formatDonationsForExport(
     transactionHash: donation.hash || "",
     fiatValue: donation.fiatValue ? `$${donation.fiatValue.toFixed(2)}` : "",
     transactionFee: donation.fee ? donation.fee.toString() : "",
-    senderAddress: donation.from || "",
-    recipientAddress: donation.to || "",
+    senderAddress: includePersonalInfo ? donation.from || "" : "",
+    recipientAddress: includePersonalInfo ? donation.to || "" : "",
     details:
       donation.metadata?.description ||
       donation.metadata?.opportunity ||
@@ -58,8 +59,12 @@ export function formatDonationsForExport(
 export function exportDonationsToCSV(
   donations: Transaction[],
   filename?: string,
+  includePersonalInfo = true,
 ): void {
-  const formattedData = formatDonationsForExport(donations);
+  const formattedData = formatDonationsForExport(
+    donations,
+    includePersonalInfo,
+  );
   const csvData = convertToCSV(formattedData);
   const defaultFilename = `contributions_${new Date().toISOString().split("T")[0]}.csv`;
 

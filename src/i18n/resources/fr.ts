@@ -1970,5 +1970,49 @@ export default {
     "donation.gas.highGasSuggestion":
       "Envisagez un don plus important ou de passer à une chaîne à frais réduits.",
     "donation.gas.l2Hint": "Pour des frais réduits, essayez {{chains}}.",
+    // MVP-4: Volunteer flows & giving history
+    "common.view": "Voir",
+    "status.active": "Actif",
+    "status.filled": "Pourvu",
+    "status.closed": "Fermé",
+    "volunteer.validationQueue": "File de validation",
+    "volunteer.myApplications": "Mes candidatures de bénévolat",
+    "volunteer.browseOpportunities": "Parcourir les opportunités",
+    "volunteer.opportunityNotFound": "Opportunité introuvable.",
+    "volunteer.loadOpportunityFailed":
+      "Impossible de charger les détails de l'opportunité.",
+    "volunteer.updateFailed": "Échec de la mise à jour de l'opportunité",
+    "volunteer.editOpportunity": "Modifier l'opportunité de bénévolat",
+    "volunteer.alreadyApplied": "Vous avez déjà postulé à cette opportunité.",
+    "volunteer.applicationApproved": "Candidature de bénévolat approuvée.",
+    "volunteer.applicationApproveError":
+      "Impossible d'approuver la candidature.",
+    "volunteer.applicationRejected": "Candidature de bénévolat refusée.",
+    "volunteer.applicationRejectError": "Impossible de refuser la candidature.",
+    "volunteer.hoursVerifyError":
+      "Impossible de vérifier les heures de bénévolat.",
+    "volunteer.hoursVerifiedToast": "Heures de bénévolat vérifiées.",
+    "volunteer.hoursRejectError":
+      "Impossible de refuser les heures de bénévolat.",
+    "volunteer.hoursRejectedToast": "Heures de bénévolat refusées.",
+    "volunteer.hourSingular": "heure",
+    "volunteer.submittedLabel": "soumises",
+    "volunteer.verifiedBadge": "Vérifiée",
+    "volunteer.adjustmentNote": "Note d'ajustement",
+    "volunteer.rejectionReason": "Motif du refus",
+    "volunteer.cancelValidation": "Annuler la demande",
+    "volunteer.resubmitValidation": "Soumettre à nouveau",
+    "modal.validation.adjustTitle": "Ajuster et approuver les heures",
+    "modal.validation.adjustPrompt":
+      "Ajustez les heures vérifiées avant d'approuver. Les heures initialement soumises restent enregistrées pour audit.",
+    "modal.validation.submittedHoursLabel": "Heures soumises",
+    "modal.validation.approvedHoursLabel": "Heures approuvées",
+    "modal.validation.adjustmentNoteLabel": "Note d'ajustement (facultatif)",
+    "modal.validation.adjustmentNotePlaceholder":
+      "Expliquez pourquoi les heures ont été ajustées...",
+    "modal.validation.adjustHours": "Ajuster les heures",
+    "modal.validation.confirmAdjustment": "Approuver les heures ajustées",
+    "modal.validation.invalidAdjustedHours":
+      "Les heures doivent être comprises entre 0,25 et 24",
   },
 };

@@ -77,8 +77,11 @@ function formatMetadataFields(metadata: Record<string, unknown>) {
   return {
     organization: metadata.organization || "",
     verificationHash: metadata.verificationHash || "",
-    blockNumber: typeof metadata.blockNumber === "number" || typeof metadata.blockNumber === "string"
-      ? String(metadata.blockNumber) : "",
+    blockNumber:
+      typeof metadata.blockNumber === "number" ||
+      typeof metadata.blockNumber === "string"
+        ? String(metadata.blockNumber)
+        : "",
     description: metadata.description || metadata.category || "",
   };
 }
@@ -106,8 +109,10 @@ function formatFiatFields(metadata: Record<string, unknown>) {
  */
 function formatVolunteerFields(metadata: Record<string, unknown>) {
   return {
-    volunteerHours: typeof metadata.hours === "number" || typeof metadata.hours === "string"
-      ? String(metadata.hours) : "",
+    volunteerHours:
+      typeof metadata.hours === "number" || typeof metadata.hours === "string"
+        ? String(metadata.hours)
+        : "",
     startTime: metadata.startTime || "",
     endTime: metadata.endTime || "",
     skills: Array.isArray(metadata.skills) ? metadata.skills.join("; ") : "",
@@ -248,11 +253,19 @@ export function exportEnhancedTransactionsToCSV(
   transactions: Transaction[],
   filename?: string,
   includeAllFields = false,
+  includePersonalInfo = true,
 ): void {
-  const formattedData = formatTransactionsForEnhancedExport(transactions);
-  const fieldsToInclude = includeAllFields
+  const sanitized = includePersonalInfo
+    ? transactions
+    : transactions.map((tx) => ({ ...tx, from: undefined, to: undefined }));
+  const formattedData = formatTransactionsForEnhancedExport(sanitized);
+  const baseFields = includeAllFields
     ? undefined
-    : getFieldsToInclude(transactions);
+    : getFieldsToInclude(sanitized);
+  const fieldsToInclude =
+    baseFields && !includePersonalInfo
+      ? { ...baseFields, senderAddress: false, recipientAddress: false }
+      : baseFields;
   const csvData = convertToCSVWithFields(formattedData, fieldsToInclude);
   const defaultFilename = `contributions_${new Date().toISOString().split("T")[0]}.csv`;
 

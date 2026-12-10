@@ -1,9 +1,7 @@
 // Contribution Types
 /** The source type of a contribution (donation, formal volunteering, or self-reported hours). */
 export type ContributionSourceType =
-  | "donation"
-  | "formal_volunteer"
-  | "self_reported";
+  "donation" | "formal_volunteer" | "self_reported";
 
 /** Filter options for querying contribution history. */
 export interface ContributionFilters {
@@ -90,6 +88,7 @@ export interface VolunteerLeader {
 export interface Transaction {
   id: string;
   hash?: string;
+  chainId?: number;
   from?: string;
   to?: string;
   amount: number;

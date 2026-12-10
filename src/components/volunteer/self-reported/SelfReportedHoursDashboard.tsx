@@ -7,6 +7,7 @@ import {
   SelfReportedHoursInput,
   SelfReportedHoursDisplay,
 } from "@/types/selfReportedHours";
+import { SelfReportedRecordDetails } from "./SelfReportedRecordDetails";
 import { Button } from "@/components/ui/Button";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { Plus, X, Info } from "lucide-react";
@@ -37,6 +38,8 @@ export const SelfReportedHoursDashboard: React.FC<
     createHours,
     updateHours,
     deleteHours,
+    cancelValidation,
+    resubmitValidation,
     getHoursById,
   } = useSelfReportedHours();
 
@@ -123,6 +126,20 @@ export const SelfReportedHoursDashboard: React.FC<
     setViewMode("list");
     setSelectedRecord(null);
   }, []);
+
+  const handleCancelValidation = useCallback(
+    async (requestId: string) => {
+      await cancelValidation(requestId);
+    },
+    [cancelValidation],
+  );
+
+  const handleResubmitValidation = useCallback(
+    async (requestId: string) => {
+      await resubmitValidation(requestId);
+    },
+    [resubmitValidation],
+  );
 
   if (collapsed) {
     return null;
@@ -240,6 +257,8 @@ export const SelfReportedHoursDashboard: React.FC<
               onView={handleView}
               onEdit={handleEdit}
               onDelete={handleDelete}
+              onCancelValidation={handleCancelValidation}
+              onResubmitValidation={handleResubmitValidation}
             />
           </>
         )}
@@ -276,22 +295,10 @@ export const SelfReportedHoursDashboard: React.FC<
         )}
 
         {viewMode === "view" && selectedRecord && (
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-medium text-gray-900">
-                {t("volunteer.recordDetails", "Record Details")}
-              </h3>
-              <Button variant="ghost" onClick={handleCancel}>
-                {t("volunteer.backToList", "Back to List")}
-              </Button>
-            </div>
-            {/* View details - simplified for now */}
-            <div className="space-y-4">
-              <pre className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg text-sm overflow-auto text-gray-900 dark:text-gray-100">
-                {JSON.stringify(selectedRecord, null, 2)}
-              </pre>
-            </div>
-          </div>
+          <SelfReportedRecordDetails
+            record={selectedRecord}
+            onBack={handleCancel}
+          />
         )}
       </div>
 

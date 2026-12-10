@@ -59,6 +59,7 @@ const CharityPortal = lazy(() => import("@/pages/CharityPortal"));
 const CreateOpportunity = lazy(
   () => import("@/pages/charity/CreateOpportunity"),
 );
+const EditOpportunity = lazy(() => import("@/pages/charity/EditOpportunity"));
 const CreateCause = lazy(() => import("@/pages/charity/CreateCause"));
 const ConfirmWalletDesignation = lazy(
   () => import("@/pages/charity/ConfirmWalletDesignation"),
@@ -577,6 +578,18 @@ export function AppRoutes() {
               <RouteTransition>
                 <Suspense fallback={<LoadingFallback />}>
                   <CreateOpportunity />
+                </Suspense>
+              </RouteTransition>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/charity-portal/edit-opportunity/:id"
+          element={
+            <ProtectedRoute requiredRoles={["charity"]}>
+              <RouteTransition>
+                <Suspense fallback={<LoadingFallback />}>
+                  <EditOpportunity />
                 </Suspense>
               </RouteTransition>
             </ProtectedRoute>

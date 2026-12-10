@@ -2266,5 +2266,48 @@ export default {
     "admin.fees.timelock.verifyTitle": "3. Post-Execution Verification",
     "admin.fees.timelock.verifyBody":
       "After executing the timelocked updatePlatformFeeRate({{bps}}) transaction on each chain, verify the PlatformFeeRateUpdated(oldRate, {{bps}}) event on the block explorer, record the executed tx hash in give-protocol-contracts/deployments/upgrade-ops-<chain>.json, and click Refresh On-Chain Reads above to confirm every chain reports Match.",
+
+    // MVP-4: Volunteer flows & giving history
+    "common.view": "View",
+    "status.active": "Active",
+    "status.filled": "Filled",
+    "status.closed": "Closed",
+    "volunteer.validationQueue": "Validation Queue",
+    "volunteer.myApplications": "My Volunteer Applications",
+    "volunteer.browseOpportunities": "Browse Opportunities",
+    "volunteer.opportunityNotFound": "Opportunity not found.",
+    "volunteer.loadOpportunityFailed": "Failed to load opportunity details.",
+    "volunteer.updateFailed": "Failed to update opportunity",
+    "volunteer.editOpportunity": "Edit Volunteer Opportunity",
+    "volunteer.alreadyApplied": "You have already applied to this opportunity.",
+    "volunteer.applicationApproved": "Volunteer application approved.",
+    "volunteer.applicationApproveError":
+      "Failed to approve volunteer application.",
+    "volunteer.applicationRejected": "Volunteer application rejected.",
+    "volunteer.applicationRejectError":
+      "Failed to reject volunteer application.",
+    "volunteer.hoursVerifyError": "Failed to verify volunteer hours.",
+    "volunteer.hoursVerifiedToast": "Volunteer hours verified.",
+    "volunteer.hoursRejectError": "Failed to reject volunteer hours.",
+    "volunteer.hoursRejectedToast": "Volunteer hours rejected.",
+    "volunteer.hourSingular": "hour",
+    "volunteer.submittedLabel": "submitted",
+    "volunteer.verifiedBadge": "Verified",
+    "volunteer.adjustmentNote": "Adjustment note",
+    "volunteer.rejectionReason": "Rejection reason",
+    "volunteer.cancelValidation": "Cancel Request",
+    "volunteer.resubmitValidation": "Resubmit",
+    "modal.validation.adjustTitle": "Adjust & Approve Hours",
+    "modal.validation.adjustPrompt":
+      "Adjust the verified hours before approving. The originally submitted hours will remain recorded for audit transparency.",
+    "modal.validation.submittedHoursLabel": "Submitted hours",
+    "modal.validation.approvedHoursLabel": "Approved Hours",
+    "modal.validation.adjustmentNoteLabel": "Adjustment Note (optional)",
+    "modal.validation.adjustmentNotePlaceholder":
+      "Explain why the hours were adjusted...",
+    "modal.validation.adjustHours": "Adjust Hours",
+    "modal.validation.confirmAdjustment": "Approve Adjusted Hours",
+    "modal.validation.invalidAdjustedHours":
+      "Hours must be between 0.25 and 24",
   },
 };

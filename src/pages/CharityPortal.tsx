@@ -18,6 +18,7 @@ import type { Transaction } from "@/types/contribution";
 import { DonationExportModal } from "@/components/contribution/DonationExportModal";
 import { WalletLinkModal } from "@/components/wallet/WalletLinkModal";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useToast } from "@/contexts/ToastContext";
 import { supabase } from "@/lib/supabase";
 import { Logger } from "@/utils/logger";
 import { CharityOnboardingChecklist } from "@/components/charity/CharityOnboardingChecklist";
@@ -31,6 +32,10 @@ import type { CharityFiatForwardingGrant } from "@/types/adminFiatForwarding";
 interface DonationData {
   id?: string;
   amount?: string | number;
+  amount_usd?: string | number | null;
+  token_symbol?: string | null;
+  tx_hash?: string | null;
+  chain_id?: number | null;
   created_at?: string;
   donor_id?: string;
   donor?: {
@@ -74,6 +79,11 @@ interface BasicStatsData {
   donations: DonationData[];
   fiatDonations: FiatDonationData[];
   hours: HourData[];
+  validatedSelfReportedHours: {
+    hours?: string | number;
+    approved_hours?: string | number | null;
+    volunteer_id?: string;
+  }[];
   endorsements: EndorsementData[];
   volunteers: VolunteerData[];
 }
@@ -81,6 +91,9 @@ interface BasicStatsData {
 interface VolunteerApplication {
   id: string;
   full_name: string;
+  created_at?: string;
+  skills?: string[];
+  experience?: string;
   opportunity?: {
     id: string;
     title: string;
@@ -441,6 +454,9 @@ interface CharityTabPanelProps {
   onRejectHours: HoursTabProps["onReject"];
   onExportHours: HoursTabProps["onExport"];
   pendingApplications: VolunteerApplication[];
+  onAcceptApplication: (_applicationId: string) => void;
+  onRejectApplication: (_applicationId: string) => void;
+  processingApplicationId: string | null;
   opportunities: CharityOpportunity[];
   onEditOpportunity: (_id: string) => void;
   onDeleteOpportunity: (_id: string) => void;
@@ -468,6 +484,9 @@ function CharityTabPanel({
   onRejectHours,
   onExportHours,
   pendingApplications,
+  onAcceptApplication,
+  onRejectApplication,
+  processingApplicationId,
   opportunities,
   onEditOpportunity,
   onDeleteOpportunity,
@@ -498,7 +517,14 @@ function CharityTabPanel({
         />
       ) : null;
     case "applications":
-      return <ApplicationsTab pendingApplications={pendingApplications} />;
+      return (
+        <ApplicationsTab
+          pendingApplications={pendingApplications}
+          onAccept={onAcceptApplication}
+          onReject={onRejectApplication}
+          processingId={processingApplicationId}
+        />
+      );
     case "opportunities":
       return (
         <OpportunitiesTab
@@ -578,6 +604,7 @@ function formatLastUpdated(
 /** Charity management dashboard with tabs for transactions, volunteer hours, applications, opportunities, causes, and organization settings. */
 export const CharityPortal: React.FC = () => {
   const { user, userType } = useAuth();
+  const { showToast } = useToast();
   const userId = user?.id ?? null;
   const { profile, loading: profileLoading } = useProfile();
   const navigate = useNavigate();
@@ -610,6 +637,9 @@ export const CharityPortal: React.FC = () => {
   const [pendingApplications, setPendingApplications] = useState<
     VolunteerApplication[]
   >([]);
+  const [processingApplicationId, setProcessingApplicationId] = useState<
+    string | null
+  >(null);
   const [pendingHours, setPendingHours] = useState<VolunteerHours[]>([]);
   const [opportunities, setOpportunities] = useState<CharityOpportunity[]>([]);
   const [causes, setCauses] = useState<CharityCause[]>([]);
@@ -659,7 +689,7 @@ export const CharityPortal: React.FC = () => {
         // Fetch donations first (most critical)
         const donationsResult = await supabase
           .from("donations")
-          .select("amount")
+          .select("amount, amount_usd")
           .eq("charity_id", charityId);
 
         if (donationsResult.error) {
@@ -745,13 +775,14 @@ export const CharityPortal: React.FC = () => {
           endorsementsResult = { data: [], error: null };
         }
 
-        // Fetch fiat donations with error handling
+        // Fetch completed fiat donations with error handling
         let fiatDonationsResult = { data: [], error: null };
         try {
           fiatDonationsResult = await supabase
             .from("fiat_donations")
-            .select("id, amount_cents, disbursement_status")
-            .eq("charity_id", charityId);
+            .select("id, amount_cents, disbursement_status, status")
+            .eq("charity_id", charityId)
+            .eq("status", "completed");
 
           if (fiatDonationsResult.error) {
             Logger.warn("Error fetching fiat donations:", {
@@ -768,6 +799,39 @@ export const CharityPortal: React.FC = () => {
           fiatDonationsResult = { data: [], error: null };
         }
 
+        // Fetch validated self-reported hours for this charity
+        let validatedSelfReportedResult: {
+          data:
+            | {
+                hours?: string | number;
+                approved_hours?: string | number | null;
+                volunteer_id?: string;
+              }[]
+            | null;
+          error: unknown;
+        };
+        try {
+          validatedSelfReportedResult = await supabase
+            .from("self_reported_hours")
+            .select("hours, approved_hours, volunteer_id")
+            .eq("organization_id", charityId)
+            .eq("validation_status", "validated");
+
+          if (validatedSelfReportedResult.error) {
+            Logger.warn("Error fetching validated self-reported hours:", {
+              error: validatedSelfReportedResult.error,
+              charityId,
+            });
+            validatedSelfReportedResult = { data: [], error: null };
+          }
+        } catch (err) {
+          Logger.warn("Exception fetching validated self-reported hours:", {
+            error: err,
+            charityId,
+          });
+          validatedSelfReportedResult = { data: [], error: null };
+        }
+
         return {
           donations: Array.isArray(donationsResult.data)
             ? donationsResult.data
@@ -776,6 +840,11 @@ export const CharityPortal: React.FC = () => {
             ? fiatDonationsResult.data
             : [],
           hours: Array.isArray(hoursResult.data) ? hoursResult.data : [],
+          validatedSelfReportedHours: Array.isArray(
+            validatedSelfReportedResult.data,
+          )
+            ? validatedSelfReportedResult.data
+            : [],
           endorsements: Array.isArray(endorsementsResult.data)
             ? endorsementsResult.data
             : [],
@@ -797,8 +866,13 @@ export const CharityPortal: React.FC = () => {
   // Helper function to calculate statistics
   const calculateStats = useCallback((data: BasicStatsData) => {
     const cryptoDonated = data.donations.reduce((sum, donation) => {
-      const amount = donation?.amount ? Number(donation.amount) : 0;
-      return sum + amount;
+      const usdAmount =
+        donation?.amount_usd !== null && donation?.amount_usd !== undefined
+          ? Number(donation.amount_usd)
+          : donation?.amount
+            ? Number(donation.amount)
+            : 0;
+      return sum + usdAmount;
     }, 0);
 
     const fiatDonated =
@@ -809,18 +883,36 @@ export const CharityPortal: React.FC = () => {
         return sum + cents;
       }, 0) / 100;
 
-    const totalHours = data.hours.reduce((sum, hour) => {
+    const formalHours = data.hours.reduce((sum, hour) => {
       const hourCount = hour?.hours ? Number(hour.hours) : 0;
       return sum + hourCount;
     }, 0);
 
-    const uniqueVolunteers = new Set(
-      data.volunteers.filter((v) => v?.volunteer_id).map((v) => v.volunteer_id),
+    const selfReportedValidatedHours = data.validatedSelfReportedHours.reduce(
+      (sum, record) => {
+        const effectiveHours =
+          record?.approved_hours !== null &&
+          record?.approved_hours !== undefined
+            ? Number(record.approved_hours)
+            : record?.hours
+              ? Number(record.hours)
+              : 0;
+        return sum + effectiveHours;
+      },
+      0,
     );
+
+    const uniqueVolunteers = new Set<string>();
+    data.volunteers.forEach((v) => {
+      if (v?.volunteer_id) uniqueVolunteers.add(v.volunteer_id);
+    });
+    data.validatedSelfReportedHours.forEach((v) => {
+      if (v?.volunteer_id) uniqueVolunteers.add(v.volunteer_id);
+    });
 
     return {
       totalDonated: cryptoDonated + fiatDonated,
-      volunteerHours: totalHours,
+      volunteerHours: formalHours + selfReportedValidatedHours,
       skillsEndorsed: data.endorsements.length,
       activeVolunteers: uniqueVolunteers.size,
     };
@@ -835,6 +927,10 @@ export const CharityPortal: React.FC = () => {
         `
         id,
         amount,
+        amount_usd,
+        token_symbol,
+        tx_hash,
+        chain_id,
         created_at,
         donor:donor_id (
           id,
@@ -851,28 +947,39 @@ export const CharityPortal: React.FC = () => {
       ? detailedDonations
       : [];
 
-    const cryptoTransactions: Transaction[] = donationsList.map((donation) => ({
-      id: donation?.id || "",
-      hash: donation?.id || "",
-      from: donation?.donor?.id || "",
-      to: charityId,
-      amount: donation?.amount ? Number(donation.amount) : 0,
-      cryptoType: "ETH",
-      fiatValue: donation?.amount ? Number(donation.amount) : 0,
-      fee: donation?.amount ? Number(donation.amount) * 0.001 : 0,
-      timestamp: donation?.created_at || new Date().toISOString(),
-      status: "completed",
-      purpose: "Donation",
-      metadata: {
-        organization: donation?.donor?.id
-          ? `Donor (${donation.donor.id.substring(0, 8)}...)`
-          : "Anonymous",
-        donor: donation?.donor?.id
-          ? `Donor (${donation.donor.id.substring(0, 8)}...)`
-          : "Anonymous",
-        category: "Donation",
-      },
-    }));
+    const cryptoTransactions: Transaction[] = donationsList.map((donation) => {
+      const rawAmount = donation?.amount ? Number(donation.amount) : 0;
+      const usdAmount =
+        donation?.amount_usd !== null && donation?.amount_usd !== undefined
+          ? Number(donation.amount_usd)
+          : rawAmount;
+      return {
+        id: donation?.id || "",
+        hash: donation?.tx_hash || undefined,
+        chainId:
+          donation?.chain_id !== null && donation?.chain_id !== undefined
+            ? Number(donation.chain_id)
+            : undefined,
+        from: donation?.donor?.id || "",
+        to: charityId,
+        amount: rawAmount,
+        cryptoType: donation?.token_symbol || "ETH",
+        fiatValue: usdAmount,
+        fee: rawAmount * 0.005,
+        timestamp: donation?.created_at || new Date().toISOString(),
+        status: "completed",
+        purpose: "Donation",
+        metadata: {
+          organization: donation?.donor?.id
+            ? `Donor (${donation.donor.id.substring(0, 8)}...)`
+            : "Anonymous",
+          donor: donation?.donor?.id
+            ? `Donor (${donation.donor.id.substring(0, 8)}...)`
+            : "Anonymous",
+          category: "Donation",
+        },
+      };
+    });
 
     // Fetch fiat donations
     let fiatTransactions: Transaction[] = [];
@@ -953,6 +1060,9 @@ export const CharityPortal: React.FC = () => {
         `
         id,
         full_name,
+        created_at,
+        skills,
+        experience,
         opportunity:opportunity_id (
           id,
           title
@@ -1296,32 +1406,156 @@ export const CharityPortal: React.FC = () => {
     setDeleteConfirm(null);
   }, []);
 
-  // Hours handlers
-  const handleVerifyHours = useCallback(async (hoursId: string) => {
-    const { error } = await supabase
-      .from("volunteer_hours")
-      .update({ status: "approved" })
-      .eq("id", hoursId);
-    if (!error) {
-      setPendingHours((prev) => prev.filter((h) => h.id !== hoursId));
-    }
-  }, []);
+  // Application handlers
+  const handleAcceptApplication = useCallback(
+    async (applicationId: string) => {
+      try {
+        setProcessingApplicationId(applicationId);
+        const { error: updateError } = await supabase
+          .from("volunteer_applications")
+          .update({
+            status: "approved",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", applicationId);
 
-  const handleRejectHours = useCallback(async (hoursId: string) => {
-    const { error } = await supabase
-      .from("volunteer_hours")
-      .update({ status: "rejected" })
-      .eq("id", hoursId);
-    if (!error) {
+        if (updateError) {
+          Logger.error("Failed to approve volunteer application", {
+            error: updateError,
+            applicationId,
+          });
+          showToast(
+            "error",
+            t(
+              "volunteer.applicationApproveError",
+              "Failed to approve volunteer application.",
+            ),
+          );
+          return;
+        }
+
+        setPendingApplications((prev) =>
+          prev.filter((app) => app.id !== applicationId),
+        );
+        showToast(
+          "success",
+          t("volunteer.applicationApproved", "Volunteer application approved."),
+        );
+      } finally {
+        setProcessingApplicationId(null);
+      }
+    },
+    [showToast, t],
+  );
+
+  const handleRejectApplication = useCallback(
+    async (applicationId: string) => {
+      try {
+        setProcessingApplicationId(applicationId);
+        const { error: updateError } = await supabase
+          .from("volunteer_applications")
+          .update({
+            status: "rejected",
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", applicationId);
+
+        if (updateError) {
+          Logger.error("Failed to reject volunteer application", {
+            error: updateError,
+            applicationId,
+          });
+          showToast(
+            "error",
+            t(
+              "volunteer.applicationRejectError",
+              "Failed to reject volunteer application.",
+            ),
+          );
+          return;
+        }
+
+        setPendingApplications((prev) =>
+          prev.filter((app) => app.id !== applicationId),
+        );
+        showToast(
+          "success",
+          t("volunteer.applicationRejected", "Volunteer application rejected."),
+        );
+      } finally {
+        setProcessingApplicationId(null);
+      }
+    },
+    [showToast, t],
+  );
+
+  // Hours handlers
+  const handleVerifyHours = useCallback(
+    async (hoursId: string) => {
+      const { error: updateError } = await supabase
+        .from("volunteer_hours")
+        .update({ status: "approved" })
+        .eq("id", hoursId);
+      if (updateError) {
+        Logger.error("Failed to verify volunteer hours", {
+          error: updateError,
+          hoursId,
+        });
+        showToast(
+          "error",
+          t("volunteer.hoursVerifyError", "Failed to verify volunteer hours."),
+        );
+        return;
+      }
       setPendingHours((prev) => prev.filter((h) => h.id !== hoursId));
-    }
-  }, []);
+      showToast(
+        "success",
+        t("volunteer.hoursVerifiedToast", "Volunteer hours verified."),
+      );
+    },
+    [showToast, t],
+  );
+
+  const handleRejectHours = useCallback(
+    async (hoursId: string) => {
+      const { error: updateError } = await supabase
+        .from("volunteer_hours")
+        .update({ status: "rejected" })
+        .eq("id", hoursId);
+      if (updateError) {
+        Logger.error("Failed to reject volunteer hours", {
+          error: updateError,
+          hoursId,
+        });
+        showToast(
+          "error",
+          t("volunteer.hoursRejectError", "Failed to reject volunteer hours."),
+        );
+        return;
+      }
+      setPendingHours((prev) => prev.filter((h) => h.id !== hoursId));
+      showToast(
+        "success",
+        t("volunteer.hoursRejectedToast", "Volunteer hours rejected."),
+      );
+    },
+    [showToast, t],
+  );
 
   const handleExportHours = useCallback(() => {
+    /**
+     * Quote a CSV cell and neutralise spreadsheet formula prefixes.
+     * @param val - Cell text
+     * @returns Escaped cell
+     */
+    const escapeCell = (val: string): string => {
+      const safe = /^[=+\-@\t\r]/.test(val) ? `'${val}` : val;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
     const header = "Volunteer,Hours,Date,Description";
     const rows = pendingHours.map(
       (h) =>
-        `"${h.volunteerName}",${h.hours},"${h.date_performed}","${h.description.replace(/"/g, '""')}"`,
+        `${escapeCell(h.volunteerName)},${h.hours},${escapeCell(h.date_performed)},${escapeCell(h.description)}`,
     );
     const csv = [header, ...rows].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -1493,6 +1727,9 @@ export const CharityPortal: React.FC = () => {
           onRejectHours={handleRejectHours}
           onExportHours={handleExportHours}
           pendingApplications={pendingApplications}
+          onAcceptApplication={handleAcceptApplication}
+          onRejectApplication={handleRejectApplication}
+          processingApplicationId={processingApplicationId}
           opportunities={opportunities}
           onEditOpportunity={handleEditOpportunity}
           onDeleteOpportunity={handleRequestDeleteOpportunity}

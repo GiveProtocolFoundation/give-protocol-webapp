@@ -125,6 +125,8 @@ interface SelfReportedHoursListProps {
   onView: (_id: string) => void;
   onEdit: (_id: string) => void;
   onDelete: (_id: string) => void;
+  onCancelValidation?: (_requestId: string) => void;
+  onResubmitValidation?: (_requestId: string) => void;
 }
 
 /**
@@ -140,6 +142,8 @@ export const SelfReportedHoursList: React.FC<SelfReportedHoursListProps> = ({
   onView,
   onEdit,
   onDelete,
+  onCancelValidation,
+  onResubmitValidation,
 }) => {
   const { t } = useTranslation();
 
@@ -244,6 +248,8 @@ export const SelfReportedHoursList: React.FC<SelfReportedHoursListProps> = ({
               onView={onView}
               onEdit={onEdit}
               onDelete={onDelete}
+              onCancelValidation={onCancelValidation}
+              onResubmitValidation={onResubmitValidation}
             />
           ))}
         </div>
