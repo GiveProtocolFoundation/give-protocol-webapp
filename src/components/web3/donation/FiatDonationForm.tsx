@@ -302,7 +302,10 @@ export function FiatDonationForm({
 
     // GIV-984: fiat path enforces the same 0 < amount <= 1,000,000 bound,
     // plus the per-currency card minimum
-    const amountError = getDonationAmountError(amount, getFiatMinimum(currency));
+    const amountError = getDonationAmountError(
+      amount,
+      getFiatMinimum(currency),
+    );
     if (amountError) {
       setFormError(amountError);
       isValid = false;
