@@ -809,7 +809,7 @@ export const CharityPortal: React.FC = () => {
               }[]
             | null;
           error: unknown;
-        } = { data: [], error: null };
+        };
         try {
           validatedSelfReportedResult = await supabase
             .from("self_reported_hours")
