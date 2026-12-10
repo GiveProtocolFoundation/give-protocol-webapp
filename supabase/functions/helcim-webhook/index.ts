@@ -27,6 +27,9 @@ const corsHeaders = {
 
 const jsonHeaders = { ...corsHeaders, "Content-Type": "application/json" };
 
+/** Helcim's chargeback fee, refunded if the dispute is won. Recovered under PPA 9.5(e). */
+const HELCIM_CHARGEBACK_FEE_CENTS = 1500;
+
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -269,7 +272,6 @@ async function handleDisputeEvent(
       processor_dispute_id: disputeId || `helcim-${txId}-${Date.now()}`,
       dispute_reason: data.disputeReason || "chargeback",
       status: "open",
-      net_amount_cents: disputeAmountCents,
       processor_response: data,
     })
     .select("id")
@@ -280,21 +282,21 @@ async function handleDisputeEvent(
     return jsonError(500, "Failed to record dispute");
   }
 
-  // Create disbursement hold (net the disputed amount)
-  await supabase.from("disbursement_holds").insert({
-    charity_id: donation.charity_id,
-    dispute_id: dispute.id,
-    hold_amount_cents: disputeAmountCents,
-    currency: donation.currency,
-    status: "active",
-    note: `Dispute hold: ${data.disputeReason || "chargeback"} (Helcim dispute ${disputeId})`,
+  // Hold back the PPA 9.5(e) amount: disputed + chargeback fee - Platform Fee
+  const { data: hold, error: holdErr } = await supabase.rpc("open_fiat_dispute_hold", {
+    p_dispute_id: dispute.id,
+    p_dispute_fee_cents: HELCIM_CHARGEBACK_FEE_CENTS,
   });
+  if (holdErr) {
+    console.error("open_fiat_dispute_hold error:", holdErr);
+    return jsonError(500, "Dispute recorded but hold failed");
+  }
 
   return jsonOk({
     message: "Dispute recorded and disbursement hold created",
     disputeId: dispute.id,
     donationId: donation.id,
-    holdAmount: disputeAmountCents,
+    holdAmount: (hold as { hold_cents?: number } | null)?.hold_cents ?? 0,
   });
 }
 
@@ -334,42 +336,23 @@ async function handleDisputeResolvedEvent(
     resolvedStatus = "resolved_lost";
   }
 
-  // Update dispute
-  await supabase
-    .from("fiat_disputes")
-    .update({
-      status: resolvedStatus,
-      resolved_at: new Date().toISOString(),
-      processor_response: data,
-    })
-    .eq("id", dispute.id);
-
-  // If won: release the disbursement hold
-  if (resolvedStatus === "resolved_won") {
-    await supabase
-      .from("disbursement_holds")
-      .update({
-        status: "released",
-        released_at: new Date().toISOString(),
-        note: "Dispute resolved in merchant's favor — hold released",
-      })
-      .eq("dispute_id", dispute.id)
-      .eq("status", "active");
+  // Won: release the hold, or credit it back if it was already netted.
+  // Lost or settled: the hold stands and is netted from the next grant.
+  const { error: resolveErr } = await supabase.rpc("resolve_fiat_dispute_hold", {
+    p_dispute_id: dispute.id,
+    p_status: resolvedStatus,
+  });
+  if (resolveErr) {
+    console.error("resolve_fiat_dispute_hold error:", resolveErr);
+    return jsonError(500, "Failed to resolve dispute hold");
   }
 
-  // If lost: apply the hold
-  if (resolvedStatus === "resolved_lost") {
-    await supabase
-      .from("disbursement_holds")
-      .update({
-        status: "applied",
-        applied_at: new Date().toISOString(),
-        note: "Dispute lost — hold applied as netting deduction",
-      })
-      .eq("dispute_id", dispute.id)
-      .eq("status", "active");
+  await supabase
+    .from("fiat_disputes")
+    .update({ processor_response: data })
+    .eq("id", dispute.id);
 
-    // Update donation status
+  if (resolvedStatus === "resolved_lost") {
     await supabase
       .from("fiat_donations")
       .update({ status: "refunded" })
@@ -379,15 +362,6 @@ async function handleDisputeResolvedEvent(
     await supabase
       .from("fiat_disputes")
       .update({ attestation_reversal_status: "skipped" })
-      .eq("id", dispute.id);
-
-    // Update dispute netting
-    await supabase
-      .from("fiat_disputes")
-      .update({
-        netted_at: new Date().toISOString(),
-        netting_note: "Dispute lost — full amount netted from disbursements",
-      })
       .eq("id", dispute.id);
   }
 
