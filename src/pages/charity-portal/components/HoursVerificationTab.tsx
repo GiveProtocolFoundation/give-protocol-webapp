@@ -61,8 +61,8 @@ const VolunteerHourCard: React.FC<VolunteerHourCardProps> = ({
   );
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl p-5 flex justify-between items-start hover:shadow-sm transition-shadow">
-      <div className="flex-grow pr-4">
+    <div className="bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 hover:shadow-sm transition-shadow">
+      <div className="flex-grow sm:pr-4">
         <h4 className="text-lg font-medium text-gray-900 dark:text-gray-100">
           {hours.volunteerName}
         </h4>
@@ -80,9 +80,9 @@ const VolunteerHourCard: React.FC<VolunteerHourCardProps> = ({
           </p>
         )}
       </div>
-      <div className="flex gap-2">
+      <div className="flex gap-2 shrink-0">
         <Button
-          className="flex items-center gap-2"
+          className="flex flex-1 sm:flex-none items-center justify-center gap-2 min-h-[44px] sm:min-h-0"
           data-id={hours.id}
           onClick={handleVerify}
         >
@@ -91,7 +91,7 @@ const VolunteerHourCard: React.FC<VolunteerHourCardProps> = ({
         </Button>
         <Button
           variant="secondary"
-          className="flex items-center gap-2"
+          className="flex flex-1 sm:flex-none items-center justify-center gap-2 min-h-[44px] sm:min-h-0"
           data-id={hours.id}
           onClick={handleReject}
         >
@@ -153,7 +153,7 @@ export const HoursVerificationTab: React.FC<HoursVerificationTabProps> = ({
             )}
           </p>
         </div>
-        <div className="flex gap-2 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
+        <div className="flex gap-2 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg overflow-x-auto">
           <button
             type="button"
             onClick={handleViewAll}
@@ -193,7 +193,7 @@ export const HoursVerificationTab: React.FC<HoursVerificationTabProps> = ({
             </h3>
           )}
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md border border-gray-200 dark:border-gray-700">
-            <div className="p-6 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+            <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700 flex flex-wrap gap-3 justify-between items-center">
               <p className="text-sm text-gray-500 dark:text-gray-400">
                 {t(
                   "volunteer.loggedHoursDescription",
@@ -209,7 +209,7 @@ export const HoursVerificationTab: React.FC<HoursVerificationTabProps> = ({
                 {t("contributions.export", "Export")}
               </Button>
             </div>
-            <div className="p-6 space-y-4">
+            <div className="p-4 sm:p-6 space-y-4">
               {pendingHours.length > 0 ? (
                 pendingHours.map((hours) => (
                   <VolunteerHourCard

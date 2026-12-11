@@ -178,11 +178,8 @@ function CharityTabNav({
   );
 
   return (
-    <div className="mb-6 border-b border-line-subtle dark:border-line-subtle/15">
-      <div
-        className="flex gap-1 min-w-max overflow-x-auto -mb-px"
-        role="tablist"
-      >
+    <div className="mb-6 border-b border-line-subtle dark:border-line-subtle/15 overflow-x-auto">
+      <div className="flex gap-1 min-w-max -mb-px" role="tablist">
         {tabs.map(({ key, labelKey, labelDefault, badge }) => {
           const isActive = activeTab === key;
           return (

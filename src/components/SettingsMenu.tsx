@@ -192,7 +192,7 @@ export const SettingsMenu: React.FC = () => {
       <button
         ref={triggerButtonRef}
         onClick={toggleMenu}
-        className="p-2 rounded-md text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
+        className="p-3 sm:p-2 rounded-md text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
         aria-expanded={isOpen}
         aria-haspopup="true"
         aria-label="Settings"
@@ -203,7 +203,7 @@ export const SettingsMenu: React.FC = () => {
       {isOpen && (
         <div
           ref={panelRef}
-          className="absolute right-0 mt-2 w-72 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50"
+          className="fixed inset-x-4 top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-72 sm:max-h-none sm:overflow-visible rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50"
         >
           <div className="py-2 px-4 border-b border-gray-100">
             <h3 className="text-sm font-medium text-gray-900">

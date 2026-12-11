@@ -68,16 +68,16 @@ function ModalShell({
 }): React.ReactElement {
   const { t } = useTranslation();
   const content = (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn overflow-y-auto">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 z-50 animate-fadeIn overflow-y-auto">
       <Card
         className={cn(
-          "w-full max-w-md relative shadow-2xl rounded-2xl animate-slideIn my-8",
+          "w-full max-w-md relative shadow-2xl rounded-2xl animate-slideIn my-4 sm:my-8",
           dark && "dark:bg-slate-900",
         )}
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors z-10 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full p-1 hover:bg-white dark:hover:bg-slate-700"
+          className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors z-10 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-full p-2.5 sm:p-1 hover:bg-white dark:hover:bg-slate-700"
           aria-label={t("modal.closeAriaLabel")}
         >
           <X className="h-6 w-6" />
@@ -119,7 +119,7 @@ function SuccessContent({
 }): React.ReactElement {
   const { t } = useTranslation();
   return (
-    <div className="p-8 text-center">
+    <div className="p-5 sm:p-8 text-center">
       <div className="w-16 h-16 mx-auto mb-4 bg-emerald-100 dark:bg-emerald-900/30 rounded-full flex items-center justify-center">
         <CheckCircle2 className="w-8 h-8 text-emerald-600 dark:text-emerald-400" />
       </div>
@@ -206,7 +206,7 @@ function ErrorContent({
 }): React.ReactElement {
   const { t } = useTranslation();
   return (
-    <div className="p-8 text-center">
+    <div className="p-5 sm:p-8 text-center">
       <div className="w-16 h-16 mx-auto mb-4 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
         <AlertCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
       </div>
@@ -531,7 +531,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   // Main input state
   return (
     <ModalShell onClose={onClose} dark>
-      <div className="p-8 max-h-[calc(100vh-4rem)] overflow-y-auto">
+      <div className="p-5 sm:p-8 max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-4rem)] overflow-y-auto">
         {/* Header with title and frequency badge */}
         <div className="mb-6 pr-8">
           <h2 className="flex items-center gap-3 mb-2 text-2xl font-semibold text-gray-900 dark:text-white">

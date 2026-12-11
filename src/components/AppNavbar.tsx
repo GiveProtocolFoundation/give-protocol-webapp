@@ -219,7 +219,7 @@ const MobileMenuButton: React.FC<{
   <button
     ref={menuButtonRef}
     type="button"
-    className="md:hidden inline-flex items-center justify-center p-2 rounded-md text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
+    className="md:hidden inline-flex items-center justify-center p-2.5 rounded-md text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
     aria-controls="mobile-menu"
     aria-expanded={isMenuOpen}
     aria-label={isMenuOpen ? "Close menu" : "Open menu"}
@@ -242,7 +242,7 @@ const NavHeader: React.FC = () => (
   >
     <Logo className="h-8 w-8" />
     <span
-      className="font-inter font-semibold text-white whitespace-nowrap"
+      className="hidden min-[400px]:inline font-inter font-semibold text-white whitespace-nowrap"
       style={{ fontSize: "1.15rem", letterSpacing: "-0.01em" }}
     >
       Give Protocol
