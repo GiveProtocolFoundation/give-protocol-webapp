@@ -4,6 +4,7 @@ import { useToast } from "../../contexts/ToastContext";
 import { supabase } from "../../lib/supabase";
 import { validateAuthInput } from "../../utils/validation";
 import { UserType } from "../../types/auth";
+import { getAppBaseUrl } from "@/config/appUrl";
 
 /**
  * Authentication actions hook for login, registration, and password management
@@ -110,7 +111,7 @@ export function useAuthActions() {
             type,
             ...metadata,
           },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${getAppBaseUrl()}/auth/callback`,
         },
       });
 
@@ -161,7 +162,7 @@ export function useAuthActions() {
     try {
       setLoading(true);
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth/reset-password`,
+        redirectTo: `${getAppBaseUrl()}/auth/reset-password`,
       });
       if (error) throw error;
       showToast("success", "Password reset email sent");

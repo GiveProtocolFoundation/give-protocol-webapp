@@ -23,7 +23,7 @@ export function useWalletAuthSync(): void {
       Logger.info('Wallet disconnected — logging out user');
       logout().catch((err: unknown) => {
         Logger.warn('Auto-logout after wallet disconnect failed', { error: err });
-        window.location.href = `${window.location.origin}/login`;
+        window.location.href = "/login";
       });
     }
   }, [isConnected, user, logout]);
