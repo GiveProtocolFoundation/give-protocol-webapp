@@ -3,6 +3,62 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 import compression from "vite-plugin-compression";
 
+const lazyOnlyCache = new Map<string, boolean>();
+
+type ModuleInfoLookup = (
+  _id: string,
+) => { importers: readonly string[]; dynamicImporters: readonly string[] } | null;
+
+/**
+ * Walk a dependency's static importers. It is lazy-only when every static import
+ * path ends at a dynamic import() rather than at eagerly loaded code. A cycle is
+ * not evidence either way, so a module already on the walk counts as lazy-only.
+ * @param id - Module id
+ * @param getModuleInfo - Rollup module graph lookup
+ * @param walk - Results and in-progress markers for this walk
+ * @returns True when the module is only reachable through dynamic imports
+ */
+function walkImporters(
+  id: string,
+  getModuleInfo: ModuleInfoLookup,
+  walk: Map<string, boolean>,
+): boolean {
+  if (lazyOnlyCache.get(id) === false) return false;
+  if (!id.includes("node_modules")) return false;
+  const known = walk.get(id);
+  if (known !== undefined) return known;
+  walk.set(id, true);
+  const info = getModuleInfo(id);
+  const result =
+    info !== null &&
+    (info.importers.length > 0 || info.dynamicImporters.length > 0) &&
+    info.importers.every((importer) =>
+      walkImporters(importer, getModuleInfo, walk),
+    );
+  walk.set(id, result);
+  // A "no" never depends on the cycle assumption, so it is safe to keep.
+  if (!result) lazyOnlyCache.set(id, false);
+  return result;
+}
+
+/**
+ * Whether a dependency is loaded only through dynamic import(), such as the
+ * WalletConnect SDK, which loads when a donor picks WalletConnect.
+ * @param id - Module id
+ * @param getModuleInfo - Rollup module graph lookup
+ * @returns True when the module should stay out of the eager vendor chunk
+ */
+function isLazyOnlyDependency(
+  id: string,
+  getModuleInfo: ModuleInfoLookup,
+): boolean {
+  const cached = lazyOnlyCache.get(id);
+  if (cached !== undefined) return cached;
+  const result = walkImporters(id, getModuleInfo, new Map());
+  lazyOnlyCache.set(id, result);
+  return result;
+}
+
 export default defineConfig(({ mode }) => {
   // Optional Supabase reverse proxy for Cypress E2E runs (GIV-921).
   // Some sandboxed browsers launched by Cypress cannot open connections to
@@ -38,8 +94,14 @@ export default defineConfig(({ mode }) => {
       chunkSizeWarningLimit: 1000,
       rollupOptions: {
         output: {
-          manualChunks(id) {
+          manualChunks(id, { getModuleInfo }) {
             if (id.includes("node_modules")) {
+              // Dependencies reached only through dynamic import() (WalletConnect
+              // and its wallet picker, Safe, Ledger) keep their own lazy chunks
+              // instead of joining the eager vendor chunk.
+              if (isLazyOnlyDependency(id, getModuleInfo)) {
+                return undefined;
+              }
               if (
                 id.includes("react") ||
                 id.includes("react-dom") ||

@@ -39,6 +39,7 @@
   "dependencies": {
     "@ledgerhq/device-management-kit": "^1.0.1",
     "@ledgerhq/device-signer-kit-ethereum": "^1.10.0",
+    "@reown/appkit": "1.8.19",
     "@safe-global/safe-apps-provider": "^0.18.3",
     "@safe-global/safe-apps-sdk": "^9.1.0",
     "@sentry/react": "^9.24.0",
@@ -54,6 +55,7 @@
     "@tiptap/pm": "3.31.3",
     "@tiptap/react": "3.31.3",
     "@tiptap/starter-kit": "3.31.3",
+    "@walletconnect/ethereum-provider": "2.26.1",
     "buffer": "^6.0.3",
     "clsx": "^2.1.0",
     "compression": "^1.8.2",

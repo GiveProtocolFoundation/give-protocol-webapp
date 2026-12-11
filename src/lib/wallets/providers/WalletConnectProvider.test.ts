@@ -1,0 +1,237 @@
+import { describe, it, expect, beforeEach, jest } from "@jest/globals";
+import {
+  WalletConnectProvider,
+  createWalletConnectProvider,
+  getWalletConnectChainIds,
+  type WalletConnectEthereumProvider,
+  type WalletConnectFactory,
+  type WalletConnectModal,
+} from "./WalletConnectProvider";
+import { BrowserProvider } from "ethers";
+
+const ACCOUNT = "0x1111111111111111111111111111111111111111";
+
+interface FakeSetup {
+  provider: WalletConnectEthereumProvider & { session?: unknown };
+  modal: WalletConnectModal & { emit: (_open: boolean) => void };
+  factory: WalletConnectFactory;
+  requests: Array<{ method: string; params?: unknown[] }>;
+}
+
+/**
+ * Build a fake WalletConnect provider and modal.
+ * @param options - Behaviour switches for the fake
+ * @returns Fakes and the factory that returns them
+ */
+function setup(
+  options: { existingSession?: boolean; rejectSwitch?: number } = {},
+): FakeSetup {
+  const requests: Array<{ method: string; params?: unknown[] }> = [];
+  let chainId = 8453;
+  const provider = {
+    session: options.existingSession ? { topic: "t" } : undefined,
+    signer: { abortPairingAttempt: jest.fn() },
+    on: jest.fn(),
+    removeListener: jest.fn(),
+    connect: jest.fn(() => {
+      provider.session = { topic: "t" };
+      return Promise.resolve();
+    }),
+    disconnect: jest.fn(() => {
+      provider.session = undefined;
+      return Promise.resolve();
+    }),
+    request: jest.fn((args: { method: string; params?: unknown[] }) => {
+      requests.push(args);
+      switch (args.method) {
+        case "eth_requestAccounts":
+        case "eth_accounts":
+          return Promise.resolve([ACCOUNT]);
+        case "eth_chainId":
+          return Promise.resolve(`0x${chainId.toString(16)}`);
+        case "wallet_switchEthereumChain": {
+          if (options.rejectSwitch !== undefined) {
+            return Promise.reject(
+              Object.assign(new Error("switch failed"), {
+                code: options.rejectSwitch,
+              }),
+            );
+          }
+          const [{ chainId: hex }] = args.params as [{ chainId: string }];
+          chainId = Number.parseInt(hex, 16);
+          return Promise.resolve(null);
+        }
+        case "wallet_addEthereumChain":
+          return Promise.resolve(null);
+        case "personal_sign":
+          return Promise.resolve("0xsigned");
+        default:
+          return Promise.resolve(null);
+      }
+    }),
+  } as unknown as FakeSetup["provider"];
+
+  let listener: ((_s: { open: boolean }) => void) | null = null;
+  const modal = {
+    open: jest.fn(() => {
+      listener?.({ open: true });
+    }),
+    close: jest.fn(() => Promise.resolve()),
+    subscribeState: jest.fn((cb: (_s: { open: boolean }) => void) => {
+      listener = cb;
+      return () => {
+        listener = null;
+      };
+    }),
+    emit: (open: boolean) => listener?.({ open }),
+  } as unknown as FakeSetup["modal"];
+
+  const factory: WalletConnectFactory = {
+    createProvider: jest.fn(() => Promise.resolve(provider)),
+    createModal: jest.fn(() => Promise.resolve(modal)),
+  };
+  return { provider, modal, factory, requests };
+}
+
+const mockSignMessage = jest.fn(() => Promise.resolve("0xsigned"));
+
+describe("WalletConnectProvider", () => {
+  beforeEach(() => {
+    // The global ethers mock has no network; give the adapter one
+    (BrowserProvider as unknown as jest.Mock).mockImplementation(() => ({
+      getNetwork: () => Promise.resolve({ chainId: 8453n }),
+      getSigner: () => Promise.resolve({ signMessage: mockSignMessage }),
+    }));
+    mockSignMessage.mockClear();
+  });
+
+  it("is hidden when no project id is configured", () => {
+    expect(createWalletConnectProvider()).toBeNull();
+    expect(createWalletConnectProvider("")).toBeNull();
+    expect(new WalletConnectProvider("").isInstalled()).toBe(false);
+  });
+
+  it("is available and shared when a project id is configured", () => {
+    const first = createWalletConnectProvider("project-id");
+    expect(first).not.toBeNull();
+    expect(first?.isInstalled()).toBe(true);
+    expect(createWalletConnectProvider("project-id")).toBe(first);
+  });
+
+  it("refuses to connect without a project id", async () => {
+    const { factory } = setup();
+    const wc = new WalletConnectProvider("", factory);
+    await expect(wc.connect()).rejects.toThrow("not configured");
+    expect(factory.createProvider).not.toHaveBeenCalled();
+  });
+
+  it("pairs through the modal and returns the wallet's accounts", async () => {
+    const { factory, modal, provider } = setup();
+    const wc = new WalletConnectProvider("project-id", factory);
+
+    const accounts = await wc.connect("evm");
+
+    expect(modal.open).toHaveBeenCalled();
+    expect(provider.connect).toHaveBeenCalled();
+    expect(modal.close).toHaveBeenCalled();
+    expect(accounts[0].address).toBe(ACCOUNT);
+    expect(accounts[0].chainType).toBe("evm");
+    expect(wc.providers.evm).toBe(provider);
+    await expect(wc.getAccounts()).resolves.toHaveLength(1);
+  });
+
+  it("reuses an existing session without opening the modal", async () => {
+    const { factory, modal } = setup({ existingSession: true });
+    const wc = new WalletConnectProvider("project-id", factory);
+
+    await wc.connect();
+
+    expect(modal.open).not.toHaveBeenCalled();
+    expect(factory.createModal).not.toHaveBeenCalled();
+  });
+
+  it("aborts pairing when the donor closes the modal", async () => {
+    const { factory, modal, provider } = setup();
+    (provider.connect as jest.Mock).mockImplementation(() => {
+      modal.emit(false);
+      return new Promise(() => {
+        // Never settles: the donor closed the modal before approving
+      });
+    });
+    const wc = new WalletConnectProvider("project-id", factory);
+
+    await expect(wc.connect()).rejects.toThrow("cancelled");
+    expect(provider.signer.abortPairingAttempt).toHaveBeenCalled();
+  });
+
+  it("switches chain with wallet_switchEthereumChain", async () => {
+    const { factory, requests } = setup();
+    const wc = new WalletConnectProvider("project-id", factory);
+    await wc.connect();
+
+    await wc.switchChain(42161, "evm");
+
+    expect(requests).toContainEqual({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: "0xa4b1" }],
+    });
+  });
+
+  it("adds the chain when the wallet does not know it", async () => {
+    const { factory, requests } = setup({ rejectSwitch: 4902 });
+    const wc = new WalletConnectProvider("project-id", factory);
+    await wc.connect();
+
+    await wc.switchChain(137, "evm");
+
+    expect(requests.some((r) => r.method === "wallet_addEthereumChain")).toBe(
+      true,
+    );
+  });
+
+  it("reports a refused chain switch", async () => {
+    const { factory } = setup({ rejectSwitch: 4001 });
+    const wc = new WalletConnectProvider("project-id", factory);
+    await wc.connect();
+
+    await expect(wc.switchChain(137, "evm")).rejects.toThrow("Please switch");
+  });
+
+  it("signs messages through the connected wallet", async () => {
+    const { factory } = setup();
+    const wc = new WalletConnectProvider("project-id", factory);
+    await wc.connect();
+
+    await expect(wc.signMessage("hello", "evm")).resolves.toBe("0xsigned");
+    expect(mockSignMessage).toHaveBeenCalledWith("hello");
+  });
+
+  it("ends the WalletConnect session on disconnect", async () => {
+    const { factory, provider } = setup();
+    const wc = new WalletConnectProvider("project-id", factory);
+    await wc.connect();
+
+    await wc.disconnect();
+
+    expect(provider.disconnect).toHaveBeenCalled();
+    await expect(wc.getAccounts()).resolves.toEqual([]);
+    await expect(wc.signMessage("x", "evm")).rejects.toThrow("not connected");
+  });
+
+  it("rejects calls before connecting", async () => {
+    const wc = new WalletConnectProvider("project-id", setup().factory);
+    await expect(wc.switchChain(1, "evm")).rejects.toThrow("not connected");
+    await expect(
+      wc.signTransaction({ chainType: "evm" } as never),
+    ).rejects.toThrow("only supports EVM");
+  });
+});
+
+describe("getWalletConnectChainIds", () => {
+  it("lists the default chain first and only configured EVM chains", () => {
+    const ids = getWalletConnectChainIds();
+    expect(ids[0]).toBe(8453);
+    expect(ids).toEqual(expect.arrayContaining([1, 10, 137, 42161, 43114]));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});

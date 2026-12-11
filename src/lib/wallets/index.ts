@@ -30,4 +30,7 @@ export {
   LedgerProvider,
   createLedgerProvider,
   supportsLedgerConnection,
+  WalletConnectProvider,
+  createWalletConnectProvider,
+  getWalletConnectProjectId,
 } from "./providers";

@@ -12,6 +12,7 @@
     "'self'": "Same-origin frames",
     "https://secure.helcim.app": "Helcim card-entry iframe (inventory #6)",
     "https://www.paypal.com": "PayPal approval popup/frame",
-    "https://www.sandbox.paypal.com": "PayPal sandbox approval popup/frame"
+    "https://www.sandbox.paypal.com": "PayPal sandbox approval popup/frame",
+    "https://verify.walletconnect.org": "WalletConnect Verify API: hidden attestation iframe that proves this site's origin to the donor's wallet (loaded only after the donor picks WalletConnect)"
   }
 }

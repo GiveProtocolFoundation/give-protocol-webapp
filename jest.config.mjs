@@ -44,6 +44,8 @@ export default {
     "^@/contexts/MultiChainContext\\.real$":
       "<rootDir>/src/contexts/MultiChainContext.tsx",
     "^@/contexts/Web3Context\\.real$": "<rootDir>/src/contexts/Web3Context.tsx",
+    "^@/hooks/web3/useDonation\\.real$":
+      "<rootDir>/src/hooks/web3/useDonation.ts",
     "^@/contexts/CurrencyContext\\.real$":
       "<rootDir>/src/contexts/CurrencyContext.tsx",
     "^@/utils/monitoring\\.real$": "<rootDir>/src/utils/monitoring.ts",

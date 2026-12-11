@@ -517,6 +517,7 @@ export default {
       "{{chainType}} 체인에 사용 가능한 지갑이 없습니다.",
     "modal.connect.tryDifferentChain": "다른 체인 유형을 선택해 보세요.",
     "modal.connect.viewOtherWallets": "지원되는 다른 지갑 보기",
+    "modal.connect.openInWalletBrowser": "지갑에서 돌아오는 데 문제가 있나요? 지갑의 브라우저에서 이 페이지를 여세요:",
     "modal.connect.termsAgreement": "연결함으로써 당사의",
     "modal.connect.termsLink": "이용약관",
     "modal.connect.termsPrivacyConnector": "및",
