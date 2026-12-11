@@ -14,8 +14,9 @@ export interface WalletBrowserLink {
  * @returns True on iOS, iPadOS and Android
  */
 export function isMobileBrowser(
-  nav: Pick<Navigator, "userAgent" | "platform" | "maxTouchPoints"> | undefined =
-    typeof navigator === "undefined" ? undefined : navigator,
+  nav:
+    | Pick<Navigator, "userAgent" | "platform" | "maxTouchPoints">
+    | undefined = typeof navigator === "undefined" ? undefined : navigator,
 ): boolean {
   if (nav === undefined) return false;
   if (/Android|iPhone|iPad|iPod/i.test(nav.userAgent)) return true;
@@ -28,7 +29,9 @@ export function isMobileBrowser(
  * @returns True when an injected EIP-1193 provider exists
  */
 export function hasInjectedWallet(): boolean {
-  return typeof window !== "undefined" && typeof window.ethereum !== "undefined";
+  return (
+    typeof window !== "undefined" && typeof window.ethereum !== "undefined"
+  );
 }
 
 /**

@@ -5,9 +5,10 @@ import compression from "vite-plugin-compression";
 
 const lazyOnlyCache = new Map<string, boolean>();
 
-type ModuleInfoLookup = (
-  _id: string,
-) => { importers: readonly string[]; dynamicImporters: readonly string[] } | null;
+type ModuleInfoLookup = (_id: string) => {
+  importers: readonly string[];
+  dynamicImporters: readonly string[];
+} | null;
 
 /**
  * Walk a dependency's static importers. It is lazy-only when every static import

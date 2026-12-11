@@ -548,7 +548,8 @@ export default {
     "modal.connect.noWallets": "No wallets available for {{chainType}} chains.",
     "modal.connect.tryDifferentChain": "Try selecting a different chain type.",
     "modal.connect.viewOtherWallets": "View other supported wallets",
-    "modal.connect.openInWalletBrowser": "Trouble returning from your wallet? Open this page in your wallet's browser:",
+    "modal.connect.openInWalletBrowser":
+      "Trouble returning from your wallet? Open this page in your wallet's browser:",
     "modal.connect.termsAgreement": "By connecting, you agree to our",
     "modal.connect.termsLink": "Terms of Service",
     "modal.connect.termsPrivacyConnector": "and",

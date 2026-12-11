@@ -66,7 +66,7 @@ export const WalletReminderBanner: React.FC<WalletReminderBannerProps> = ({
         });
       }
     },
-    [connect, onConnected]
+    [connect, onConnected],
   );
 
   const handleDismiss = useCallback(() => {
@@ -87,7 +87,7 @@ export const WalletReminderBanner: React.FC<WalletReminderBannerProps> = ({
         handleWalletConnect(wallet);
       }
     },
-    [installedWallets, handleWalletConnect]
+    [installedWallets, handleWalletConnect],
   );
 
   // Don't render if already connected

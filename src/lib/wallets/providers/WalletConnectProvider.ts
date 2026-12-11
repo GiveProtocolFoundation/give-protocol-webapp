@@ -46,7 +46,9 @@ export interface WalletConnectModal {
 
 /** Factory signature, injectable for tests. */
 export interface WalletConnectFactory {
-  createProvider: (_projectId: string) => Promise<WalletConnectEthereumProvider>;
+  createProvider: (
+    _projectId: string,
+  ) => Promise<WalletConnectEthereumProvider>;
   createModal: (
     _provider: WalletConnectEthereumProvider,
     _projectId: string,
@@ -111,7 +113,8 @@ function buildMetadata() {
  */
 const defaultFactory: WalletConnectFactory = {
   async createProvider(projectId) {
-    const { EthereumProvider } = await import("@walletconnect/ethereum-provider");
+    const { EthereumProvider } =
+      await import("@walletconnect/ethereum-provider");
     const chainIds = getWalletConnectChainIds();
     const provider = await EthereumProvider.init({
       projectId,
@@ -332,7 +335,10 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
    * @param chainId - Target chain id
    * @param _chainType - Chain type
    */
-  async switchChain(chainId: number | string, _chainType: ChainType): Promise<void> {
+  async switchChain(
+    chainId: number | string,
+    _chainType: ChainType,
+  ): Promise<void> {
     if (!this.evmAdapter) {
       throw new Error("WalletConnect not connected");
     }
@@ -359,7 +365,10 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
    * @param _chainType - Chain type
    * @returns Signature
    */
-  signMessage(message: string | Uint8Array, _chainType: ChainType): Promise<string> {
+  signMessage(
+    message: string | Uint8Array,
+    _chainType: ChainType,
+  ): Promise<string> {
     if (this.evmAdapter) {
       return this.evmAdapter.signMessage(message);
     }

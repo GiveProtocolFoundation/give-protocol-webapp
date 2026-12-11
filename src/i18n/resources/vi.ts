@@ -529,7 +529,8 @@ export default {
     "modal.connect.noWallets": "Không có ví khả dụng cho chuỗi {{chainType}}.",
     "modal.connect.tryDifferentChain": "Thử chọn một loại chuỗi khác.",
     "modal.connect.viewOtherWallets": "Xem các ví được hỗ trợ khác",
-    "modal.connect.openInWalletBrowser": "Gặp sự cố khi quay lại từ ví? Mở trang này trong trình duyệt của ví:",
+    "modal.connect.openInWalletBrowser":
+      "Gặp sự cố khi quay lại từ ví? Mở trang này trong trình duyệt của ví:",
     "modal.connect.termsAgreement": "Bằng việc kết nối, bạn đồng ý với",
     "modal.connect.termsLink": "Điều khoản dịch vụ",
     "modal.connect.termsPrivacyConnector": "và",

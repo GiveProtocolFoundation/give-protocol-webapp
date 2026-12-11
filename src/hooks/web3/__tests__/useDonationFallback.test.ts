@@ -14,9 +14,10 @@ const CALLS = [{ to: SPENDER, data: "0x" }];
  * @param handler - Response per RPC method
  * @returns Provider stub and its send mock
  */
-function providerWith(
-  handler: (_method: string) => Promise<unknown>,
-): { provider: Provider; send: jest.Mock } {
+function providerWith(handler: (_method: string) => Promise<unknown>): {
+  provider: Provider;
+  send: jest.Mock;
+} {
   const send = jest.fn((method: string) => handler(method));
   return { provider: { send } as unknown as Provider, send };
 }
@@ -48,7 +49,9 @@ describe("tryAtomicDonation fallback (wallets without EIP-5792)", () => {
   it("falls back when wallet_sendCalls is refused", async () => {
     const { provider } = providerWith((method) => {
       if (method === "wallet_getCapabilities") {
-        return Promise.resolve({ "0x2105": { atomicBatch: { supported: true } } });
+        return Promise.resolve({
+          "0x2105": { atomicBatch: { supported: true } },
+        });
       }
       return Promise.reject(new Error("wallet_sendCalls unsupported"));
     });
@@ -80,7 +83,13 @@ describe("approveTokenExact (two-step path)", () => {
     const { contract, approve } = token();
     const setApproving = jest.fn();
 
-    await approveTokenExact(contract, SPENDER, 25_000_000n, false, setApproving);
+    await approveTokenExact(
+      contract,
+      SPENDER,
+      25_000_000n,
+      false,
+      setApproving,
+    );
 
     expect(approve).toHaveBeenCalledTimes(1);
     expect(approve).toHaveBeenCalledWith(SPENDER, 25_000_000n);

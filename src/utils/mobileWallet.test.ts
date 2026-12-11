@@ -54,7 +54,9 @@ describe("hasInjectedWallet", () => {
   it("reflects window.ethereum", () => {
     window.ethereum = undefined;
     expect(hasInjectedWallet()).toBe(false);
-    window.ethereum = { request: jest.fn() } as unknown as typeof window.ethereum;
+    window.ethereum = {
+      request: jest.fn(),
+    } as unknown as typeof window.ethereum;
     expect(hasInjectedWallet()).toBe(true);
   });
 });

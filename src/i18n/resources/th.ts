@@ -507,7 +507,8 @@ export default {
     "modal.connect.noWallets": "ไม่มีกระเป๋าเงินสำหรับเชน {{chainType}}",
     "modal.connect.tryDifferentChain": "ลองเลือกประเภทเชนอื่น",
     "modal.connect.viewOtherWallets": "ดูกระเป๋าเงินอื่นที่รองรับ",
-    "modal.connect.openInWalletBrowser": "กลับจากกระเป๋าเงินไม่ได้ใช่ไหม? เปิดหน้านี้ในเบราว์เซอร์ของกระเป๋าเงิน:",
+    "modal.connect.openInWalletBrowser":
+      "กลับจากกระเป๋าเงินไม่ได้ใช่ไหม? เปิดหน้านี้ในเบราว์เซอร์ของกระเป๋าเงิน:",
     "modal.connect.termsAgreement": "การเชื่อมต่อแสดงว่าคุณยอมรับ",
     "modal.connect.termsLink": "ข้อกำหนดการใช้บริการ",
     "modal.connect.termsPrivacyConnector": "และ",
