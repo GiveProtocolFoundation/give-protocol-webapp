@@ -251,22 +251,22 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
       this.modal = await this.factory.createModal(provider, this.projectId);
     }
     const modal = this.modal;
-    let unsubscribe: (() => void) | null = null;
+    const subscriptions: Array<() => void> = [];
     try {
       await new Promise<void>((resolve, reject) => {
-        unsubscribe = modal.subscribeState((state) => {
-          if (!state.open && !provider.session) {
-            provider.signer.abortPairingAttempt();
-            reject(new Error("Connection request cancelled"));
-          }
-        });
+        subscriptions.push(
+          modal.subscribeState((state) => {
+            if (!state.open && !provider.session) {
+              provider.signer.abortPairingAttempt();
+              reject(new Error("Connection request cancelled"));
+            }
+          }),
+        );
         Promise.resolve(modal.open()).catch(reject);
         provider.connect().then(resolve, reject);
       });
     } finally {
-      if (unsubscribe) {
-        (unsubscribe as () => void)();
-      }
+      subscriptions.forEach((unsubscribe) => unsubscribe());
       await modal.close();
     }
   }
