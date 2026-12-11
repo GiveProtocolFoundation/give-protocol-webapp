@@ -1,7 +1,7 @@
-import { useEffect, useRef } from 'react';
-import { useWeb3 } from '@/contexts/Web3Context';
-import { useAuth } from '@/contexts/AuthContext';
-import { Logger } from '@/utils/logger';
+import { useEffect, useRef } from "react";
+import { useWeb3 } from "@/contexts/Web3Context";
+import { useAuth } from "@/contexts/AuthContext";
+import { Logger } from "@/utils/logger";
 
 /**
  * Syncs wallet disconnection with auth logout.
@@ -20,10 +20,12 @@ export function useWalletAuthSync(): void {
     wasConnectedRef.current = isConnected;
 
     if (wasConnected && !isConnected && user) {
-      Logger.info('Wallet disconnected — logging out user');
+      Logger.info("Wallet disconnected — logging out user");
       logout().catch((err: unknown) => {
-        Logger.warn('Auto-logout after wallet disconnect failed', { error: err });
-        window.location.href = `${window.location.origin}/login`;
+        Logger.warn("Auto-logout after wallet disconnect failed", {
+          error: err,
+        });
+        window.location.href = "/login";
       });
     }
   }, [isConnected, user, logout]);

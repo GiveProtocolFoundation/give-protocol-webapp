@@ -517,6 +517,8 @@ export default {
     "modal.connect.noWallets": "{{chainType}} चेन के लिए कोई वॉलेट उपलब्ध नहीं है।",
     "modal.connect.tryDifferentChain": "कोई अन्य चेन प्रकार चुनने का प्रयास करें।",
     "modal.connect.viewOtherWallets": "अन्य समर्थित वॉलेट देखें",
+    "modal.connect.openInWalletBrowser":
+      "अपने वॉलेट से लौटने में समस्या? इस पेज को अपने वॉलेट के ब्राउज़र में खोलें:",
     "modal.connect.termsAgreement": "कनेक्ट करके, आप हमारी",
     "modal.connect.termsLink": "सेवा की शर्तें",
     "modal.connect.termsPrivacyConnector": "और",

@@ -35,3 +35,10 @@ export {
   createLedgerProvider,
   supportsLedgerConnection,
 } from "./LedgerProvider";
+
+// WalletConnect - phone and desktop wallets over the WalletConnect protocol
+export {
+  WalletConnectProvider,
+  createWalletConnectProvider,
+  getWalletConnectProjectId,
+} from "./WalletConnectProvider";

@@ -20,6 +20,15 @@
     @apply bg-gray-50 min-h-screen text-gray-900 transition-colors duration-200;
   }
 
+  /* iOS Safari zooms into any focused field under 16px. Keep phone fields at 16px.
+     The :not() selectors also lift specificity above text-* utilities. */
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    :is(select, textarea):not([data-allow-small-text]) {
+      font-size: 16px;
+    }
+  }
+
   /* Focus visible utilities */
   *:focus {
     @apply outline-none;

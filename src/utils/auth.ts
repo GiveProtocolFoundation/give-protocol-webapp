@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { getAppBaseUrl } from "@/config/appUrl";
 
 /**
  * Authenticates a user with email and password credentials.
@@ -67,7 +68,7 @@ export async function signUpWithEmail(
         type,
         ...metadata,
       },
-      emailRedirectTo: `${window.location.origin}/auth/callback?email=${encodeURIComponent(email)}`,
+      emailRedirectTo: `${getAppBaseUrl()}/auth/callback?email=${encodeURIComponent(email)}`,
     },
   });
 

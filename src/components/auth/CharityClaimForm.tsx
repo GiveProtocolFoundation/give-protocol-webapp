@@ -15,6 +15,7 @@ import {
 } from "@/utils/validation";
 import { Logger } from "@/utils/logger";
 import type { CharityOrganization } from "@/types/charityOrganization";
+import { getAppBaseUrl } from "@/config/appUrl";
 
 interface CharityClaimFormProps {
   organization: CharityOrganization;
@@ -207,7 +208,7 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
                 organizationName: organization.name,
                 ein: organization.ein,
               },
-              emailRedirectTo: `${window.location.origin}/auth/callback?email=${encodeURIComponent(formData.contactEmail)}`,
+              emailRedirectTo: `${getAppBaseUrl()}/auth/callback?email=${encodeURIComponent(formData.contactEmail)}`,
             },
           });
 

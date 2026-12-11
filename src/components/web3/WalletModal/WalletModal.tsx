@@ -13,6 +13,11 @@ import { WalletOption } from "./WalletOption";
 import { NetworkGrid } from "../NetworkGrid";
 import { Portal } from "@/components/ui/Portal";
 import { Logger } from "@/utils/logger";
+import {
+  getWalletBrowserLinks,
+  hasInjectedWallet,
+  isMobileBrowser,
+} from "@/utils/mobileWallet";
 
 /** Two-step modal flow: network selection then wallet selection. */
 type ModalStep = "network" | "wallet";
@@ -35,7 +40,7 @@ const NetworkDialogContent: React.FC<{
   return (
     <dialog
       open
-      className="relative w-full max-w-md mx-4 bg-white/80 backdrop-blur-[10px] rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.1)] border border-white/30"
+      className="relative w-full max-w-md mx-4 max-h-[90dvh] overflow-y-auto bg-white/80 backdrop-blur-[10px] rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.1)] border border-white/30"
       aria-modal="true"
       aria-labelledby="wallet-modal-title"
     >
@@ -50,7 +55,7 @@ const NetworkDialogContent: React.FC<{
         <button
           type="button"
           onClick={onClose}
-          className="p-1 w-7 h-7 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors text-xl leading-none"
+          className="p-1 w-11 h-11 sm:w-7 sm:h-7 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors text-xl leading-none"
           aria-label={t("modal.close")}
         >
           &times;
@@ -102,6 +107,7 @@ const WalletDialogContent: React.FC<{
   filteredWallets: UnifiedWalletProvider[];
   connectingWallet: string | null;
   onSelectWallet: (_wallet: UnifiedWalletProvider) => void;
+  showWalletBrowserLinks: boolean;
 }> = ({
   selectedChainType,
   chainTabs,
@@ -113,12 +119,20 @@ const WalletDialogContent: React.FC<{
   filteredWallets,
   connectingWallet,
   onSelectWallet,
+  showWalletBrowserLinks,
 }) => {
   const { t } = useTranslation();
+  const walletBrowserLinks = useMemo(
+    () =>
+      showWalletBrowserLinks && typeof window !== "undefined"
+        ? getWalletBrowserLinks(window.location.href)
+        : [],
+    [showWalletBrowserLinks],
+  );
   return (
     <dialog
       open
-      className="relative w-full max-w-md mx-4 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700"
+      className="relative w-full max-w-md mx-4 max-h-[90dvh] flex flex-col bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700"
       aria-modal="true"
       aria-labelledby="wallet-modal-title"
     >
@@ -128,7 +142,7 @@ const WalletDialogContent: React.FC<{
           <button
             type="button"
             onClick={onBack}
-            className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+            className="p-1 w-11 h-11 sm:w-auto sm:h-auto flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
             aria-label={t("modal.connect.backAria")}
           >
             <ArrowLeft className="w-5 h-5" />
@@ -144,7 +158,7 @@ const WalletDialogContent: React.FC<{
           type="button"
           onClick={onClose}
           disabled={isConnecting}
-          className="p-1 w-7 h-7 flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors disabled:opacity-50 text-xl leading-none"
+          className="p-1 w-11 h-11 sm:w-7 sm:h-7 flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors disabled:opacity-50 text-xl leading-none"
           aria-label={t("modal.close")}
         >
           &times;
@@ -187,7 +201,10 @@ const WalletDialogContent: React.FC<{
       )}
 
       {/* Unified Wallet List */}
-      <div className="px-3 py-4 max-h-96 overflow-y-auto space-y-1" role="menu">
+      <div
+        className="px-3 py-4 max-h-96 min-h-0 flex-1 overflow-y-auto space-y-1"
+        role="menu"
+      >
         {filteredWallets.length === 0 ? (
           <p className="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
             {t("modal.connect.noWallets", {
@@ -210,6 +227,28 @@ const WalletDialogContent: React.FC<{
           ))
         )}
       </div>
+
+      {walletBrowserLinks.length > 0 && (
+        <div className="px-6 pb-4">
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">
+            {t(
+              "modal.connect.openInWalletBrowser",
+              "Trouble returning from your wallet? Open this page in your wallet's browser:",
+            )}
+          </p>
+          <div className="flex gap-2">
+            {walletBrowserLinks.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                className="flex-1 min-h-[44px] inline-flex items-center justify-center px-3 text-sm font-medium text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-700/50 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+              >
+                {link.name}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 rounded-b-xl text-center space-y-2">
@@ -324,14 +363,30 @@ export const WalletModal: React.FC<WalletModalProps> = ({
     const matching = wallets.filter((w) =>
       w.supportedChainTypes.includes(selectedChainType),
     );
+    // With no injected wallet (the normal case on a phone), WalletConnect leads.
+    const walletConnectFirst = !hasInjectedWallet();
     // Sort: installed wallets first, then alphabetical within each group
     return matching.sort((a, b) => {
+      if (walletConnectFirst && a.name !== b.name) {
+        if (a.name === "WalletConnect") return -1;
+        if (b.name === "WalletConnect") return 1;
+      }
       const aInstalled = a.isInstalled() ? 0 : 1;
       const bInstalled = b.isInstalled() ? 0 : 1;
       if (aInstalled !== bInstalled) return aInstalled - bInstalled;
       return a.name.localeCompare(b.name);
     });
   }, [wallets, selectedChainType]);
+
+  // Phones without an injected wallet get links to open the page in a wallet's browser
+  const showWalletBrowserLinks = useMemo(
+    () =>
+      isOpen &&
+      selectedChainType === "evm" &&
+      isMobileBrowser() &&
+      !hasInjectedWallet(),
+    [isOpen, selectedChainType],
+  );
 
   const handleNetworkSelect = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -452,6 +507,7 @@ export const WalletModal: React.FC<WalletModalProps> = ({
             filteredWallets={filteredWallets}
             connectingWallet={connectingWallet}
             onSelectWallet={handleSelectWallet}
+            showWalletBrowserLinks={showWalletBrowserLinks}
           />
         )}
       </div>

@@ -13,6 +13,8 @@ import {
   CoinbaseProvider,
   LedgerProvider,
   createSafeProvider,
+  createWalletConnectProvider,
+  getWalletConnectProjectId,
 } from "@/lib/wallets";
 
 /** Normalized interface for interacting with a connected wallet provider. */
@@ -277,9 +279,9 @@ class WalletConnect implements WalletProvider {
    * @returns Always `true` for WalletConnect.
    */
   isInstalled(): boolean {
-    // WalletConnect is always available as it doesn't require installation
-    // Using readonly property to satisfy 'this' requirement
-    return Boolean(this.name);
+    // Available when a Reown project id is configured. Connection goes through
+    // useLegacyWalletConnect, which hands off to WalletConnectProvider.
+    return Boolean(this.name) && getWalletConnectProjectId().length > 0;
   }
 
   /** Check WalletConnect session status (stub) */
@@ -469,6 +471,12 @@ export function useUnifiedWallets() {
     // Hardware wallet - always available (connects via USB/Bluetooth)
     const ledger = new LedgerProvider();
     wallets.push(ledger);
+
+    // WalletConnect - phone wallets and QR pairing; hidden when no project id is set
+    const walletConnect = createWalletConnectProvider();
+    if (walletConnect) {
+      wallets.push(walletConnect);
+    }
 
     // Smart wallet (Safe) - only show if in Safe App iframe context
     const safe = createSafeProvider();

@@ -202,7 +202,7 @@ async function confirmAtomicBatch(
  * @param calls - The ordered approve (+reset) + donate calls.
  * @returns True when the batched donation was confirmed.
  */
-async function tryAtomicDonation(
+export async function tryAtomicDonation(
   provider: Provider | null,
   chainId: number | null,
   from: string,
@@ -231,7 +231,7 @@ async function tryAtomicDonation(
  * @param needsResetToZero - Whether a prior non-zero allowance must be cleared.
  * @param setApproving - State setter for the approving indicator.
  */
-async function approveTokenExact(
+export async function approveTokenExact(
   tokenContract: Contract,
   spender: string,
   amount: bigint,

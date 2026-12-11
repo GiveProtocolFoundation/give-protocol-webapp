@@ -562,6 +562,8 @@ export default {
     "modal.connect.tryDifferentChain":
       "Versuchen Sie, einen anderen Chain-Typ auszuwählen.",
     "modal.connect.viewOtherWallets": "Andere unterstützte Wallets anzeigen",
+    "modal.connect.openInWalletBrowser":
+      "Probleme bei der Rückkehr aus Ihrer Wallet? Öffnen Sie diese Seite im Browser Ihrer Wallet:",
     "modal.connect.termsAgreement": "Durch die Verbindung stimmen Sie unseren",
     "modal.connect.termsLink": "Nutzungsbedingungen",
     "modal.connect.termsPrivacyConnector": "und",

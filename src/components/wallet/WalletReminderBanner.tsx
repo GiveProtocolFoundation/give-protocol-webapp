@@ -2,6 +2,7 @@ import React, { useCallback, useState } from "react";
 import { Wallet, X, ArrowRight } from "lucide-react";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useWallet, type WalletProvider } from "@/hooks/useWallet";
+import { useLegacyWalletConnect } from "@/hooks/useLegacyWalletConnect";
 import { Logger } from "@/utils/logger";
 
 interface WalletReminderBannerProps {
@@ -22,7 +23,8 @@ export const WalletReminderBanner: React.FC<WalletReminderBannerProps> = ({
   onDismiss,
   onConnected,
 }) => {
-  const { connect, isConnecting, isConnected } = useWeb3();
+  const { isConnecting, isConnected } = useWeb3();
+  const connect = useLegacyWalletConnect();
   const { getInstalledWallets } = useWallet();
   const [isExpanded, setIsExpanded] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export const WalletReminderBanner: React.FC<WalletReminderBannerProps> = ({
     async (wallet: WalletProvider) => {
       try {
         setConnectionError(null);
-        await connect(wallet.provider);
+        await connect(wallet);
 
         Logger.info("Wallet connected via reminder banner", {
           wallet: wallet.name,
@@ -64,7 +66,7 @@ export const WalletReminderBanner: React.FC<WalletReminderBannerProps> = ({
         });
       }
     },
-    [connect, onConnected]
+    [connect, onConnected],
   );
 
   const handleDismiss = useCallback(() => {
@@ -85,7 +87,7 @@ export const WalletReminderBanner: React.FC<WalletReminderBannerProps> = ({
         handleWalletConnect(wallet);
       }
     },
-    [installedWallets, handleWalletConnect]
+    [installedWallets, handleWalletConnect],
   );
 
   // Don't render if already connected

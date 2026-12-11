@@ -10,6 +10,7 @@ import { Logger } from "@/utils/logger";
 import { ethers } from "ethers";
 import type { ChainType, UnifiedWalletProvider } from "@/types/wallet";
 import { usePasskeyAuth } from "@/hooks/usePasskeyAuth";
+import { getAppBaseUrl } from "@/config/appUrl";
 
 interface UserIdentity {
   id: string;
@@ -269,7 +270,7 @@ export function useUnifiedAuth(): UnifiedAuthState {
             data: { ...metadata, type: "donor" },
             // Encode the email so the expired-link screen can offer a
             // one-click resend without asking the user to retype it.
-            emailRedirectTo: `${window.location.origin}/auth/callback?email=${encodeURIComponent(email)}`,
+            emailRedirectTo: `${getAppBaseUrl()}/auth/callback?email=${encodeURIComponent(email)}`,
           },
         });
 
@@ -325,14 +326,15 @@ export function useUnifiedAuth(): UnifiedAuthState {
           chainId = await readEip1193ChainId(walletInfo.wallet.providers.evm);
           sign = (message) => walletInfo.wallet.signMessage(message, "evm");
         } else {
-          // Legacy fallback: no wallet info passed, use window.ethereum directly
-          if (typeof window !== "undefined" && !("ethereum" in window)) {
-            throw new Error(
-              "No wallet detected. Please install a browser wallet extension such as MetaMask (https://metamask.io) to continue.",
-            );
-          }
-
+          // No wallet info passed: use the wallet already connected through
+          // Web3Context (any provider, including WalletConnect). Only fall back
+          // to an injected browser wallet when nothing is connected.
           if (!web3.provider) {
+            if (typeof window !== "undefined" && !("ethereum" in window)) {
+              throw new Error(
+                "No wallet detected. Connect a wallet first, or install a browser wallet extension such as MetaMask (https://metamask.io).",
+              );
+            }
             await web3.connect();
           }
 
@@ -664,7 +666,7 @@ export function useUnifiedAuth(): UnifiedAuthState {
       setError(null);
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: "apple",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: { redirectTo: `${getAppBaseUrl()}/auth/callback` },
       });
       if (oauthError) throw oauthError;
     } catch (err) {
@@ -688,7 +690,7 @@ export function useUnifiedAuth(): UnifiedAuthState {
       await supabase.auth.signOut();
 
       setIdentity(null);
-      window.location.href = `${window.location.origin}/auth`;
+      window.location.href = "/auth";
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to sign out";
       setError(message);

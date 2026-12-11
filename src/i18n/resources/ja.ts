@@ -529,6 +529,8 @@ export default {
     "modal.connect.tryDifferentChain":
       "別のチェーンタイプを選択してみてください。",
     "modal.connect.viewOtherWallets": "他の対応ウォレットを表示",
+    "modal.connect.openInWalletBrowser":
+      "ウォレットから戻れない場合は、このページをウォレットのブラウザで開いてください：",
     "modal.connect.termsAgreement": "接続することにより、当社の",
     "modal.connect.termsLink": "利用規約",
     "modal.connect.termsPrivacyConnector": "および",

@@ -512,6 +512,8 @@ export default {
     "modal.connect.noWallets": "لا توجد محافظ متاحة لسلاسل {{chainType}}.",
     "modal.connect.tryDifferentChain": "جرّب اختيار نوع سلسلة مختلف.",
     "modal.connect.viewOtherWallets": "عرض المحافظ الأخرى المدعومة",
+    "modal.connect.openInWalletBrowser":
+      "هل تواجه مشكلة في العودة من محفظتك؟ افتح هذه الصفحة في متصفح محفظتك:",
     "modal.connect.termsAgreement": "بالاتصال، فإنك توافق على",
     "modal.connect.termsLink": "شروط الخدمة",
     "modal.connect.termsPrivacyConnector": "و",

@@ -69,7 +69,7 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({
   }, [account]);
 
   return (
-    <div className="absolute right-0 mt-2 w-80 rounded-xl shadow-lg bg-white ring-1 ring-gray-200 divide-y divide-gray-100 z-50">
+    <div className="fixed inset-x-4 top-16 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-80 rounded-xl shadow-lg bg-white ring-1 ring-gray-200 divide-y divide-gray-100 z-50">
       {/* Header */}
       <div className="flex items-center justify-between px-4 pt-4 pb-1">
         <span className="text-sm text-gray-500">

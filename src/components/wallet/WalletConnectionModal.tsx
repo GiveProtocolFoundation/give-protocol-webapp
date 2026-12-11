@@ -5,6 +5,7 @@ import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useWallet, type WalletProvider } from "@/hooks/useWallet";
+import { useLegacyWalletConnect } from "@/hooks/useLegacyWalletConnect";
 import { Logger } from "@/utils/logger";
 
 interface WalletConnectionModalProps {
@@ -29,7 +30,8 @@ export const WalletConnectionModal: React.FC<WalletConnectionModalProps> = ({
   onConnected,
 }) => {
   const { t } = useTranslation();
-  const { connect, isConnecting } = useWeb3();
+  const { isConnecting } = useWeb3();
+  const connect = useLegacyWalletConnect();
   const { getInstalledWallets } = useWallet();
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [selectedWallet, setSelectedWallet] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export const WalletConnectionModal: React.FC<WalletConnectionModalProps> = ({
         setConnectionError(null);
         setSelectedWallet(wallet.name);
 
-        await connect(wallet.provider);
+        await connect(wallet);
 
         Logger.info("Wallet connected via modal", { wallet: wallet.name });
 

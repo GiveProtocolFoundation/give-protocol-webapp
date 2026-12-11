@@ -494,6 +494,8 @@ export default {
     "modal.connect.noWallets": "沒有可用於 {{chainType}} 鏈的錢包。",
     "modal.connect.tryDifferentChain": "嘗試選擇不同的鏈類型。",
     "modal.connect.viewOtherWallets": "檢視其他支援的錢包",
+    "modal.connect.openInWalletBrowser":
+      "無法從錢包返回？請在錢包的瀏覽器中開啟此頁面：",
     "modal.connect.termsAgreement": "連接即表示您同意我們的",
     "modal.connect.termsLink": "服務條款",
     "modal.connect.termsPrivacyConnector": "和",

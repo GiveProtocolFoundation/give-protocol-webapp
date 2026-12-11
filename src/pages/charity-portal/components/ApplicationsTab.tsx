@@ -55,14 +55,14 @@ export const ApplicationsTab: React.FC<ApplicationsTabProps> = ({
           {t("volunteer.pendingApplications", "Pending Applications")}
         </h2>
       </div>
-      <div className="p-6 space-y-4">
+      <div className="p-4 sm:p-6 space-y-4">
         {pendingApplications.length > 0 ? (
           pendingApplications.map((application) => {
             const isProcessing = processingId === application.id;
             return (
               <div
                 key={application.id}
-                className="bg-gray-50 border border-gray-200 rounded-xl p-5 flex justify-between items-start hover:shadow-sm transition-shadow"
+                className="bg-gray-50 border border-gray-200 rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 hover:shadow-sm transition-shadow"
               >
                 <div className="flex-grow">
                   <div className="flex items-center gap-3 flex-wrap">
@@ -105,9 +105,9 @@ export const ApplicationsTab: React.FC<ApplicationsTabProps> = ({
                       </div>
                     )}
                 </div>
-                <div className="flex gap-2 ml-4 shrink-0">
+                <div className="flex gap-2 sm:ml-4 shrink-0">
                   <Button
-                    className="flex items-center gap-2"
+                    className="flex flex-1 sm:flex-none items-center justify-center gap-2 min-h-[44px] sm:min-h-0"
                     data-id={application.id}
                     onClick={handleAccept}
                     disabled={isProcessing}
@@ -117,7 +117,7 @@ export const ApplicationsTab: React.FC<ApplicationsTabProps> = ({
                   </Button>
                   <Button
                     variant="secondary"
-                    className="flex items-center gap-2"
+                    className="flex flex-1 sm:flex-none items-center justify-center gap-2 min-h-[44px] sm:min-h-0"
                     data-id={application.id}
                     onClick={handleReject}
                     disabled={isProcessing}
