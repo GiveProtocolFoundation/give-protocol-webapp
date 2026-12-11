@@ -10,7 +10,6 @@ describe("getAppBaseUrl", () => {
 
   it("falls back to the current origin when VITE_APP_BASE_URL is unset", () => {
     expect(getAppBaseUrl()).toBe(window.location.origin);
-    expect(getAppBaseUrl(undefined)).toBe(window.location.origin);
   });
 
   it("ignores a blank value", () => {

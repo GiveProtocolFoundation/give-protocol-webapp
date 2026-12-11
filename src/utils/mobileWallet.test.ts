@@ -41,7 +41,7 @@ describe("isMobileBrowser", () => {
         maxTouchPoints: 0,
       }),
     ).toBe(false);
-    expect(isMobileBrowser(undefined)).toBe(false);
+    expect(isMobileBrowser()).toBe(false);
   });
 });
 
