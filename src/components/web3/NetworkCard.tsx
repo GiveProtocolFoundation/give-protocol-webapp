@@ -60,9 +60,10 @@ export const NetworkCard: React.FC<NetworkCardProps> = ({
         flex items-center gap-4 min-h-[80px] py-4 pr-4 pl-0
         focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-surface-raised
         overflow-hidden
-        ${isSelected
-          ? "border-transparent dark:bg-white/[0.1]"
-          : "border-white/30 hover:border-white/50 hover:shadow-[0_10px_30px_rgba(0,0,0,0.08)] dark:border-white/10 dark:hover:border-white/20 dark:hover:bg-white/[0.1]"
+        ${
+          isSelected
+            ? "border-transparent dark:bg-white/[0.1]"
+            : "border-white/30 hover:border-white/50 hover:shadow-[0_10px_30px_rgba(0,0,0,0.08)] dark:border-white/10 dark:hover:border-white/20 dark:hover:bg-white/[0.1]"
         }`}
       style={{
         animationDelay: `${animationDelay}ms`,
@@ -88,7 +89,10 @@ export const NetworkCard: React.FC<NetworkCardProps> = ({
 
       {/* Title + subtext */}
       <div className="flex-1 text-left min-w-0">
-        <p className="font-bold text-gray-900 dark:text-white leading-tight" style={{ fontSize: "1.1rem" }}>
+        <p
+          className="font-bold text-gray-900 dark:text-white leading-tight"
+          style={{ fontSize: "1.1rem" }}
+        >
           {chain.name}
         </p>
         <p className="text-sm text-gray-500 dark:text-gray-300 mt-0.5 leading-relaxed">
