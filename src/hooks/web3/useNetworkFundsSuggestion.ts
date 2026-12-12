@@ -18,11 +18,7 @@ import {
  * noneFound: nothing donatable on any supported network that could be checked.
  */
 export type NetworkFundsStatus =
-  | "idle"
-  | "checking"
-  | "fundedHere"
-  | "suggest"
-  | "noneFound";
+  "idle" | "checking" | "fundedHere" | "suggest" | "noneFound";
 
 /** Result of the network funds lookup. */
 export interface NetworkFundsSuggestion {
