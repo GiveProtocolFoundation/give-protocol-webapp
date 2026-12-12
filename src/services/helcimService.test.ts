@@ -282,218 +282,39 @@ describe("helcimService", () => {
   });
 
   describe("loadHelcimScript", () => {
-    it("should resolve immediately when appendHelcimPayIframe already exists", async () => {
-      window.appendHelcimPayIframe =
-        jest.fn() as unknown as typeof window.appendHelcimPayIframe;
-
+    it("should resolve immediately without injecting an external script tag", async () => {
       await expect(loadHelcimScript()).resolves.toBeUndefined();
-    });
-
-    it("should create a script tag and resolve when global becomes available", async () => {
-      jest.useFakeTimers();
-
-      const promise = loadHelcimScript();
-
-      const script = document.querySelector(
-        'script[src*="helcim-pay"]',
-      ) as HTMLScriptElement;
-      expect(script).not.toBeNull();
-
-      // Simulate script load, then global appears
-      window.appendHelcimPayIframe =
-        jest.fn() as unknown as typeof window.appendHelcimPayIframe;
-      script.onload?.(new Event("load"));
-
-      jest.advanceTimersByTime(300);
-
-      await promise;
-      jest.useRealTimers();
-    });
-
-    it("should reject when script fails to load", async () => {
-      const promise = loadHelcimScript();
-
-      const script = document.querySelector(
-        'script[src*="helcim-pay"]',
-      ) as HTMLScriptElement;
-      script.onerror?.(new Event("error"));
-
-      await expect(promise).rejects.toThrow("Failed to load payment processor");
-    });
-
-    it("should return the same promise when called multiple times", async () => {
-      const promise1 = loadHelcimScript();
-      const promise2 = loadHelcimScript();
-
-      expect(promise1).toBe(promise2);
-
-      const script = document.querySelector(
-        'script[src*="helcim-pay"]',
-      ) as HTMLScriptElement;
-      script.onerror?.(new Event("error"));
-
-      await expect(promise1).rejects.toThrow();
-    });
-
-    it("should reject when global not available after timeout", async () => {
-      jest.useFakeTimers();
-
-      const promise = loadHelcimScript();
-
-      const script = document.querySelector(
-        'script[src*="helcim-pay"]',
-      ) as HTMLScriptElement;
-      script.onload?.(new Event("load"));
-
-      // Advance past the 5s timeout
-      jest.advanceTimersByTime(5100);
-
-      await expect(promise).rejects.toThrow(
-        "HelcimPay.js not ready after 5000ms",
-      );
-      jest.useRealTimers();
-    });
-
-    it("should handle existing script tag and wait for load", async () => {
-      jest.useFakeTimers();
-
-      const existingScript = document.createElement("script");
-      existingScript.src =
-        "https://secure.helcim.app/helcim-pay/services/start.js";
-      document.head.appendChild(existingScript);
-
-      const promise = loadHelcimScript();
-
-      window.appendHelcimPayIframe =
-        jest.fn() as unknown as typeof window.appendHelcimPayIframe;
-      existingScript.dispatchEvent(new Event("load"));
-
-      jest.advanceTimersByTime(300);
-
-      await expect(promise).resolves.toBeUndefined();
-      jest.useRealTimers();
-    });
-
-    it("should handle existing script tag with error", async () => {
-      const existingScript = document.createElement("script");
-      existingScript.src =
-        "https://secure.helcim.app/helcim-pay/services/start.js";
-      document.head.appendChild(existingScript);
-
-      const promise = loadHelcimScript();
-
-      existingScript.dispatchEvent(new Event("error"));
-
-      await expect(promise).rejects.toThrow("Failed to load payment processor");
-    });
-
-    it("should resolve immediately for existing script when global already available", async () => {
-      const existingScript = document.createElement("script");
-      existingScript.src =
-        "https://secure.helcim.app/helcim-pay/services/start.js";
-      document.head.appendChild(existingScript);
-
-      window.appendHelcimPayIframe =
-        jest.fn() as unknown as typeof window.appendHelcimPayIframe;
-
-      await expect(loadHelcimScript()).resolves.toBeUndefined();
-    });
-
-    it("should resolve for an already-settled script tag when the global appears later (GIV-984)", async () => {
-      jest.useFakeTimers();
-
-      // Simulate a script tag whose load event fired long ago (e.g. after a
-      // retry reset) — attaching load/error listeners now would never fire,
-      // which previously left the promise pending forever.
-      const existingScript = document.createElement("script");
-      existingScript.src =
-        "https://secure.helcim.app/helcim-pay/services/start.js";
-      document.head.appendChild(existingScript);
-
-      const promise = loadHelcimScript();
-
-      // Global becomes available without any load event on the stale tag
-      window.appendHelcimPayIframe =
-        jest.fn() as unknown as typeof window.appendHelcimPayIframe;
-
-      jest.advanceTimersByTime(300);
-
-      await expect(promise).resolves.toBeUndefined();
-      jest.useRealTimers();
-    });
-
-    it("should reject for an already-settled script tag when the global never appears (GIV-984)", async () => {
-      jest.useFakeTimers();
-
-      const existingScript = document.createElement("script");
-      existingScript.src =
-        "https://secure.helcim.app/helcim-pay/services/start.js";
-      document.head.appendChild(existingScript);
-
-      const promise = loadHelcimScript();
-
-      // No load/error events ever fire; the poll must time out on its own
-      jest.advanceTimersByTime(5100);
-
-      await expect(promise).rejects.toThrow(
-        "HelcimPay.js not ready after 5000ms",
-      );
-      jest.useRealTimers();
+      expect(document.querySelector('script[src*="helcim-pay"]')).toBeNull();
     });
   });
 
   describe("resetHelcimScriptState", () => {
-    it("should allow a fresh load after reset", async () => {
-      jest.useFakeTimers();
-
-      const promise1 = loadHelcimScript();
-      const script1 = document.querySelector(
-        'script[src*="helcim-pay"]',
-      ) as HTMLScriptElement;
-      script1.onerror?.(new Event("error"));
-      await expect(promise1).rejects.toThrow();
-
-      script1.remove();
+    it("should be a safe no-op and keep loadHelcimScript resolving", async () => {
       resetHelcimScriptState();
-
-      const promise2 = loadHelcimScript();
-      const script2 = document.querySelector(
-        'script[src*="helcim-pay"]',
-      ) as HTMLScriptElement;
-      expect(script2).not.toBeNull();
-
-      window.appendHelcimPayIframe =
-        jest.fn() as unknown as typeof window.appendHelcimPayIframe;
-      script2.onload?.(new Event("load"));
-      jest.advanceTimersByTime(300);
-
-      await promise2;
-      jest.useRealTimers();
+      await expect(loadHelcimScript()).resolves.toBeUndefined();
     });
   });
 
   describe("openHelcimCheckout", () => {
-    it("should reject when script is not loaded", async () => {
-      await expect(openHelcimCheckout("token-123")).rejects.toThrow(
-        "HelcimPay.js not loaded",
+    it("should reject when checkoutToken is empty", async () => {
+      await expect(openHelcimCheckout("")).rejects.toThrow(
+        "Missing Helcim checkout token",
       );
     });
 
     it("should open iframe and resolve on SUCCESS message", async () => {
-      const mockAppend = jest.fn();
-      const mockRemove = jest.fn();
-      window.appendHelcimPayIframe =
-        mockAppend as unknown as typeof window.appendHelcimPayIframe;
-      window.removeHelcimPayIframe = mockRemove;
-
       const promise = openHelcimCheckout("token-123", "test@example.com");
 
-      expect(mockAppend).toHaveBeenCalledWith(
-        "token-123",
-        true,
-        "",
-        "test@example.com",
+      const iframe = document.getElementById(
+        "helcimPayIframe",
+      ) as HTMLIFrameElement | null;
+      expect(iframe).not.toBeNull();
+      expect(iframe?.src).toContain(
+        "https://secure.helcim.app/helcim-pay/token-123?",
       );
+      expect(iframe?.src).toContain("allowExit");
+      expect(iframe?.src).toContain("email=test%40example.com");
+      expect(iframe?.allow).toBe("payment");
 
       // Simulate SUCCESS message from iframe
       window.dispatchEvent(
@@ -519,16 +340,12 @@ describe("helcimService", () => {
       expect(result.data.transactionId).toBe("txn-999");
       expect(result.data.approvalCode).toBe("APR-111");
       expect(result.hash).toBe("abc123hash");
-      expect(mockRemove).toHaveBeenCalledTimes(1);
+      expect(document.getElementById("helcimPayIframe")).toBeNull();
     });
 
     it("should reject on ABORTED message and cleanup iframe", async () => {
-      const mockRemove = jest.fn();
-      window.appendHelcimPayIframe =
-        jest.fn() as unknown as typeof window.appendHelcimPayIframe;
-      window.removeHelcimPayIframe = mockRemove;
-
       const promise = openHelcimCheckout("token-123");
+      expect(document.getElementById("helcimPayIframe")).not.toBeNull();
 
       window.dispatchEvent(
         new MessageEvent("message", {
@@ -542,16 +359,12 @@ describe("helcimService", () => {
       );
 
       await expect(promise).rejects.toThrow("Card declined");
-      expect(mockRemove).toHaveBeenCalledTimes(1);
+      expect(document.getElementById("helcimPayIframe")).toBeNull();
     });
 
     it("should reject on HIDE message and cleanup iframe", async () => {
-      const mockRemove = jest.fn();
-      window.appendHelcimPayIframe =
-        jest.fn() as unknown as typeof window.appendHelcimPayIframe;
-      window.removeHelcimPayIframe = mockRemove;
-
       const promise = openHelcimCheckout("token-123");
+      expect(document.getElementById("helcimPayIframe")).not.toBeNull();
 
       window.dispatchEvent(
         new MessageEvent("message", {
@@ -564,7 +377,7 @@ describe("helcimService", () => {
       );
 
       await expect(promise).rejects.toThrow("Payment cancelled");
-      expect(mockRemove).toHaveBeenCalledTimes(1);
+      expect(document.getElementById("helcimPayIframe")).toBeNull();
     });
 
     it("should ignore messages for different checkout tokens", async () => {
