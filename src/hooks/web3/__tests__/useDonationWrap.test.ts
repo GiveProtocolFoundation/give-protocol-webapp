@@ -26,7 +26,7 @@ interface TokenStub {
 }
 
 const tx = (): { wait: () => Promise<null> } => ({
-  wait: async () => null,
+  wait: () => Promise.resolve(null),
 });
 
 /**
@@ -40,22 +40,22 @@ function setup(
   allowance: bigint,
 ): { token: TokenStub; processDonation: jest.Mock } {
   const token: TokenStub = {
-    balanceOf: jest.fn(async () => wethBalance),
-    allowance: jest.fn(async () => allowance),
-    approve: jest.fn(async () => tx()),
-    deposit: jest.fn(async () => tx()),
+    balanceOf: jest.fn(() => Promise.resolve(wethBalance)),
+    allowance: jest.fn(() => Promise.resolve(allowance)),
+    approve: jest.fn(() => Promise.resolve(tx())),
+    deposit: jest.fn(() => Promise.resolve(tx())),
   };
   mockContract.mockImplementation(
     () =>
       ({
         ...token,
-        decimals: jest.fn(async () => 18n),
+        decimals: jest.fn(() => Promise.resolve(18n)),
         interface: {
           encodeFunctionData: (name: string) => `0x${name}`,
         },
       }) as unknown as Contract,
   );
-  const processDonation = jest.fn(async () => tx());
+  const processDonation = jest.fn(() => Promise.resolve(tx()));
   mockUseContract.mockReturnValue({
     contract: {
       getFunction: () => processDonation,
@@ -78,9 +78,11 @@ function connect(send: (_method: string) => Promise<unknown>): void {
   } as unknown as ReturnType<typeof useWeb3>);
 }
 
-const noBatch = async (method: string): Promise<unknown> => {
-  if (method === "wallet_getCapabilities") throw new Error("unsupported");
-  return null;
+const noBatch = (method: string): Promise<unknown> => {
+  if (method === "wallet_getCapabilities") {
+    return Promise.reject(new Error("unsupported"));
+  }
+  return Promise.resolve(null);
 };
 
 beforeEach(() => {
@@ -169,13 +171,15 @@ describe("useDonation wrap step for the ETH option", () => {
   it("puts wrap, approve and donate in one batch when the wallet supports it", async () => {
     const { token, processDonation } = setup(0n, 0n);
     const sent: unknown[] = [];
-    connect(async (method: string) => {
+    connect((method: string) => {
       if (method === "wallet_getCapabilities") {
-        return { "0x1": { atomicBatch: true } };
+        return Promise.resolve({ "0x1": { atomicBatch: true } });
       }
-      if (method === "wallet_sendCalls") return "bundle-1";
-      if (method === "wallet_getCallsStatus") return { status: "CONFIRMED" };
-      return null;
+      if (method === "wallet_sendCalls") return Promise.resolve("bundle-1");
+      if (method === "wallet_getCallsStatus") {
+        return Promise.resolve({ status: "CONFIRMED" });
+      }
+      return Promise.resolve(null);
     });
     const provider = mockUseWeb3().provider as unknown as { send: jest.Mock };
     const { result } = renderHook(() => useDonation());

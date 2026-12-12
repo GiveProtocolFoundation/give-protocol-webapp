@@ -35,7 +35,7 @@ const BASE_FUNDS: ChainFunds = {
 };
 
 beforeEach(() => {
-  mockSwitchChain = jest.fn(async () => undefined);
+  mockSwitchChain = jest.fn(() => Promise.resolve());
   mockUseWeb3.mockReturnValue({
     chainId: 1,
     switchChain: mockSwitchChain,
@@ -78,9 +78,9 @@ describe("NetworkFundsSuggestion", () => {
   });
 
   it("explains when the wallet refuses to switch", async () => {
-    mockSwitchChain.mockImplementation(async () => {
-      throw new Error("User rejected");
-    });
+    mockSwitchChain.mockImplementation(() =>
+      Promise.reject(new Error("User rejected")),
+    );
     mockUseSuggestion.mockReturnValue({
       status: "suggest",
       suggestions: [BASE_FUNDS],

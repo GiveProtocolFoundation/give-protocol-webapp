@@ -85,6 +85,7 @@ export function useNetworkFundsSuggestion(
       .map(Number)
       .filter((id) => id !== chainId);
 
+    /** Scans the current chain and, if empty, other supported chains for donatable funds. */
     const run = async (): Promise<void> => {
       setResult({ ...IDLE, status: "checking" });
       const here = await scanChainsForFunds({

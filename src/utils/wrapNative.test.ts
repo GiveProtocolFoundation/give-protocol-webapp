@@ -10,9 +10,11 @@ const DONOR = "0x1111111111111111111111111111111111111111";
  * @returns Contract stub and deposit mock
  */
 function weth(balance: bigint): { contract: Contract; deposit: jest.Mock } {
-  const deposit = jest.fn(async () => ({ wait: async () => null }));
+  const deposit = jest.fn(() =>
+    Promise.resolve({ wait: () => Promise.resolve(null) }),
+  );
   const contract = {
-    balanceOf: jest.fn(async () => balance),
+    balanceOf: jest.fn(() => Promise.resolve(balance)),
     deposit,
   } as unknown as Contract;
   return { contract, deposit };
@@ -47,9 +49,7 @@ describe("wrapNative", () => {
   });
 
   it("clears progress when the donor rejects the wrap", async () => {
-    const deposit = jest.fn(async () => {
-      throw new Error("User rejected");
-    });
+    const deposit = jest.fn(() => Promise.reject(new Error("User rejected")));
     const contract = { deposit } as unknown as Contract;
     const setWrapping = jest.fn();
     await expect(wrapNative(contract, 5n, setWrapping)).rejects.toThrow(

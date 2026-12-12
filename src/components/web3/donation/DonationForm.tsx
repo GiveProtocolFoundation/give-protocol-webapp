@@ -29,6 +29,219 @@ interface DonationFormProps {
   onSuccess?: () => void;
 }
 
+interface ValidationParams {
+  charityAddress: string;
+  amount: number;
+  art9Consented: boolean;
+  balance: number | null;
+  displaySymbol: string;
+  t: (key: string, fallback: string, vars?: Record<string, string>) => string;
+}
+
+/**
+ * Validates donation form fields prior to submitting a transaction.
+ * @param params - Validation inputs
+ * @returns Error message string if invalid, or null if valid
+ */
+function validateDonationSubmission({
+  charityAddress,
+  amount,
+  art9Consented,
+  balance,
+  displaySymbol,
+  t,
+}: ValidationParams): string | null {
+  if (!charityAddress) {
+    return "Charity address is missing";
+  }
+
+  // GIV-984: 0 < amount <= 1,000,000 on the crypto path too
+  const amountError = getDonationAmountError(amount);
+  if (amountError) {
+    return amountError;
+  }
+
+  // Art. 9(2)(a) explicit consent gate (GIV-655)
+  if (!art9Consented) {
+    return t(
+      "donation.art9Consent.required",
+      "You must consent to donation data processing to proceed.",
+    );
+  }
+
+  if (balance !== null && amount > balance) {
+    return `Insufficient balance. You only have ${balance.toFixed(6)} ${displaySymbol} available.`;
+  }
+
+  return null;
+}
+
+/**
+ * Persists an Art. 9(2)(a) donation consent record for authenticated donors.
+ * @param userId - Authenticated user ID
+ * @param charityAddress - Charity wallet address
+ * @param locale - Active UI language
+ */
+async function recordArt9Consent(
+  userId: string | undefined,
+  charityAddress: string,
+  locale: string,
+): Promise<void> {
+  if (!userId) return;
+  const { error: consentErr } = await supabase
+    .from("donation_consents")
+    .insert({
+      user_id: userId,
+      charity_wallet_address: charityAddress,
+      donation_type: "crypto",
+      consent_text_version: ART9_DONATION_CONSENT.version,
+      locale,
+    });
+  if (consentErr) {
+    Logger.error("Failed to write Art.9 donation consent", {
+      error: consentErr,
+    });
+  }
+}
+
+interface SubmitLabelParams {
+  wrapping: boolean;
+  approving: boolean;
+  loading: boolean;
+  successMessage: string;
+  isLoadingBalance: boolean;
+  displaySymbol: string;
+  t: (key: string, fallback: string, vars?: Record<string, string>) => string;
+}
+
+/**
+ * Resolves the label for the donation submit button based on current state.
+ * @param params - Button state parameters
+ * @returns Button label text
+ */
+function getSubmitButtonLabel({
+  wrapping,
+  approving,
+  loading,
+  successMessage,
+  isLoadingBalance,
+  displaySymbol,
+  t,
+}: SubmitLabelParams): string {
+  if (wrapping) {
+    return t("donation.wrap.inProgress", "Wrapping {{native}}...", {
+      native: displaySymbol,
+    });
+  }
+  if (approving) return "Approving Token...";
+  if (loading) return "Processing Donation...";
+  if (successMessage) return "Donation Successful!";
+  if (isLoadingBalance) return "Loading Balance...";
+  return "Donate Now";
+}
+
+interface SubmitDisabledParams {
+  isBusy: boolean;
+  amount: number;
+  art9Consented: boolean;
+  isLoadingBalance: boolean;
+  balance: number | null;
+}
+
+/**
+ * Determines whether the donation submit button should be disabled.
+ * @param params - Form state relevant to submission eligibility
+ * @returns True when submission should be blocked
+ */
+function isDonationSubmitDisabled({
+  isBusy,
+  amount,
+  art9Consented,
+  isLoadingBalance,
+  balance,
+}: SubmitDisabledParams): boolean {
+  if (isBusy || isLoadingBalance || !art9Consented || !validateAmount(amount)) {
+    return true;
+  }
+  return balance !== null && amount > balance;
+}
+
+interface DonationProgressStepsProps {
+  needsWrap: boolean;
+  wrapping: boolean;
+  approving: boolean;
+  loading: boolean;
+  tokenBalance: number | null;
+  amount: number;
+  selectedSymbol: string;
+  displaySymbol: string;
+  t: (key: string, fallback: string, vars?: Record<string, string>) => string;
+}
+
+const ACTIVE_STEP_CLASS = "text-emerald-600 dark:text-emerald-400";
+const INACTIVE_STEP_CLASS = "text-gray-500 dark:text-gray-400";
+
+/**
+ * Displays the multi-step approval, wrap, and donation progress indicator.
+ * @param props - Step progress properties
+ * @returns Progress indicator and optional wrap explainer
+ */
+function DonationProgressSteps({
+  needsWrap,
+  wrapping,
+  approving,
+  loading,
+  tokenBalance,
+  amount,
+  selectedSymbol,
+  displaySymbol,
+  t,
+}: DonationProgressStepsProps): React.ReactElement {
+  return (
+    <>
+      {/* Two-step approval/donation progress (MVP-SEC-04), plus a wrap step
+          when ETH must become WETH first */}
+      <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+        {needsWrap && (
+          <>
+            <span className={wrapping ? ACTIVE_STEP_CLASS : INACTIVE_STEP_CLASS}>
+              {t("donation.wrap.step", "Wrap {{native}}", {
+                native: displaySymbol,
+              })}
+            </span>
+            <span className="text-gray-300 dark:text-gray-600">→</span>
+          </>
+        )}
+        <span className={approving ? ACTIVE_STEP_CLASS : INACTIVE_STEP_CLASS}>
+          1. {t("donation.approval.step.approve", "Approve")}
+        </span>
+        <span className="text-gray-300 dark:text-gray-600">→</span>
+        <span
+          className={
+            loading && !approving ? ACTIVE_STEP_CLASS : INACTIVE_STEP_CLASS
+          }
+        >
+          2. {t("donation.approval.step.send", "Send donation")}
+        </span>
+      </div>
+
+      {needsWrap && tokenBalance !== null && (
+        <p className="text-xs text-gray-600 dark:text-gray-300">
+          {t(
+            "donation.wrap.explainer",
+            "Donations are sent as {{wrapped}}, the token form of {{native}}. Your wallet will first ask you to wrap {{amount}} {{native}} into {{wrapped}}. Wrapping is 1:1 and costs only a network fee.",
+            {
+              wrapped: selectedSymbol,
+              native: displaySymbol,
+              amount: (amount - tokenBalance).toFixed(6),
+            },
+          )}
+        </p>
+      )}
+    </>
+  );
+}
+
 /**
  * Form component for making donations to charities
  * @function DonationForm
@@ -146,39 +359,28 @@ export function DonationForm({
     [],
   );
 
+  const dismissPendingToast = useCallback(() => {
+    if (pendingToastIdRef.current) {
+      dismissToast(pendingToastIdRef.current);
+      pendingToastIdRef.current = null;
+    }
+  }, [dismissToast]);
+
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
       setError("");
 
-      if (!charityAddress) {
-        setError("Charity address is missing");
-        return;
-      }
-
-      // GIV-984: 0 < amount <= 1,000,000 on the crypto path too
-      const amountError = getDonationAmountError(amount);
-      if (amountError) {
-        setError(amountError);
-        return;
-      }
-
-      // Art. 9(2)(a) explicit consent gate (GIV-655)
-      if (!art9Consented) {
-        setError(
-          t(
-            "donation.art9Consent.required",
-            "You must consent to donation data processing to proceed.",
-          ),
-        );
-        return;
-      }
-
-      // Validate balance
-      if (balance !== null && amount > balance) {
-        setError(
-          `Insufficient balance. You only have ${balance.toFixed(6)} ${displaySymbol} available.`,
-        );
+      const validationError = validateDonationSubmission({
+        charityAddress,
+        amount,
+        art9Consented,
+        balance,
+        displaySymbol,
+        t,
+      });
+      if (validationError) {
+        setError(validationError);
         return;
       }
 
@@ -201,27 +403,9 @@ export function DonationForm({
         });
 
         // Art. 9(2)(a) consent record — RLS-guarded authenticated insert (GIV-655)
-        if (user?.id) {
-          const { error: consentErr } = await supabase
-            .from("donation_consents")
-            .insert({
-              user_id: user.id,
-              charity_wallet_address: charityAddress,
-              donation_type: "crypto",
-              consent_text_version: ART9_DONATION_CONSENT.version,
-              locale: language,
-            });
-          if (consentErr) {
-            Logger.error("Failed to write Art.9 donation consent", {
-              error: consentErr,
-            });
-          }
-        }
+        await recordArt9Consent(user?.id, charityAddress, language);
 
-        if (pendingToastIdRef.current) {
-          dismissToast(pendingToastIdRef.current);
-          pendingToastIdRef.current = null;
-        }
+        dismissPendingToast();
         showToast({
           type: "success",
           title: "Donation confirmed",
@@ -242,10 +426,7 @@ export function DonationForm({
           token: selectedToken.symbol,
         });
       } catch (err) {
-        if (pendingToastIdRef.current) {
-          dismissToast(pendingToastIdRef.current);
-          pendingToastIdRef.current = null;
-        }
+        dismissPendingToast();
         const errMsg =
           err instanceof Error ? err.message : "Failed to process donation";
         showToast({ type: "error", title: "Donation failed", message: errMsg });
@@ -264,7 +445,7 @@ export function DonationForm({
       donate,
       onSuccess,
       showToast,
-      dismissToast,
+      dismissPendingToast,
       user,
       language,
     ],
@@ -288,12 +469,22 @@ export function DonationForm({
     );
   }
 
+  const displayedError = error || donationError;
+  const isBusy = loading || approving || wrapping;
+  const isSubmitDisabled = isDonationSubmitDisabled({
+    isBusy,
+    amount,
+    art9Consented,
+    isLoadingBalance,
+    balance,
+  });
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {(error || donationError) && (
+      {displayedError && (
         <div className="flex items-center gap-2 p-4 bg-red-50 border-2 border-red-200 text-red-700 rounded-xl animate-fadeIn">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
-          <p className="text-sm font-medium">{error || donationError}</p>
+          <p className="text-sm font-medium">{displayedError}</p>
         </div>
       )}
 
@@ -355,59 +546,17 @@ export function DonationForm({
         </span>
       </label>
 
-      {/* Two-step approval/donation progress (MVP-SEC-04), plus a wrap step
-          when ETH must become WETH first */}
-      <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-        {needsWrap && (
-          <>
-            <span
-              className={
-                wrapping
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-gray-500 dark:text-gray-400"
-              }
-            >
-              {t("donation.wrap.step", "Wrap {{native}}", {
-                native: displaySymbol,
-              })}
-            </span>
-            <span className="text-gray-300 dark:text-gray-600">→</span>
-          </>
-        )}
-        <span
-          className={
-            approving
-              ? "text-emerald-600 dark:text-emerald-400"
-              : "text-gray-500 dark:text-gray-400"
-          }
-        >
-          1. {t("donation.approval.step.approve", "Approve")}
-        </span>
-        <span className="text-gray-300 dark:text-gray-600">→</span>
-        <span
-          className={
-            loading && !approving
-              ? "text-emerald-600 dark:text-emerald-400"
-              : "text-gray-500 dark:text-gray-400"
-          }
-        >
-          2. {t("donation.approval.step.send", "Send donation")}
-        </span>
-      </div>
-
-      {needsWrap && tokenBalance !== null && (
-        <p className="text-xs text-gray-600 dark:text-gray-300">
-          {t(
-            "donation.wrap.explainer",
-            "Donations are sent as {{wrapped}}, the token form of {{native}}. Your wallet will first ask you to wrap {{amount}} {{native}} into {{wrapped}}. Wrapping is 1:1 and costs only a network fee.",
-            {
-              wrapped: selectedToken.symbol,
-              native: displaySymbol,
-              amount: (amount - tokenBalance).toFixed(6),
-            },
-          )}
-        </p>
-      )}
+      <DonationProgressSteps
+        needsWrap={needsWrap}
+        wrapping={wrapping}
+        approving={approving}
+        loading={loading}
+        tokenBalance={tokenBalance}
+        amount={amount}
+        selectedSymbol={selectedToken.symbol}
+        displaySymbol={displaySymbol}
+        t={t}
+      />
 
       {/* Exact-amount approval security note (MVP-SEC-04) */}
       <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -419,35 +568,21 @@ export function DonationForm({
 
       <Button
         type="submit"
-        disabled={
-          loading ||
-          approving ||
-          wrapping ||
-          !validateAmount(amount) ||
-          !art9Consented ||
-          isLoadingBalance ||
-          (balance !== null && amount > balance)
-        }
+        disabled={isSubmitDisabled}
         fullWidth
         size="lg"
-        icon={
-          loading || approving || wrapping ? (
-            <Loader2 className="w-5 h-5 animate-spin" />
-          ) : undefined
-        }
+        icon={isBusy ? <Loader2 className="w-5 h-5 animate-spin" /> : undefined}
         className="font-bold text-lg shadow-xl hover:shadow-2xl"
       >
-        {(() => {
-          if (wrapping)
-            return t("donation.wrap.inProgress", "Wrapping {{native}}...", {
-              native: displaySymbol,
-            });
-          if (approving) return "Approving Token...";
-          if (loading) return "Processing Donation...";
-          if (successMessage) return "Donation Successful!";
-          if (isLoadingBalance) return "Loading Balance...";
-          return "Donate Now";
-        })()}
+        {getSubmitButtonLabel({
+          wrapping,
+          approving,
+          loading,
+          successMessage,
+          isLoadingBalance,
+          displaySymbol,
+          t,
+        })}
       </Button>
     </form>
   );

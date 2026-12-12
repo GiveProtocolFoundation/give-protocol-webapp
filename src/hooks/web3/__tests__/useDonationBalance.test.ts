@@ -22,9 +22,10 @@ const mockUseTokenBalance = jest.mocked(useTokenBalance);
  */
 function connect(
   getBalance: () => Promise<bigint>,
-  getFeeData: () => Promise<unknown> = async () => ({
-    maxFeePerGas: 10n * GWEI,
-  }),
+  getFeeData: () => Promise<unknown> = () =>
+    Promise.resolve({
+      maxFeePerGas: 10n * GWEI,
+    }),
 ): void {
   mockUseWeb3.mockReturnValue({
     address: DONOR,
@@ -46,7 +47,7 @@ beforeEach(() => {
 
 describe("useDonationBalance", () => {
   it("adds wrappable native ETH, minus a gas reserve, to the ETH option", async () => {
-    connect(async () => ONE);
+    connect(() => Promise.resolve(ONE));
     const { result } = renderHook(() => useDonationBalance(WETH ?? null));
     await waitFor(() => expect(result.current.nativeBalance).toBe(1));
     const reserve = Number(10n * GWEI * WRAP_FLOW_GAS_UNITS) / 1e18;
@@ -58,10 +59,8 @@ describe("useDonationBalance", () => {
 
   it("keeps no reserve when fee data is unavailable", async () => {
     connect(
-      async () => ONE,
-      async () => {
-        throw new Error("no fee data");
-      },
+      () => Promise.resolve(ONE),
+      () => Promise.reject(new Error("no fee data")),
     );
     const { result } = renderHook(() => useDonationBalance(WETH ?? null));
     await waitFor(() => expect(result.current.nativeBalance).toBe(1));
@@ -69,9 +68,7 @@ describe("useDonationBalance", () => {
   });
 
   it("falls back to the WETH balance when native balance fails", async () => {
-    connect(async () => {
-      throw new Error("rpc down");
-    });
+    connect(() => Promise.reject(new Error("rpc down")));
     const { result } = renderHook(() => useDonationBalance(WETH ?? null));
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.balance).toBe(0.1);
@@ -79,7 +76,7 @@ describe("useDonationBalance", () => {
   });
 
   it("uses only the token balance for other tokens", () => {
-    connect(async () => ONE);
+    connect(() => Promise.resolve(ONE));
     const { result } = renderHook(() => useDonationBalance(USDC ?? null));
     expect(result.current.canWrapNative).toBe(false);
     expect(result.current.balance).toBe(0.1);

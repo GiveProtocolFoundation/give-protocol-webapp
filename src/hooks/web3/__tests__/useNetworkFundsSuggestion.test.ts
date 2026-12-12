@@ -71,7 +71,9 @@ describe("useNetworkFundsSuggestion", () => {
 
   it("reports funds here and does not scan other networks", async () => {
     connectOn(ETHEREUM);
-    const read = jest.fn<ChainBalanceReader>(async () => ({ USDC: 20 }));
+    const read = jest.fn<ChainBalanceReader>(() =>
+      Promise.resolve({ USDC: 20 }),
+    );
     const { result } = renderHook(() => useNetworkFundsSuggestion(read));
     await waitFor(() => expect(result.current.status).toBe("fundedHere"));
     expect(read).toHaveBeenCalledTimes(1);
@@ -80,8 +82,8 @@ describe("useNetworkFundsSuggestion", () => {
 
   it("suggests mainnets with funds when the current one is empty", async () => {
     connectOn(ETHEREUM);
-    const read = jest.fn<ChainBalanceReader>(async (chainId) =>
-      chainId === BASE ? { USDC: 40 } : {},
+    const read = jest.fn<ChainBalanceReader>((chainId) =>
+      Promise.resolve(chainId === BASE ? { USDC: 40 } : {}),
     );
     const { result } = renderHook(() => useNetworkFundsSuggestion(read));
     await waitFor(() => expect(result.current.status).toBe("suggest"));
@@ -94,9 +96,9 @@ describe("useNetworkFundsSuggestion", () => {
 
   it("reports nothing found, with the networks that could not be checked", async () => {
     connectOn(ETHEREUM);
-    const read = jest.fn<ChainBalanceReader>(async (chainId) => {
-      if (chainId === ARBITRUM) throw new Error("rpc down");
-      return {};
+    const read = jest.fn<ChainBalanceReader>((chainId) => {
+      if (chainId === ARBITRUM) return Promise.reject(new Error("rpc down"));
+      return Promise.resolve({});
     });
     const { result } = renderHook(() => useNetworkFundsSuggestion(read));
     await waitFor(() => expect(result.current.status).toBe("noneFound"));
@@ -105,9 +107,9 @@ describe("useNetworkFundsSuggestion", () => {
 
   it("stays quiet when the current network cannot be read", async () => {
     connectOn(ETHEREUM);
-    const read = jest.fn<ChainBalanceReader>(async () => {
-      throw new Error("rpc down");
-    });
+    const read = jest.fn<ChainBalanceReader>(() =>
+      Promise.reject(new Error("rpc down")),
+    );
     const { result } = renderHook(() => useNetworkFundsSuggestion(read));
     await waitFor(() => expect(read).toHaveBeenCalled());
     await waitFor(() => expect(result.current.status).toBe("idle"));
@@ -116,7 +118,7 @@ describe("useNetworkFundsSuggestion", () => {
 
   it("limits suggestions to testnets when the donor is on a testnet", async () => {
     connectOn(BASE_SEPOLIA);
-    const read = jest.fn<ChainBalanceReader>(async () => ({}));
+    const read = jest.fn<ChainBalanceReader>(() => Promise.resolve({}));
     const { result } = renderHook(() => useNetworkFundsSuggestion(read));
     await waitFor(() => expect(result.current.status).toBe("noneFound"));
     const scanned = read.mock.calls.map((c) => c[0]);
@@ -130,7 +132,9 @@ describe("useNetworkFundsSuggestion", () => {
       supportedTokens: ["USDC"],
       loading: false,
     } as unknown as ReturnType<typeof usePlatformConfig>);
-    const read = jest.fn<ChainBalanceReader>(async () => ({ USDC: 5 }));
+    const read = jest.fn<ChainBalanceReader>(() =>
+      Promise.resolve({ USDC: 5 }),
+    );
     const { result } = renderHook(() => useNetworkFundsSuggestion(read));
     await waitFor(() => expect(result.current.status).toBe("fundedHere"));
     expect(read.mock.calls[0][2].map((t) => t.symbol)).toEqual(["USDC"]);

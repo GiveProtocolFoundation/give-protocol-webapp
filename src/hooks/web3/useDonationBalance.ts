@@ -54,6 +54,7 @@ export function useDonationBalance(token: TokenConfig | null): DonationBalance {
     }
     let cancelled = false;
     setIsLoadingNative(true);
+    /** Loads the donor's native coin balance and estimates the wrap gas reserve. */
     const load = async (): Promise<void> => {
       try {
         const [wei, feeData] = await Promise.all([

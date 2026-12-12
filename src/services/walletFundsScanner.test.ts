@@ -95,10 +95,12 @@ describe("summarizeChainFunds", () => {
 
 describe("scanChainsForFunds", () => {
   it("returns funded chains and collects failures without throwing", async () => {
-    const read: ChainBalanceReader = jest.fn(async (chainId: number) => {
-      if (chainId === CHAIN_IDS.ARBITRUM) throw new Error("rpc down");
-      if (chainId === CHAIN_IDS.BASE) return { USDC: 25 };
-      return {};
+    const read: ChainBalanceReader = jest.fn((chainId: number) => {
+      if (chainId === CHAIN_IDS.ARBITRUM) {
+        return Promise.reject(new Error("rpc down"));
+      }
+      if (chainId === CHAIN_IDS.BASE) return Promise.resolve({ USDC: 25 });
+      return Promise.resolve({});
     });
 
     const result = await scanChainsForFunds({
@@ -114,7 +116,7 @@ describe("scanChainsForFunds", () => {
   });
 
   it("only asks for tokens the contracts accept, plus wrappable native", async () => {
-    const read = jest.fn<ChainBalanceReader>(async () => ({}));
+    const read = jest.fn<ChainBalanceReader>(() => Promise.resolve({}));
     await scanChainsForFunds({
       address: DONOR,
       chainIds: [CHAIN_IDS.POLYGON],
@@ -128,7 +130,7 @@ describe("scanChainsForFunds", () => {
   });
 
   it("skips chains with no donatable tokens", async () => {
-    const read = jest.fn<ChainBalanceReader>(async () => ({}));
+    const read = jest.fn<ChainBalanceReader>(() => Promise.resolve({}));
     const result = await scanChainsForFunds({
       address: DONOR,
       chainIds: [999999],
@@ -156,14 +158,14 @@ describe("readChainBalances", () => {
     mockedProvider.mockImplementation(
       () =>
         ({
-          getBalance: jest.fn(async () => 2n * 10n ** 18n),
+          getBalance: jest.fn(() => Promise.resolve(2n * 10n ** 18n)),
           destroy,
         }) as unknown as ethers.JsonRpcProvider,
     );
     mockedContract.mockImplementation(
       () =>
         ({
-          balanceOf: jest.fn(async () => 12_500_000n),
+          balanceOf: jest.fn(() => Promise.resolve(12_500_000n)),
         }) as unknown as ethers.Contract,
     );
     const tokens = getDonatableTokens(CHAIN_IDS.BASE, ["USDC"]);
@@ -186,9 +188,9 @@ describe("readChainBalances", () => {
       call += 1;
       const failing = call === 1;
       return {
-        getBalance: jest.fn(async () => {
-          if (failing) throw new Error("401 api key required");
-          return 10n ** 17n;
+        getBalance: jest.fn(() => {
+          if (failing) return Promise.reject(new Error("401 api key required"));
+          return Promise.resolve(10n ** 17n);
         }),
       } as unknown as ethers.JsonRpcProvider;
     });
@@ -211,9 +213,7 @@ describe("readChainBalances", () => {
     mockedProvider.mockImplementation(
       () =>
         ({
-          getBalance: jest.fn(async () => {
-            throw new Error("down");
-          }),
+          getBalance: jest.fn(() => Promise.reject(new Error("down"))),
         }) as unknown as ethers.JsonRpcProvider,
     );
     const tokens = getDonatableTokens(CHAIN_IDS.BASE, ["WETH"]).filter(
