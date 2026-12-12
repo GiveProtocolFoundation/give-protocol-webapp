@@ -135,7 +135,7 @@ describe("useGA4Loader", () => {
     unmount();
   });
 
-  it("does not suppress an already-loaded gtag.js when a donation UI later mounts (open gap, not fixed)", () => {
+  it("disables an already-loaded gtag.js while a donation UI is mounted (G8)", () => {
     // Simulate a library that was already loaded after an earlier consent
     // decision on a non-donation route.
     (window as unknown as Record<string, unknown>).gtag = jest.fn();
@@ -166,14 +166,21 @@ describe("useGA4Loader", () => {
       </ConsentProvider>,
     );
 
-    // GAP: useGA4Loader only prevents *loading* gtag.js while donation UI is
-    // mounted. It does not disable an already-loaded library, so GA4 keeps
-    // collecting during the donation flow. Recorded as an open gap (G3).
+    // G8: the already-loaded library is disabled via the per-property flag.
     expect(
       (window as unknown as Record<string, unknown>)["ga-disable-G-CBQHKLHD8T"],
-    ).toBeUndefined();
+    ).toBe(true);
+
+    // 3) Close the donation UI → collection is re-enabled.
+    rerender(
+      <ConsentProvider>
+        <DonationActiveProvider>
+          <Harness />
+        </DonationActiveProvider>
+      </ConsentProvider>,
+    );
     expect(
-      document.querySelector('script[src*="googletagmanager"]'),
-    ).not.toBeNull();
+      (window as unknown as Record<string, unknown>)["ga-disable-G-CBQHKLHD8T"],
+    ).toBe(false);
   });
 });
