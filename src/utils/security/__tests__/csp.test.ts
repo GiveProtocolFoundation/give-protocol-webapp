@@ -91,12 +91,15 @@ describe("SecurityManager CSP (PCI DSS SAQ A-EP Requirement 6.4.3)", () => {
     }
   });
 
-  it("includes secure.helcim.app in script-src for payment processing", () => {
+  it("allows secure.helcim.app in frame-src but not script-src", () => {
     const manager = SecurityManager.getInstance();
     const csp = (manager as unknown as SecurityManagerPrivate).securityHeaders[
       "Content-Security-Policy"
     ];
-    expect(csp).toContain("secure.helcim.app");
+    const scriptSrc = /script-src[^;]*/.exec(csp)?.[0] ?? "";
+    const frameSrc = /frame-src[^;]*/.exec(csp)?.[0] ?? "";
+    expect(scriptSrc).not.toContain("secure.helcim.app");
+    expect(frameSrc).toContain("https://secure.helcim.app");
   });
 
   it("retains self as allowed script source", () => {

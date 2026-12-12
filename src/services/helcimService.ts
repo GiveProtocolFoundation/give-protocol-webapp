@@ -265,150 +265,91 @@ export interface HelcimTransactionData {
   type?: string;
 }
 
+const HELCIM_IFRAME_ID = "helcimPayIframe";
+
 /**
- * Check whether the HelcimPay.js global function is available
- * @returns true if appendHelcimPayIframe is defined
+ * Check whether a URL metadata string (referrer/origin) is non-empty and valid.
+ * @param value - Value to validate
+ * @returns true if suitable to include as a query parameter
  */
-function isHelcimReady(): boolean {
-  return typeof window.appendHelcimPayIframe === "function";
+function isValidUrlValue(value: string | undefined): value is string {
+  if (!value || typeof value !== "string") {
+    return false;
+  }
+  const normalized = value.toLowerCase().trim();
+  return (
+    normalized !== "" &&
+    normalized !== "null" &&
+    normalized !== "undefined" &&
+    normalized !== "false"
+  );
 }
 
 /**
- * Poll for `appendHelcimPayIframe` after the script's `onload` fires.
- * @returns Promise that resolves when the global is available
+ * Build the HelcimPay hosted checkout iframe URL.
+ * Mirrors Helcim's start.js URL construction without loading external JS.
+ * @param checkoutToken - Token from fetchHelcimCheckoutToken
+ * @param email - Optional donor email to prefill
+ * @returns Full https://secure.helcim.app/helcim-pay/{token}... URL
  */
-function waitForHelcimGlobal(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (isHelcimReady()) {
-      resolve();
-      return;
-    }
-
-    const pollInterval = 200; // ms
-    const maxWait = 5000; // 5s
-    let elapsed = 0;
-
-    const timer = setInterval(() => {
-      elapsed += pollInterval;
-      if (isHelcimReady()) {
-        clearInterval(timer);
-        Logger.info(`HelcimPay.js ready after ${elapsed}ms`);
-        resolve();
-      } else if (elapsed >= maxWait) {
-        clearInterval(timer);
-        reject(
-          new Error(
-            `HelcimPay.js not ready after ${maxWait}ms. ` +
-              "Check CSP script-src includes https://secure.helcim.app",
-          ),
-        );
-      }
-    }, pollInterval);
-  });
+export function buildHelcimIframeUrl(
+  checkoutToken: string,
+  email?: string,
+): string {
+  const queryParts: string[] = ["allowExit"];
+  if (email) {
+    queryParts.push(`email=${encodeURIComponent(email)}`);
+  }
+  if (isValidUrlValue(document.referrer)) {
+    queryParts.push(`referrer=${encodeURIComponent(document.referrer)}`);
+  }
+  if (isValidUrlValue(window.origin)) {
+    queryParts.push(`origin=${encodeURIComponent(window.origin)}`);
+  }
+  return `${HELCIM_ORIGIN}/helcim-pay/${encodeURIComponent(checkoutToken)}?${queryParts.join("&")}`;
 }
 
-/** Track script loading state to prevent double-loading */
-let helcimScriptPromise: Promise<void> | null = null;
+/**
+ * Mount the HelcimPay hosted checkout iframe directly into document.body.
+ * @param checkoutToken - Token from fetchHelcimCheckoutToken
+ * @param email - Optional donor email to prefill
+ * @returns The appended HTMLIFrameElement
+ */
+function appendHelcimIframe(
+  checkoutToken: string,
+  email?: string,
+): HTMLIFrameElement {
+  cleanupHelcimIframe();
+
+  const iframe = document.createElement("iframe");
+  iframe.id = HELCIM_IFRAME_ID;
+  iframe.src = buildHelcimIframeUrl(checkoutToken, email);
+  iframe.width = "100%";
+  iframe.height = "100%";
+  iframe.style.cssText =
+    "position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: none; z-index: 998;";
+  iframe.allow = "payment";
+
+  return document.body.appendChild(iframe);
+}
 
 /**
- * Load HelcimPay.js script dynamically.
- * Resolves once `appendHelcimPayIframe` is available on window.
- * @returns Promise that resolves when script is loaded and ready
+ * No-op kept for caller compatibility (useFiatDonation).
+ * HelcimPay checkout is mounted directly as a hosted iframe to
+ * https://secure.helcim.app/helcim-pay/{token} without loading Helcim's
+ * third-party start.js wrapper (which returns a multi-origin ACAO header
+ * incompatible with SRI/CORS, and is unnecessary per MVP-SEC-06).
+ * @returns Immediately resolved Promise
  */
 export function loadHelcimScript(): Promise<void> {
-  if (helcimScriptPromise) {
-    return helcimScriptPromise;
-  }
-
-  if (isHelcimReady()) {
-    return Promise.resolve();
-  }
-
-  const existingScript = document.querySelector(
-    'script[src*="helcim-pay"]',
-  ) as HTMLScriptElement | null;
-
-  if (existingScript) {
-    const promise = new Promise<void>((resolve, reject) => {
-      // GIV-984: the existing script tag may have already fired its
-      // load/error events before these listeners attach (e.g. after a
-      // retry reset), which would leave this promise pending forever.
-      // Poll for the global immediately instead of relying on the load
-      // event alone.
-      const fail = (err: unknown): void => {
-        // Only clear the cache if this promise is still the current one —
-        // a late timeout from a superseded attempt must not clobber it.
-        if (helcimScriptPromise === promise) {
-          helcimScriptPromise = null;
-        }
-        reject(err);
-      };
-
-      waitForHelcimGlobal().then(resolve).catch(fail);
-
-      /** Handles the script load event and waits for the HelcimPay.js global to become available. */
-      const handleLoad = (): void => {
-        Logger.info(
-          "HelcimPay.js script loaded (existing), waiting for global",
-        );
-        waitForHelcimGlobal().then(resolve).catch(fail);
-      };
-
-      /** Handles the script error event when the HelcimPay.js script fails to load. */
-      const handleError = (): void => {
-        fail(new Error("Failed to load payment processor"));
-      };
-
-      existingScript.addEventListener("load", handleLoad);
-      existingScript.addEventListener("error", handleError);
-    });
-
-    helcimScriptPromise = promise;
-    return helcimScriptPromise;
-  }
-
-  helcimScriptPromise = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://secure.helcim.app/helcim-pay/services/start.js";
-    // SRI hash — regenerate if Helcim updates start.js:
-    //   curl -s <url> | openssl dgst -sha384 -binary | openssl base64 -A
-    script.integrity =
-      "sha384-8wWGKUkdq5wTIHBBb2inwu8SO3TFDWqLBUSLTwpmjyPzWv9GklIAv8SE3WP3z0Vy";
-    script.crossOrigin = "anonymous";
-    script.defer = true;
-    script.async = false;
-
-    script.onload = () => {
-      Logger.info("HelcimPay.js script loaded, waiting for global");
-      waitForHelcimGlobal()
-        .then(() => {
-          Logger.info("HelcimPay.js ready");
-          resolve();
-        })
-        .catch((err) => {
-          helcimScriptPromise = null;
-          reject(err);
-        });
-    };
-
-    script.onerror = () => {
-      Logger.error("Failed to load HelcimPay.js script");
-      helcimScriptPromise = null;
-      reject(new Error("Failed to load payment processor"));
-    };
-
-    document.head.appendChild(script);
-  });
-
-  return helcimScriptPromise;
+  return Promise.resolve();
 }
 
 /**
- * Reset the module-level script promise so a fresh load can be attempted.
- * Used by the retry mechanism in useFiatDonation.
+ * No-op kept for caller compatibility (useFiatDonation retry handler).
  */
 export function resetHelcimScriptState(): void {
-  helcimScriptPromise = null;
+  // No external script state to reset; iframe is mounted directly on checkout.
 }
 
 /** Result from the HelcimPay.js iframe checkout */
@@ -420,12 +361,16 @@ export interface HelcimCheckoutResult {
 }
 
 /**
- * Remove the HelcimPay.js iframe from the DOM.
+ * Remove the HelcimPay iframe from the DOM.
  * Called after the checkout promise settles to prevent the iframe
  * from covering the success/error screen.
  */
 function cleanupHelcimIframe(): void {
   try {
+    const frame = document.getElementById(HELCIM_IFRAME_ID);
+    if (frame) {
+      frame.remove();
+    }
     window.removeHelcimPayIframe?.();
   } catch (err) {
     Logger.warn("Failed to remove HelcimPay.js iframe", { error: err });
@@ -433,7 +378,7 @@ function cleanupHelcimIframe(): void {
 }
 
 /**
- * Open the HelcimPay.js iframe checkout and wait for the payment result.
+ * Open the HelcimPay hosted iframe checkout and wait for the payment result.
  *
  * The iframe handles all card input and payment processing. Results are
  * communicated back via `window.postMessage` with:
@@ -445,14 +390,14 @@ function cleanupHelcimIframe(): void {
  * @param checkoutToken - Token from fetchHelcimCheckoutToken
  * @param email - Pre-fill email in the checkout iframe
  * @returns Checkout result with transaction data and validation hash
- * @throws Error if user cancels, payment is aborted, or script not loaded
+ * @throws Error if user cancels, payment is aborted, or checkoutToken is missing
  */
 export function openHelcimCheckout(
   checkoutToken: string,
   email?: string,
 ): Promise<HelcimCheckoutResult> {
-  if (!isHelcimReady()) {
-    return Promise.reject(new Error("HelcimPay.js not loaded"));
+  if (!checkoutToken) {
+    return Promise.reject(new Error("Missing Helcim checkout token"));
   }
 
   return new Promise((resolve, reject) => {
@@ -514,14 +459,8 @@ export function openHelcimCheckout(
 
     window.addEventListener("message", handleMessage);
 
-    // Open the HelcimPay.js iframe
-    const appendFn = window.appendHelcimPayIframe;
-    if (!appendFn) {
-      reject(new Error("HelcimPay.js not loaded"));
-      return;
-    }
-    appendFn(checkoutToken, true, "", email || "");
-    Logger.info("HelcimPay.js checkout iframe opened");
+    appendHelcimIframe(checkoutToken, email);
+    Logger.info("HelcimPay checkout iframe opened");
   });
 }
 

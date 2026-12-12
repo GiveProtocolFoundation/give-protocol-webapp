@@ -5,12 +5,11 @@
     "'self'": "App bundle (first-party code)",
     "'sha256-rum+BkA883k4o7T5Fk/eJ/2bXkW23qG+uAmv8xJCpSI='": "Inline gtag consent-default stub in index.html",
     "https://www.googletagmanager.com": "GA4 loader (consent-gated, inventory #7)",
-    "https://www.google-analytics.com": "GA4 analytics endpoint (inventory #7)",
-    "https://secure.helcim.app": "HelcimPay.js start.js (SRI-pinned, inventory #6)"
+    "https://www.google-analytics.com": "GA4 analytics endpoint (inventory #7)"
   },
   "frame-src": {
     "'self'": "Same-origin frames",
-    "https://secure.helcim.app": "Helcim card-entry iframe (inventory #6)",
+    "https://secure.helcim.app": "Helcim card-entry iframe (mounted directly by helcimService.ts)",
     "https://www.paypal.com": "PayPal approval popup/frame",
     "https://www.sandbox.paypal.com": "PayPal sandbox approval popup/frame",
     "https://verify.walletconnect.org": "WalletConnect Verify API: hidden attestation iframe that proves this site's origin to the donor's wallet (loaded only after the donor picks WalletConnect)"
