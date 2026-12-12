@@ -1513,6 +1513,26 @@ export default {
     "donation.approval.securityNote":
       "為保障您的安全，僅核准確切的捐款金額，絕不會授予代幣無限存取權限。",
 
+    // Donor-facing ETH label, wrap step and funded-network suggestion
+    "donation.token.wrappedNativeHint":
+      "以 {{wrapped}} 形式傳送。如有需要，我們會為您包裝 {{native}}。",
+    "donation.token.bridgedHint":
+      "此網路上的 {{native}}，以 {{wrapped}} 形式持有",
+    "donation.wrap.step": "包裝 {{native}}",
+    "donation.wrap.inProgress": "正在包裝 {{native}}...",
+    "donation.wrap.explainer":
+      "捐款以 {{wrapped}}（{{native}} 的代幣形式）傳送。您的錢包會先請您將 {{amount}} {{native}} 包裝為 {{wrapped}}。包裝按 1:1 進行，只需支付網路費用。",
+    "donation.networkFunds.emptyHere":
+      "此錢包在 {{network}} 上沒有可捐贈的資金，但我們在另一個網路上找到了資金。",
+    "donation.networkFunds.noneFound":
+      "我們在此錢包的 {{network}} 及其他支援的網路上都未找到可捐贈的資金。請為此錢包儲值，或連接其他錢包。",
+    "donation.networkFunds.someUnchecked": "部分網路暫時無法檢查。",
+    "donation.networkFunds.needsGas":
+      "（您還需要在那裡持有少量 {{symbol}} 支付網路費用）",
+    "donation.networkFunds.switchTo": "切換到 {{network}}",
+    "donation.networkFunds.switchFailed":
+      "您的錢包未切換網路。您可以在錢包應用程式中手動切換。",
+
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":
       "Check your inbox — the link expires in 24 hours.",

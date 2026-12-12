@@ -1980,6 +1980,27 @@ export default {
     "donation.approval.securityNote":
       "For your security, only the exact donation amount is approved — never unlimited token access.",
 
+    // Donor-facing ETH label, wrap step and funded-network suggestion
+    "donation.token.wrappedNativeHint":
+      "Sent as {{wrapped}}. We wrap your {{native}} for you if needed.",
+    "donation.token.bridgedHint":
+      "{{native}} on this network, held as {{wrapped}}",
+    "donation.wrap.step": "Wrap {{native}}",
+    "donation.wrap.inProgress": "Wrapping {{native}}...",
+    "donation.wrap.explainer":
+      "Donations are sent as {{wrapped}}, the token form of {{native}}. Your wallet will first ask you to wrap {{amount}} {{native}} into {{wrapped}}. Wrapping is 1:1 and costs only a network fee.",
+    "donation.networkFunds.emptyHere":
+      "This wallet has no funds you can donate on {{network}}, but we found some on another network.",
+    "donation.networkFunds.noneFound":
+      "We could not find funds you can donate in this wallet on {{network}} or the other networks we support. Add funds to this wallet, or connect a different one.",
+    "donation.networkFunds.someUnchecked":
+      "Some networks could not be checked right now.",
+    "donation.networkFunds.needsGas":
+      "(you will also need a little {{symbol}} there for network fees)",
+    "donation.networkFunds.switchTo": "Switch to {{network}}",
+    "donation.networkFunds.switchFailed":
+      "Your wallet did not switch networks. You can switch in your wallet app instead.",
+
     // Donation gas estimate (GIV-799)
     "donation.gas.estimating": "Estimating network fee…",
     "donation.gas.label": "Est. network fee",

@@ -1565,6 +1565,19 @@ export default {
     "donation.approval.securityNote":
       "لأمانك، تتم الموافقة على مبلغ التبرع الدقيق فقط، وليس الوصول غير المحدود إلى الرمز.",
 
+    // Donor-facing ETH label, wrap step and funded-network suggestion
+    "donation.token.wrappedNativeHint": "يُرسل بصيغة {{wrapped}}. نقوم بتغليف {{native}} نيابةً عنك عند الحاجة.",
+    "donation.token.bridgedHint": "{{native}} على هذه الشبكة، محتفظ به بصيغة {{wrapped}}",
+    "donation.wrap.step": "تغليف {{native}}",
+    "donation.wrap.inProgress": "جارٍ تغليف {{native}}...",
+    "donation.wrap.explainer": "تُرسل التبرعات بصيغة {{wrapped}}، وهي صيغة الرمز المميز لـ {{native}}. ستطلب منك محفظتك أولاً تغليف {{amount}} {{native}} إلى {{wrapped}}. التغليف بنسبة 1:1 ولا يكلف سوى رسوم الشبكة.",
+    "donation.networkFunds.emptyHere": "لا تحتوي هذه المحفظة على أموال يمكنك التبرع بها على {{network}}، لكننا وجدنا أموالاً على شبكة أخرى.",
+    "donation.networkFunds.noneFound": "لم نعثر على أموال يمكنك التبرع بها في هذه المحفظة على {{network}} أو على الشبكات الأخرى التي ندعمها. أضف أموالاً إلى هذه المحفظة أو اربط محفظة أخرى.",
+    "donation.networkFunds.someUnchecked": "تعذّر فحص بعض الشبكات حالياً.",
+    "donation.networkFunds.needsGas": "(ستحتاج أيضاً إلى قليل من {{symbol}} هناك لرسوم الشبكة)",
+    "donation.networkFunds.switchTo": "التبديل إلى {{network}}",
+    "donation.networkFunds.switchFailed": "لم تبدّل محفظتك الشبكة. يمكنك التبديل من تطبيق المحفظة بدلاً من ذلك.",
+
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":
       "Check your inbox — the link expires in 24 hours.",

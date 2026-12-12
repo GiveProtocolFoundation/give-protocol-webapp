@@ -1681,6 +1681,27 @@ export default {
     "donation.approval.securityNote":
       "Pour votre sécurité, seul le montant exact du don est approuvé, jamais un accès illimité au jeton.",
 
+    // Donor-facing ETH label, wrap step and funded-network suggestion
+    "donation.token.wrappedNativeHint":
+      "Envoyé en {{wrapped}}. Nous enveloppons votre {{native}} pour vous si nécessaire.",
+    "donation.token.bridgedHint":
+      "{{native}} sur ce réseau, détenu en {{wrapped}}",
+    "donation.wrap.step": "Envelopper {{native}}",
+    "donation.wrap.inProgress": "Enveloppement de {{native}}...",
+    "donation.wrap.explainer":
+      "Les dons sont envoyés en {{wrapped}}, la forme token de {{native}}. Votre portefeuille vous demandera d'abord d'envelopper {{amount}} {{native}} en {{wrapped}}. L'enveloppement se fait à 1:1 et ne coûte que des frais de réseau.",
+    "donation.networkFunds.emptyHere":
+      "Ce portefeuille n'a aucun fonds à donner sur {{network}}, mais nous en avons trouvé sur un autre réseau.",
+    "donation.networkFunds.noneFound":
+      "Nous n'avons trouvé aucun fonds à donner dans ce portefeuille sur {{network}} ni sur les autres réseaux pris en charge. Approvisionnez ce portefeuille ou connectez-en un autre.",
+    "donation.networkFunds.someUnchecked":
+      "Certains réseaux n'ont pas pu être vérifiés pour le moment.",
+    "donation.networkFunds.needsGas":
+      "(vous aurez aussi besoin d'un peu de {{symbol}} là-bas pour les frais de réseau)",
+    "donation.networkFunds.switchTo": "Passer à {{network}}",
+    "donation.networkFunds.switchFailed":
+      "Votre portefeuille n'a pas changé de réseau. Vous pouvez le changer dans l'application de votre portefeuille.",
+
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":
       "Check your inbox — the link expires in 24 hours.",

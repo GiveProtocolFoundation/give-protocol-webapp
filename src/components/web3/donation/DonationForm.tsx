@@ -3,7 +3,7 @@ import { useWeb3 } from "@/contexts/Web3Context";
 import { Button } from "@/components/ui/Button";
 import { getDonationAmountError, validateAmount } from "@/utils/validation";
 import { useDonation, DonationType } from "@/hooks/web3/useDonation";
-import { useTokenBalance } from "@/hooks/web3/useTokenBalance";
+import { useDonationBalance } from "@/hooks/web3/useDonationBalance";
 import { useGasEstimate } from "@/hooks/web3/useGasEstimate";
 import { useToast } from "@/contexts/ToastContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,6 +12,8 @@ import { TokenSelector } from "./TokenSelector";
 import { DualAmountInput } from "./DualAmountInput";
 import { FiatPresets } from "./FiatPresets";
 import { GasEstimateDisplay } from "./GasEstimateDisplay";
+import { NetworkFundsSuggestion } from "./NetworkFundsSuggestion";
+import { getDisplaySymbol, toDisplayToken } from "@/utils/donationTokens";
 import { getERC20TokensForChain, type TokenConfig } from "@/config/tokens";
 import { CHAIN_IDS } from "@/config/contracts";
 import { useCurrencyContext } from "@/contexts/CurrencyContext";
@@ -57,7 +59,13 @@ export function DonationForm({
   }, []);
 
   const { isConnected, connect, chainId } = useWeb3();
-  const { donate, loading, approving, error: donationError } = useDonation();
+  const {
+    donate,
+    loading,
+    approving,
+    wrapping = false,
+    error: donationError,
+  } = useDonation();
   const { showToast, dismissToast } = useToast();
   const { user } = useAuth();
   const { t, language } = useTranslation();
@@ -80,8 +88,23 @@ export function DonationForm({
   );
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-  const { balance, isLoading: isLoadingBalance } =
-    useTokenBalance(selectedToken);
+  const {
+    balance,
+    tokenBalance,
+    canWrapNative,
+    isLoading: isLoadingBalance,
+  } = useDonationBalance(selectedToken);
+  const displaySymbol = getDisplaySymbol(selectedToken);
+  const displayToken = useMemo(
+    () => toDisplayToken(selectedToken),
+    [selectedToken],
+  );
+  // ETH option: the part of the amount not covered by WETH is wrapped first.
+  const needsWrap =
+    canWrapNative &&
+    amount > 0 &&
+    tokenBalance !== null &&
+    amount > tokenBalance;
 
   const donationAmountUsd = useMemo(() => {
     if (amount <= 0) return null;
@@ -154,7 +177,7 @@ export function DonationForm({
       // Validate balance
       if (balance !== null && amount > balance) {
         setError(
-          `Insufficient balance. You only have ${balance.toFixed(6)} ${selectedToken.symbol} available.`,
+          `Insufficient balance. You only have ${balance.toFixed(6)} ${displaySymbol} available.`,
         );
         return;
       }
@@ -174,6 +197,7 @@ export function DonationForm({
           amount: amount.toString(),
           type: DonationType._TOKEN,
           _tokenAddress: selectedToken.address,
+          wrapNativeIfNeeded: canWrapNative,
         });
 
         // Art. 9(2)(a) consent record — RLS-guarded authenticated insert (GIV-655)
@@ -204,9 +228,7 @@ export function DonationForm({
           message: "Your contribution is recorded on-chain.",
         });
 
-        setSuccessMessage(
-          `Successfully donated ${amount} ${selectedToken.symbol}!`,
-        );
+        setSuccessMessage(`Successfully donated ${amount} ${displaySymbol}!`);
         setAmount(0);
 
         setTimeout(() => {
@@ -237,6 +259,8 @@ export function DonationForm({
       balance,
       charityAddress,
       selectedToken,
+      displaySymbol,
+      canWrapNative,
       donate,
       onSuccess,
       showToast,
@@ -280,6 +304,8 @@ export function DonationForm({
         </div>
       )}
 
+      <NetworkFundsSuggestion />
+
       <TokenSelector
         selectedToken={selectedToken}
         onSelectToken={handleTokenSelect}
@@ -289,12 +315,12 @@ export function DonationForm({
       />
 
       <FiatPresets
-        selectedToken={selectedToken}
+        selectedToken={displayToken}
         onAmountSelect={handleAmountChange}
       />
 
       <DualAmountInput
-        token={selectedToken}
+        token={displayToken}
         value={amount}
         onChange={handleAmountChange}
         maxBalance={balance ?? undefined}
@@ -329,8 +355,25 @@ export function DonationForm({
         </span>
       </label>
 
-      {/* Two-step approval/donation progress (MVP-SEC-04) */}
-      <div className="flex items-center gap-2 text-xs font-medium">
+      {/* Two-step approval/donation progress (MVP-SEC-04), plus a wrap step
+          when ETH must become WETH first */}
+      <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+        {needsWrap && (
+          <>
+            <span
+              className={
+                wrapping
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-gray-500 dark:text-gray-400"
+              }
+            >
+              {t("donation.wrap.step", "Wrap {{native}}", {
+                native: displaySymbol,
+              })}
+            </span>
+            <span className="text-gray-300 dark:text-gray-600">→</span>
+          </>
+        )}
         <span
           className={
             approving
@@ -352,6 +395,20 @@ export function DonationForm({
         </span>
       </div>
 
+      {needsWrap && tokenBalance !== null && (
+        <p className="text-xs text-gray-600 dark:text-gray-300">
+          {t(
+            "donation.wrap.explainer",
+            "Donations are sent as {{wrapped}}, the token form of {{native}}. Your wallet will first ask you to wrap {{amount}} {{native}} into {{wrapped}}. Wrapping is 1:1 and costs only a network fee.",
+            {
+              wrapped: selectedToken.symbol,
+              native: displaySymbol,
+              amount: (amount - tokenBalance).toFixed(6),
+            },
+          )}
+        </p>
+      )}
+
       {/* Exact-amount approval security note (MVP-SEC-04) */}
       <p className="text-xs text-gray-500 dark:text-gray-400">
         {t(
@@ -365,6 +422,7 @@ export function DonationForm({
         disabled={
           loading ||
           approving ||
+          wrapping ||
           !validateAmount(amount) ||
           !art9Consented ||
           isLoadingBalance ||
@@ -373,13 +431,17 @@ export function DonationForm({
         fullWidth
         size="lg"
         icon={
-          loading || approving ? (
+          loading || approving || wrapping ? (
             <Loader2 className="w-5 h-5 animate-spin" />
           ) : undefined
         }
         className="font-bold text-lg shadow-xl hover:shadow-2xl"
       >
         {(() => {
+          if (wrapping)
+            return t("donation.wrap.inProgress", "Wrapping {{native}}...", {
+              native: displaySymbol,
+            });
           if (approving) return "Approving Token...";
           if (loading) return "Processing Donation...";
           if (successMessage) return "Donation Successful!";

@@ -1676,6 +1676,27 @@ export default {
     "donation.approval.securityNote":
       "Zu Ihrer Sicherheit wird nur der exakte Spendenbetrag genehmigt – niemals ein unbegrenzter Token-Zugriff.",
 
+    // Donor-facing ETH label, wrap step and funded-network suggestion
+    "donation.token.wrappedNativeHint":
+      "Wird als {{wrapped}} gesendet. Wir wrappen dein {{native}} bei Bedarf für dich.",
+    "donation.token.bridgedHint":
+      "{{native}} in diesem Netzwerk, gehalten als {{wrapped}}",
+    "donation.wrap.step": "{{native}} wrappen",
+    "donation.wrap.inProgress": "{{native}} wird gewrappt...",
+    "donation.wrap.explainer":
+      "Spenden werden als {{wrapped}} gesendet, die Token-Form von {{native}}. Deine Wallet bittet dich zuerst, {{amount}} {{native}} in {{wrapped}} zu wrappen. Das Wrappen erfolgt 1:1 und kostet nur eine Netzwerkgebühr.",
+    "donation.networkFunds.emptyHere":
+      "Diese Wallet hat auf {{network}} kein Guthaben, das du spenden kannst, aber wir haben Guthaben in einem anderen Netzwerk gefunden.",
+    "donation.networkFunds.noneFound":
+      "Wir konnten in dieser Wallet weder auf {{network}} noch in den anderen unterstützten Netzwerken spendbares Guthaben finden. Lade diese Wallet auf oder verbinde eine andere.",
+    "donation.networkFunds.someUnchecked":
+      "Einige Netzwerke konnten gerade nicht geprüft werden.",
+    "donation.networkFunds.needsGas":
+      "(du brauchst dort auch etwas {{symbol}} für Netzwerkgebühren)",
+    "donation.networkFunds.switchTo": "Zu {{network}} wechseln",
+    "donation.networkFunds.switchFailed":
+      "Deine Wallet hat das Netzwerk nicht gewechselt. Du kannst stattdessen in deiner Wallet-App wechseln.",
+
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":
       "Check your inbox — the link expires in 24 hours.",
