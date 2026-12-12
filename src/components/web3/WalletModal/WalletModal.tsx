@@ -41,22 +41,22 @@ const NetworkDialogContent: React.FC<{
   return (
     <dialog
       open
-      className="relative w-full max-w-md mx-4 max-h-[90dvh] overflow-y-auto bg-white/80 backdrop-blur-[10px] rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.1)] border border-white/30"
+      className="relative w-full max-w-md mx-4 max-h-[90dvh] overflow-y-auto bg-white/80 dark:bg-surface-raised/95 backdrop-blur-[10px] rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.1)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.5)] border border-white/30 dark:border-white/10"
       aria-modal="true"
       aria-labelledby="wallet-modal-title"
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200/50">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200/50 dark:border-white/10">
         <h3
           id="wallet-modal-title"
-          className="text-lg font-semibold text-gray-900"
+          className="text-lg font-semibold text-gray-900 dark:text-white"
         >
           {t("modal.network.title")}
         </h3>
         <button
           type="button"
           onClick={onClose}
-          className="p-1 w-11 h-11 sm:w-7 sm:h-7 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors text-xl leading-none"
+          className="p-1 w-11 h-11 sm:w-7 sm:h-7 flex items-center justify-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors text-xl leading-none"
           aria-label={t("modal.close")}
         >
           &times;
@@ -74,7 +74,7 @@ const NetworkDialogContent: React.FC<{
       </div>
 
       {/* Footer */}
-      <div className="px-6 py-4 border-t border-gray-200/50">
+      <div className="px-6 py-4 border-t border-gray-200/50 dark:border-white/10">
         <button
           type="button"
           onClick={onContinue}
@@ -86,7 +86,7 @@ const NetworkDialogContent: React.FC<{
         <div className="mt-3 text-center">
           <a
             href="/network-selection"
-            className="text-xs text-gray-400 hover:text-gray-600 transition-colors"
+            className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
           >
             {t("modal.network.learnMore")}
           </a>

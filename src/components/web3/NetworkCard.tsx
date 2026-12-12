@@ -34,8 +34,8 @@ export const NetworkCard: React.FC<NetworkCardProps> = ({
         disabled
         aria-label="Coming Soon"
         className="relative w-full rounded-xl text-left opacity-0 animate-staggerIn
-          bg-white/80 backdrop-blur-[10px] border border-white/30
-          shadow-[0_10px_30px_rgba(0,0,0,0.05)]
+          bg-white/80 dark:bg-white/[0.06] backdrop-blur-[10px] border border-white/30 dark:border-white/10
+          shadow-[0_10px_30px_rgba(0,0,0,0.05)] dark:shadow-none
           opacity-50 grayscale cursor-not-allowed
           flex items-center justify-center gap-3 min-h-[80px]"
         style={{ animationDelay: `${animationDelay}ms` }}
@@ -54,15 +54,16 @@ export const NetworkCard: React.FC<NetworkCardProps> = ({
       aria-label={chain.name}
       aria-pressed={isSelected}
       className={`relative w-full rounded-xl text-left opacity-0 animate-staggerIn
-        bg-white/80 backdrop-blur-[10px] border
-        shadow-[0_10px_30px_rgba(0,0,0,0.05)]
+        bg-white/80 dark:bg-white/[0.06] backdrop-blur-[10px] border
+        shadow-[0_10px_30px_rgba(0,0,0,0.05)] dark:shadow-none
         transition-all duration-200
         flex items-center gap-4 min-h-[80px] py-4 pr-4 pl-0
-        focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2
+        focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-surface-raised
         overflow-hidden
-        ${isSelected
-          ? "border-transparent"
-          : "border-white/30 hover:border-white/50 hover:shadow-[0_10px_30px_rgba(0,0,0,0.08)]"
+        ${
+          isSelected
+            ? "border-transparent dark:bg-white/[0.1]"
+            : "border-white/30 hover:border-white/50 hover:shadow-[0_10px_30px_rgba(0,0,0,0.08)] dark:border-white/10 dark:hover:border-white/20 dark:hover:bg-white/[0.1]"
         }`}
       style={{
         animationDelay: `${animationDelay}ms`,
@@ -88,10 +89,13 @@ export const NetworkCard: React.FC<NetworkCardProps> = ({
 
       {/* Title + subtext */}
       <div className="flex-1 text-left min-w-0">
-        <p className="font-bold text-gray-900 leading-tight" style={{ fontSize: "1.1rem" }}>
+        <p
+          className="font-bold text-gray-900 dark:text-white leading-tight"
+          style={{ fontSize: "1.1rem" }}
+        >
           {chain.name}
         </p>
-        <p className="text-sm text-gray-500 mt-0.5 leading-relaxed">
+        <p className="text-sm text-gray-500 dark:text-gray-300 mt-0.5 leading-relaxed">
           {chain.description}
         </p>
       </div>
