@@ -12,6 +12,15 @@
  *    pending rows belonging to a charity_profile they own (claimed_by).
  *  - Without Authorization header but with x-cron-secret matching
  *    CRON_SHARED_SECRET: rechecks ALL pending rows (used by pg_cron).
+ *
+ * Multisig: each row is checked on its own chain. Besides the stored
+ * signature, recheck accepts a Safe's on-chain approval and the owners'
+ * combined signature from Safe{Wallet} (Safe Transaction Service, needs the
+ * SAFE_API_KEY secret). In user mode the client may also hand over a
+ * signature its wallet returned late (body.signature). Every candidate must
+ * pass isValidSignature on-chain. If the charity already has an active
+ * wallet, a verified Safe starts the CHANGE flow (email + 72h cooldown)
+ * instead of the first-designation flow.
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -19,17 +28,10 @@ import {
   createClient,
   type SupabaseClient,
 } from "https://esm.sh/@supabase/supabase-js@2";
-import { ethers } from "https://esm.sh/ethers@6.9.0";
 import { promoteToPendingEmail } from "../_shared/wallet-designation-promote.ts";
-
-const BASE_CHAIN_ID = 8453;
-// BASE_RPC_URL function secret overrides the public endpoint (paid-tier RPC,
-// see GIV-785); falls back to the Base public RPC.
-const BASE_RPC_URL = Deno.env.get("BASE_RPC_URL") ?? "https://mainnet.base.org";
-const EIP_1271_MAGIC_VALUE = "0x1626ba7e";
-const ISVALIDSIGNATURE_ABI = [
-  "function isValidSignature(bytes32 _hash, bytes _signature) view returns (bytes4)",
-];
+import { startWalletChange } from "../_shared/wallet-designation-change.ts";
+import { allowedDesignationChainIds } from "../_shared/designation-chains.ts";
+import { findValidContractSignature } from "../_shared/contract-signature.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -57,6 +59,7 @@ interface ProfileRow {
   authorized_signer_email: string | null;
   second_contact_email: string | null;
   wallet_address: string | null;
+  wallet_designation_status: string;
 }
 
 function jsonResponse(body: Record<string, unknown>, status: number): Response {
@@ -64,28 +67,6 @@ function jsonResponse(body: Record<string, unknown>, status: number): Response {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
-
-async function verifyContractSignature(
-  contractAddress: string,
-  messageHash: string,
-  signature: string,
-): Promise<boolean | null> {
-  try {
-    const provider = new ethers.JsonRpcProvider(BASE_RPC_URL);
-    const contract = new ethers.Contract(
-      contractAddress,
-      ISVALIDSIGNATURE_ABI,
-      provider,
-    );
-    const result: string = await contract.isValidSignature(
-      messageHash,
-      signature,
-    );
-    return result.toLowerCase() === EIP_1271_MAGIC_VALUE;
-  } catch {
-    return null;
-  }
 }
 
 interface ProcessOneArgs {
@@ -96,6 +77,8 @@ interface ProcessOneArgs {
   supabaseServiceKey: string;
   resendApiKey: string;
   resendFromEmail?: string;
+  /** A signature the client's wallet returned after the first submit. */
+  extraSignature?: string;
 }
 
 interface ProcessOneResult {
@@ -131,10 +114,12 @@ async function processOne(args: ProcessOneArgs): Promise<ProcessOneResult> {
     return { pendingId: pending.id, outcome: "expired" };
   }
 
-  // A signature collected for another chain (legacy Moonbase rows) must not
-  // be checked against the Base RPC — the same Safe address can exist on both
-  // chains. Leave the row to age out via the expiry branch above.
-  if (pending.chain_id !== BASE_CHAIN_ID) {
+  // Rows for chains we no longer support (legacy Moonbase) age out via the
+  // expiry branch above.
+  const allowedChains = allowedDesignationChainIds(
+    Deno.env.get("DESIGNATION_EXTRA_CHAIN_IDS"),
+  );
+  if (!allowedChains.includes(pending.chain_id)) {
     return {
       pendingId: pending.id,
       outcome: "skipped",
@@ -142,18 +127,27 @@ async function processOne(args: ProcessOneArgs): Promise<ProcessOneResult> {
     };
   }
 
-  const isValid = await verifyContractSignature(
-    pending.candidate_address,
-    pending.message_hash,
+  const candidates = [
+    ...(args.extraSignature ? [args.extraSignature] : []),
     pending.signature,
-  );
+  ];
+  const validSignature = await findValidContractSignature({
+    contractAddress: pending.candidate_address,
+    chainId: pending.chain_id,
+    message: pending.message,
+    messageHash: pending.message_hash,
+    candidates,
+  });
 
   await serviceClient
     .from("wallet_designation_pending_contract_sigs")
-    .update({ last_checked_at: new Date().toISOString() })
+    .update({
+      last_checked_at: new Date().toISOString(),
+      ...(validSignature ? { signature: validSignature } : {}),
+    })
     .eq("id", pending.id);
 
-  if (isValid !== true) {
+  if (!validSignature) {
     return { pendingId: pending.id, outcome: "still_pending" };
   }
 
@@ -161,7 +155,7 @@ async function processOne(args: ProcessOneArgs): Promise<ProcessOneResult> {
   const { data: profileData } = await serviceClient
     .from("charity_profiles")
     .select(
-      "id, name, claimed_by, authorized_signer_email, second_contact_email, wallet_address",
+      "id, name, claimed_by, authorized_signer_email, second_contact_email, wallet_address, wallet_designation_status",
     )
     .eq("id", pending.charity_profile_id)
     .maybeSingle();
@@ -185,24 +179,42 @@ async function processOne(args: ProcessOneArgs): Promise<ProcessOneResult> {
     await serviceClient.auth.admin.getUserById(pending.initiated_by);
   const initiatorEmail = userData?.user?.email ?? null;
 
+  const isChange = profile.wallet_designation_status === "active";
+  if (
+    !isChange &&
+    profile.wallet_designation_status !== "pending_signature_verification"
+  ) {
+    return {
+      pendingId: pending.id,
+      outcome: "skipped",
+      reason: `profile_state_${profile.wallet_designation_status}`,
+    };
+  }
+
+  const common = {
+    serviceClient,
+    publicAppUrl: args.publicAppUrl,
+    supabaseUrl: args.supabaseUrl,
+    supabaseServiceKey: args.supabaseServiceKey,
+    resendApiKey: args.resendApiKey,
+    resendFromEmail: args.resendFromEmail,
+    profile,
+    candidateAddress: pending.candidate_address,
+    walletKind: "contract" as const,
+    chainId: pending.chain_id,
+    initiatedBy: { id: pending.initiated_by, email: initiatorEmail },
+    signature: validSignature,
+    message: pending.message,
+    ip: null,
+    userAgent: null,
+  };
+
   try {
-    await promoteToPendingEmail({
-      serviceClient,
-      publicAppUrl: args.publicAppUrl,
-      supabaseUrl: args.supabaseUrl,
-      supabaseServiceKey: args.supabaseServiceKey,
-      resendApiKey: args.resendApiKey,
-      resendFromEmail: args.resendFromEmail,
-      profile,
-      candidateAddress: pending.candidate_address,
-      walletKind: "contract",
-      chainId: pending.chain_id,
-      initiatedBy: { id: pending.initiated_by, email: initiatorEmail },
-      signature: pending.signature,
-      message: pending.message,
-      ip: null,
-      userAgent: null,
-    });
+    if (isChange) {
+      await startWalletChange(common);
+    } else {
+      await promoteToPendingEmail(common);
+    }
   } catch (err) {
     console.error(
       `Failed to promote pending sig ${pending.id}:`,
@@ -256,6 +268,7 @@ serve(async (req: Request) => {
   const xCron = req.headers.get("x-cron-secret");
 
   let scope: { pending: PendingSigRow[] };
+  let extraSignature: string | undefined;
 
   if (xCron && cronSecret && xCron === cronSecret) {
     // Cron mode: process every non-expired pending row.
@@ -272,7 +285,7 @@ serve(async (req: Request) => {
     scope = { pending: (data ?? []) as PendingSigRow[] };
   } else if (authHeader) {
     // User mode: scope to the caller's owned profile(s).
-    let body: { charityProfileId?: string } = {};
+    let body: { charityProfileId?: string; signature?: string } = {};
     try {
       body = await req.json();
     } catch {
@@ -311,6 +324,9 @@ serve(async (req: Request) => {
       .select("*")
       .eq("charity_profile_id", body.charityProfileId);
     scope = { pending: (data ?? []) as PendingSigRow[] };
+    if (typeof body.signature === "string" && /^0x[0-9a-fA-F]*$/.test(body.signature)) {
+      extraSignature = body.signature;
+    }
   } else {
     return jsonResponse({ success: false, error: "Unauthorized" }, 401);
   }
@@ -325,6 +341,7 @@ serve(async (req: Request) => {
       supabaseServiceKey,
       resendApiKey,
       resendFromEmail,
+      extraSignature,
     });
     results.push(r);
   }

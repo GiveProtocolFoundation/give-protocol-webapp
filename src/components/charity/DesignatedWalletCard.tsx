@@ -17,6 +17,7 @@ import {
   type WalletDesignationStatus,
 } from "@/services/walletDesignationService";
 import { WalletDesignationModal } from "./WalletDesignationModal";
+import { useTranslation } from "@/hooks/useTranslation";
 import { Logger } from "@/utils/logger";
 
 interface DesignatedWalletCardProps {
@@ -164,6 +165,7 @@ function PendingSignaturePanel({
   rechecking: boolean;
   onRecheck: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-3">
       <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-lg">
@@ -174,8 +176,10 @@ function PendingSignaturePanel({
         <div className="text-xs text-amber-800 dark:text-amber-200">
           <p className="font-medium">Waiting for Safe signers</p>
           <p className="mt-0.5">
-            Your multi-sig Safe still needs additional approvals before we can
-            activate the wallet. We&apos;ll email you once threshold is reached.
+            {t(
+              "wallet.designation.safeWaitingBody",
+              "Your Safe still needs approvals from its other owners. Each owner signs the Give Protocol message in Safe{Wallet} under Transactions, then Messages. When enough have signed, press Re-check now and we'll email the confirmation link.",
+            )}
           </p>
         </div>
       </div>

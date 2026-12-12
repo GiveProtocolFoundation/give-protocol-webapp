@@ -1869,6 +1869,18 @@ export default {
     "wallet.safe.subtitle":
       "Un Safe nécessite plusieurs signataires pour approuver chaque transaction, offrant le plus haut niveau de sécurité pour les fonds de votre association.",
     "wallet.safe.title": "Configurer un portefeuille multisignature Safe",
+    "wallet.designation.safeConnectHelp":
+      "Vous utilisez un multisig Safe ? Connectez le Safe lui-même, pas le portefeuille personnel d'un propriétaire : choisissez WalletConnect, copiez le lien de connexion, ouvrez Safe{Wallet} (web ou mobile), touchez WalletConnect et collez-le. Connectez le Safe sur le réseau où il a été créé.",
+    "wallet.designation.safeOwnersHelp":
+      "Si votre Safe exige plus d'un propriétaire, chacun approuve le message dans Safe{Wallet}, sous Transactions puis Messages. Vous pouvez fermer cette fenêtre et revenir pour revérifier.",
+    "wallet.designation.safePendingBody":
+      "Le Safe {{address}} sur {{network}} attend encore l'approbation de ses autres propriétaires. Chaque propriétaire ouvre Safe{Wallet}, va dans Transactions puis Messages, et signe le message de Give Protocol.",
+    "wallet.designation.safePendingBodyNoNetwork":
+      "Le Safe {{address}} attend encore l'approbation de ses autres propriétaires. Chaque propriétaire ouvre Safe{Wallet}, va dans Transactions puis Messages, et signe le message de Give Protocol.",
+    "wallet.designation.safePendingClose":
+      "Vous pouvez fermer cette fenêtre. Quand assez de propriétaires auront signé, revenez et cliquez sur Re-check now : nous enverrons le lien de confirmation par e-mail. La demande reste ouverte 7 jours.",
+    "wallet.designation.safeWaitingBody":
+      "Votre Safe attend encore l'approbation de ses autres propriétaires. Chaque propriétaire signe le message de Give Protocol dans Safe{Wallet}, sous Transactions puis Messages. Quand assez ont signé, cliquez sur Re-check now et nous enverrons le lien de confirmation par e-mail.",
     "wallet.safe.verifyTitle": "Vérifier la propriété du Safe",
     "wallet.safe.verifying": "Vérification en cours...",
     "wallet.setup.addAnother": "Ajouter un autre",

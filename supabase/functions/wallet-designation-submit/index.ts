@@ -16,6 +16,14 @@
  * confirmation email is reworded for a change and confirmation activates the
  * 72h cooldown rather than the new wallet directly. wallet_address is
  * preserved until cooldown elapses.
+ *
+ * Multisig: the body may carry chainId (the chain the Safe lives on; Base
+ * when absent). It must match the chainId sent to request-nonce, because the
+ * chain is part of the signed message. A client that cannot wait for every
+ * Safe owner may submit signature "0x": the designation is parked and
+ * wallet-designation-recheck finds the owners' signature later (on-chain
+ * approval or Safe{Wallet}'s off-chain message). A change to a parked Safe
+ * keeps the current wallet active and still goes through the 72h cooldown.
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -23,23 +31,23 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { ethers } from "https://esm.sh/ethers@6.9.0";
 import { buildDesignationMessage } from "../_shared/wallet-designation-message.ts";
 import { promoteToPendingEmail } from "../_shared/wallet-designation-promote.ts";
-import { sendChangeConfirmationEmail } from "../_shared/wallet-designation-cooldown-emails.ts";
+import { startWalletChange } from "../_shared/wallet-designation-change.ts";
 import { buildNoticeRecipients } from "../_shared/wallet-designation-recipients.ts";
 import {
   collectOfficerNames,
   screenAndRecordSanctions,
 } from "../_shared/ofac-screening.ts";
+import {
+  allowedDesignationChainIds,
+  DESIGNATION_CHAIN_NAMES,
+  resolveDesignationChainId,
+} from "../_shared/designation-chains.ts";
+import {
+  findValidContractSignature,
+  isContractWallet,
+} from "../_shared/contract-signature.ts";
 
 const PENDING_CONTRACT_SIG_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const BASE_CHAIN_ID = 8453;
-// BASE_RPC_URL function secret overrides the public endpoint (paid-tier RPC,
-// see GIV-785); falls back to the Base public RPC.
-const BASE_RPC_URL = Deno.env.get("BASE_RPC_URL") ?? "https://mainnet.base.org";
-const EIP_1271_MAGIC_VALUE = "0x1626ba7e";
-const ISVALIDSIGNATURE_ABI = [
-  "function isValidSignature(bytes32 _hash, bytes _signature) view returns (bytes4)",
-];
-
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -50,6 +58,7 @@ const corsHeaders = {
 interface RequestBody {
   nonce: string;
   signature: string;
+  chainId?: number;
 }
 
 interface NonceRow {
@@ -92,43 +101,6 @@ function readIp(req: Request): string | null {
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();
   return req.headers.get("x-real-ip");
-}
-
-/**
- * EIP-1271 verification: call isValidSignature on the contract wallet.
- * Returns true if the contract acknowledges the signature, false if it
- * does not, and null if the call itself reverted (treated as "pending,"
- * since Safes revert when they have not yet collected enough signers).
- */
-async function verifyContractSignature(
-  contractAddress: string,
-  messageHash: string,
-  signature: string,
-): Promise<boolean | null> {
-  try {
-    const provider = new ethers.JsonRpcProvider(BASE_RPC_URL);
-    const contract = new ethers.Contract(
-      contractAddress,
-      ISVALIDSIGNATURE_ABI,
-      provider,
-    );
-    const result: string = await contract.isValidSignature(
-      messageHash,
-      signature,
-    );
-    return result.toLowerCase() === EIP_1271_MAGIC_VALUE;
-  } catch (err) {
-    console.warn(
-      "isValidSignature reverted (likely pending Safe threshold):",
-      err,
-    );
-    return null;
-  }
-}
-
-async function getCodeAt(address: string): Promise<string> {
-  const provider = new ethers.JsonRpcProvider(BASE_RPC_URL);
-  return provider.getCode(address);
 }
 
 serve(async (req: Request) => {
@@ -177,6 +149,15 @@ serve(async (req: Request) => {
       400,
     );
   }
+
+  const chain = resolveDesignationChainId(
+    body.chainId,
+    allowedDesignationChainIds(Deno.env.get("DESIGNATION_EXTRA_CHAIN_IDS")),
+  );
+  if (!chain.ok) {
+    return jsonResponse({ success: false, error: chain.error }, 400);
+  }
+  const chainId = chain.chainId;
 
   const userClient = createClient(supabaseUrl, supabaseAnonKey, {
     global: { headers: { Authorization: authHeader } },
@@ -261,16 +242,30 @@ serve(async (req: Request) => {
     charityProfileId: profile.id,
     candidateAddress: nonce.candidate_address,
     userEmail: user.email,
-    chainId: BASE_CHAIN_ID,
+    chainId,
     issuedAt: nonce.issued_at,
     nonce: nonce.nonce,
   });
 
-  const code = await getCodeAt(nonce.candidate_address);
-  const isContract = code !== "0x" && code !== "0x0";
+  let isContract: boolean;
+  try {
+    isContract = await isContractWallet(nonce.candidate_address, chainId);
+  } catch (err) {
+    console.error("getCode failed:", err);
+    return jsonResponse(
+      {
+        success: false,
+        error: `Could not reach the ${DESIGNATION_CHAIN_NAMES[chainId] ?? chainId} network to check this wallet. Please try again.`,
+      },
+      503,
+    );
+  }
 
   let walletKind: "eoa" | "contract";
   let signatureValidNow: boolean | null;
+  // The signature recorded for audit. For a Safe this becomes the owners'
+  // combined signature once one is found.
+  let acceptedSignature = body.signature;
 
   if (!isContract) {
     walletKind = "eoa";
@@ -290,12 +285,15 @@ serve(async (req: Request) => {
     }
   } else {
     walletKind = "contract";
-    const messageHash = ethers.hashMessage(message);
-    signatureValidNow = await verifyContractSignature(
-      nonce.candidate_address,
-      messageHash,
-      body.signature,
-    );
+    const found = await findValidContractSignature({
+      contractAddress: nonce.candidate_address,
+      chainId,
+      message,
+      messageHash: ethers.hashMessage(message),
+      candidates: [body.signature],
+    });
+    signatureValidNow = found !== null;
+    if (found) acceptedSignature = found;
   }
 
   // Automatic OFAC sanctions screening (MVP-CHR-07 / GIV-1048).
@@ -355,7 +353,7 @@ serve(async (req: Request) => {
         message_hash: messageHash,
         signature: body.signature,
         message,
-        chain_id: BASE_CHAIN_ID,
+        chain_id: chainId,
         initiated_by: user.id,
         expires_at: expiresAt,
       });
@@ -368,10 +366,14 @@ serve(async (req: Request) => {
       );
     }
 
-    await serviceClient
-      .from("charity_profiles")
-      .update({ wallet_designation_status: "pending_signature_verification" })
-      .eq("id", profile.id);
+    // A CHANGE leaves the current wallet active (donations keep flowing);
+    // recheck starts the change confirmation + cooldown once owners sign.
+    if (!isChange) {
+      await serviceClient
+        .from("charity_profiles")
+        .update({ wallet_designation_status: "pending_signature_verification" })
+        .eq("id", profile.id);
+    }
 
     await serviceClient.from("charity_wallet_designations_history").insert({
       charity_profile_id: profile.id,
@@ -381,7 +383,7 @@ serve(async (req: Request) => {
       wallet_kind: "contract",
       signature: body.signature,
       message,
-      chain_id: BASE_CHAIN_ID,
+      chain_id: chainId,
       ip,
       user_agent: userAgent,
       action: "contract_signature_pending",
@@ -392,6 +394,8 @@ serve(async (req: Request) => {
         success: true,
         status: "pending_signature_verification",
         candidateAddress: nonce.candidate_address,
+        chainId,
+        isChange,
         expiresAt,
       },
       200,
@@ -404,56 +408,22 @@ serve(async (req: Request) => {
     // promotes the new one. Persist the new wallet attestation on the
     // pending_wallet_* columns and send a change-confirmation email.
     try {
-      await serviceClient.from("charity_wallet_designations_history").insert({
-        charity_profile_id: profile.id,
-        changed_by: user.id,
-        previous_address: profile.wallet_address,
-        new_address: nonce.candidate_address,
-        wallet_kind: walletKind,
-        signature: body.signature,
-        message,
-        chain_id: BASE_CHAIN_ID,
-        ip,
-        user_agent: userAgent,
-        action: "change_submitted",
-      });
-
-      await serviceClient
-        .from("charity_profiles")
-        .update({
-          pending_wallet_address: nonce.candidate_address,
-          pending_wallet_kind: walletKind,
-          pending_wallet_designation_signature: body.signature,
-          pending_wallet_designation_message: message,
-          pending_wallet_designation_chain_id: BASE_CHAIN_ID,
-          // status STAYS 'active' until email confirmation kicks off cooldown.
-        })
-        .eq("id", profile.id);
-
-      await sendChangeConfirmationEmail({
+      await startWalletChange({
+        serviceClient,
         supabaseUrl,
         supabaseServiceKey,
         resendApiKey,
         resendFromEmail,
         publicAppUrl,
-        charityProfileId: profile.id,
-        charityName: profile.name,
+        profile,
         candidateAddress: nonce.candidate_address,
         walletKind,
-        chainId: BASE_CHAIN_ID,
-        initiatedByEmail: user.email,
-        currentWalletAddress: profile.wallet_address ?? "(unknown)",
-        signature: body.signature,
+        chainId,
+        initiatedBy: { id: user.id, email: user.email },
+        signature: acceptedSignature,
         message,
-        toEmail: profile.authorized_signer_email,
-        secondContactEmail: profile.second_contact_email,
-      });
-
-      await serviceClient.from("charity_wallet_designations_history").insert({
-        charity_profile_id: profile.id,
-        new_address: nonce.candidate_address,
-        wallet_kind: walletKind,
-        action: "change_email_sent",
+        ip,
+        userAgent,
       });
     } catch (err) {
       console.error("Change submission failed:", err);
@@ -494,9 +464,9 @@ serve(async (req: Request) => {
       profile,
       candidateAddress: nonce.candidate_address,
       walletKind,
-      chainId: BASE_CHAIN_ID,
+      chainId,
       initiatedBy: { id: user.id, email: user.email },
-      signature: body.signature,
+      signature: acceptedSignature,
       message,
       ip,
       userAgent,

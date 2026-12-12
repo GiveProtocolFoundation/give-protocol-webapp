@@ -1873,6 +1873,18 @@ export default {
     "wallet.safe.subtitle":
       "Ein Safe erfordert mehrere Unterzeichner, um jede Transaktion zu genehmigen, und bietet so das höchste Sicherheitsniveau für die Gelder Ihrer Organisation.",
     "wallet.safe.title": "Ein Safe-Multisig-Wallet einrichten",
+    "wallet.designation.safeConnectHelp":
+      "Sie nutzen ein Safe-Multisig? Verbinden Sie den Safe selbst, nicht die persönliche Wallet eines Eigentümers: Wählen Sie WalletConnect, kopieren Sie den Verbindungslink, öffnen Sie Safe{Wallet} (Web oder Mobil), tippen Sie auf WalletConnect und fügen Sie ihn ein. Verbinden Sie den Safe in dem Netzwerk, in dem er erstellt wurde.",
+    "wallet.designation.safeOwnersHelp":
+      "Wenn Ihr Safe mehr als einen Eigentümer erfordert, bestätigt jeder Eigentümer die Nachricht in Safe{Wallet} unter Transactions, dann Messages. Sie können dieses Fenster schließen und später erneut prüfen.",
+    "wallet.designation.safePendingBody":
+      "Der Safe {{address}} auf {{network}} benötigt noch Bestätigungen seiner anderen Eigentümer. Jeder Eigentümer öffnet Safe{Wallet}, geht zu Transactions, dann Messages, und signiert die Give-Protocol-Nachricht.",
+    "wallet.designation.safePendingBodyNoNetwork":
+      "Der Safe {{address}} benötigt noch Bestätigungen seiner anderen Eigentümer. Jeder Eigentümer öffnet Safe{Wallet}, geht zu Transactions, dann Messages, und signiert die Give-Protocol-Nachricht.",
+    "wallet.designation.safePendingClose":
+      "Sie können dieses Fenster schließen. Sobald genügend Eigentümer signiert haben, kommen Sie zurück und klicken auf Re-check now; wir senden dann den Bestätigungslink per E-Mail. Die Anfrage bleibt 7 Tage offen.",
+    "wallet.designation.safeWaitingBody":
+      "Ihr Safe benötigt noch Bestätigungen seiner anderen Eigentümer. Jeder Eigentümer signiert die Give-Protocol-Nachricht in Safe{Wallet} unter Transactions, dann Messages. Wenn genügend signiert haben, klicken Sie auf Re-check now und wir senden den Bestätigungslink per E-Mail.",
     "wallet.safe.verifyTitle": "Safe-Eigentum verifizieren",
     "wallet.safe.verifying": "Wird verifiziert...",
 

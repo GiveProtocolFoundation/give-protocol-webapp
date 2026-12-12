@@ -56,9 +56,13 @@ function setup(
       }) as unknown as Contract,
   );
   const processDonation = jest.fn(() => Promise.resolve(tx()));
+  const getCharityInfo = jest.fn(() =>
+    Promise.resolve({ isRegistered: true, isActive: true }),
+  );
   mockUseContract.mockReturnValue({
     contract: {
-      getFunction: () => processDonation,
+      getFunction: (name: string) =>
+        name === "getCharityInfo" ? getCharityInfo : processDonation,
       interface: { encodeFunctionData: (name: string) => `0x${name}` },
     },
   });
