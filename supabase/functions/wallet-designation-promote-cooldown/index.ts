@@ -50,6 +50,10 @@ interface CooldownProfileRow {
   second_contact_name: string | null;
   second_contact_email: string | null;
   pending_wallet_address: string | null;
+  pending_wallet_kind: string | null;
+  pending_wallet_designation_signature: string | null;
+  pending_wallet_designation_message: string | null;
+  pending_wallet_designation_chain_id: number | null;
   pending_wallet_started_at: string | null;
   pending_wallet_effective_at: string | null;
   pending_wallet_reminder_24h_at: string | null;
@@ -125,6 +129,12 @@ async function promoteOne(
     .from("charity_profiles")
     .update({
       wallet_address: profile.pending_wallet_address,
+      // Carry the new wallet's kind and attestation over, so a change from an
+      // EOA to a Safe (or back) is recorded as the wallet now in use.
+      wallet_kind: profile.pending_wallet_kind,
+      wallet_designation_signature: profile.pending_wallet_designation_signature,
+      wallet_designation_message: profile.pending_wallet_designation_message,
+      wallet_designation_chain_id: profile.pending_wallet_designation_chain_id,
       wallet_designation_status: "active",
       wallet_designated_at: nowIso,
       pending_wallet_address: null,
@@ -324,7 +334,7 @@ serve(async (req: Request) => {
   const { data: profilesData, error: loadError } = await serviceClient
     .from("charity_profiles")
     .select(
-      "id, name, wallet_address, authorized_signer_name, authorized_signer_email, second_contact_name, second_contact_email, pending_wallet_address, pending_wallet_started_at, pending_wallet_effective_at, pending_wallet_reminder_24h_at, pending_wallet_reminder_48h_at",
+      "id, name, wallet_address, authorized_signer_name, authorized_signer_email, second_contact_name, second_contact_email, pending_wallet_address, pending_wallet_kind, pending_wallet_designation_signature, pending_wallet_designation_message, pending_wallet_designation_chain_id, pending_wallet_started_at, pending_wallet_effective_at, pending_wallet_reminder_24h_at, pending_wallet_reminder_48h_at",
     )
     .eq("wallet_designation_status", "pending_change_cooldown");
   if (loadError) {

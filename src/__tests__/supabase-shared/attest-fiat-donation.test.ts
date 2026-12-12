@@ -240,12 +240,13 @@ describe("Edge Function Moonbase/Moonbeam cleanup contracts", () => {
     expect(source).toContain("body.chain_id");
   });
 
-  it("wallet-designation-recheck explicitly skips non-Base (legacy Moonbase) pending rows instead of checking Base RPC", () => {
+  it("wallet-designation-recheck skips pending rows on unsupported (legacy Moonbase) chains and checks the rest on their own chain", () => {
     const source = fs.readFileSync(
       path.join(FUNCTIONS_DIR, "wallet-designation-recheck", "index.ts"),
       "utf8",
     );
-    expect(source).toContain("if (pending.chain_id !== BASE_CHAIN_ID)");
+    expect(source).toContain("if (!allowedChains.includes(pending.chain_id))");
+    expect(source).toContain("chainId: pending.chain_id");
     expect(source).toContain('outcome: "skipped"');
     expect(source).toContain('reason: "unsupported_chain"');
   });

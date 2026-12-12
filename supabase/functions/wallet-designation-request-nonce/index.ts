@@ -6,15 +6,22 @@
  * that the client must sign with their wallet. Server-side, the message
  * will be reconstructed byte-for-byte from this nonce row to verify the
  * signature.
+ *
+ * The optional chainId names the chain the wallet lives on (a Safe exists on
+ * one chain). It is written into the signed message, so submit must be sent
+ * the same chainId or the signature will not verify. Defaults to Base.
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { ethers } from "https://esm.sh/ethers@6.9.0";
 import { buildDesignationMessage } from "../_shared/wallet-designation-message.ts";
+import {
+  allowedDesignationChainIds,
+  resolveDesignationChainId,
+} from "../_shared/designation-chains.ts";
 
 const NONCE_TTL_MS = 10 * 60 * 1000;
-const BASE_CHAIN_ID = 8453;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,6 +33,7 @@ const corsHeaders = {
 interface RequestBody {
   charityProfileId: string;
   candidateAddress: string;
+  chainId?: number;
 }
 
 interface CharityProfileRow {
@@ -89,6 +97,14 @@ serve(async (req: Request) => {
       },
       400,
     );
+  }
+
+  const chain = resolveDesignationChainId(
+    body.chainId,
+    allowedDesignationChainIds(Deno.env.get("DESIGNATION_EXTRA_CHAIN_IDS")),
+  );
+  if (!chain.ok) {
+    return jsonResponse({ success: false, error: chain.error }, 400);
   }
 
   // Normalize to checksummed form. Throws on malformed addresses.
@@ -170,7 +186,7 @@ serve(async (req: Request) => {
     charityProfileId: profile.id,
     candidateAddress,
     userEmail: user.email,
-    chainId: BASE_CHAIN_ID,
+    chainId: chain.chainId,
     issuedAt,
     nonce,
   });
@@ -181,7 +197,7 @@ serve(async (req: Request) => {
       nonce,
       message,
       expiresAt,
-      chainId: BASE_CHAIN_ID,
+      chainId: chain.chainId,
     },
     200,
   );

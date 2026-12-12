@@ -32,8 +32,16 @@ export const WalletDesignationModal: React.FC<WalletDesignationModalProps> = ({
   onSubmitted,
 }) => {
   const { isConnected, address } = useWeb3();
-  const { phase, error, sentToEmail, candidateAddress, start, recheck, reset } =
-    useWalletDesignation();
+  const {
+    phase,
+    error,
+    sentToEmail,
+    candidateAddress,
+    designationChainId,
+    start,
+    recheck,
+    reset,
+  } = useWalletDesignation();
   const [acknowledged, setAcknowledged] = useState(false);
 
   // Reset internal state every time the modal closes.
@@ -90,6 +98,7 @@ export const WalletDesignationModal: React.FC<WalletDesignationModalProps> = ({
       ) : phase === "pending_safe" ? (
         <PendingSafePanel
           candidateAddress={candidateAddress ?? address ?? ""}
+          chainName={chainName(designationChainId)}
           onRecheck={handleRecheck}
           onClose={onClose}
         />
@@ -196,11 +205,19 @@ function DesignationForm({
           className="h-4 w-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5"
           aria-hidden="true"
         />
-        <p className="text-xs text-amber-800 dark:text-amber-200">
-          Smart-contract wallets (e.g. Gnosis Safe) are supported. If your Safe
-          needs multiple signers, sign here first — we will wait for the
-          threshold to be reached before sending the email confirmation.
-        </p>
+        <div className="text-xs text-amber-800 dark:text-amber-200 space-y-1">
+          <p>
+            Using a Safe multisig? Connect the Safe itself, not an owner&apos;s
+            personal wallet: choose WalletConnect, copy the connection link,
+            then open Safe{"{Wallet}"} (web or mobile), tap WalletConnect and
+            paste it. Connect the Safe on the network it was created on.
+          </p>
+          <p>
+            If your Safe needs more than one owner, each owner approves the
+            message in Safe{"{Wallet}"} under Transactions, then Messages. You
+            can close this window and come back to re-check.
+          </p>
+        </div>
       </div>
 
       <div className="flex justify-end gap-2 pt-2">
@@ -259,13 +276,35 @@ function PendingEmailPanel({
   );
 }
 
+/** Network names for the Safe waiting panel. */
+const CHAIN_NAMES: Record<number, string> = {
+  8453: "Base",
+  1: "Ethereum",
+  42161: "Arbitrum",
+  137: "Polygon",
+  43114: "Avalanche",
+  10: "Optimism",
+};
+
+/**
+ * Display name for a chain id.
+ * @param chainId - EVM chain id, or null
+ * @returns The network name, or null when unknown
+ */
+function chainName(chainId: number | null): string | null {
+  if (chainId === null) return null;
+  return CHAIN_NAMES[chainId] ?? null;
+}
+
 /** Step 2b: contract wallet signature not yet at threshold. */
 function PendingSafePanel({
   candidateAddress,
+  chainName: networkName,
   onRecheck,
   onClose,
 }: {
   candidateAddress: string;
+  chainName: string | null;
   onRecheck: () => void;
   onClose: () => void;
 }) {
@@ -282,13 +321,16 @@ function PendingSafePanel({
           Waiting for your Safe signers
         </h3>
         <p className="mt-2 text-sm text-content-secondary">
-          Your signature was recorded, but the Safe at{" "}
-          <span className="font-mono text-xs">{candidateAddress}</span> still
-          needs additional approvals to meet its threshold. We will email a
-          confirmation link once the threshold is reached.
+          The Safe at{" "}
+          <span className="font-mono text-xs">{candidateAddress}</span>
+          {networkName ? <> on {networkName}</> : null} still needs approvals
+          from its other owners. Each owner opens Safe{"{Wallet}"}, goes to
+          Transactions, then Messages, and signs the Give Protocol message.
         </p>
         <p className="mt-2 text-xs text-content-muted">
-          You can also click below to recheck on-chain right now.
+          You can close this window. Once enough owners have signed, come back
+          and press Re-check now, and we will email the confirmation link. The
+          request stays open for 7 days.
         </p>
       </div>
       <div className="flex justify-end gap-2 pt-2">

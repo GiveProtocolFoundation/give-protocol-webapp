@@ -174,8 +174,10 @@ function PendingSignaturePanel({
         <div className="text-xs text-amber-800 dark:text-amber-200">
           <p className="font-medium">Waiting for Safe signers</p>
           <p className="mt-0.5">
-            Your multi-sig Safe still needs additional approvals before we can
-            activate the wallet. We&apos;ll email you once threshold is reached.
+            Your Safe still needs approvals from its other owners. Each owner
+            signs the Give Protocol message in Safe{"{Wallet}"} under
+            Transactions, then Messages. When enough have signed, press
+            Re-check now and we&apos;ll email the confirmation link.
           </p>
         </div>
       </div>

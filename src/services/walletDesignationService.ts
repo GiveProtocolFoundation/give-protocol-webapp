@@ -64,15 +64,27 @@ type ServiceOutcome<T> = { ok: true; data: T } | { ok: false; error: string };
  * Request a one-time nonce + canonical message for the user to sign with
  * the candidate wallet. Caller must be authenticated and own the charity
  * profile (claimed_by).
+ * @param charityProfileId - Charity profile being configured
+ * @param candidateAddress - Wallet to designate
+ * @param chainId - Chain the wallet lives on (needed for a Safe); the server
+ *   defaults to Base when omitted
+ * @returns The nonce and the exact message to sign
  */
 export async function requestNonce(
   charityProfileId: string,
   candidateAddress: string,
+  chainId?: number,
 ): Promise<ServiceOutcome<RequestNonceResult>> {
   try {
     const { data, error } = await supabase.functions.invoke(
       "wallet-designation-request-nonce",
-      { body: { charityProfileId, candidateAddress } },
+      {
+        body: {
+          charityProfileId,
+          candidateAddress,
+          ...(chainId === undefined ? {} : { chainId }),
+        },
+      },
     );
     if (error) {
       Logger.error("wallet-designation-request-nonce failed", { error });
@@ -107,15 +119,27 @@ export async function requestNonce(
  * Submit the signed attestation. Returns the next state the profile is
  * in: either pending_email_confirmation (signature verified, email sent)
  * or pending_signature_verification (Safe still collecting signers).
+ * @param nonce - Nonce from requestNonce
+ * @param signature - Wallet signature, or "0x" when a Safe's owners are
+ *   still signing (the server then waits for their signature)
+ * @param chainId - Same chain id that was sent to requestNonce
+ * @returns The designation's next status
  */
 export async function submitSignature(
   nonce: string,
   signature: string,
+  chainId?: number,
 ): Promise<ServiceOutcome<SubmitResult>> {
   try {
     const { data, error } = await supabase.functions.invoke(
       "wallet-designation-submit",
-      { body: { nonce, signature } },
+      {
+        body: {
+          nonce,
+          signature,
+          ...(chainId === undefined ? {} : { chainId }),
+        },
+      },
     );
     if (error) {
       Logger.error("wallet-designation-submit failed", { error });
@@ -145,17 +169,25 @@ export async function submitSignature(
 }
 
 /**
- * Trigger a re-check of any pending contract-wallet signatures for the
- * given charity profile. Used when the user clicks "Re-check now" on the
- * portal while waiting for their Safe to collect signers.
+ * Re-check a charity's pending Safe designation on-chain.
+ * @param charityProfileId - Charity profile with a pending Safe signature
+ * @param signature - Optional signature the Safe returned after the first
+ *   submit (multi-owner Safes answer once every owner has signed)
+ * @returns One result per pending signature
  */
 export async function recheckPending(
   charityProfileId: string,
+  signature?: string,
 ): Promise<ServiceOutcome<RecheckResult>> {
   try {
     const { data, error } = await supabase.functions.invoke(
       "wallet-designation-recheck",
-      { body: { charityProfileId } },
+      {
+        body: {
+          charityProfileId,
+          ...(signature === undefined ? {} : { signature }),
+        },
+      },
     );
     if (error) {
       Logger.error("wallet-designation-recheck failed", { error });

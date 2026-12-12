@@ -14,6 +14,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { ethers } from "https://esm.sh/ethers@6.9.0";
+import {
+  allowedDesignationChainIds,
+  designationRpcUrl,
+} from "../_shared/designation-chains.ts";
 
 // ── Constants ──────────────────────────────────────────────────────────
 
@@ -29,17 +33,15 @@ const SAFE_ABI = [
 ];
 
 /**
- * Supported chain IDs → public RPC endpoints.
- * Mirrors src/config/chains/evm.ts (cannot import directly in Deno edge functions).
+ * Chains a receiving wallet can be verified on: the launch chains (Base,
+ * Ethereum, Arbitrum, Polygon, Avalanche) plus Optimism, and testnets listed
+ * in DESIGNATION_EXTRA_CHAIN_IDS. Polygon and Arbitrum were missing before,
+ * so a Safe on those chains could not be added.
  */
-const CHAIN_RPC_MAP: Record<number, string> = {
-  // Mainnets
-  8453: "https://mainnet.base.org", // Base
-  10: "https://mainnet.optimism.io", // Optimism
-  43114: "https://api.avax.network/ext/bc/C/rpc", // Avalanche
-  1: "https://eth.llamarpc.com", // Ethereum
-  // Testnets
-  84532: "https://sepolia.base.org", // Base Sepolia
+const SUPPORTED_CHAIN_IDS = allowedDesignationChainIds(
+  Deno.env.get("DESIGNATION_EXTRA_CHAIN_IDS") ?? "84532,11155420,43113",
+);
+const TESTNET_RPC_URLS: Record<number, string> = {
   11155420: "https://sepolia.optimism.io", // Optimism Sepolia
   43113: "https://api.avax-test.network/ext/bc/C/rpc", // Avalanche Fuji
 };
@@ -115,7 +117,11 @@ function validateBody(body: unknown): body is RequestBody {
 }
 
 function getRpcUrl(chainId: number): string | undefined {
-  return CHAIN_RPC_MAP[chainId];
+  if (!SUPPORTED_CHAIN_IDS.includes(chainId)) return undefined;
+  return (
+    designationRpcUrl(chainId, (name) => Deno.env.get(name) ?? undefined) ??
+    TESTNET_RPC_URLS[chainId]
+  );
 }
 
 /**

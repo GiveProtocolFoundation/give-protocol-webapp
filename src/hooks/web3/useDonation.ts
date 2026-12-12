@@ -13,6 +13,11 @@ import {
 import { Logger } from "@/utils/logger";
 import { trackTransaction } from "@/lib/sentry";
 import { getContractAddress, CHAIN_IDS } from "@/config/contracts";
+import { getEVMChainConfig, type EVMChainId } from "@/config/chains";
+import {
+  checkCharityRegistration,
+  charityNotReadyMessage,
+} from "@/utils/charityRegistration";
 import {
   WRAPPED_NATIVE_ABI,
   getRequiredWrapAmount,
@@ -417,6 +422,19 @@ export function useDonation() {
         throw new Error(`Invalid charity address format: ${charityAddress}`);
       }
       const normalizedCharityAddress = getAddress(charityAddress);
+
+      // Stop before any approval or wrap if the contract would refuse this
+      // charity on the connected chain (CharityNotRegistered / inactive).
+      const registration = await checkCharityRegistration(
+        contract,
+        normalizedCharityAddress,
+      );
+      if (registration && !registration.ok) {
+        const chainName = getEVMChainConfig(
+          (chainId ?? CHAIN_IDS.BASE) as EVMChainId,
+        )?.name;
+        throw new Error(charityNotReadyMessage(registration.reason, chainName));
+      }
 
       // The DurationDonation contract uses processDonation() for both native and ERC20
       // Native token support requires contract updates or a wrapper contract
