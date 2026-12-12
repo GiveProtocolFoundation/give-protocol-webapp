@@ -1734,12 +1734,18 @@ export default {
     "wallet.safe.subtitle":
       "تتطلب محفظة Safe موافقة عدة موقّعين على كل معاملة، مما يوفر أعلى مستوى من الأمان لأموال جمعيتك الخيرية.",
     "wallet.safe.title": "إعداد محفظة Safe متعددة التوقيعات",
-    "wallet.designation.safeConnectHelp": "هل تستخدم محفظة Safe متعددة التوقيعات؟ صِل Safe نفسها، وليس المحفظة الشخصية لأحد المالكين: اختر WalletConnect، وانسخ رابط الاتصال، ثم افتح Safe{Wallet} (الويب أو الجوال)، واضغط WalletConnect والصق الرابط. صِل Safe على الشبكة التي أُنشئت عليها.",
-    "wallet.designation.safeOwnersHelp": "إذا كانت Safe تتطلب أكثر من مالك واحد، يوافق كل مالك على الرسالة في Safe{Wallet} ضمن Transactions ثم Messages. يمكنك إغلاق هذه النافذة والعودة لإعادة التحقق.",
-    "wallet.designation.safePendingBody": "لا تزال Safe ذات العنوان {{address}} على {{network}} بحاجة إلى موافقة مالكيها الآخرين. يفتح كل مالك Safe{Wallet}، ويذهب إلى Transactions ثم Messages، ويوقّع رسالة Give Protocol.",
-    "wallet.designation.safePendingBodyNoNetwork": "لا تزال Safe ذات العنوان {{address}} بحاجة إلى موافقة مالكيها الآخرين. يفتح كل مالك Safe{Wallet}، ويذهب إلى Transactions ثم Messages، ويوقّع رسالة Give Protocol.",
-    "wallet.designation.safePendingClose": "يمكنك إغلاق هذه النافذة. بعد توقيع عدد كافٍ من المالكين، عد واضغط Re-check now، وسنرسل رابط التأكيد بالبريد الإلكتروني. يبقى الطلب مفتوحًا لمدة 7 أيام.",
-    "wallet.designation.safeWaitingBody": "لا تزال Safe بحاجة إلى موافقة مالكيها الآخرين. يوقّع كل مالك رسالة Give Protocol في Safe{Wallet} ضمن Transactions ثم Messages. عند اكتمال التوقيعات، اضغط Re-check now وسنرسل رابط التأكيد بالبريد الإلكتروني.",
+    "wallet.designation.safeConnectHelp":
+      "هل تستخدم محفظة Safe متعددة التوقيعات؟ صِل Safe نفسها، وليس المحفظة الشخصية لأحد المالكين: اختر WalletConnect، وانسخ رابط الاتصال، ثم افتح Safe{Wallet} (الويب أو الجوال)، واضغط WalletConnect والصق الرابط. صِل Safe على الشبكة التي أُنشئت عليها.",
+    "wallet.designation.safeOwnersHelp":
+      "إذا كانت Safe تتطلب أكثر من مالك واحد، يوافق كل مالك على الرسالة في Safe{Wallet} ضمن Transactions ثم Messages. يمكنك إغلاق هذه النافذة والعودة لإعادة التحقق.",
+    "wallet.designation.safePendingBody":
+      "لا تزال Safe ذات العنوان {{address}} على {{network}} بحاجة إلى موافقة مالكيها الآخرين. يفتح كل مالك Safe{Wallet}، ويذهب إلى Transactions ثم Messages، ويوقّع رسالة Give Protocol.",
+    "wallet.designation.safePendingBodyNoNetwork":
+      "لا تزال Safe ذات العنوان {{address}} بحاجة إلى موافقة مالكيها الآخرين. يفتح كل مالك Safe{Wallet}، ويذهب إلى Transactions ثم Messages، ويوقّع رسالة Give Protocol.",
+    "wallet.designation.safePendingClose":
+      "يمكنك إغلاق هذه النافذة. بعد توقيع عدد كافٍ من المالكين، عد واضغط Re-check now، وسنرسل رابط التأكيد بالبريد الإلكتروني. يبقى الطلب مفتوحًا لمدة 7 أيام.",
+    "wallet.designation.safeWaitingBody":
+      "لا تزال Safe بحاجة إلى موافقة مالكيها الآخرين. يوقّع كل مالك رسالة Give Protocol في Safe{Wallet} ضمن Transactions ثم Messages. عند اكتمال التوقيعات، اضغط Re-check now وسنرسل رابط التأكيد بالبريد الإلكتروني.",
     "wallet.safe.verifyTitle": "التحقق من ملكية Safe",
     "wallet.safe.verifying": "جارٍ التحقق...",
     "wallet.setup.addAnother": "إضافة محفظة أخرى",

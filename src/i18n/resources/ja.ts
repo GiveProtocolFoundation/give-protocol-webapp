@@ -1788,12 +1788,18 @@ export default {
     "wallet.safe.subtitle":
       "Safeはすべての取引に複数の署名者による承認を必要とし、慈善団体の資金に最高レベルのセキュリティを提供します。",
     "wallet.safe.title": "Safeマルチシグウォレットを設定",
-    "wallet.designation.safeConnectHelp": "Safeマルチシグをお使いですか？所有者個人のウォレットではなく、Safe自体を接続してください。WalletConnectを選んで接続リンクをコピーし、Safe{Wallet}（Webまたはモバイル）でWalletConnectを開いて貼り付けます。Safeは作成したネットワークで接続してください。",
-    "wallet.designation.safeOwnersHelp": "Safeに複数の所有者の承認が必要な場合、各所有者がSafe{Wallet}のTransactions → Messagesでメッセージを承認します。このウィンドウを閉じて、後で再確認できます。",
-    "wallet.designation.safePendingBody": "{{network}}上のSafe {{address}} には、他の所有者の承認がまだ必要です。各所有者はSafe{Wallet}を開き、Transactions → MessagesでGive Protocolのメッセージに署名します。",
-    "wallet.designation.safePendingBodyNoNetwork": "Safe {{address}} には、他の所有者の承認がまだ必要です。各所有者はSafe{Wallet}を開き、Transactions → MessagesでGive Protocolのメッセージに署名します。",
-    "wallet.designation.safePendingClose": "このウィンドウは閉じても構いません。十分な所有者が署名したら戻って「Re-check now」を押してください。確認リンクをメールでお送りします。リクエストは7日間有効です。",
-    "wallet.designation.safeWaitingBody": "Safeには他の所有者の承認がまだ必要です。各所有者はSafe{Wallet}のTransactions → MessagesでGive Protocolのメッセージに署名します。十分な署名が集まったら「Re-check now」を押してください。確認リンクをメールでお送りします。",
+    "wallet.designation.safeConnectHelp":
+      "Safeマルチシグをお使いですか？所有者個人のウォレットではなく、Safe自体を接続してください。WalletConnectを選んで接続リンクをコピーし、Safe{Wallet}（Webまたはモバイル）でWalletConnectを開いて貼り付けます。Safeは作成したネットワークで接続してください。",
+    "wallet.designation.safeOwnersHelp":
+      "Safeに複数の所有者の承認が必要な場合、各所有者がSafe{Wallet}のTransactions → Messagesでメッセージを承認します。このウィンドウを閉じて、後で再確認できます。",
+    "wallet.designation.safePendingBody":
+      "{{network}}上のSafe {{address}} には、他の所有者の承認がまだ必要です。各所有者はSafe{Wallet}を開き、Transactions → MessagesでGive Protocolのメッセージに署名します。",
+    "wallet.designation.safePendingBodyNoNetwork":
+      "Safe {{address}} には、他の所有者の承認がまだ必要です。各所有者はSafe{Wallet}を開き、Transactions → MessagesでGive Protocolのメッセージに署名します。",
+    "wallet.designation.safePendingClose":
+      "このウィンドウは閉じても構いません。十分な所有者が署名したら戻って「Re-check now」を押してください。確認リンクをメールでお送りします。リクエストは7日間有効です。",
+    "wallet.designation.safeWaitingBody":
+      "Safeには他の所有者の承認がまだ必要です。各所有者はSafe{Wallet}のTransactions → MessagesでGive Protocolのメッセージに署名します。十分な署名が集まったら「Re-check now」を押してください。確認リンクをメールでお送りします。",
     "wallet.safe.verifyTitle": "Safeの所有権を確認",
     "wallet.safe.verifying": "確認中...",
     "wallet.setup.addAnother": "別のウォレットを追加",

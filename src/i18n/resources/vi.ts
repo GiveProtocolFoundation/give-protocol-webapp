@@ -1787,12 +1787,18 @@ export default {
     "wallet.safe.subtitle":
       "Safe yêu cầu nhiều người ký để phê duyệt mỗi giao dịch, mang lại mức độ bảo mật cao nhất cho quỹ của tổ chức từ thiện của bạn.",
     "wallet.safe.title": "Thiết lập ví đa chữ ký Safe",
-    "wallet.designation.safeConnectHelp": "Bạn dùng ví đa chữ ký Safe? Hãy kết nối chính Safe, không phải ví cá nhân của một chủ sở hữu: chọn WalletConnect, sao chép liên kết kết nối, rồi mở Safe{Wallet} (web hoặc di động), chạm WalletConnect và dán vào. Kết nối Safe trên mạng mà nó được tạo.",
-    "wallet.designation.safeOwnersHelp": "Nếu Safe của bạn cần nhiều hơn một chủ sở hữu, mỗi người phê duyệt tin nhắn trong Safe{Wallet} tại Transactions, rồi Messages. Bạn có thể đóng cửa sổ này và quay lại kiểm tra sau.",
-    "wallet.designation.safePendingBody": "Safe {{address}} trên {{network}} vẫn cần các chủ sở hữu khác phê duyệt. Mỗi chủ sở hữu mở Safe{Wallet}, vào Transactions, rồi Messages, và ký tin nhắn của Give Protocol.",
-    "wallet.designation.safePendingBodyNoNetwork": "Safe {{address}} vẫn cần các chủ sở hữu khác phê duyệt. Mỗi chủ sở hữu mở Safe{Wallet}, vào Transactions, rồi Messages, và ký tin nhắn của Give Protocol.",
-    "wallet.designation.safePendingClose": "Bạn có thể đóng cửa sổ này. Khi đủ chủ sở hữu đã ký, hãy quay lại và nhấn Re-check now, chúng tôi sẽ gửi liên kết xác nhận qua email. Yêu cầu được giữ trong 7 ngày.",
-    "wallet.designation.safeWaitingBody": "Safe của bạn vẫn cần các chủ sở hữu khác phê duyệt. Mỗi chủ sở hữu ký tin nhắn của Give Protocol trong Safe{Wallet} tại Transactions, rồi Messages. Khi đủ người đã ký, nhấn Re-check now và chúng tôi sẽ gửi liên kết xác nhận qua email.",
+    "wallet.designation.safeConnectHelp":
+      "Bạn dùng ví đa chữ ký Safe? Hãy kết nối chính Safe, không phải ví cá nhân của một chủ sở hữu: chọn WalletConnect, sao chép liên kết kết nối, rồi mở Safe{Wallet} (web hoặc di động), chạm WalletConnect và dán vào. Kết nối Safe trên mạng mà nó được tạo.",
+    "wallet.designation.safeOwnersHelp":
+      "Nếu Safe của bạn cần nhiều hơn một chủ sở hữu, mỗi người phê duyệt tin nhắn trong Safe{Wallet} tại Transactions, rồi Messages. Bạn có thể đóng cửa sổ này và quay lại kiểm tra sau.",
+    "wallet.designation.safePendingBody":
+      "Safe {{address}} trên {{network}} vẫn cần các chủ sở hữu khác phê duyệt. Mỗi chủ sở hữu mở Safe{Wallet}, vào Transactions, rồi Messages, và ký tin nhắn của Give Protocol.",
+    "wallet.designation.safePendingBodyNoNetwork":
+      "Safe {{address}} vẫn cần các chủ sở hữu khác phê duyệt. Mỗi chủ sở hữu mở Safe{Wallet}, vào Transactions, rồi Messages, và ký tin nhắn của Give Protocol.",
+    "wallet.designation.safePendingClose":
+      "Bạn có thể đóng cửa sổ này. Khi đủ chủ sở hữu đã ký, hãy quay lại và nhấn Re-check now, chúng tôi sẽ gửi liên kết xác nhận qua email. Yêu cầu được giữ trong 7 ngày.",
+    "wallet.designation.safeWaitingBody":
+      "Safe của bạn vẫn cần các chủ sở hữu khác phê duyệt. Mỗi chủ sở hữu ký tin nhắn của Give Protocol trong Safe{Wallet} tại Transactions, rồi Messages. Khi đủ người đã ký, nhấn Re-check now và chúng tôi sẽ gửi liên kết xác nhận qua email.",
     "wallet.safe.verifyTitle": "Xác minh quyền sở hữu Safe",
     "wallet.safe.verifying": "Đang xác minh...",
     "wallet.setup.addAnother": "Thêm ví khác",

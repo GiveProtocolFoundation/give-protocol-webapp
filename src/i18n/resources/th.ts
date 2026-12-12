@@ -1706,12 +1706,18 @@ export default {
     "wallet.safe.subtitle":
       "Safe ต้องการผู้ลงนามหลายคนในการอนุมัติทุกธุรกรรม ให้ระดับความปลอดภัยสูงสุดสำหรับเงินทุนขององค์กรการกุศลของคุณ",
     "wallet.safe.title": "ตั้งค่ากระเป๋าเงินมัลติซิก Safe",
-    "wallet.designation.safeConnectHelp": "ใช้ Safe แบบมัลติซิกอยู่ใช่ไหม? ให้เชื่อมต่อ Safe โดยตรง ไม่ใช่กระเป๋าเงินส่วนตัวของเจ้าของ: เลือก WalletConnect คัดลอกลิงก์เชื่อมต่อ แล้วเปิด Safe{Wallet} (เว็บหรือมือถือ) แตะ WalletConnect และวางลิงก์ เชื่อมต่อ Safe บนเครือข่ายที่สร้าง Safe ไว้",
-    "wallet.designation.safeOwnersHelp": "หาก Safe ของคุณต้องใช้เจ้าของมากกว่าหนึ่งคน เจ้าของแต่ละคนอนุมัติข้อความใน Safe{Wallet} ที่ Transactions แล้ว Messages คุณสามารถปิดหน้าต่างนี้และกลับมาตรวจสอบอีกครั้งได้",
-    "wallet.designation.safePendingBody": "Safe {{address}} บน {{network}} ยังต้องได้รับการอนุมัติจากเจ้าของคนอื่น เจ้าของแต่ละคนเปิด Safe{Wallet} ไปที่ Transactions แล้ว Messages และลงนามข้อความของ Give Protocol",
-    "wallet.designation.safePendingBodyNoNetwork": "Safe {{address}} ยังต้องได้รับการอนุมัติจากเจ้าของคนอื่น เจ้าของแต่ละคนเปิด Safe{Wallet} ไปที่ Transactions แล้ว Messages และลงนามข้อความของ Give Protocol",
-    "wallet.designation.safePendingClose": "คุณปิดหน้าต่างนี้ได้ เมื่อเจ้าของลงนามครบแล้ว ให้กลับมากด Re-check now แล้วเราจะส่งลิงก์ยืนยันทางอีเมล คำขอนี้เปิดอยู่ 7 วัน",
-    "wallet.designation.safeWaitingBody": "Safe ของคุณยังต้องได้รับการอนุมัติจากเจ้าของคนอื่น เจ้าของแต่ละคนลงนามข้อความของ Give Protocol ใน Safe{Wallet} ที่ Transactions แล้ว Messages เมื่อลงนามครบแล้ว กด Re-check now แล้วเราจะส่งลิงก์ยืนยันทางอีเมล",
+    "wallet.designation.safeConnectHelp":
+      "ใช้ Safe แบบมัลติซิกอยู่ใช่ไหม? ให้เชื่อมต่อ Safe โดยตรง ไม่ใช่กระเป๋าเงินส่วนตัวของเจ้าของ: เลือก WalletConnect คัดลอกลิงก์เชื่อมต่อ แล้วเปิด Safe{Wallet} (เว็บหรือมือถือ) แตะ WalletConnect และวางลิงก์ เชื่อมต่อ Safe บนเครือข่ายที่สร้าง Safe ไว้",
+    "wallet.designation.safeOwnersHelp":
+      "หาก Safe ของคุณต้องใช้เจ้าของมากกว่าหนึ่งคน เจ้าของแต่ละคนอนุมัติข้อความใน Safe{Wallet} ที่ Transactions แล้ว Messages คุณสามารถปิดหน้าต่างนี้และกลับมาตรวจสอบอีกครั้งได้",
+    "wallet.designation.safePendingBody":
+      "Safe {{address}} บน {{network}} ยังต้องได้รับการอนุมัติจากเจ้าของคนอื่น เจ้าของแต่ละคนเปิด Safe{Wallet} ไปที่ Transactions แล้ว Messages และลงนามข้อความของ Give Protocol",
+    "wallet.designation.safePendingBodyNoNetwork":
+      "Safe {{address}} ยังต้องได้รับการอนุมัติจากเจ้าของคนอื่น เจ้าของแต่ละคนเปิด Safe{Wallet} ไปที่ Transactions แล้ว Messages และลงนามข้อความของ Give Protocol",
+    "wallet.designation.safePendingClose":
+      "คุณปิดหน้าต่างนี้ได้ เมื่อเจ้าของลงนามครบแล้ว ให้กลับมากด Re-check now แล้วเราจะส่งลิงก์ยืนยันทางอีเมล คำขอนี้เปิดอยู่ 7 วัน",
+    "wallet.designation.safeWaitingBody":
+      "Safe ของคุณยังต้องได้รับการอนุมัติจากเจ้าของคนอื่น เจ้าของแต่ละคนลงนามข้อความของ Give Protocol ใน Safe{Wallet} ที่ Transactions แล้ว Messages เมื่อลงนามครบแล้ว กด Re-check now แล้วเราจะส่งลิงก์ยืนยันทางอีเมล",
     "wallet.safe.verifyTitle": "ยืนยันความเป็นเจ้าของ Safe",
     "wallet.safe.verifying": "กำลังยืนยัน...",
     "wallet.setup.addAnother": "เพิ่มอีกรายการ",

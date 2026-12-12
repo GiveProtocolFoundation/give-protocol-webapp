@@ -1674,12 +1674,18 @@ export default {
     "wallet.safe.subtitle":
       "Safe需要多个签署人批准每笔交易，为您的慈善机构资金提供最高级别的安全保障。",
     "wallet.safe.title": "设置Safe多签钱包",
-    "wallet.designation.safeConnectHelp": "使用 Safe 多签钱包？请连接 Safe 本身，而不是某位所有者的个人钱包：选择 WalletConnect，复制连接链接，然后打开 Safe{Wallet}（网页版或移动版），点按 WalletConnect 并粘贴。请在创建该 Safe 的网络上连接。",
-    "wallet.designation.safeOwnersHelp": "如果您的 Safe 需要多位所有者批准，每位所有者需在 Safe{Wallet} 的 Transactions → Messages 中批准该消息。您可以关闭此窗口，稍后回来重新检查。",
-    "wallet.designation.safePendingBody": "{{network}} 上的 Safe {{address}} 仍需其他所有者批准。每位所有者打开 Safe{Wallet}，进入 Transactions → Messages，并签署 Give Protocol 消息。",
-    "wallet.designation.safePendingBodyNoNetwork": "Safe {{address}} 仍需其他所有者批准。每位所有者打开 Safe{Wallet}，进入 Transactions → Messages，并签署 Give Protocol 消息。",
-    "wallet.designation.safePendingClose": "您可以关闭此窗口。足够多的所有者签署后，请回来点击 Re-check now，我们将通过电子邮件发送确认链接。该请求保留 7 天。",
-    "wallet.designation.safeWaitingBody": "您的 Safe 仍需其他所有者批准。每位所有者在 Safe{Wallet} 的 Transactions → Messages 中签署 Give Protocol 消息。签署人数足够后，点击 Re-check now，我们将通过电子邮件发送确认链接。",
+    "wallet.designation.safeConnectHelp":
+      "使用 Safe 多签钱包？请连接 Safe 本身，而不是某位所有者的个人钱包：选择 WalletConnect，复制连接链接，然后打开 Safe{Wallet}（网页版或移动版），点按 WalletConnect 并粘贴。请在创建该 Safe 的网络上连接。",
+    "wallet.designation.safeOwnersHelp":
+      "如果您的 Safe 需要多位所有者批准，每位所有者需在 Safe{Wallet} 的 Transactions → Messages 中批准该消息。您可以关闭此窗口，稍后回来重新检查。",
+    "wallet.designation.safePendingBody":
+      "{{network}} 上的 Safe {{address}} 仍需其他所有者批准。每位所有者打开 Safe{Wallet}，进入 Transactions → Messages，并签署 Give Protocol 消息。",
+    "wallet.designation.safePendingBodyNoNetwork":
+      "Safe {{address}} 仍需其他所有者批准。每位所有者打开 Safe{Wallet}，进入 Transactions → Messages，并签署 Give Protocol 消息。",
+    "wallet.designation.safePendingClose":
+      "您可以关闭此窗口。足够多的所有者签署后，请回来点击 Re-check now，我们将通过电子邮件发送确认链接。该请求保留 7 天。",
+    "wallet.designation.safeWaitingBody":
+      "您的 Safe 仍需其他所有者批准。每位所有者在 Safe{Wallet} 的 Transactions → Messages 中签署 Give Protocol 消息。签署人数足够后，点击 Re-check now，我们将通过电子邮件发送确认链接。",
     "wallet.safe.verifyTitle": "验证Safe所有权",
     "wallet.safe.verifying": "验证中……",
     "wallet.setup.addAnother": "添加另一个",

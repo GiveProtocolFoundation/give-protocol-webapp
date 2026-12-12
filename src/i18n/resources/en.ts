@@ -872,12 +872,18 @@ export default {
 
     // Wallet - Safe flow (GIV-289)
     "wallet.safe.title": "Set up a Safe multisig wallet",
-    "wallet.designation.safeConnectHelp": "Using a Safe multisig? Connect the Safe itself, not an owner's personal wallet: choose WalletConnect, copy the connection link, then open Safe{Wallet} (web or mobile), tap WalletConnect and paste it. Connect the Safe on the network it was created on.",
-    "wallet.designation.safeOwnersHelp": "If your Safe needs more than one owner, each owner approves the message in Safe{Wallet} under Transactions, then Messages. You can close this window and come back to re-check.",
-    "wallet.designation.safePendingBody": "The Safe at {{address}} on {{network}} still needs approvals from its other owners. Each owner opens Safe{Wallet}, goes to Transactions, then Messages, and signs the Give Protocol message.",
-    "wallet.designation.safePendingBodyNoNetwork": "The Safe at {{address}} still needs approvals from its other owners. Each owner opens Safe{Wallet}, goes to Transactions, then Messages, and signs the Give Protocol message.",
-    "wallet.designation.safePendingClose": "You can close this window. Once enough owners have signed, come back and press Re-check now, and we will email the confirmation link. The request stays open for 7 days.",
-    "wallet.designation.safeWaitingBody": "Your Safe still needs approvals from its other owners. Each owner signs the Give Protocol message in Safe{Wallet} under Transactions, then Messages. When enough have signed, press Re-check now and we'll email the confirmation link.",
+    "wallet.designation.safeConnectHelp":
+      "Using a Safe multisig? Connect the Safe itself, not an owner's personal wallet: choose WalletConnect, copy the connection link, then open Safe{Wallet} (web or mobile), tap WalletConnect and paste it. Connect the Safe on the network it was created on.",
+    "wallet.designation.safeOwnersHelp":
+      "If your Safe needs more than one owner, each owner approves the message in Safe{Wallet} under Transactions, then Messages. You can close this window and come back to re-check.",
+    "wallet.designation.safePendingBody":
+      "The Safe at {{address}} on {{network}} still needs approvals from its other owners. Each owner opens Safe{Wallet}, goes to Transactions, then Messages, and signs the Give Protocol message.",
+    "wallet.designation.safePendingBodyNoNetwork":
+      "The Safe at {{address}} still needs approvals from its other owners. Each owner opens Safe{Wallet}, goes to Transactions, then Messages, and signs the Give Protocol message.",
+    "wallet.designation.safePendingClose":
+      "You can close this window. Once enough owners have signed, come back and press Re-check now, and we will email the confirmation link. The request stays open for 7 days.",
+    "wallet.designation.safeWaitingBody":
+      "Your Safe still needs approvals from its other owners. Each owner signs the Give Protocol message in Safe{Wallet} under Transactions, then Messages. When enough have signed, press Re-check now and we'll email the confirmation link.",
     "wallet.safe.subtitle":
       "A Safe requires multiple signers to approve every transaction, providing the highest level of security for your charity's funds.",
     "wallet.safe.createNew": "Create a new Safe",
