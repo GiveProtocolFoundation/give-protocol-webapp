@@ -60,6 +60,42 @@ export interface ConfirmResult {
 /** Discriminated outcome — the success/error split callers care about. */
 type ServiceOutcome<T> = { ok: true; data: T } | { ok: false; error: string };
 
+/** Shape of the error supabase-js returns for a non-2xx edge function reply. */
+interface FunctionInvokeError {
+  message?: string;
+  context?: { status?: number; json?: () => Promise<unknown> };
+}
+
+/** Message shown when the signed-in account does not manage the profile. */
+export const NOT_PROFILE_OWNER_MESSAGE =
+  "The account you're signed in with doesn't manage this charity profile. Sign in with the account that claimed it, or ask Give Protocol support to move the profile to this account.";
+
+/**
+ * Turns an edge function error into the message the server sent, instead of
+ * supabase-js's generic "non-2xx status code" text.
+ * @param error - Error returned by supabase.functions.invoke
+ * @param fallback - Message to use when the server sent none
+ * @returns A message for the charity
+ */
+export async function functionErrorMessage(
+  error: FunctionInvokeError,
+  fallback: string,
+): Promise<string> {
+  const status = error.context?.status;
+  if (status === 403) return NOT_PROFILE_OWNER_MESSAGE;
+  try {
+    const body = (await error.context?.json?.()) as
+      | { error?: unknown }
+      | undefined;
+    if (typeof body?.error === "string" && body.error.length > 0) {
+      return body.error;
+    }
+  } catch {
+    // Body was not JSON; fall back below.
+  }
+  return error.message ?? fallback;
+}
+
 /**
  * Request a one-time nonce + canonical message for the user to sign with
  * the candidate wallet. Caller must be authenticated and own the charity
@@ -88,7 +124,10 @@ export async function requestNonce(
     );
     if (error) {
       Logger.error("wallet-designation-request-nonce failed", { error });
-      return { ok: false, error: error.message ?? "Request failed" };
+      return {
+        ok: false,
+        error: await functionErrorMessage(error, "Request failed"),
+      };
     }
     const resp = data as {
       success?: boolean;
@@ -143,7 +182,10 @@ export async function submitSignature(
     );
     if (error) {
       Logger.error("wallet-designation-submit failed", { error });
-      return { ok: false, error: error.message ?? "Submit failed" };
+      return {
+        ok: false,
+        error: await functionErrorMessage(error, "Submit failed"),
+      };
     }
     const resp = data as { success?: boolean; error?: string } & SubmitResult;
     if (!resp.success) {
@@ -191,7 +233,10 @@ export async function recheckPending(
     );
     if (error) {
       Logger.error("wallet-designation-recheck failed", { error });
-      return { ok: false, error: error.message ?? "Recheck failed" };
+      return {
+        ok: false,
+        error: await functionErrorMessage(error, "Recheck failed"),
+      };
     }
     const resp = data as {
       success?: boolean;
@@ -226,7 +271,10 @@ export async function confirmWalletByToken(
     );
     if (error) {
       Logger.error("wallet-designation-confirm failed", { error });
-      return { ok: false, error: error.message ?? "Confirm failed" };
+      return {
+        ok: false,
+        error: await functionErrorMessage(error, "Confirm failed"),
+      };
     }
     const resp = data as { success?: boolean; error?: string } & ConfirmResult;
     if (!resp.success) {
@@ -265,7 +313,10 @@ export async function cancelWalletChange(
     );
     if (error) {
       Logger.error("wallet-designation-cancel (dashboard) failed", { error });
-      return { ok: false, error: error.message ?? "Cancel failed" };
+      return {
+        ok: false,
+        error: await functionErrorMessage(error, "Cancel failed"),
+      };
     }
     const resp = data as {
       success?: boolean;
@@ -299,7 +350,10 @@ export async function cancelWalletChangeByToken(
     );
     if (error) {
       Logger.error("wallet-designation-cancel (token) failed", { error });
-      return { ok: false, error: error.message ?? "Cancel failed" };
+      return {
+        ok: false,
+        error: await functionErrorMessage(error, "Cancel failed"),
+      };
     }
     const resp = data as {
       success?: boolean;
