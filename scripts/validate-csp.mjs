@@ -1,7 +1,7 @@
 /**
  * CSP consistency validator — ensures all CSP locations match the canonical
- * meta tag in index.html AND that every script-src/frame-src source is listed
- * in the payment-page script inventory (scripts/csp-inventory.json).
+ * meta tag in index.html AND that every script-src/frame-src/connect-src/font-src
+ * source is listed in the payment-page script inventory (scripts/csp-inventory.json).
  *
  * Run via `node scripts/validate-csp.mjs`.
  *
@@ -165,7 +165,12 @@ const inventory = JSON.parse(
   readFileSync(resolve(__dirname, "csp-inventory.json"), "utf8"),
 );
 
-const CHECKED_DIRECTIVES = ["script-src", "frame-src"];
+const CHECKED_DIRECTIVES = [
+  "script-src",
+  "frame-src",
+  "connect-src",
+  "font-src",
+];
 
 for (const directive of CHECKED_DIRECTIVES) {
   const allowed = new Set(Object.keys(inventory[directive] || {}));

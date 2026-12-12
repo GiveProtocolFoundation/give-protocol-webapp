@@ -1,5 +1,13 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import { TokenConfig, BASE_TOKENS } from "@/config/tokens";
+import { useWeb3 } from "@/contexts/Web3Context";
+import { useTranslation } from "@/hooks/useTranslation";
+import {
+  getDisplaySymbol,
+  getNativeToken,
+  isWrappedNativeToken,
+  toDisplayToken,
+} from "@/utils/donationTokens";
 import { useCurrencyContext } from "@/contexts/CurrencyContext";
 import { formatCrypto, formatFiat } from "@/utils/formatters";
 import { ChevronDown, Loader2 } from "lucide-react";
@@ -35,8 +43,68 @@ export function TokenSelector({
 }: TokenSelectorProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(false);
   const { selectedCurrency, tokenPrices, convertToFiat } = useCurrencyContext();
+  const { chainId } = useWeb3();
+  const { t } = useTranslation();
+
+  // For the ETH option (WETH under the hood), the native coin counts too,
+  // because the donation flow wraps it when needed.
+  const nativeToken = useMemo(() => getNativeToken(chainId), [chainId]);
+  const hasWrappableOption = useMemo(
+    () => availableTokens.some((tk) => isWrappedNativeToken(tk, chainId)),
+    [availableTokens, chainId],
+  );
+  const balanceTokens = useMemo(
+    () =>
+      hasWrappableOption && nativeToken
+        ? [nativeToken, ...availableTokens]
+        : availableTokens,
+    [hasWrappableOption, nativeToken, availableTokens],
+  );
   const { balances, isLoading: isLoadingAllBalances } =
-    useMultiTokenBalance(availableTokens);
+    useMultiTokenBalance(balanceTokens);
+
+  /**
+   * Second line under a token's label. WETH is shown as ETH, so say how it is sent.
+   * @param token - Token in the list
+   * @returns Subtitle text
+   */
+  const tokenSubtitle = useCallback(
+    (token: TokenConfig): string => {
+      if (isWrappedNativeToken(token, chainId)) {
+        return t(
+          "donation.token.wrappedNativeHint",
+          "Sent as {{wrapped}}. We wrap your {{native}} for you if needed.",
+          { wrapped: token.symbol, native: getDisplaySymbol(token) },
+        );
+      }
+      if (getDisplaySymbol(token) !== token.symbol) {
+        return t(
+          "donation.token.bridgedHint",
+          "{{native}} on this network, held as {{wrapped}}",
+          { wrapped: token.symbol, native: getDisplaySymbol(token) },
+        );
+      }
+      return token.name;
+    },
+    [chainId, t],
+  );
+
+  /**
+   * Balance to show for a token row: the ETH option includes native ETH.
+   * @param token - Token in the list
+   * @returns Balance, or undefined while unknown
+   */
+  const rowBalance = useCallback(
+    (token: TokenConfig): number | undefined => {
+      const own = balances[token.symbol];
+      if (own === undefined) return undefined;
+      if (nativeToken && isWrappedNativeToken(token, chainId)) {
+        return own + (balances[nativeToken.symbol] ?? 0);
+      }
+      return own;
+    },
+    [balances, nativeToken, chainId],
+  );
 
   const handleToggle = useCallback(() => {
     setIsOpen(!isOpen);
@@ -79,12 +147,12 @@ export function TokenSelector({
       >
         <img
           src={selectedToken.icon}
-          alt={selectedToken.symbol}
+          alt={getDisplaySymbol(selectedToken)}
           className="w-6 h-6 rounded-full mr-3"
         />
         <div className="flex-1 text-left">
           <div className="font-medium text-gray-900">
-            {selectedToken.symbol}
+            {getDisplaySymbol(selectedToken)}
           </div>
           {isLoadingBalance && (
             <div className="flex items-center gap-1 text-sm text-gray-500">
@@ -95,7 +163,9 @@ export function TokenSelector({
           {!isLoadingBalance && walletBalance !== undefined && (
             <div className="text-sm text-gray-500">
               Balance:{" "}
-              {formatCrypto(walletBalance, selectedToken, { decimals: 4 })}
+              {formatCrypto(walletBalance, toDisplayToken(selectedToken), {
+                decimals: 4,
+              })}
               {fiatValue > 0 &&
                 ` (${formatFiat(fiatValue, selectedCurrency, { decimals: 2 })})`}
             </div>
@@ -114,7 +184,7 @@ export function TokenSelector({
           {availableTokens.map((token) => {
             const price = tokenPrices[token.coingeckoId];
             const isSelected = token.symbol === selectedToken.symbol;
-            const tokenBalance = balances[token.symbol];
+            const tokenBalance = rowBalance(token);
             const tokenFiatValue =
               tokenBalance !== undefined
                 ? convertToFiat(tokenBalance, token.coingeckoId)
@@ -133,15 +203,15 @@ export function TokenSelector({
               >
                 <img
                   src={token.icon}
-                  alt={token.symbol}
+                  alt={getDisplaySymbol(token)}
                   className="w-6 h-6 rounded-full flex-shrink-0"
                 />
                 <div className="flex-1 text-left min-w-0">
                   <div className="font-medium text-gray-900">
-                    {token.symbol}
+                    {getDisplaySymbol(token)}
                   </div>
-                  <div className="text-sm text-gray-500 truncate">
-                    {token.name}
+                  <div className="text-sm text-gray-500">
+                    {tokenSubtitle(token)}
                   </div>
                   {isLoadingAllBalances && (
                     <div className="flex items-center gap-1 text-xs text-gray-400 mt-0.5">
@@ -152,7 +222,9 @@ export function TokenSelector({
                   {!isLoadingAllBalances && tokenBalance !== undefined && (
                     <div className="text-xs text-gray-600 mt-0.5">
                       Balance:{" "}
-                      {formatCrypto(tokenBalance, token, { decimals: 4 })}
+                      {formatCrypto(tokenBalance, toDisplayToken(token), {
+                        decimals: 4,
+                      })}
                       {tokenFiatValue > 0 &&
                         ` (${formatFiat(tokenFiatValue, selectedCurrency, { decimals: 2 })})`}
                     </div>

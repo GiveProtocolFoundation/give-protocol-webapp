@@ -1541,6 +1541,25 @@ export default {
     "donation.approval.securityNote":
       "เพื่อความปลอดภัยของคุณ จะอนุมัติเฉพาะจำนวนเงินบริจาคที่แน่นอนเท่านั้น ไม่มีการเข้าถึงโทเค็นแบบไม่จำกัด",
 
+    // Donor-facing ETH label, wrap step and funded-network suggestion
+    "donation.token.wrappedNativeHint":
+      "ส่งในรูปแบบ {{wrapped}} เราจะห่อ {{native}} ให้คุณหากจำเป็น",
+    "donation.token.bridgedHint": "{{native}} บนเครือข่ายนี้ ถือในรูปแบบ {{wrapped}}",
+    "donation.wrap.step": "ห่อ {{native}}",
+    "donation.wrap.inProgress": "กำลังห่อ {{native}}...",
+    "donation.wrap.explainer":
+      "การบริจาคจะส่งในรูปแบบ {{wrapped}} ซึ่งเป็นรูปแบบโทเค็นของ {{native}} กระเป๋าเงินของคุณจะขอให้ห่อ {{amount}} {{native}} เป็น {{wrapped}} ก่อน การห่อเป็นอัตรา 1:1 และมีเพียงค่าธรรมเนียมเครือข่าย",
+    "donation.networkFunds.emptyHere":
+      "กระเป๋าเงินนี้ไม่มียอดเงินที่บริจาคได้บน {{network}} แต่เราพบยอดเงินบนเครือข่ายอื่น",
+    "donation.networkFunds.noneFound":
+      "เราไม่พบยอดเงินที่บริจาคได้ในกระเป๋าเงินนี้บน {{network}} หรือเครือข่ายอื่นที่เรารองรับ โปรดเติมเงินในกระเป๋าเงินนี้หรือเชื่อมต่อกระเป๋าเงินอื่น",
+    "donation.networkFunds.someUnchecked": "ไม่สามารถตรวจสอบบางเครือข่ายได้ในขณะนี้",
+    "donation.networkFunds.needsGas":
+      "(คุณต้องมี {{symbol}} เล็กน้อยที่นั่นสำหรับค่าธรรมเนียมเครือข่ายด้วย)",
+    "donation.networkFunds.switchTo": "สลับไปที่ {{network}}",
+    "donation.networkFunds.switchFailed":
+      "กระเป๋าเงินของคุณไม่ได้สลับเครือข่าย คุณสามารถสลับในแอปกระเป๋าเงินแทนได้",
+
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":
       "Check your inbox — the link expires in 24 hours.",

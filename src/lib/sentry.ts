@@ -112,7 +112,7 @@ export function enableAnalyticsIntegrations(user: { id: string }): void {
   Sentry.setUser({ id: user.id });
 
   analyticsEnabled = true;
-  if (replaySuppressed) {
+  if (replaySuppressed && isReplayRecordingEnabled()) {
     const replay = Sentry.getReplay();
     if (replay) {
       replay.stop();
@@ -149,6 +149,17 @@ export function isAnalyticsEnabled(): boolean {
 // ---------------------------------------------------------------------------
 
 /**
+ * Returns whether Sentry session replay can currently record. Replay is
+ * recordable only when the replay integration is active AND sampling allows a
+ * session (sample rates > 0). At the 0% sample rates used until a consent gate
+ * exists this returns false, so start()/stop() must never be called.
+ */
+function isReplayRecordingEnabled(): boolean {
+  const replay = Sentry.getReplay();
+  return replay ? replay.isEnabled() : false;
+}
+
+/**
  * Pauses Sentry session replay. Called when a donation UI component mounts
  * to prevent recording payment-related DOM content. Remembers suppression
  * state even if analytics consent is granted later while donation UI is mounted.
@@ -156,6 +167,7 @@ export function isAnalyticsEnabled(): boolean {
 export function pauseSentryReplay(): void {
   replaySuppressed = true;
   if (!analyticsEnabled || replayPaused) return;
+  if (!isReplayRecordingEnabled()) return;
   const replay = Sentry.getReplay();
   if (replay) {
     replay.stop();
@@ -166,15 +178,18 @@ export function pauseSentryReplay(): void {
 
 /**
  * Resumes Sentry session replay after donation UI unmounts.
- * No-op if replay was not paused by {@link pauseSentryReplay}.
+ * No-op if replay was not paused by {@link pauseSentryReplay}, and never
+ * starts a new session when replay is disabled (sample rates 0).
  */
 export function resumeSentryReplay(): void {
   replaySuppressed = false;
   if (!analyticsEnabled || !replayPaused) return;
+  // Clear the pause flag first so a disabled replay cannot leave us stuck.
+  replayPaused = false;
+  if (!isReplayRecordingEnabled()) return;
   const replay = Sentry.getReplay();
   if (replay) {
     replay.start();
-    replayPaused = false;
     console.log("Sentry: Replay resumed (donation UI closed)");
   }
 }
@@ -182,6 +197,24 @@ export function resumeSentryReplay(): void {
 /** Returns whether replay is currently paused for a donation flow. */
 export function isReplayPaused(): boolean {
   return replayPaused;
+}
+
+/**
+ * Seeds the private replay-suppression state. Exposed only for unit tests;
+ * application code must not call this.
+ * @param seed - Partial state to apply (omitted keys keep their current value).
+ * @internal
+ */
+export function seedReplayStateForTests(
+  seed: Partial<{
+    analyticsEnabled: boolean;
+    replayPaused: boolean;
+    replaySuppressed: boolean;
+  }>,
+): void {
+  analyticsEnabled = seed.analyticsEnabled ?? analyticsEnabled;
+  replayPaused = seed.replayPaused ?? replayPaused;
+  replaySuppressed = seed.replaySuppressed ?? replaySuppressed;
 }
 
 // ---------------------------------------------------------------------------

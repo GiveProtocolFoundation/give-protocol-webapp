@@ -13,6 +13,7 @@ import { WalletOption } from "./WalletOption";
 import { NetworkGrid } from "../NetworkGrid";
 import { Portal } from "@/components/ui/Portal";
 import { Logger } from "@/utils/logger";
+import { isWalletConnectionCancelled } from "@/lib/wallets/errors";
 import {
   getWalletBrowserLinks,
   hasInjectedWallet,
@@ -435,6 +436,10 @@ export const WalletModal: React.FC<WalletModalProps> = ({
         await onConnect(wallet, selectedChainType);
         onClose();
       } catch (err) {
+        // The donor closed the wallet picker: stay on the wallet list, no error.
+        if (isWalletConnectionCancelled(err)) {
+          return;
+        }
         const message =
           err instanceof Error ? err.message : t("modal.connect.failedConnect");
         setError(message);

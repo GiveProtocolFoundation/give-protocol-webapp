@@ -43,6 +43,7 @@ import type { CharityWallet } from "@/types/charityWallet";
 import { WalletTypeBadge } from "@/components/charity/WalletTypeBadge";
 import { calculateFeeOffset } from "./types/donation";
 import { getERC20TokensForChain, type TokenConfig } from "@/config/tokens";
+import { getDisplaySymbol } from "@/utils/donationTokens";
 import { getContractAddress, CHAIN_IDS } from "@/config/contracts";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useAuth } from "@/contexts/AuthContext";
@@ -410,14 +411,14 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     const result: DonationResult = {
       transactionId: "crypto-tx", // Actual hash handled by form
       amount: state.amount,
-      currency: selectedToken.symbol,
+      currency: getDisplaySymbol(selectedToken),
       paymentMethod: "crypto",
       isRecurring: state.frequency === "monthly",
       timestamp: new Date(),
     };
     dispatch({ type: "SET_SUCCESS", payload: result });
     onSuccess?.(result);
-  }, [state.amount, state.frequency, selectedToken.symbol, onSuccess]);
+  }, [state.amount, state.frequency, selectedToken, onSuccess]);
 
   const handleFiatSuccess = useCallback(
     (paymentResult: HelcimPaymentResult) => {

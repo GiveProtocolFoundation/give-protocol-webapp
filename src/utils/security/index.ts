@@ -103,6 +103,7 @@ export class SecurityManager {
       "arb1.arbitrum.io",
       "polygon-bor-rpc.publicnode.com",
       "api.avax.network",
+      "api.avax-test.network",
       "s3.amazonaws.com",
     ];
   }
