@@ -18,6 +18,7 @@ import { WalletModal } from "./WalletModal/WalletModal";
 import { ChainTypeBadge } from "./AccountBadge";
 import { shortenAddress } from "@/utils/web3";
 import { Logger } from "@/utils/logger";
+import { isWalletConnectionCancelled } from "@/lib/wallets/errors";
 import { CHAIN_IDS, CHAIN_CONFIGS, type ChainId } from "@/config/contracts";
 import { getEVMChainConfig, type EVMChainId } from "@/config/chains";
 import { useNavigate } from "react-router-dom";
@@ -253,6 +254,9 @@ export function ConnectButton() {
           chainType,
         });
       } catch (err) {
+        if (isWalletConnectionCancelled(err)) {
+          throw err;
+        }
         const message =
           err instanceof Error ? err.message : "Failed to connect wallet";
         setConnectionError(message);

@@ -10,6 +10,7 @@ import {
   PAIRING_LINK_TIMEOUT_MESSAGE,
 } from "./WalletConnectProvider";
 import { BrowserProvider } from "ethers";
+import { isWalletConnectionCancelled } from "../errors";
 
 const ACCOUNT = "0x1111111111111111111111111111111111111111";
 
@@ -152,6 +153,38 @@ describe("WalletConnectProvider", () => {
     expect(factory.createModal).not.toHaveBeenCalled();
   });
 
+  it("restores a stored session without opening the modal", async () => {
+    const { factory, modal, provider } = setup({ existingSession: true });
+    const wc = new WalletConnectProvider("project-id", factory);
+
+    const accounts = await wc.restoreSession();
+
+    expect(accounts).toHaveLength(1);
+    expect(accounts[0].address.toLowerCase()).toBe(ACCOUNT);
+    expect(wc.providers.evm).toBe(provider);
+    expect(modal.open).not.toHaveBeenCalled();
+    expect(factory.createModal).not.toHaveBeenCalled();
+    expect(provider.connect).not.toHaveBeenCalled();
+  });
+
+  it("restores nothing when no session is stored", async () => {
+    const { factory, provider } = setup();
+    const wc = new WalletConnectProvider("project-id", factory);
+
+    await expect(wc.restoreSession()).resolves.toEqual([]);
+    expect(factory.createModal).not.toHaveBeenCalled();
+    expect(provider.connect).not.toHaveBeenCalled();
+    expect(provider.request).not.toHaveBeenCalled();
+  });
+
+  it("restores nothing without a project id", async () => {
+    const { factory } = setup({ existingSession: true });
+    const wc = new WalletConnectProvider("", factory);
+
+    await expect(wc.restoreSession()).resolves.toEqual([]);
+    expect(factory.createProvider).not.toHaveBeenCalled();
+  });
+
   it("aborts pairing when the donor closes the modal", async () => {
     const { factory, modal, provider } = setup();
     (provider.connect as jest.Mock).mockImplementation(() => {
@@ -162,7 +195,9 @@ describe("WalletConnectProvider", () => {
     });
     const wc = new WalletConnectProvider("project-id", factory);
 
-    await expect(wc.connect()).rejects.toThrow("cancelled");
+    const error = await wc.connect().catch((err: unknown) => err);
+    expect(isWalletConnectionCancelled(error)).toBe(true);
+    expect((error as Error).message).toMatch(/cancelled/);
     expect(provider.signer.abortPairingAttempt).toHaveBeenCalled();
   });
 

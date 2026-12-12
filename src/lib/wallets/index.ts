@@ -14,6 +14,12 @@ export {
   isSolanaProvider,
 } from "./adapters";
 
+// Connection errors
+export {
+  WalletConnectionCancelledError,
+  isWalletConnectionCancelled,
+} from "./errors";
+
 // Wallet Providers
 export {
   MetaMaskProvider,

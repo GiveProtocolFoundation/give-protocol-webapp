@@ -38,6 +38,7 @@
     "https://arb1.arbitrum.io": "Public EVM RPC (Arbitrum One)",
     "https://polygon-bor-rpc.publicnode.com": "Public EVM RPC (Polygon)",
     "https://api.avax.network": "Public EVM RPC (Avalanche)",
+    "https://api.avax-test.network": "Public EVM RPC (Avalanche Fuji testnet)",
     "https://s3.amazonaws.com": "Static asset storage",
     "wss://relay.walletconnect.org": "WalletConnect relay websocket (inventory #9)",
     "https://rpc.walletconnect.org": "WalletConnect fallback RPC (inventory #9)",

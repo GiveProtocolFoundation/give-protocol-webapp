@@ -20,6 +20,7 @@ import type {
   WalletCategory,
 } from "@/types/wallet";
 import { EVMAdapter } from "../adapters/EVMAdapter";
+import { WalletConnectionCancelledError } from "../errors";
 
 /** Minimal shape of the WalletConnect EIP-1193 provider used here. */
 export interface WalletConnectEthereumProvider {
@@ -280,7 +281,7 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
           modal.subscribeState((state) => {
             if (!state.open && !provider.session) {
               provider.signer.abortPairingAttempt();
-              reject(new Error("Connection request cancelled"));
+              reject(new WalletConnectionCancelledError());
             }
           }),
         );
@@ -319,6 +320,28 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
       Logger.error("WalletConnect connection failed", { error });
       throw error;
     }
+  }
+
+  /**
+   * Reconnect a WalletConnect session still stored in this browser, for example
+   * after the page reloads while the donor was in their wallet app. Never opens
+   * the wallet picker or the wallet app.
+   * @returns Connected accounts, or an empty list when no session is stored
+   */
+  async restoreSession(): Promise<UnifiedAccount[]> {
+    if (!this.isInstalled()) {
+      return [];
+    }
+    const provider = await this.ensureProvider();
+    if (!provider.session) {
+      return [];
+    }
+    this.evmAdapter = new EVMAdapter(provider);
+    const accounts = await this.evmAdapter.connect();
+    Logger.info("WalletConnect session restored", {
+      accountCount: accounts.length,
+    });
+    return accounts;
   }
 
   /**
