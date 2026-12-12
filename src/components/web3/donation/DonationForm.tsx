@@ -204,7 +204,9 @@ function DonationProgressSteps({
       <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
         {needsWrap && (
           <>
-            <span className={wrapping ? ACTIVE_STEP_CLASS : INACTIVE_STEP_CLASS}>
+            <span
+              className={wrapping ? ACTIVE_STEP_CLASS : INACTIVE_STEP_CLASS}
+            >
               {t("donation.wrap.step", "Wrap {{native}}", {
                 native: displaySymbol,
               })}
