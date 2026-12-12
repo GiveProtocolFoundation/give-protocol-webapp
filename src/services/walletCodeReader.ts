@@ -28,8 +28,10 @@ export const CODE_READ_TIMEOUT_MS = 6000;
  */
 async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const expiry = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => reject(new Error("Code read timed out")), ms);
+  const expiry = new Promise<never>(function startTimer(_resolve, reject) {
+    timer = setTimeout(function expire() {
+      reject(new Error("Code read timed out"));
+    }, ms);
   });
   try {
     return await Promise.race([promise, expiry]);
@@ -60,6 +62,41 @@ export async function classifyWalletCode(
 }
 
 /**
+ * Makes a code source that asks one public RPC endpoint.
+ * @param url - RPC endpoint
+ * @param chainId - Chain the endpoint serves
+ * @param address - Account to read
+ * @returns A code reader for that endpoint
+ */
+function rpcCodeReader(
+  url: string,
+  chainId: number,
+  address: string,
+): CodeReader {
+  return function readFromRpc(): Promise<string> {
+    const rpc = new ethers.JsonRpcProvider(url, chainId, {
+      staticNetwork: true,
+    });
+    return rpc.getCode(address);
+  };
+}
+
+/**
+ * Makes a code source that asks the connected wallet.
+ * @param walletProvider - The connected wallet's provider
+ * @param address - Account to read
+ * @returns A code reader for the wallet
+ */
+function walletCodeReader(
+  walletProvider: { getCode: (_address: string) => Promise<string> },
+  address: string,
+): CodeReader {
+  return function readFromWallet(): Promise<string> {
+    return walletProvider.getCode(address);
+  };
+}
+
+/**
  * Reads the wallet's code from the chain's RPC endpoints, then from the
  * connected wallet as a last resort.
  * @param chainId - Chain the wallet is connected on, if known
@@ -67,7 +104,7 @@ export async function classifyWalletCode(
  * @param walletProvider - The connected wallet's provider, if any
  * @returns The wallet kind
  */
-export async function readWalletKind(
+export function readWalletKind(
   chainId: number | null,
   address: string,
   walletProvider?: { getCode: (_address: string) => Promise<string> } | null,
@@ -75,15 +112,11 @@ export async function readWalletKind(
   const readers: CodeReader[] = [];
   if (chainId !== null) {
     for (const url of getRpcCandidates(chainId)) {
-      readers.push(() =>
-        new ethers.JsonRpcProvider(url, chainId, {
-          staticNetwork: true,
-        }).getCode(address),
-      );
+      readers.push(rpcCodeReader(url, chainId, address));
     }
   }
   if (walletProvider) {
-    readers.push(() => walletProvider.getCode(address));
+    readers.push(walletCodeReader(walletProvider, address));
   }
   return classifyWalletCode(readers);
 }
