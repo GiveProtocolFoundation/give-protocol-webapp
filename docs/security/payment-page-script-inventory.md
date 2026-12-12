@@ -65,12 +65,12 @@ Every script that runs in the browser on a payment page. Card data is entered **
 
 ## (c) Integrity pinning or removal
 
-| Third-party script                                  | Decision                                                                                                                                                                                                  |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Third-party script                                  | Decision                                                                                                                                                                                                                                           |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | HelcimPay.js                                        | **Removed (no external script loaded).** `src/services/helcimService.ts` mounts the hosted payment iframe (`https://secure.helcim.app/helcim-pay/{token}`) directly instead of loading `start.js` (whose multi-origin ACAO header broke SRI/CORS). |
-| gtag.js                                             | **Cannot be pinned.** Kept only behind consent and suppressed while donation UI is mounted (G3 ✅).                                                                                                       |
-| Google Fonts                                        | **Self-hosted** in `public/fonts/` (G2 ✅). No external font loads.                                                                                                                                       |
-| Translate, PayPal SDK, Supabase/Sentry script hosts | **Removed** from CSP (G1 ✅).                                                                                                                                                                             |
+| gtag.js                                             | **Cannot be pinned.** Kept only behind consent and suppressed while donation UI is mounted (G3 ✅).                                                                                                                                                |
+| Google Fonts                                        | **Self-hosted** in `public/fonts/` (G2 ✅). No external font loads.                                                                                                                                                                                |
+| Translate, PayPal SDK, Supabase/Sentry script hosts | **Removed** from CSP (G1 ✅).                                                                                                                                                                                                                      |
 
 ## (d) Change review for payment-page deploys
 
