@@ -22,7 +22,8 @@ export const SAFE_DESIGNATION_CHAIN_IDS: readonly number[] = [
 
 /** Result of waiting for a wallet signature. */
 export type SignatureWait =
-  { status: "signed"; signature: string } | { status: "waiting" };
+  | { status: "signed"; signature: string }
+  | { status: "waiting" };
 
 /**
  * Waits up to `ms` for a signature. Rejections (the signer declined) are
@@ -70,4 +71,24 @@ export function isContractWalletCode(code: string | null | undefined): boolean {
  */
 export function isSafeDesignationChain(chainId: number | null): boolean {
   return chainId !== null && SAFE_DESIGNATION_CHAIN_IDS.includes(chainId);
+}
+
+/** Network names shown to charities while a Safe collects signatures. */
+const CHAIN_NAMES: Record<number, string> = {
+  8453: "Base",
+  1: "Ethereum",
+  42161: "Arbitrum",
+  137: "Polygon",
+  43114: "Avalanche",
+  10: "Optimism",
+};
+
+/**
+ * Display name for a Safe designation chain.
+ * @param chainId - EVM chain id, or null
+ * @returns The network name, or null when unknown
+ */
+export function chainName(chainId: number | null): string | null {
+  if (chainId === null) return null;
+  return CHAIN_NAMES[chainId] ?? null;
 }

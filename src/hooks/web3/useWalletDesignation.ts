@@ -56,6 +56,54 @@ export interface UseWalletDesignationResult {
   reset: () => void;
 }
 
+/** Minimal provider surface needed to read a wallet's bytecode. */
+interface CodeReader {
+  getCode: (_address: string) => Promise<string>;
+}
+
+/**
+ * Finds out whether the connected account is a smart-contract wallet (Safe).
+ * A failed read is treated as a standard wallet so the flow can continue.
+ * @param provider - Provider of the connected network, if any
+ * @param address - Connected account
+ * @returns True for a contract wallet
+ */
+async function detectContractWallet(
+  provider: CodeReader | null | undefined,
+  address: string,
+): Promise<boolean> {
+  if (!provider) return false;
+  try {
+    return isContractWalletCode(await provider.getCode(address));
+  } catch (err) {
+    Logger.warn("Could not read wallet code; treating as a standard wallet", {
+      error: err,
+    });
+    return false;
+  }
+}
+
+/**
+ * Passes a Safe signature that arrived after the hand-off to the server.
+ * @param charityProfileId - Charity profile being designated
+ * @param lateSignature - Combined signature returned by Safe{Wallet}
+ * @param isCurrent - Whether the attempt that started the signing is still current
+ * @param onVerified - Called when the server verified the signature
+ * @returns Resolves once the recheck finished
+ */
+async function forwardLateSafeSignature(
+  charityProfileId: string,
+  lateSignature: string,
+  isCurrent: () => boolean,
+  onVerified: () => void,
+): Promise<void> {
+  const result = await recheckPending(charityProfileId, lateSignature);
+  if (!isCurrent() || !result.ok) return;
+  if (result.data.results.some((r) => r.outcome === "verified")) {
+    onVerified();
+  }
+}
+
 /**
  * Drives the wallet-designation state machine from the charity portal UI.
  * Wraps the request-nonce → sign → submit flow with optional Safe polling.
@@ -81,6 +129,7 @@ export function useWalletDesignation(): UseWalletDesignationResult {
     [],
   );
 
+  /** Returns the flow to idle and drops any late Safe signature. */
   const reset = useCallback(() => {
     attemptRef.current += 1;
     setPhase("idle");
@@ -91,6 +140,10 @@ export function useWalletDesignation(): UseWalletDesignationResult {
     setDesignationChainId(null);
   }, []);
 
+  /**
+   * Requests a nonce, collects the connected wallet's signature and submits it.
+   * @param charityProfileId - Charity profile being designated
+   */
   const start = useCallback(
     async (charityProfileId: string) => {
       if (!isConnected || !signer || !address) {
@@ -107,21 +160,7 @@ export function useWalletDesignation(): UseWalletDesignationResult {
 
       // A Safe is a contract on one chain: find out which kind of wallet this
       // is before asking the server for the message to sign.
-      let contractWallet = false;
-      if (provider) {
-        try {
-          contractWallet = isContractWalletCode(
-            await provider.getCode(address),
-          );
-        } catch (err) {
-          Logger.warn(
-            "Could not read wallet code; treating as a standard wallet",
-            {
-              error: err,
-            },
-          );
-        }
-      }
+      const contractWallet = await detectContractWallet(provider, address);
       setIsContractWallet(contractWallet);
       if (contractWallet && !isSafeDesignationChain(chainId)) {
         setError(
@@ -197,17 +236,17 @@ export function useWalletDesignation(): UseWalletDesignationResult {
       if (lateSafeSignature) {
         // When the last owner signs while this page is open, Safe{Wallet}
         // returns the combined signature here: pass it to the server.
+        const isCurrent = (): boolean => attemptRef.current === attempt;
+        const markVerified = (): void => setPhase("pending_email");
         lateSafeSignature
-          .then(async (lateSignature) => {
-            const result = await recheckPending(
+          .then((lateSignature) =>
+            forwardLateSafeSignature(
               charityProfileId,
               lateSignature,
-            );
-            if (attemptRef.current !== attempt || !result.ok) return;
-            if (result.data.results.some((r) => r.outcome === "verified")) {
-              setPhase("pending_email");
-            }
-          })
+              isCurrent,
+              markVerified,
+            ),
+          )
           .catch((err: unknown) => {
             // The request expired or was closed. The owners can still finish
             // in Safe{Wallet}; "Re-check now" picks their signature up.
@@ -220,6 +259,10 @@ export function useWalletDesignation(): UseWalletDesignationResult {
     [isConnected, signer, address, provider, chainId],
   );
 
+  /**
+   * Asks the server to re-check a pending Safe signature.
+   * @param charityProfileId - Charity profile being designated
+   */
   const recheck = useCallback(async (charityProfileId: string) => {
     const result = await recheckPending(charityProfileId);
     if (!result.ok) {

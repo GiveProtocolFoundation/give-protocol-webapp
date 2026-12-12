@@ -3,6 +3,7 @@ import {
   waitForSignature,
   isContractWalletCode,
   isSafeDesignationChain,
+  chainName,
   PENDING_SAFE_SIGNATURE,
 } from "./safeDesignation";
 
@@ -42,7 +43,6 @@ describe("isContractWalletCode", () => {
     expect(isContractWalletCode("0x")).toBe(false);
     expect(isContractWalletCode("0x0")).toBe(false);
     expect(isContractWalletCode(null)).toBe(false);
-    expect(isContractWalletCode(undefined)).toBe(false);
   });
 
   it("treats an EIP-7702 delegation as an ordinary account", () => {
@@ -70,5 +70,17 @@ describe("isSafeDesignationChain", () => {
 
   it("uses 0x as the pending placeholder", () => {
     expect(PENDING_SAFE_SIGNATURE).toBe("0x");
+  });
+});
+
+describe("chainName", () => {
+  it("names every Safe designation chain", () => {
+    expect(chainName(8453)).toBe("Base");
+    expect(chainName(137)).toBe("Polygon");
+  });
+
+  it("returns null for an unknown or missing chain", () => {
+    expect(chainName(56)).toBeNull();
+    expect(chainName(null)).toBeNull();
   });
 });

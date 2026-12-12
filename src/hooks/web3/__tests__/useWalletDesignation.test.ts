@@ -75,8 +75,17 @@ describe("useWalletDesignation with a standard wallet", () => {
       await result.current.start(PROFILE);
     });
 
-    expect(mockRequestNonce).toHaveBeenCalledWith(PROFILE, SAFE, undefined);
-    expect(mockSubmitSignature).toHaveBeenCalledWith("n1", "0xeoa", undefined);
+    // A standard wallet sends no chain, so the server keeps its default.
+    expect(mockRequestNonce.mock.calls[0]?.slice(0, 2)).toEqual([
+      PROFILE,
+      SAFE,
+    ]);
+    expect(mockRequestNonce.mock.calls[0]?.[2]).toBeUndefined();
+    expect(mockSubmitSignature.mock.calls[0]?.slice(0, 2)).toEqual([
+      "n1",
+      "0xeoa",
+    ]);
+    expect(mockSubmitSignature.mock.calls[0]?.[2]).toBeUndefined();
     expect(result.current.phase).toBe("pending_email");
     expect(result.current.isContractWallet).toBe(false);
   });

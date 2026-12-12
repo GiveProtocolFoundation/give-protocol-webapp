@@ -16,7 +16,7 @@ const SAFE = "0x0AAaF7A627D4529D5d5E77BCf369C4f29c4fAC02";
 
 describe("allowedDesignationChainIds", () => {
   it("includes every launch chain", () => {
-    const ids = allowedDesignationChainIds(undefined);
+    const ids = allowedDesignationChainIds("");
     for (const id of [8453, 1, 42161, 137, 43114]) {
       expect(ids).toContain(id);
     }
@@ -36,13 +36,16 @@ describe("allowedDesignationChainIds", () => {
 });
 
 describe("resolveDesignationChainId", () => {
-  const allowed = allowedDesignationChainIds(undefined);
+  const allowed = allowedDesignationChainIds("");
 
   it("defaults to Base for older clients", () => {
-    expect(resolveDesignationChainId(undefined, allowed)).toEqual({
-      ok: true,
-      chainId: DEFAULT_DESIGNATION_CHAIN_ID,
-    });
+    const olderClientBody: { chainId?: number } = {};
+    expect(resolveDesignationChainId(olderClientBody.chainId, allowed)).toEqual(
+      {
+        ok: true,
+        chainId: DEFAULT_DESIGNATION_CHAIN_ID,
+      },
+    );
     expect(resolveDesignationChainId(null, allowed)).toEqual({
       ok: true,
       chainId: 8453,
