@@ -12,7 +12,9 @@ describe("waitForSignature", () => {
   });
 
   it("returns the signature when it arrives in time", async () => {
-    await expect(waitForSignature(Promise.resolve("0xsig"), 1000)).resolves.toEqual({
+    await expect(
+      waitForSignature(Promise.resolve("0xsig"), 1000),
+    ).resolves.toEqual({
       status: "signed",
       signature: "0xsig",
     });

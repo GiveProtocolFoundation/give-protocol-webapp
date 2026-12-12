@@ -15,7 +15,9 @@ function stubContract(result: unknown, reject = false) {
     reject ? Promise.reject(result) : Promise.resolve(result),
   );
   const contract: CharityInfoReader = {
-    getFunction: jest.fn(() => call) as unknown as CharityInfoReader["getFunction"],
+    getFunction: jest.fn(
+      () => call,
+    ) as unknown as CharityInfoReader["getFunction"],
   };
   return { contract, call };
 }
@@ -24,7 +26,10 @@ const CHARITY = "0x1111111111111111111111111111111111111111";
 
 describe("checkCharityRegistration", () => {
   it("passes a registered, active charity", async () => {
-    const { contract, call } = stubContract({ isRegistered: true, isActive: true });
+    const { contract, call } = stubContract({
+      isRegistered: true,
+      isActive: true,
+    });
     await expect(checkCharityRegistration(contract, CHARITY)).resolves.toEqual({
       ok: true,
     });
@@ -57,12 +62,16 @@ describe("checkCharityRegistration", () => {
 
   it("returns null when the contract cannot be read", async () => {
     const { contract } = stubContract(new Error("call exception"), true);
-    await expect(checkCharityRegistration(contract, CHARITY)).resolves.toBeNull();
+    await expect(
+      checkCharityRegistration(contract, CHARITY),
+    ).resolves.toBeNull();
   });
 
   it("returns null for an unexpected result shape", async () => {
     const { contract } = stubContract({});
-    await expect(checkCharityRegistration(contract, CHARITY)).resolves.toBeNull();
+    await expect(
+      checkCharityRegistration(contract, CHARITY),
+    ).resolves.toBeNull();
   });
 });
 

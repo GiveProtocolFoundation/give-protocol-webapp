@@ -19,8 +19,7 @@ export type CharityNotReadyReason = "not_registered" | "inactive";
 
 /** Outcome of the pre-flight check. */
 export type CharityRegistrationCheck =
-  | { ok: true }
-  | { ok: false; reason: CharityNotReadyReason };
+  { ok: true } | { ok: false; reason: CharityNotReadyReason };
 
 interface CharityInfoResult {
   isRegistered?: unknown;

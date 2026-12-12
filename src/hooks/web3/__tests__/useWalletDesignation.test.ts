@@ -1,24 +1,25 @@
-import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals";
+import {
+  describe,
+  it,
+  expect,
+  jest,
+  beforeEach,
+  afterEach,
+} from "@jest/globals";
 import { renderHook, act } from "@testing-library/react";
 import { useWeb3 } from "@/contexts/Web3Context";
 
-const mockRequestNonce = jest.fn<
-  (..._args: unknown[]) => Promise<unknown>
->();
-const mockSubmitSignature = jest.fn<
-  (..._args: unknown[]) => Promise<unknown>
->();
-const mockRecheckPending = jest.fn<
-  (..._args: unknown[]) => Promise<unknown>
->();
+const mockRequestNonce = jest.fn<(..._args: unknown[]) => Promise<unknown>>();
+const mockSubmitSignature =
+  jest.fn<(..._args: unknown[]) => Promise<unknown>>();
+const mockRecheckPending = jest.fn<(..._args: unknown[]) => Promise<unknown>>();
 jest.unstable_mockModule("@/services/walletDesignationService", () => ({
   requestNonce: mockRequestNonce,
   submitSignature: mockSubmitSignature,
   recheckPending: mockRecheckPending,
 }));
-const { useWalletDesignation } = await import(
-  "@/hooks/web3/useWalletDesignation"
-);
+const { useWalletDesignation } =
+  await import("@/hooks/web3/useWalletDesignation");
 const { SAFE_SIGNATURE_WAIT_MS } = await import("@/utils/safeDesignation");
 
 const mockUseWeb3 = jest.mocked(useWeb3);
@@ -119,7 +120,10 @@ describe("useWalletDesignation with a Safe", () => {
     });
     mockSubmitSignature.mockResolvedValue({
       ok: true,
-      data: { status: "pending_signature_verification", candidateAddress: SAFE },
+      data: {
+        status: "pending_signature_verification",
+        candidateAddress: SAFE,
+      },
     });
     mockRecheckPending.mockResolvedValue({
       ok: true,

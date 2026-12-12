@@ -176,8 +176,8 @@ function PendingSignaturePanel({
           <p className="mt-0.5">
             Your Safe still needs approvals from its other owners. Each owner
             signs the Give Protocol message in Safe{"{Wallet}"} under
-            Transactions, then Messages. When enough have signed, press
-            Re-check now and we&apos;ll email the confirmation link.
+            Transactions, then Messages. When enough have signed, press Re-check
+            now and we&apos;ll email the confirmation link.
           </p>
         </div>
       </div>

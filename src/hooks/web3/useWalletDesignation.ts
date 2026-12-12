@@ -110,11 +110,16 @@ export function useWalletDesignation(): UseWalletDesignationResult {
       let contractWallet = false;
       if (provider) {
         try {
-          contractWallet = isContractWalletCode(await provider.getCode(address));
+          contractWallet = isContractWalletCode(
+            await provider.getCode(address),
+          );
         } catch (err) {
-          Logger.warn("Could not read wallet code; treating as a standard wallet", {
-            error: err,
-          });
+          Logger.warn(
+            "Could not read wallet code; treating as a standard wallet",
+            {
+              error: err,
+            },
+          );
         }
       }
       setIsContractWallet(contractWallet);
@@ -194,7 +199,10 @@ export function useWalletDesignation(): UseWalletDesignationResult {
         // returns the combined signature here: pass it to the server.
         lateSafeSignature
           .then(async (lateSignature) => {
-            const result = await recheckPending(charityProfileId, lateSignature);
+            const result = await recheckPending(
+              charityProfileId,
+              lateSignature,
+            );
             if (attemptRef.current !== attempt || !result.ok) return;
             if (result.data.results.some((r) => r.outcome === "verified")) {
               setPhase("pending_email");

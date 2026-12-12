@@ -50,7 +50,10 @@ describe("resolveDesignationChainId", () => {
   });
 
   it("accepts a supported chain as number or string", () => {
-    expect(resolveDesignationChainId(137, allowed)).toEqual({ ok: true, chainId: 137 });
+    expect(resolveDesignationChainId(137, allowed)).toEqual({
+      ok: true,
+      chainId: 137,
+    });
     expect(resolveDesignationChainId("42161", allowed)).toEqual({
       ok: true,
       chainId: 42161,
@@ -80,19 +83,25 @@ describe("designationRpcUrl", () => {
 
   it("prefers the per-chain designation secret", () => {
     expect(
-      designationRpcUrl(137, env({ DESIGNATION_RPC_URL_137: "https://paid/poly" })),
+      designationRpcUrl(
+        137,
+        env({ DESIGNATION_RPC_URL_137: "https://paid/poly" }),
+      ),
     ).toBe("https://paid/poly");
   });
 
   it("keeps using BASE_RPC_URL for Base", () => {
-    expect(designationRpcUrl(8453, env({ BASE_RPC_URL: "https://paid/base" }))).toBe(
-      "https://paid/base",
-    );
+    expect(
+      designationRpcUrl(8453, env({ BASE_RPC_URL: "https://paid/base" })),
+    ).toBe("https://paid/base");
   });
 
   it("falls back to the wallet-auth secret, then the public RPC", () => {
     expect(
-      designationRpcUrl(42161, env({ WALLET_AUTH_RPC_URL_42161: "https://wa/arb" })),
+      designationRpcUrl(
+        42161,
+        env({ WALLET_AUTH_RPC_URL_42161: "https://wa/arb" }),
+      ),
     ).toBe("https://wa/arb");
     expect(designationRpcUrl(43114, env({}))).toBe(
       "https://api.avax.network/ext/bc/C/rpc",
@@ -121,7 +130,8 @@ describe("safeMessagesUrl", () => {
 });
 
 describe("findPreparedSafeSignature", () => {
-  const message = "Give Protocol — Designate official charity wallet\n\nNonce: ab";
+  const message =
+    "Give Protocol — Designate official charity wallet\n\nNonce: ab";
 
   it("finds the combined signature for the message as sent", () => {
     expect(
@@ -138,7 +148,12 @@ describe("findPreparedSafeSignature", () => {
   it("matches the hex-encoded form of the message", () => {
     expect(
       findPreparedSafeSignature(
-        [{ message: utf8ToHex(message).toUpperCase().replace("0X", "0x"), preparedSignature: "0xhex" }],
+        [
+          {
+            message: utf8ToHex(message).toUpperCase().replace("0X", "0x"),
+            preparedSignature: "0xhex",
+          },
+        ],
         message,
       ),
     ).toBe("0xhex");
@@ -158,7 +173,10 @@ describe("findPreparedSafeSignature", () => {
 
   it("ignores typed-data messages", () => {
     expect(
-      findPreparedSafeSignature([{ message: { types: {} }, preparedSignature: "0x1" }], message),
+      findPreparedSafeSignature(
+        [{ message: { types: {} }, preparedSignature: "0x1" }],
+        message,
+      ),
     ).toBeNull();
   });
 });
