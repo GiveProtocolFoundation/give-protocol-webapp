@@ -1696,6 +1696,14 @@ export default {
     "donation.networkFunds.switchTo": "Zu {{network}} wechseln",
     "donation.networkFunds.switchFailed":
       "Deine Wallet hat das Netzwerk nicht gewechselt. Du kannst stattdessen in deiner Wallet-App wechseln.",
+    "donation.walletNetwork.current":
+      "Deine Wallet ist mit {{network}} verbunden.",
+    "donation.walletNetwork.differs":
+      "Deine Wallet ist mit {{current}} verbunden, aber du hast beim Verbinden {{picked}} gewählt.",
+    "donation.walletNetwork.unsupported":
+      "Deine Wallet ist mit {{network}} verbunden. Dort unterstützt Give Protocol keine Spenden.",
+    "donation.walletNetwork.approveInWallet":
+      "Bestätige den Wechsel in deiner Wallet-App und kehre dann zu dieser Seite zurück.",
 
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":

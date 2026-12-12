@@ -1630,6 +1630,14 @@ export default {
     "donation.networkFunds.switchTo": "{{network}}に切り替える",
     "donation.networkFunds.switchFailed":
       "ウォレットがネットワークを切り替えませんでした。ウォレットアプリで切り替えてください。",
+    "donation.walletNetwork.current":
+      "ウォレットは{{network}}に接続されています。",
+    "donation.walletNetwork.differs":
+      "ウォレットは{{current}}に接続されていますが、接続時に{{picked}}を選択しました。",
+    "donation.walletNetwork.unsupported":
+      "ウォレットは{{network}}に接続されていますが、Give Protocolはこのネットワークでの寄付に対応していません。",
+    "donation.walletNetwork.approveInWallet":
+      "ウォレットアプリで切り替えを承認してから、このページに戻ってください。",
 
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":

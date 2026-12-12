@@ -1559,6 +1559,13 @@ export default {
     "donation.networkFunds.switchTo": "สลับไปที่ {{network}}",
     "donation.networkFunds.switchFailed":
       "กระเป๋าเงินของคุณไม่ได้สลับเครือข่าย คุณสามารถสลับในแอปกระเป๋าเงินแทนได้",
+    "donation.walletNetwork.current": "กระเป๋าเงินของคุณอยู่บน {{network}}",
+    "donation.walletNetwork.differs":
+      "กระเป๋าเงินของคุณอยู่บน {{current}} แต่คุณเลือก {{picked}} ตอนเชื่อมต่อ",
+    "donation.walletNetwork.unsupported":
+      "กระเป๋าเงินของคุณอยู่บน {{network}} ซึ่ง Give Protocol ไม่รองรับสำหรับการบริจาค",
+    "donation.walletNetwork.approveInWallet":
+      "อนุมัติการสลับในแอปกระเป๋าเงินของคุณ แล้วกลับมาที่หน้านี้",
 
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":

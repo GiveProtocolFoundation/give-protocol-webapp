@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { ArrowRightLeft, Info, Loader2 } from "lucide-react";
 import { useWeb3 } from "@/contexts/Web3Context";
+import { useChain } from "@/contexts/ChainContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useNetworkFundsSuggestion } from "@/hooks/web3/useNetworkFundsSuggestion";
 import { CHAIN_CONFIGS, type ChainId } from "@/config/contracts";
@@ -46,6 +47,7 @@ function describeBalances(funds: ChainFunds): string {
 export function NetworkFundsSuggestion(): React.ReactElement | null {
   const { t } = useTranslation();
   const { chainId, switchChain } = useWeb3();
+  const { selectChain } = useChain();
   const { status, suggestions, failedChainIds } = useNetworkFundsSuggestion();
   const [switchingTo, setSwitchingTo] = useState<number | null>(null);
   const [switchError, setSwitchError] = useState<string | null>(null);
@@ -57,6 +59,11 @@ export function NetworkFundsSuggestion(): React.ReactElement | null {
       setSwitchError(null);
       setSwitchingTo(target);
       switchChain(target)
+        .then(() => {
+          // Keep the network picked at connect in step with the wallet, so the
+          // network line above the form does not offer to switch back.
+          selectChain(target as ChainId);
+        })
         .catch(() => {
           setSwitchError(
             t(
@@ -69,7 +76,7 @@ export function NetworkFundsSuggestion(): React.ReactElement | null {
           setSwitchingTo(null);
         });
     },
-    [switchChain, t],
+    [switchChain, selectChain, t],
   );
 
   if (status !== "suggest" && status !== "noneFound") return null;
