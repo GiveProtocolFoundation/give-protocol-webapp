@@ -55,6 +55,13 @@ export interface WalletConnectFactory {
   ) => Promise<WalletConnectModal>;
 }
 
+/** How long to wait for WalletConnect to hand back a pairing link. */
+export const PAIRING_LINK_TIMEOUT_MS = 15_000;
+
+/** Shown when no pairing link arrives, e.g. in some in-app browser windows. */
+export const PAIRING_LINK_TIMEOUT_MESSAGE =
+  "Could not reach WalletConnect from this browser window. Open this page in Chrome or Safari and try again.";
+
 /**
  * Read the WalletConnect (Reown Cloud) project id from the environment.
  * @returns The project id, or an empty string when unset
@@ -252,8 +259,20 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
     }
     const modal = this.modal;
     const subscriptions: Array<() => void> = [];
+    let linkTimer: ReturnType<typeof setTimeout> | undefined;
     try {
       await new Promise<void>((resolve, reject) => {
+        // Without a pairing link the wallet can never be opened, and the
+        // picker would spin forever. Give up with a clear message instead.
+        linkTimer = setTimeout(() => {
+          provider.signer.abortPairingAttempt();
+          reject(new Error(PAIRING_LINK_TIMEOUT_MESSAGE));
+        }, PAIRING_LINK_TIMEOUT_MS);
+        const onDisplayUri = () => clearTimeout(linkTimer);
+        provider.on("display_uri", onDisplayUri);
+        subscriptions.push(() =>
+          provider.removeListener("display_uri", onDisplayUri),
+        );
         subscriptions.push(
           modal.subscribeState((state) => {
             if (!state.open && !provider.session) {
@@ -266,6 +285,7 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
         provider.connect().then(resolve, reject);
       });
     } finally {
+      clearTimeout(linkTimer);
       subscriptions.forEach((unsubscribe) => unsubscribe());
       await modal.close();
     }
