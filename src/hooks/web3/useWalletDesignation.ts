@@ -272,7 +272,9 @@ export function useWalletDesignation(): UseWalletDesignationResult {
       if (lateSafeSignature) {
         // When the last owner signs while this page is open, Safe{Wallet}
         // returns the combined signature here: pass it to the server.
+        /** Checks whether this designation attempt is still the active one. */
         const isCurrent = (): boolean => attemptRef.current === attempt;
+        /** Advances the designation phase once the late Safe signature is verified. */
         const markVerified = (): void => setPhase("pending_email");
         lateSafeSignature
           .then((lateSignature) =>
