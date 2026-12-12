@@ -85,8 +85,7 @@ export async function functionErrorMessage(
   if (status === 403) return NOT_PROFILE_OWNER_MESSAGE;
   try {
     const body = (await error.context?.json?.()) as
-      | { error?: unknown }
-      | undefined;
+      { error?: unknown } | undefined;
     if (typeof body?.error === "string" && body.error.length > 0) {
       return body.error;
     }
