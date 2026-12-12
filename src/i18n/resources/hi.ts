@@ -1586,8 +1586,7 @@ export default {
     "donation.networkFunds.switchTo": "{{network}} पर स्विच करें",
     "donation.networkFunds.switchFailed":
       "आपके वॉलेट ने नेटवर्क नहीं बदला। आप अपने वॉलेट ऐप में बदल सकते हैं।",
-    "donation.walletNetwork.current":
-      "आपका वॉलेट {{network}} पर है।",
+    "donation.walletNetwork.current": "आपका वॉलेट {{network}} पर है।",
     "donation.walletNetwork.differs":
       "आपका वॉलेट {{current}} पर है, लेकिन कनेक्ट करते समय आपने {{picked}} चुना था।",
     "donation.walletNetwork.unsupported":

@@ -1559,8 +1559,7 @@ export default {
     "donation.networkFunds.switchTo": "สลับไปที่ {{network}}",
     "donation.networkFunds.switchFailed":
       "กระเป๋าเงินของคุณไม่ได้สลับเครือข่าย คุณสามารถสลับในแอปกระเป๋าเงินแทนได้",
-    "donation.walletNetwork.current":
-      "กระเป๋าเงินของคุณอยู่บน {{network}}",
+    "donation.walletNetwork.current": "กระเป๋าเงินของคุณอยู่บน {{network}}",
     "donation.walletNetwork.differs":
       "กระเป๋าเงินของคุณอยู่บน {{current}} แต่คุณเลือก {{picked}} ตอนเชื่อมต่อ",
     "donation.walletNetwork.unsupported":
