@@ -1836,6 +1836,12 @@ export default {
     "wallet.safe.subtitle":
       "Una Safe requiere que varios firmantes aprueben cada transacción, proporcionando el mayor nivel de seguridad para los fondos de su organización.",
     "wallet.safe.title": "Configurar una billetera multifirma Safe",
+    "wallet.designation.safeConnectHelp": "¿Usa una multifirma Safe? Conecte la propia Safe, no la billetera personal de un propietario: elija WalletConnect, copie el enlace de conexión, abra Safe{Wallet} (web o móvil), toque WalletConnect y péguelo. Conecte la Safe en la red donde se creó.",
+    "wallet.designation.safeOwnersHelp": "Si su Safe necesita más de un propietario, cada uno aprueba el mensaje en Safe{Wallet}, en Transactions y luego Messages. Puede cerrar esta ventana y volver para verificar de nuevo.",
+    "wallet.designation.safePendingBody": "La Safe {{address}} en {{network}} aún necesita la aprobación de sus otros propietarios. Cada propietario abre Safe{Wallet}, va a Transactions y luego Messages, y firma el mensaje de Give Protocol.",
+    "wallet.designation.safePendingBodyNoNetwork": "La Safe {{address}} aún necesita la aprobación de sus otros propietarios. Cada propietario abre Safe{Wallet}, va a Transactions y luego Messages, y firma el mensaje de Give Protocol.",
+    "wallet.designation.safePendingClose": "Puede cerrar esta ventana. Cuando hayan firmado suficientes propietarios, vuelva y pulse Re-check now; le enviaremos el enlace de confirmación por correo. La solicitud sigue abierta durante 7 días.",
+    "wallet.designation.safeWaitingBody": "Su Safe aún necesita la aprobación de sus otros propietarios. Cada propietario firma el mensaje de Give Protocol en Safe{Wallet}, en Transactions y luego Messages. Cuando hayan firmado suficientes, pulse Re-check now y le enviaremos el enlace de confirmación.",
     "wallet.safe.verifyTitle": "Verificar propiedad de la Safe",
     "wallet.safe.verifying": "Verificando...",
     "wallet.setup.addAnother": "Añadir otra",

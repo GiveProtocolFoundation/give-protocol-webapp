@@ -4,6 +4,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useWalletDesignation } from "@/hooks/web3/useWalletDesignation";
+import { useTranslation } from "@/hooks/useTranslation";
 
 interface WalletDesignationModalProps {
   isOpen: boolean;
@@ -142,6 +143,7 @@ function DesignationForm({
   onClose,
   phase,
 }: DesignationFormProps) {
+  const { t } = useTranslation();
   const inFlight =
     phase === "requesting_nonce" ||
     phase === "awaiting_signature" ||
@@ -207,15 +209,16 @@ function DesignationForm({
         />
         <div className="text-xs text-amber-800 dark:text-amber-200 space-y-1">
           <p>
-            Using a Safe multisig? Connect the Safe itself, not an owner&apos;s
-            personal wallet: choose WalletConnect, copy the connection link,
-            then open Safe{"{Wallet}"} (web or mobile), tap WalletConnect and
-            paste it. Connect the Safe on the network it was created on.
+            {t(
+              "wallet.designation.safeConnectHelp",
+              "Using a Safe multisig? Connect the Safe itself, not an owner's personal wallet: choose WalletConnect, copy the connection link, then open Safe{Wallet} (web or mobile), tap WalletConnect and paste it. Connect the Safe on the network it was created on.",
+            )}
           </p>
           <p>
-            If your Safe needs more than one owner, each owner approves the
-            message in Safe{"{Wallet}"} under Transactions, then Messages. You
-            can close this window and come back to re-check.
+            {t(
+              "wallet.designation.safeOwnersHelp",
+              "If your Safe needs more than one owner, each owner approves the message in Safe{Wallet} under Transactions, then Messages. You can close this window and come back to re-check.",
+            )}
           </p>
         </div>
       </div>
@@ -308,6 +311,7 @@ function PendingSafePanel({
   onRecheck: () => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4 py-2">
       <div className="mx-auto h-12 w-12 rounded-full bg-accent-subtle flex items-center justify-center">
@@ -321,16 +325,23 @@ function PendingSafePanel({
           Waiting for your Safe signers
         </h3>
         <p className="mt-2 text-sm text-content-secondary">
-          The Safe at{" "}
-          <span className="font-mono text-xs">{candidateAddress}</span>
-          {networkName ? <> on {networkName}</> : null} still needs approvals
-          from its other owners. Each owner opens Safe{"{Wallet}"}, goes to
-          Transactions, then Messages, and signs the Give Protocol message.
+          {networkName
+            ? t(
+                "wallet.designation.safePendingBody",
+                "The Safe at {{address}} on {{network}} still needs approvals from its other owners. Each owner opens Safe{Wallet}, goes to Transactions, then Messages, and signs the Give Protocol message.",
+                { address: candidateAddress, network: networkName },
+              )
+            : t(
+                "wallet.designation.safePendingBodyNoNetwork",
+                "The Safe at {{address}} still needs approvals from its other owners. Each owner opens Safe{Wallet}, goes to Transactions, then Messages, and signs the Give Protocol message.",
+                { address: candidateAddress },
+              )}
         </p>
         <p className="mt-2 text-xs text-content-muted">
-          You can close this window. Once enough owners have signed, come back
-          and press Re-check now, and we will email the confirmation link. The
-          request stays open for 7 days.
+          {t(
+            "wallet.designation.safePendingClose",
+            "You can close this window. Once enough owners have signed, come back and press Re-check now, and we will email the confirmation link. The request stays open for 7 days.",
+          )}
         </p>
       </div>
       <div className="flex justify-end gap-2 pt-2">

@@ -1738,6 +1738,12 @@ export default {
     "wallet.safe.subtitle":
       "एक Safe को हर लेनदेन को स्वीकृत करने के लिए कई हस्ताक्षरकर्ताओं की आवश्यकता होती है, जो आपकी चैरिटी की धनराशि के लिए उच्चतम स्तर की सुरक्षा प्रदान करता है।",
     "wallet.safe.title": "एक Safe मल्टीसिग वॉलेट सेट करें",
+    "wallet.designation.safeConnectHelp": "Safe मल्टीसिग का उपयोग कर रहे हैं? किसी मालिक का निजी वॉलेट नहीं, बल्कि Safe को ही कनेक्ट करें: WalletConnect चुनें, कनेक्शन लिंक कॉपी करें, फिर Safe{Wallet} (वेब या मोबाइल) खोलें, WalletConnect पर टैप करें और लिंक पेस्ट करें। Safe को उसी नेटवर्क पर कनेक्ट करें जिस पर वह बनाया गया था।",
+    "wallet.designation.safeOwnersHelp": "यदि आपके Safe को एक से अधिक मालिकों की ज़रूरत है, तो हर मालिक Safe{Wallet} में Transactions, फिर Messages में संदेश को मंज़ूरी देता है। आप यह विंडो बंद करके बाद में दोबारा जाँच सकते हैं।",
+    "wallet.designation.safePendingBody": "{{network}} पर Safe {{address}} को अभी भी अन्य मालिकों की मंज़ूरी चाहिए। हर मालिक Safe{Wallet} खोलता है, Transactions, फिर Messages में जाता है, और Give Protocol संदेश पर हस्ताक्षर करता है।",
+    "wallet.designation.safePendingBodyNoNetwork": "Safe {{address}} को अभी भी अन्य मालिकों की मंज़ूरी चाहिए। हर मालिक Safe{Wallet} खोलता है, Transactions, फिर Messages में जाता है, और Give Protocol संदेश पर हस्ताक्षर करता है।",
+    "wallet.designation.safePendingClose": "आप यह विंडो बंद कर सकते हैं। पर्याप्त मालिकों के हस्ताक्षर के बाद वापस आकर Re-check now दबाएँ, हम पुष्टि लिंक ईमेल करेंगे। अनुरोध 7 दिनों तक खुला रहता है।",
+    "wallet.designation.safeWaitingBody": "आपके Safe को अभी भी अन्य मालिकों की मंज़ूरी चाहिए। हर मालिक Safe{Wallet} में Transactions, फिर Messages में Give Protocol संदेश पर हस्ताक्षर करता है। पर्याप्त हस्ताक्षर होने पर Re-check now दबाएँ और हम पुष्टि लिंक ईमेल करेंगे।",
     "wallet.safe.verifyTitle": "Safe स्वामित्व सत्यापित करें",
     "wallet.safe.verifying": "सत्यापित किया जा रहा है...",
     "wallet.setup.addAnother": "एक और जोड़ें",

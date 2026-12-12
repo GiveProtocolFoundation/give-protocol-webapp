@@ -1746,6 +1746,12 @@ export default {
     "wallet.safe.subtitle":
       "Safe는 모든 거래를 승인하기 위해 여러 서명자가 필요하며, 자선단체 자금에 최고 수준의 보안을 제공합니다.",
     "wallet.safe.title": "Safe 멀티시그 지갑 설정",
+    "wallet.designation.safeConnectHelp": "Safe 멀티시그를 사용하시나요? 소유자의 개인 지갑이 아니라 Safe 자체를 연결하세요. WalletConnect를 선택해 연결 링크를 복사한 뒤 Safe{Wallet}(웹 또는 모바일)에서 WalletConnect를 눌러 붙여넣으세요. Safe를 만든 네트워크에서 연결하세요.",
+    "wallet.designation.safeOwnersHelp": "Safe에 두 명 이상의 소유자 승인이 필요하면, 각 소유자가 Safe{Wallet}의 Transactions → Messages에서 메시지를 승인합니다. 이 창을 닫고 나중에 다시 확인할 수 있습니다.",
+    "wallet.designation.safePendingBody": "{{network}}의 Safe {{address}}는 아직 다른 소유자의 승인이 필요합니다. 각 소유자는 Safe{Wallet}을 열고 Transactions → Messages로 이동해 Give Protocol 메시지에 서명합니다.",
+    "wallet.designation.safePendingBodyNoNetwork": "Safe {{address}}는 아직 다른 소유자의 승인이 필요합니다. 각 소유자는 Safe{Wallet}을 열고 Transactions → Messages로 이동해 Give Protocol 메시지에 서명합니다.",
+    "wallet.designation.safePendingClose": "이 창은 닫아도 됩니다. 충분한 소유자가 서명하면 돌아와서 Re-check now를 누르세요. 확인 링크를 이메일로 보내드립니다. 요청은 7일 동안 유지됩니다.",
+    "wallet.designation.safeWaitingBody": "Safe에 아직 다른 소유자의 승인이 필요합니다. 각 소유자는 Safe{Wallet}의 Transactions → Messages에서 Give Protocol 메시지에 서명합니다. 충분히 서명되면 Re-check now를 누르세요. 확인 링크를 이메일로 보내드립니다.",
     "wallet.safe.verifyTitle": "Safe 소유권 확인",
     "wallet.safe.verifying": "확인 중...",
     "wallet.setup.addAnother": "추가",

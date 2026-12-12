@@ -1678,6 +1678,12 @@ export default {
     "wallet.safe.subtitle":
       "Safe 需要多方簽署人核准每筆交易，為您慈善機構的資金提供最高等級的安全保障。",
     "wallet.safe.title": "設定 Safe 多重簽署錢包",
+    "wallet.designation.safeConnectHelp": "使用 Safe 多簽錢包？請連接 Safe 本身，而非某位所有者的個人錢包：選擇 WalletConnect，複製連線連結，然後開啟 Safe{Wallet}（網頁版或行動版），點選 WalletConnect 並貼上。請在建立該 Safe 的網路上連接。",
+    "wallet.designation.safeOwnersHelp": "如果您的 Safe 需要多位所有者核准，每位所有者需在 Safe{Wallet} 的 Transactions → Messages 中核准該訊息。您可以關閉此視窗，稍後回來重新檢查。",
+    "wallet.designation.safePendingBody": "{{network}} 上的 Safe {{address}} 仍需其他所有者核准。每位所有者開啟 Safe{Wallet}，進入 Transactions → Messages，並簽署 Give Protocol 訊息。",
+    "wallet.designation.safePendingBodyNoNetwork": "Safe {{address}} 仍需其他所有者核准。每位所有者開啟 Safe{Wallet}，進入 Transactions → Messages，並簽署 Give Protocol 訊息。",
+    "wallet.designation.safePendingClose": "您可以關閉此視窗。足夠的所有者簽署後，請回來點選 Re-check now，我們將以電子郵件寄送確認連結。此請求保留 7 天。",
+    "wallet.designation.safeWaitingBody": "您的 Safe 仍需其他所有者核准。每位所有者在 Safe{Wallet} 的 Transactions → Messages 中簽署 Give Protocol 訊息。簽署人數足夠後，點選 Re-check now，我們將以電子郵件寄送確認連結。",
     "wallet.safe.verifyTitle": "驗證 Safe 所有權",
     "wallet.safe.verifying": "驗證中...",
     "wallet.setup.addAnother": "新增另一個",
