@@ -70,7 +70,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     danger:
       "bg-red-600 hover:bg-red-700 text-white focus:ring-red-500 shadow-sm hover:shadow-md transform hover:-translate-y-0.5 active:translate-y-0 active:shadow-sm",
     ghost:
-      "bg-transparent hover:bg-gray-100 text-gray-700 hover:text-gray-900 focus:ring-gray-500 transform hover:-translate-y-0.5 active:translate-y-0",
+      "bg-transparent hover:bg-gray-100 dark:hover:bg-white/10 text-gray-700 hover:text-gray-900 focus:ring-gray-500 transform hover:-translate-y-0.5 active:translate-y-0",
   };
 
   const sizes = {

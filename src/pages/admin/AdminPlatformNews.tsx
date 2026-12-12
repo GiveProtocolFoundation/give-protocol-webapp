@@ -43,7 +43,7 @@ const emptyFormData: PlatformNewsFormData = {
 /** Category pill with colour coding. */
 function CategoryBadge({ category }: { category: string }) {
   const classes: Record<string, string> = {
-    general: "bg-gray-100 text-gray-800",
+    general: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
     product: "bg-blue-100 text-blue-800",
     impact: "bg-emerald-100 text-emerald-800",
     partnership: "bg-purple-100 text-purple-800",

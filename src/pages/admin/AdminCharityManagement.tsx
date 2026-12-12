@@ -21,19 +21,37 @@ import type {
 type ChipTone = "success" | "warning" | "neutral" | "danger";
 
 const CHIP_TONES: Record<ChipTone, string> = {
-  success: "text-[#1b8a6b] bg-[#e6f4ef]",
-  warning: "text-[#b06a12] bg-[#fbf0df]",
-  neutral: "text-[#8a948f] bg-[#f1f3f2]",
-  danger: "text-[#c8412b] bg-[#fbeae6]",
+  success:
+    "text-[#1b8a6b] bg-[#e6f4ef] dark:text-emerald-300 dark:bg-emerald-950/60",
+  warning:
+    "text-[#b06a12] bg-[#fbf0df] dark:text-amber-300 dark:bg-amber-950/60",
+  neutral:
+    "text-[#8a948f] bg-[#f1f3f2] dark:text-slate-300 dark:bg-white/10",
+  danger: "text-[#c8412b] bg-[#fbeae6] dark:text-red-300 dark:bg-red-950/60",
 };
 
 /** Per-org avatar tints, selected deterministically from the org name. */
 const AVATAR_TINTS = [
-  { bg: "bg-[#e6f4ef]", fg: "text-[#1b8a6b]" },
-  { bg: "bg-[#eaf0fb]", fg: "text-[#3a6bd0]" },
-  { bg: "bg-[#f3eafb]", fg: "text-[#8a4bd0]" },
-  { bg: "bg-[#fbeae6]", fg: "text-[#c8412b]" },
-  { bg: "bg-[#fbf4df]", fg: "text-[#b06a12]" },
+  {
+    bg: "bg-[#e6f4ef] dark:bg-emerald-950/60",
+    fg: "text-[#1b8a6b] dark:text-emerald-400",
+  },
+  {
+    bg: "bg-[#eaf0fb] dark:bg-sky-950/60",
+    fg: "text-[#3a6bd0] dark:text-sky-400",
+  },
+  {
+    bg: "bg-[#f3eafb] dark:bg-purple-950/60",
+    fg: "text-[#8a4bd0] dark:text-purple-400",
+  },
+  {
+    bg: "bg-[#fbeae6] dark:bg-red-950/60",
+    fg: "text-[#c8412b] dark:text-red-400",
+  },
+  {
+    bg: "bg-[#fbf4df] dark:bg-amber-950/60",
+    fg: "text-[#b06a12] dark:text-amber-400",
+  },
 ];
 
 /** Returns a stable tint index for a name (simple character-sum hash). */
@@ -186,8 +204,8 @@ function StatusTabs({
             aria-pressed={isActive}
             className={
               isActive
-                ? "flex items-center gap-[7px] rounded-[9px] bg-[#0e352c] px-[14px] py-2 text-[12.5px] font-semibold text-white"
-                : "flex items-center gap-[7px] rounded-[9px] border border-[#e4e8e6] bg-white px-[14px] py-2 text-[12.5px] font-semibold text-[#445]"
+                ? "flex items-center gap-[7px] rounded-[9px] bg-[#0e352c] px-[14px] py-2 text-[12.5px] font-semibold text-white dark:bg-[#1b8a6b]"
+                : "flex items-center gap-[7px] rounded-[9px] border border-[#e4e8e6] bg-white px-[14px] py-2 text-[12.5px] font-semibold text-[#445] dark:border-white/10 dark:bg-[#0e1514] dark:text-slate-300"
             }
           >
             {tab.label}
@@ -333,7 +351,7 @@ function ReviewModal({
       )}
 
       <textarea
-        className="mb-4 min-h-[80px] w-full resize-y rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        className="mb-4 min-h-[80px] w-full resize-y rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-white/10 dark:bg-[#050a09] dark:text-gray-100"
         placeholder={t("admin.charity.reasonOptional", "Reason (optional)")}
         value={reason}
         onChange={handleReasonChange}
@@ -362,7 +380,7 @@ function ReviewModal({
               className={`rounded-[10px] px-4 py-1.5 text-sm font-semibold text-white transition-colors ${
                 a.tone === "danger"
                   ? "bg-[#c8412b] hover:bg-[#b0381f]"
-                  : "bg-[#0e352c] hover:bg-[#0a2a22]"
+                  : "bg-[#0e352c] hover:bg-[#0a2a22] dark:bg-[#1b8a6b] dark:hover:bg-[#167358]"
               } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
             >
               {ACTION_LABELS[a.action] ?? a.action}
@@ -406,7 +424,7 @@ function CharityRow({
   );
 
   return (
-    <div className="grid grid-cols-[2.4fr_1fr_1.1fr_1fr_90px] items-center gap-3 border-b border-[#f1f3f2] px-5 py-3.5">
+    <div className="grid grid-cols-[2.4fr_1fr_1.1fr_1fr_90px] items-center gap-3 border-b border-[#f1f3f2] px-5 py-3.5 dark:border-white/10">
       <div className="flex items-center gap-3">
         <span
           className={`flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[9px] text-[13px] font-bold ${tint.bg} ${tint.fg}`}
@@ -414,10 +432,10 @@ function CharityRow({
           {initialsForName(displayName)}
         </span>
         <div className="min-w-0 leading-[1.3]">
-          <div className="truncate text-[13px] font-semibold text-[#16201c]">
+          <div className="truncate text-[13px] font-semibold text-[#16201c] dark:text-slate-100">
             {displayName}
           </div>
-          <div className="font-mono-data text-[11px] text-[#9aa5a0]">
+          <div className="font-mono-data text-[11px] text-[#9aa5a0] dark:text-slate-400">
             {charity.ein !== null
               ? t("admin.charity.taxIdDisplay", "Tax ID {{value}}", {
                   value: charity.ein,
@@ -431,7 +449,7 @@ function CharityRow({
         <ScreenStatusBadge status={charity.latestScreenStatus} />
       </span>
       <span
-        className="text-right font-mono-data text-[13px] text-[#9aa5a0]"
+        className="text-right font-mono-data text-[13px] text-[#9aa5a0] dark:text-slate-400"
         title={t(
           "admin.charity.raisedUnavailable",
           "No donation total available",
@@ -440,7 +458,7 @@ function CharityRow({
         —
       </span>
       <span
-        className="text-[12.5px] text-[#7c8884]"
+        className="text-[12.5px] text-[#7c8884] dark:text-slate-400"
         title={formatAbsoluteTime(charity.createdAt)}
       >
         {formatRelativeTime(charity.createdAt)}
@@ -451,7 +469,7 @@ function CharityRow({
             type="button"
             onClick={handleRescreen}
             disabled={rescreening}
-            className="rounded-lg border border-[#e4e8e6] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#7c8884] transition-colors hover:border-[#1fae7f] disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg border border-[#e4e8e6] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#7c8884] transition-colors hover:border-[#1fae7f] disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10 dark:bg-[#0e1514] dark:text-slate-300 dark:hover:border-emerald-400"
           >
             {t("admin.charity.rescreen", "Re-screen")}
           </button>
@@ -459,7 +477,7 @@ function CharityRow({
         <button
           type="button"
           onClick={handleReview}
-          className="rounded-lg border border-[#e4e8e6] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#1b8a6b] transition-colors hover:border-[#1fae7f]"
+          className="rounded-lg border border-[#e4e8e6] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#1b8a6b] transition-colors hover:border-[#1fae7f] dark:border-white/10 dark:bg-[#0e1514] dark:text-emerald-400 dark:hover:border-emerald-400"
         >
           {t("admin.charity.review", "Review")}
         </button>
@@ -668,8 +686,12 @@ const AdminCharityManagement: React.FC = () => {
           onChange={handleTabChange}
         />
         <div className="flex-1" />
-        <div className="flex h-[38px] w-[260px] items-center gap-[9px] rounded-[10px] border border-[#e4e8e6] bg-white px-[13px]">
-          <Search size={15} strokeWidth={2} className="text-[#9aa5a0]" />
+        <div className="flex h-[38px] w-[260px] items-center gap-[9px] rounded-[10px] border border-[#e4e8e6] bg-white px-[13px] dark:border-white/10 dark:bg-[#0e1514]">
+          <Search
+            size={15}
+            strokeWidth={2}
+            className="text-[#9aa5a0] dark:text-slate-400"
+          />
           <input
             type="search"
             placeholder={t(
@@ -679,7 +701,7 @@ const AdminCharityManagement: React.FC = () => {
             value={searchInput}
             onChange={handleSearchChange}
             aria-label={t("admin.charity.searchAria", "Search charities")}
-            className="w-full border-0 bg-transparent text-[13px] outline-none placeholder:text-[#9aa5a0]"
+            className="w-full border-0 bg-transparent text-[13px] text-[#16201c] outline-none placeholder:text-[#9aa5a0] dark:text-slate-100 dark:placeholder:text-slate-400"
           />
         </div>
       </div>
@@ -693,8 +715,8 @@ const AdminCharityManagement: React.FC = () => {
       )}
 
       {/* Table card */}
-      <div className="overflow-hidden rounded-[14px] border border-[#e4e8e6] bg-white shadow-[0_1px_2px_#0b1f1a07]">
-        <div className="grid grid-cols-[2.4fr_1fr_1.1fr_1fr_90px] gap-3 border-b border-[#eef0ef] bg-[#f8faf9] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-[#8a948f]">
+      <div className="overflow-hidden rounded-[14px] border border-[#e4e8e6] bg-white shadow-[0_1px_2px_#0b1f1a07] dark:border-white/10 dark:bg-[#0e1514]">
+        <div className="grid grid-cols-[2.4fr_1fr_1.1fr_1fr_90px] gap-3 border-b border-[#eef0ef] bg-[#f8faf9] px-5 py-3 text-[11px] font-bold uppercase tracking-[0.04em] text-[#8a948f] dark:border-white/10 dark:bg-[#0a100f] dark:text-slate-400">
           <span>{t("admin.charity.colOrganization", "Organization")}</span>
           <span>{t("admin.charity.colStatus", "Status")}</span>
           <span className="text-right">
@@ -714,7 +736,7 @@ const AdminCharityManagement: React.FC = () => {
 
         {!loading && result.charities.length === 0 && (
           <div className="px-5 py-12 text-center">
-            <p className="text-[13px] text-[#8a948f]">
+            <p className="text-[13px] text-[#8a948f] dark:text-slate-400">
               {t(
                 "admin.charity.noResults",
                 "No charities found matching your filters.",
@@ -746,7 +768,7 @@ const AdminCharityManagement: React.FC = () => {
           >
             {t("common.previous", "Previous")}
           </Button>
-          <span className="text-sm text-[#7c8884]">
+          <span className="text-sm text-[#7c8884] dark:text-slate-400">
             {t("common.pageOfTotal", "Page {{page}} of {{total}}", {
               page: result.page,
               total: result.totalPages,

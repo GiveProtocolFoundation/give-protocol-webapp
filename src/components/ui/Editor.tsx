@@ -153,18 +153,18 @@ export const Editor: React.FC<EditorProps> = ({
 
   const containerClasses =
     variant === "enhanced"
-      ? "border-[1.5px] border-[#e1e4e8] rounded-lg transition-all duration-200 focus-within:border-[#0366d6] focus-within:shadow-[0_0_0_3px_rgba(3,102,214,0.1)]"
-      : "border border-gray-200 rounded-lg";
+      ? "border-[1.5px] border-[#e1e4e8] dark:border-white/10 rounded-lg transition-all duration-200 focus-within:border-[#0366d6] focus-within:shadow-[0_0_0_3px_rgba(3,102,214,0.1)]"
+      : "border border-gray-200 dark:border-white/10 rounded-lg";
 
   const editorClasses =
     variant === "enhanced"
-      ? "px-4 py-3 min-h-[200px] max-h-[600px] overflow-y-auto bg-[#fafbfc] focus-within:bg-white"
-      : "p-4 min-h-[200px] max-h-[600px] overflow-y-auto bg-emerald-50";
+      ? "px-4 py-3 min-h-[200px] max-h-[600px] overflow-y-auto bg-[#fafbfc] dark:bg-[#0e1514] dark:text-slate-100 focus-within:bg-white"
+      : "p-4 min-h-[200px] max-h-[600px] overflow-y-auto bg-emerald-50 dark:bg-[#0e1514] dark:text-slate-100";
 
   const toolbarClasses =
     variant === "enhanced"
-      ? "border-b border-[#e1e4e8] p-2 flex flex-wrap gap-1 bg-[#fafbfc]"
-      : "border-b border-gray-200 p-2 flex flex-wrap gap-1";
+      ? "border-b border-[#e1e4e8] dark:border-white/10 p-2 flex flex-wrap gap-1 bg-[#fafbfc] dark:bg-[#0a100f]"
+      : "border-b border-gray-200 dark:border-white/10 p-2 flex flex-wrap gap-1";
 
   return (
     <div id={id} className={cn(containerClasses, className)}>

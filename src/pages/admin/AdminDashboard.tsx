@@ -75,26 +75,44 @@ type ChipTone = "success" | "warning" | "neutral" | "danger" | "info";
 
 /** Tailwind classes for a small status chip by semantic tone. */
 const CHIP_TONES: Record<ChipTone, string> = {
-  success: "text-[#1b8a6b] bg-[#e6f4ef]",
-  warning: "text-[#b06a12] bg-[#fbf0df]",
-  neutral: "text-[#8a948f] bg-[#f1f3f2]",
-  danger: "text-[#c8412b] bg-[#fbeae6]",
-  info: "text-[#3a6bd0] bg-[#eaf0fb]",
+  success:
+    "text-[#1b8a6b] bg-[#e6f4ef] dark:text-emerald-300 dark:bg-emerald-950/60",
+  warning:
+    "text-[#b06a12] bg-[#fbf0df] dark:text-amber-300 dark:bg-amber-950/60",
+  neutral:
+    "text-[#8a948f] bg-[#f1f3f2] dark:text-slate-300 dark:bg-white/10",
+  danger: "text-[#c8412b] bg-[#fbeae6] dark:text-red-300 dark:bg-red-950/60",
+  info: "text-[#3a6bd0] bg-[#eaf0fb] dark:text-sky-300 dark:bg-sky-950/60",
 };
 
 /** Tinted icon tile + colour for an activity event type. */
 function getActivityVisual(type: string): { tile: string; icon: LucideIcon } {
   switch (type) {
     case "donation":
-      return { tile: "bg-[#e6f4ef] text-[#1b8a6b]", icon: DollarSign };
+      return {
+        tile: "bg-[#e6f4ef] text-[#1b8a6b] dark:bg-emerald-950/60 dark:text-emerald-400",
+        icon: DollarSign,
+      };
     case "registration":
-      return { tile: "bg-[#eaf0fb] text-[#3a6bd0]", icon: Users };
+      return {
+        tile: "bg-[#eaf0fb] text-[#3a6bd0] dark:bg-sky-950/60 dark:text-sky-400",
+        icon: Users,
+      };
     case "verification":
-      return { tile: "bg-[#f3eafb] text-[#8a4bd0]", icon: CheckCircle2 };
+      return {
+        tile: "bg-[#f3eafb] text-[#8a4bd0] dark:bg-purple-950/60 dark:text-purple-400",
+        icon: CheckCircle2,
+      };
     case "volunteer_hours":
-      return { tile: "bg-[#fbf0df] text-[#b06a12]", icon: Activity };
+      return {
+        tile: "bg-[#fbf0df] text-[#b06a12] dark:bg-amber-950/60 dark:text-amber-400",
+        icon: Activity,
+      };
     default:
-      return { tile: "bg-[#e6f4ef] text-[#1b8a6b]", icon: LogIn };
+      return {
+        tile: "bg-[#e6f4ef] text-[#1b8a6b] dark:bg-emerald-950/60 dark:text-emerald-400",
+        icon: LogIn,
+      };
   }
 }
 
@@ -186,17 +204,21 @@ function KpiCard({
   sub: string;
 }): React.ReactElement {
   return (
-    <div className="rounded-[14px] border border-[#e4e8e6] bg-white px-[18px] pb-[15px] pt-[17px] shadow-[0_1px_2px_#0b1f1a07]">
+    <div className="rounded-[14px] border border-[#e4e8e6] bg-white px-[18px] pb-[15px] pt-[17px] shadow-[0_1px_2px_#0b1f1a07] dark:border-white/10 dark:bg-[#0e1514]">
       <div className="flex items-center justify-between">
-        <span className="text-[12.5px] font-medium text-[#6b7873]">
+        <span className="text-[12.5px] font-medium text-[#6b7873] dark:text-slate-400">
           {label}
         </span>
-        <span className="flex h-[30px] w-[30px] items-center justify-center rounded-lg bg-[#eef4f1]">
-          <Icon size={15} strokeWidth={1.9} className="text-[#1b8a6b]" />
+        <span className="flex h-[30px] w-[30px] items-center justify-center rounded-lg bg-[#eef4f1] dark:bg-emerald-950/60">
+          <Icon
+            size={15}
+            strokeWidth={1.9}
+            className="text-[#1b8a6b] dark:text-emerald-400"
+          />
         </span>
       </div>
       <div className="mt-[13px] flex items-baseline gap-[9px]">
-        <span className="font-mono-data text-[30px] font-semibold tracking-[-0.02em] text-[#16201c]">
+        <span className="font-mono-data text-[30px] font-semibold tracking-[-0.02em] text-[#16201c] dark:text-slate-100">
           {value}
         </span>
         <span
@@ -205,7 +227,9 @@ function KpiCard({
           {delta}
         </span>
       </div>
-      <div className="mt-[7px] text-[11.5px] text-[#8a948f]">{sub}</div>
+      <div className="mt-[7px] text-[11.5px] text-[#8a948f] dark:text-slate-400">
+        {sub}
+      </div>
     </div>
   );
 }
@@ -230,7 +254,7 @@ function VolumeEmptyChart(): React.ReactElement {
             x2={600}
             y1={12 + i * 42}
             y2={12 + i * 42}
-            stroke="#eef0ef"
+            className="stroke-[#eef0ef] dark:stroke-white/10"
             strokeWidth={1}
           />
         ))}
@@ -239,16 +263,16 @@ function VolumeEmptyChart(): React.ReactElement {
           x2={600}
           y1={138}
           y2={138}
-          stroke="#e0e4e2"
+          className="stroke-[#e0e4e2] dark:stroke-white/20"
           strokeWidth={1.5}
           strokeDasharray="4 4"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5">
-        <div className="text-[13px] font-semibold text-[#6b7873]">
+        <div className="text-[13px] font-semibold text-[#6b7873] dark:text-slate-300">
           {t("admin.dashboard.volumeEmptyTitle", "No donations recorded yet")}
         </div>
-        <div className="text-[11.5px] text-[#9aa5a0]">
+        <div className="text-[11.5px] text-[#9aa5a0] dark:text-slate-400">
           {t(
             "admin.dashboard.volumeEmptySub",
             "Volume will chart here once the first gift settles",
@@ -305,7 +329,7 @@ function VolumeChart({
             x2={width}
             y1={top + i * 42}
             y2={top + i * 42}
-            stroke="#eef0ef"
+            className="stroke-[#eef0ef] dark:stroke-white/10"
             strokeWidth={1}
           />
         ))}
@@ -354,7 +378,7 @@ function VolumeChart({
           x2={width}
           y1={baseline}
           y2={baseline}
-          stroke="#e0e4e2"
+          className="stroke-[#e0e4e2] dark:stroke-white/20"
           strokeWidth={1.5}
         />
       </svg>
@@ -387,9 +411,13 @@ function AlertBanner({
   const { t } = useTranslation();
   const chip = getSeverityChip(group.severity);
   return (
-    <div className="flex items-center gap-4 rounded-[13px] border border-[#e4e8e6] border-l-[3px] border-l-[#e0533d] bg-white px-[18px] py-[15px] shadow-[0_1px_2px_#0b1f1a07]">
-      <div className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-[10px] bg-[#fbeae6]">
-        <AlertTriangle size={19} strokeWidth={2} className="text-[#c8412b]" />
+    <div className="flex items-center gap-4 rounded-[13px] border border-[#e4e8e6] border-l-[3px] border-l-[#e0533d] bg-white px-[18px] py-[15px] shadow-[0_1px_2px_#0b1f1a07] dark:border-white/10 dark:border-l-[#e0533d] dark:bg-[#0e1514]">
+      <div className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-[10px] bg-[#fbeae6] dark:bg-red-950/60">
+        <AlertTriangle
+          size={19}
+          strokeWidth={2}
+          className="text-[#c8412b] dark:text-red-400"
+        />
       </div>
       <div className="flex-1">
         <div className="flex flex-wrap items-center gap-[9px]">
@@ -398,12 +426,12 @@ function AlertBanner({
           >
             {t(chip.key, chip.fallback)}
           </span>
-          <span className="text-[14px] font-semibold text-[#16201c]">
+          <span className="text-[14px] font-semibold text-[#16201c] dark:text-slate-100">
             {group.title}
           </span>
         </div>
         <div
-          className="mt-[3px] text-[12.5px] text-[#7c8884]"
+          className="mt-[3px] text-[12.5px] text-[#7c8884] dark:text-slate-400"
           title={formatAbsoluteTime(group.latestCreatedAt)}
         >
           {t("admin.dashboard.alertOldest", "Oldest request submitted")}{" "}
@@ -416,7 +444,7 @@ function AlertBanner({
       </div>
       <Link
         to={ALERT_ROUTES[group.alertType] ?? "/admin/charities"}
-        className="flex h-[34px] flex-none items-center rounded-[9px] bg-[#0e352c] px-[15px] text-[12.5px] font-semibold text-white no-underline"
+        className="flex h-[34px] flex-none items-center rounded-[9px] bg-[#0e352c] px-[15px] text-[12.5px] font-semibold text-white no-underline dark:bg-[#1b8a6b] dark:hover:bg-[#167358]"
       >
         {t("admin.dashboard.reviewQueue", "Review queue")}
       </Link>
@@ -442,8 +470,12 @@ function LegendItem({
         <span className={`h-[9px] w-[9px] rounded-sm ${dotClass}`} />
       )}
       <div>
-        <div className="text-[11.5px] text-[#8a948f]">{label}</div>
-        <div className={`font-mono-data font-semibold ${valueClassName}`}>
+        <div className="text-[11.5px] text-[#8a948f] dark:text-slate-400">
+          {label}
+        </div>
+        <div
+          className={`font-mono-data font-semibold text-[#16201c] dark:text-slate-100 ${valueClassName}`}
+        >
           {value}
         </div>
       </div>
@@ -468,13 +500,13 @@ function DonationVolumePanel({
   const { t } = useTranslation();
   const hasVolume = buckets.some((b) => b.crypto + b.fiat > 0);
   return (
-    <div className="rounded-[14px] border border-[#e4e8e6] bg-white p-5 shadow-[0_1px_2px_#0b1f1a07]">
+    <div className="rounded-[14px] border border-[#e4e8e6] bg-white p-5 shadow-[0_1px_2px_#0b1f1a07] dark:border-white/10 dark:bg-[#0e1514]">
       <div className="mb-1.5 flex items-start justify-between">
         <div>
-          <div className="text-[14px] font-bold text-[#16201c]">
+          <div className="text-[14px] font-bold text-[#16201c] dark:text-slate-100">
             {t("admin.dashboard.donationVolume", "Donation Volume")}
           </div>
-          <div className="mt-0.5 text-[12px] text-[#8a948f]">
+          <div className="mt-0.5 text-[12px] text-[#8a948f] dark:text-slate-400">
             {t(
               "admin.dashboard.donationVolumeSub",
               "{{range}} · crypto + fiat combined",
@@ -491,8 +523,8 @@ function DonationVolumePanel({
               onClick={onRangeChange}
               className={
                 range === r
-                  ? "rounded-lg bg-[#0e352c] px-[11px] py-[5px] text-[11.5px] font-semibold text-white"
-                  : "rounded-lg border border-[#e4e8e6] px-[11px] py-[5px] text-[11.5px] font-semibold text-[#6b7873]"
+                  ? "rounded-lg bg-[#0e352c] px-[11px] py-[5px] text-[11.5px] font-semibold text-white dark:bg-[#1b8a6b]"
+                  : "rounded-lg border border-[#e4e8e6] px-[11px] py-[5px] text-[11.5px] font-semibold text-[#6b7873] dark:border-white/10 dark:text-slate-300"
               }
             >
               {r}
@@ -511,7 +543,7 @@ function DonationVolumePanel({
         <VolumeEmptyChart />
       )}
 
-      <div className="mt-[14px] flex gap-6 border-t border-[#eef0ef] pt-[14px]">
+      <div className="mt-[14px] flex gap-6 border-t border-[#eef0ef] pt-[14px] dark:border-white/10">
         <LegendItem
           label={t("admin.dashboard.totalVolume", "Total volume")}
           value={formatCurrency(stats.totalVolumeUsd)}
@@ -532,7 +564,7 @@ function DonationVolumePanel({
         <div className="flex-1" />
         <Link
           to="/admin/donations"
-          className="self-center text-[12.5px] font-semibold text-[#1b8a6b] no-underline"
+          className="self-center text-[12.5px] font-semibold text-[#1b8a6b] no-underline dark:text-emerald-400"
         >
           {t("admin.dashboard.viewAllDonations", "View all donations")} →
         </Link>
@@ -547,21 +579,21 @@ function ActivityRow({ evt }: { evt: AdminActivityEvent }): React.ReactElement {
   const Icon = visual.icon;
   const hasActor = evt.actorName !== null && evt.actorName !== "";
   return (
-    <div className="flex gap-[11px] border-b border-[#f1f3f2] py-[9px]">
+    <div className="flex gap-[11px] border-b border-[#f1f3f2] py-[9px] dark:border-white/10">
       <span
         className={`flex h-[30px] w-[30px] flex-none items-center justify-center rounded-lg ${visual.tile}`}
       >
         <Icon size={14} strokeWidth={1.9} />
       </span>
       <div className="flex-1 leading-[1.35]">
-        <div className="text-[12.5px] text-[#2c3833]">
+        <div className="text-[12.5px] text-[#2c3833] dark:text-slate-200">
           {hasActor && (
             <strong className="font-semibold">{evt.actorName} </strong>
           )}
           {evt.description}
         </div>
         <div
-          className="mt-0.5 text-[11px] text-[#9aa5a0]"
+          className="mt-0.5 text-[11px] text-[#9aa5a0] dark:text-slate-400"
           title={formatAbsoluteTime(evt.eventTime)}
         >
           {formatRelativeTime(evt.eventTime)}
@@ -583,11 +615,11 @@ function RecentActivityPanel({
 }): React.ReactElement {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col rounded-[14px] border border-[#e4e8e6] bg-white p-5 shadow-[0_1px_2px_#0b1f1a07]">
-      <div className="mb-1 text-[14px] font-bold text-[#16201c]">
+    <div className="flex flex-col rounded-[14px] border border-[#e4e8e6] bg-white p-5 shadow-[0_1px_2px_#0b1f1a07] dark:border-white/10 dark:bg-[#0e1514]">
+      <div className="mb-1 text-[14px] font-bold text-[#16201c] dark:text-slate-100">
         {t("admin.dashboard.recentActivity", "Recent Activity")}
       </div>
-      <div className="mb-[14px] text-[12px] text-[#8a948f]">
+      <div className="mb-[14px] text-[12px] text-[#8a948f] dark:text-slate-400">
         {t(
           "admin.dashboard.activitySubtitle",
           "Platform events as they happen",
@@ -600,7 +632,7 @@ function RecentActivityPanel({
           onRetry={onRetry}
         />
       ) : activity.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center py-8 text-center text-[12.5px] text-[#9aa5a0]">
+        <div className="flex flex-1 items-center justify-center py-8 text-center text-[12.5px] text-[#9aa5a0] dark:text-slate-400">
           {t("admin.dashboard.noRecentActivity", "No recent activity.")}
         </div>
       ) : (
@@ -610,7 +642,7 @@ function RecentActivityPanel({
       )}
       <Link
         to="/admin/reports"
-        className="mt-[13px] text-center text-[12.5px] font-semibold text-[#1b8a6b] no-underline"
+        className="mt-[13px] text-center text-[12.5px] font-semibold text-[#1b8a6b] no-underline dark:text-emerald-400"
       >
         {t("admin.dashboard.viewAllActivity", "View all activity")} →
       </Link>
@@ -717,16 +749,20 @@ function QuickActionCard({
   return (
     <Link
       to={action.to}
-      className="flex flex-col gap-[11px] rounded-[13px] border border-[#e4e8e6] bg-white p-4 text-inherit no-underline shadow-[0_1px_2px_#0b1f1a07] transition-colors hover:border-[#1fae7f]"
+      className="flex flex-col gap-[11px] rounded-[13px] border border-[#e4e8e6] bg-white p-4 text-inherit no-underline shadow-[0_1px_2px_#0b1f1a07] transition-colors hover:border-[#1fae7f] dark:border-white/10 dark:bg-[#0e1514] dark:hover:border-emerald-400"
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#eef4f1]">
-        <Icon size={17} strokeWidth={1.9} className="text-[#1b8a6b]" />
+      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#eef4f1] dark:bg-emerald-950/60">
+        <Icon
+          size={17}
+          strokeWidth={1.9}
+          className="text-[#1b8a6b] dark:text-emerald-400"
+        />
       </span>
       <div>
-        <div className="text-[13.5px] font-semibold text-[#16201c]">
+        <div className="text-[13.5px] font-semibold text-[#16201c] dark:text-slate-100">
           {t(action.titleKey, action.titleFallback)}
         </div>
-        <div className="mt-[3px] text-[11.5px] leading-[1.35] text-[#8a948f]">
+        <div className="mt-[3px] text-[11.5px] leading-[1.35] text-[#8a948f] dark:text-slate-400">
           {t(action.descKey, action.descFallback)}
         </div>
       </div>
@@ -747,7 +783,7 @@ function GdprLoadingBadge({
   return (
     <div
       data-testid="gdpr-cron-status-loading"
-      className="flex items-center gap-2 rounded-[10px] border border-[#e4e8e6] bg-white px-3.5 py-2.5 text-xs text-[#6b7873] shadow-[0_1px_2px_#0b1f1a07]"
+      className="flex items-center gap-2 rounded-[10px] border border-[#e4e8e6] bg-white px-3.5 py-2.5 text-xs text-[#6b7873] shadow-[0_1px_2px_#0b1f1a07] dark:border-white/10 dark:bg-[#0e1514] dark:text-slate-300"
     >
       <LoadingSpinner size="sm" />
       <span>{message}</span>
@@ -791,7 +827,7 @@ function GdprStatusDetails({
   return (
     <div>
       <div className="flex items-center gap-2">
-        <span className="text-[13px] font-semibold text-[#16201c]">
+        <span className="text-[13px] font-semibold text-[#16201c] dark:text-slate-100">
           {t("admin.dashboard.gdprCronTitle", "GDPR Erasure Cron")}
         </span>
         <span
@@ -800,7 +836,7 @@ function GdprStatusDetails({
           {badgeText}
         </span>
       </div>
-      <div className="text-[11.5px] text-[#6b7873]">
+      <div className="text-[11.5px] text-[#6b7873] dark:text-slate-400">
         {t(
           "admin.dashboard.gdprCronScheduleDesc",
           "Nightly at 02:00 UTC (pg_cron · Art. 17 & Art. 5(1)(e))",
@@ -836,21 +872,21 @@ function GdprStatusActions({
 }): React.ReactElement {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-3 text-[12px] text-[#6b7873]">
+    <div className="flex items-center gap-3 text-[12px] text-[#6b7873] dark:text-slate-300">
       {pendingCount !== undefined && pendingCount > 0 ? (
-        <span className="rounded bg-[#fff8ec] px-2 py-0.5 font-medium text-[#b37400]">
+        <span className="rounded bg-[#fff8ec] px-2 py-0.5 font-medium text-[#b37400] dark:bg-amber-950/60 dark:text-amber-300">
           {t("admin.dashboard.gdprPendingDue", "{{count}} erasure due", {
             count: pendingCount,
           })}
         </span>
       ) : (
-        <span className="text-[#8a948f]">
+        <span className="text-[#8a948f] dark:text-slate-400">
           {t("admin.dashboard.gdprZeroPending", "0 pending erasures")}
         </span>
       )}
       <Link
         to="/admin/reports?tab=platform-health"
-        className="font-medium text-[#1b8a6b] hover:underline"
+        className="font-medium text-[#1b8a6b] hover:underline dark:text-emerald-400"
       >
         {t("admin.dashboard.viewHealthReport", "Platform Health →")}
       </Link>
@@ -890,7 +926,8 @@ function GdprCronIndicator({
     : null;
 
   let badgeText = t("admin.dashboard.cronActive", "Active / Scheduled");
-  let badgeClass = "bg-[#eef8f4] text-[#1b8a6b] border-[#c4e8da]";
+  let badgeClass =
+    "bg-[#eef8f4] text-[#1b8a6b] border-[#c4e8da] dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60";
   let dotClass = "bg-[#1b8a6b]";
   let pingDot = true;
 
@@ -898,7 +935,8 @@ function GdprCronIndicator({
     badgeText = lastRunFailed
       ? t("admin.dashboard.cronFailed", "Last Run Failed")
       : t("admin.dashboard.cronInactive", "Inactive");
-    badgeClass = "bg-[#fdf2f0] text-[#c8412b] border-[#f8cfc8]";
+    badgeClass =
+      "bg-[#fdf2f0] text-[#c8412b] border-[#f8cfc8] dark:bg-red-950/60 dark:text-red-300 dark:border-red-800/60";
     dotClass = "bg-[#c8412b]";
     pingDot = false;
   }
@@ -906,7 +944,7 @@ function GdprCronIndicator({
   return (
     <div
       data-testid="gdpr-cron-status-indicator"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#e4e8e6] bg-white px-4 py-3 shadow-[0_1px_2px_#0b1f1a07]"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#e4e8e6] bg-white px-4 py-3 shadow-[0_1px_2px_#0b1f1a07] dark:border-white/10 dark:bg-[#0e1514]"
     >
       <div className="flex items-center gap-3">
         <GdprStatusDot pingDot={pingDot} dotClass={dotClass} />
@@ -1074,14 +1112,16 @@ const AdminDashboard: React.FC = () => {
   if (error) {
     return (
       <div className="flex flex-1 items-center justify-center px-8 py-12">
-        <div className="max-w-md rounded-[14px] border border-[#e4e8e6] bg-white p-6 text-center shadow-[0_1px_2px_#0b1f1a07]">
-          <h2 className="mb-3 text-[17px] font-bold text-[#c8412b]">
+        <div className="max-w-md rounded-[14px] border border-[#e4e8e6] bg-white p-6 text-center shadow-[0_1px_2px_#0b1f1a07] dark:border-white/10 dark:bg-[#0e1514]">
+          <h2 className="mb-3 text-[17px] font-bold text-[#c8412b] dark:text-red-400">
             {t("admin.dashboard.errorTitle", "Error Loading Dashboard")}
           </h2>
-          <p className="mb-4 text-[13px] text-[#6b7873]">{error}</p>
+          <p className="mb-4 text-[13px] text-[#6b7873] dark:text-slate-300">
+            {error}
+          </p>
           <button
             onClick={fetchAll}
-            className="rounded-[9px] bg-[#0e352c] px-4 py-2 text-[13px] font-semibold text-white"
+            className="rounded-[9px] bg-[#0e352c] px-4 py-2 text-[13px] font-semibold text-white dark:bg-[#1b8a6b]"
             aria-label={t("common.retry", "Retry")}
           >
             {t("common.retry", "Retry")}
@@ -1212,7 +1252,7 @@ const AdminDashboard: React.FC = () => {
 
       {/* Quick actions */}
       <div>
-        <div className="mb-3 text-[14px] font-bold text-[#16201c]">
+        <div className="mb-3 text-[14px] font-bold text-[#16201c] dark:text-slate-100">
           {t("admin.dashboard.quickActions", "Quick Actions")}
         </div>
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
