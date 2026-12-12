@@ -49,6 +49,8 @@ describe("useGA4Loader", () => {
     document
       .querySelectorAll('script[src*="googletagmanager"]')
       .forEach((el) => el.remove());
+    delete (window as unknown as Record<string, unknown>).gtag;
+    delete (window as unknown as Record<string, unknown>)["ga-disable-G-CBQHKLHD8T"];
   });
 
   it("does not inject a script tag when consent is undecided", () => {
@@ -126,5 +128,47 @@ describe("useGA4Loader", () => {
     expect(scriptCalls).toHaveLength(0);
 
     unmount();
+  });
+
+  it("does not suppress an already-loaded gtag.js when a donation UI later mounts (open gap, not fixed)", () => {
+    // Simulate a library that was already loaded after an earlier consent
+    // decision on a non-donation route.
+    (window as unknown as Record<string, unknown>).gtag = jest.fn();
+
+    /** Simulates a mounted donation component that registers as active */
+    function FakeDonation() {
+      useRegisterDonationActive();
+      return <span data-testid="donation">donation</span>;
+    }
+
+    // 1) Grant consent with no donation UI mounted → gtag.js loads.
+    const { rerender } = render(
+      <ConsentProvider>
+        <DonationActiveProvider>
+          <Harness />
+        </DonationActiveProvider>
+      </ConsentProvider>,
+    );
+    fireEvent.click(screen.getByText("acceptOn"));
+
+    // 2) Later, navigate onto a donation route (donation UI mounts).
+    rerender(
+      <ConsentProvider>
+        <DonationActiveProvider>
+          <Harness />
+          <FakeDonation />
+        </DonationActiveProvider>
+      </ConsentProvider>,
+    );
+
+    // GAP: useGA4Loader only prevents *loading* gtag.js while donation UI is
+    // mounted. It does not disable an already-loaded library, so GA4 keeps
+    // collecting during the donation flow. Recorded as an open gap (G3).
+    expect(
+      (window as unknown as Record<string, unknown>)["ga-disable-G-CBQHKLHD8T"],
+    ).toBeUndefined();
+    expect(
+      document.querySelector('script[src*="googletagmanager"]'),
+    ).not.toBeNull();
   });
 });

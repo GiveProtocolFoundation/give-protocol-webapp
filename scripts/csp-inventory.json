@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "_comment": "Mirrors the payment-page script inventory (docs/security/payment-page-script-inventory.md). CI fails if a CSP script-src or frame-src source is not listed here. Update this file (and the inventory doc) via a reviewed PR whenever a source is added or removed.",
+  "_comment": "Mirrors the payment-page script inventory (docs/security/payment-page-script-inventory.md). CI fails if a CSP script-src, frame-src, connect-src or font-src source is not listed here. Update this file (and the inventory doc) via a reviewed PR whenever a source is added or removed.",
   "script-src": {
     "'self'": "App bundle (first-party code)",
     "'sha256-rum+BkA883k4o7T5Fk/eJ/2bXkW23qG+uAmv8xJCpSI='": "Inline gtag consent-default stub in index.html",
@@ -14,5 +14,39 @@
     "https://www.paypal.com": "PayPal approval popup/frame",
     "https://www.sandbox.paypal.com": "PayPal sandbox approval popup/frame",
     "https://verify.walletconnect.org": "WalletConnect Verify API: hidden attestation iframe that proves this site's origin to the donor's wallet (loaded only after the donor picks WalletConnect)"
+  },
+  "connect-src": {
+    "'self'": "Same-origin API and asset requests",
+    "https://*.supabase.co": "Supabase REST/Realtime (auth + data API, inventory #4)",
+    "https://*.sentry.io": "Sentry ingest (error capture, inventory #3)",
+    "wss://*.supabase.co": "Supabase Realtime websocket (inventory #4)",
+    "https://api.giveprotocol.io": "Give Protocol API",
+    "https://www.google-analytics.com": "GA4 analytics endpoint (inventory #7)",
+    "https://analytics.google.com": "GA4 analytics endpoint (inventory #7)",
+    "https://api.coingecko.com": "Token price feed",
+    "https://secure.helcim.app": "HelcimPay iframe bootstrap (inventory #6)",
+    "https://api.helcim.com": "Helcim payments API (inventory #6)",
+    "https://www.paypal.com": "PayPal orders API",
+    "https://api-m.paypal.com": "PayPal orders API (live)",
+    "https://api-m.sandbox.paypal.com": "PayPal orders API (sandbox)",
+    "https://mainnet.base.org": "Public EVM RPC (Base mainnet)",
+    "https://base.publicnode.com": "Public EVM RPC (Base mainnet)",
+    "https://mainnet.optimism.io": "Public EVM RPC (Optimism mainnet)",
+    "https://sepolia.base.org": "Public EVM RPC (Base Sepolia testnet)",
+    "https://sepolia.optimism.io": "Public EVM RPC (Optimism Sepolia testnet)",
+    "https://rpc.ankr.com": "Public EVM RPC (Ankr)",
+    "https://eth.drpc.org": "Public EVM RPC (dRPC)",
+    "https://arb1.arbitrum.io": "Public EVM RPC (Arbitrum One)",
+    "https://polygon-bor-rpc.publicnode.com": "Public EVM RPC (Polygon)",
+    "https://api.avax.network": "Public EVM RPC (Avalanche)",
+    "https://s3.amazonaws.com": "Static asset storage",
+    "wss://relay.walletconnect.org": "WalletConnect relay websocket (inventory #9)",
+    "https://rpc.walletconnect.org": "WalletConnect fallback RPC (inventory #9)",
+    "https://verify.walletconnect.org": "WalletConnect Verify API (inventory #9)",
+    "https://api.web3modal.org": "WalletConnect wallet list for the picker (inventory #9)"
+  },
+  "font-src": {
+    "'self'": "Self-hosted web fonts (public/fonts/, inventory #8)",
+    "https://fonts.reown.com": "Reown wallet picker font (inventory #9)"
   }
 }

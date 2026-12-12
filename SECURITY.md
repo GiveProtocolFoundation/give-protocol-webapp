@@ -158,7 +158,8 @@ All server-sent CSP headers include `report-to` (Reporting API v1) and `report-u
 
 | Config            | Location            | Reporting                                                    |
 | ----------------- | ------------------- | ------------------------------------------------------------ |
-| `vercel.json`     | Production (Vercel) | `Report-To` header + `report-to`/`report-uri` in CSP         |
+| `netlify.toml`    | Netlify (production) | `Report-To` header + `report-to`/`report-uri` in CSP + Netlify Function collector |
+| `vercel.json`     | Vercel              | `Report-To` header + `report-to`/`report-uri` in CSP         |
 | `nginx.conf`      | Self-hosted         | `Report-To` header + `report-to`/`report-uri` in CSP         |
 | `.htaccess`       | Apache              | `Report-To` header + `report-to`/`report-uri` in CSP         |
 | `server.js`       | Express SSR dev     | `/api/csp-report` route (collector)                          |
@@ -173,7 +174,7 @@ All server-sent CSP headers include `report-to` (Reporting API v1) and `report-u
 2. Drops browser-extension violations (chrome-extension://, moz-extension://, etc.).
 3. Drops reports from non-Give-Protocol origins.
 4. Classifies violations: `script-src`, `frame-src`, `object-src`, `base-uri` are **high-risk** (ALERT level).
-5. Logs to stdout — picked up by Vercel Log Drains / Sentry for routing to `#security-incidents`.
+5. Logs to stdout — picked up by Netlify (production) / Vercel Log Drains / Sentry for routing to `#security-incidents`.
 
 ### Smoke-testing
 
@@ -186,7 +187,7 @@ s.src = "https://csp-test.invalid/probe.js";
 document.head.appendChild(s);
 ```
 
-A `[CSP-ALERT]` log entry should appear in the server logs (or Vercel function logs) within seconds.
+A `[CSP-ALERT]` log entry should appear in the server logs (or Netlify/Vercel function logs) within seconds.
 
 ### IRP-001 §4 — Detection Sources (off-cycle revision per §11.3)
 

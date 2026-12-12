@@ -68,6 +68,7 @@ export default {
     "(.*)/lib/sentry(\\.ts)?$": "<rootDir>/src/test-utils/sentryMock.js",
     // Library mocks
     "^ethers$": "<rootDir>/src/test-utils/ethersMock.js",
+    "^@sentry/react$": "<rootDir>/src/test-utils/sentryReactMock.js",
     // Hook mocks
     "^@/hooks/useTranslation$":
       "<rootDir>/src/test-utils/useTranslationMock.js",
