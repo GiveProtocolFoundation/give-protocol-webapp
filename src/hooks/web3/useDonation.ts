@@ -337,6 +337,174 @@ function buildAtomicBatchCalls(
   return calls;
 }
 
+interface ValidatedDonationTargets {
+  normalizedCharityAddress: string;
+  normalizedTokenAddress: string;
+}
+
+/**
+ * Validates and normalizes the charity and token addresses, verifying on-chain
+ * charity registration before any wrap or approval occurs.
+ * @param contract - Donation smart contract instance
+ * @param charityAddress - Raw charity wallet address
+ * @param type - Donation type (must be ERC20 token)
+ * @param tokenAddress - ERC20 token address
+ * @param chainId - Active EVM chain ID
+ * @returns Normalized charity and token addresses
+ */
+async function validateDonationTargets(
+  contract: Contract,
+  charityAddress: string,
+  type: DonationType,
+  tokenAddress: string | undefined,
+  chainId: number | null,
+): Promise<ValidatedDonationTargets> {
+  Logger.info("Validating charity address", {
+    charityAddress,
+    type: typeof charityAddress,
+  });
+
+  if (!charityAddress || typeof charityAddress !== "string") {
+    throw new Error(`Invalid charity address: ${charityAddress}`);
+  }
+
+  if (!isAddress(charityAddress)) {
+    throw new Error(`Invalid charity address format: ${charityAddress}`);
+  }
+  const normalizedCharityAddress = getAddress(charityAddress);
+
+  // Stop before any approval or wrap if the contract would refuse this
+  // charity on the connected chain (CharityNotRegistered / inactive).
+  const registration = await checkCharityRegistration(
+    contract,
+    normalizedCharityAddress,
+  );
+  if (registration && !registration.ok) {
+    const chainName = getEVMChainConfig(
+      (chainId ?? CHAIN_IDS.BASE) as EVMChainId,
+    )?.name;
+    throw new Error(charityNotReadyMessage(registration.reason, chainName));
+  }
+
+  // The DurationDonation contract uses processDonation() for both native and ERC20
+  // Native token support requires contract updates or a wrapper contract
+  if (type === DonationType._NATIVE) {
+    throw new Error(
+      "Native token donations not yet supported. Please use ERC20 tokens.",
+    );
+  }
+
+  if (!tokenAddress) {
+    throw new Error("Token address is required for token donations");
+  }
+
+  if (!isAddress(tokenAddress)) {
+    throw new Error("Invalid token address format");
+  }
+
+  return {
+    normalizedCharityAddress,
+    normalizedTokenAddress: getAddress(tokenAddress),
+  };
+}
+
+interface PrepareDonationParams {
+  tokenContract: Contract;
+  donationContract: Contract;
+  normalizedTokenAddress: string;
+  donationContractAddress: string;
+  normalizedCharityAddress: string;
+  parsedAmount: bigint;
+  currentAllowance: bigint;
+  wrapNativeIfNeeded: boolean;
+  provider: Provider | null;
+  chainId: number | null;
+  address: string;
+  setWrapping: (value: boolean) => void;
+  setApproving: (value: boolean) => void;
+}
+
+/**
+ * Handles native-coin wrapping and ERC-20 approval, attempting an EIP-5792
+ * atomic batch first and falling back to sequential wallet calls.
+ * @param params - Preparation and contract parameters
+ * @returns True if the donation itself was completed inside an atomic batch
+ */
+async function prepareOrBatchTokenDonation({
+  tokenContract,
+  donationContract,
+  normalizedTokenAddress,
+  donationContractAddress,
+  normalizedCharityAddress,
+  parsedAmount,
+  currentAllowance,
+  wrapNativeIfNeeded,
+  provider,
+  chainId,
+  address,
+  setWrapping,
+  setApproving,
+}: PrepareDonationParams): Promise<boolean> {
+  // Donors see "ETH" for WETH: when their WETH balance is short, the
+  // shortfall is wrapped from native ETH in a step they sign (deposit()).
+  // What reaches the contract is always the wrapped token.
+  const wrapAmount = wrapNativeIfNeeded
+    ? await getRequiredWrapAmount(tokenContract, address, parsedAmount)
+    : 0n;
+
+  // Approval is only required when the allowance is insufficient. Exact-amount
+  // approval is used (never MaxUint256) so the wallet only authorizes this
+  // donation — a security improvement surfaced in the UI (MVP-SEC-04).
+  const needsApproval = currentAllowance < parsedAmount;
+  if (!needsApproval && wrapAmount === 0n) {
+    return false;
+  }
+
+  // Ethereum USDT's `approve` reverts when changing a non-zero allowance to
+  // another non-zero value, so reset to 0 first in that case.
+  const needsResetToZero = needsApproval && currentAllowance > 0n;
+
+  const donationCalls = buildAtomicBatchCalls(
+    tokenContract,
+    donationContract,
+    normalizedTokenAddress,
+    donationContractAddress,
+    normalizedCharityAddress,
+    parsedAmount,
+    needsResetToZero,
+  );
+  const calls = [
+    ...(wrapAmount > 0n
+      ? [buildWrapCall(tokenContract, normalizedTokenAddress, wrapAmount)]
+      : []),
+    // Drop the approve call(s) when the allowance already covers the amount.
+    ...(needsApproval ? donationCalls : donationCalls.slice(-1)),
+  ];
+
+  // Tier 1 (EIP-5792): approve and donate in a single atomic transaction.
+  // Tier 2 (fallback): guided two-step approve → donate.
+  const batched = await tryAtomicDonation(provider, chainId, address, calls);
+  if (batched) {
+    Logger.info("Batched approve + donate confirmed", {
+      tokenAddress: normalizedTokenAddress,
+      chainId: chainId ?? CHAIN_IDS.BASE,
+    });
+    return true;
+  }
+
+  await wrapNative(tokenContract, wrapAmount, setWrapping);
+  if (needsApproval) {
+    await approveTokenExact(
+      tokenContract,
+      donationContractAddress,
+      parsedAmount,
+      needsResetToZero,
+      setApproving,
+    );
+  }
+  return false;
+}
+
 /**
  * Donation hook for processing blockchain-based charitable donations and withdrawals
  * @function useDonation
@@ -407,53 +575,14 @@ export function useDonation() {
       setLoading(true);
       setError(null);
 
-      // Log the address for debugging
-      Logger.info("Validating charity address", {
-        charityAddress,
-        type: typeof charityAddress,
-      });
-
-      // Validate and normalize the charity address to prevent ENS resolution
-      if (!charityAddress || typeof charityAddress !== "string") {
-        throw new Error(`Invalid charity address: ${charityAddress}`);
-      }
-
-      if (!isAddress(charityAddress)) {
-        throw new Error(`Invalid charity address format: ${charityAddress}`);
-      }
-      const normalizedCharityAddress = getAddress(charityAddress);
-
-      // Stop before any approval or wrap if the contract would refuse this
-      // charity on the connected chain (CharityNotRegistered / inactive).
-      const registration = await checkCharityRegistration(
-        contract,
-        normalizedCharityAddress,
-      );
-      if (registration && !registration.ok) {
-        const chainName = getEVMChainConfig(
-          (chainId ?? CHAIN_IDS.BASE) as EVMChainId,
-        )?.name;
-        throw new Error(charityNotReadyMessage(registration.reason, chainName));
-      }
-
-      // The DurationDonation contract uses processDonation() for both native and ERC20
-      // Native token support requires contract updates or a wrapper contract
-      if (type === DonationType._NATIVE) {
-        throw new Error(
-          "Native token donations not yet supported. Please use ERC20 tokens.",
+      const { normalizedCharityAddress, normalizedTokenAddress } =
+        await validateDonationTargets(
+          contract,
+          charityAddress,
+          type,
+          _tokenAddress,
+          chainId,
         );
-      }
-
-      // For ERC20 token donations using processDonation
-      if (!_tokenAddress) {
-        throw new Error("Token address is required for token donations");
-      }
-
-      // Validate token address
-      if (!isAddress(_tokenAddress)) {
-        throw new Error("Invalid token address format");
-      }
-      const normalizedTokenAddress = getAddress(_tokenAddress);
 
       // Get donation contract address for approval
       const donationContractAddress = getContractAddress(
@@ -490,67 +619,21 @@ export function useDonation() {
         decimals: decimals.toString(),
       });
 
-      // Donors see "ETH" for WETH: when their WETH balance is short, the
-      // shortfall is wrapped from native ETH in a step they sign (deposit()).
-      // What reaches the contract is always the wrapped token.
-      const wrapAmount = wrapNativeIfNeeded
-        ? await getRequiredWrapAmount(tokenContract, address, parsedAmount)
-        : 0n;
-
-      // Approval is only required when the allowance is insufficient. Exact-amount
-      // approval is used (never MaxUint256) so the wallet only authorizes this
-      // donation — a security improvement surfaced in the UI (MVP-SEC-04).
-      let donationDone = false;
-      const needsApproval = currentAllowance < parsedAmount;
-      if (needsApproval || wrapAmount > 0n) {
-        // Ethereum USDT's `approve` reverts when changing a non-zero allowance to
-        // another non-zero value, so reset to 0 first in that case.
-        const needsResetToZero = needsApproval && currentAllowance > 0n;
-
-        const donationCalls = buildAtomicBatchCalls(
-          tokenContract,
-          contract,
-          normalizedTokenAddress,
-          donationContractAddress,
-          normalizedCharityAddress,
-          parsedAmount,
-          needsResetToZero,
-        );
-        const calls = [
-          ...(wrapAmount > 0n
-            ? [buildWrapCall(tokenContract, normalizedTokenAddress, wrapAmount)]
-            : []),
-          // Drop the approve call(s) when the allowance already covers the amount.
-          ...(needsApproval ? donationCalls : donationCalls.slice(-1)),
-        ];
-
-        // Tier 1 (EIP-5792): approve and donate in a single atomic transaction.
-        // Tier 2 (fallback): guided two-step approve → donate.
-        const batched = await tryAtomicDonation(
-          provider,
-          chainId,
-          address,
-          calls,
-        );
-        if (batched) {
-          donationDone = true;
-          Logger.info("Batched approve + donate confirmed", {
-            tokenAddress: normalizedTokenAddress,
-            chainId: chainId ?? CHAIN_IDS.BASE,
-          });
-        } else {
-          await wrapNative(tokenContract, wrapAmount, setWrapping);
-          if (needsApproval) {
-            await approveTokenExact(
-              tokenContract,
-              donationContractAddress,
-              parsedAmount,
-              needsResetToZero,
-              setApproving,
-            );
-          }
-        }
-      }
+      const donationDone = await prepareOrBatchTokenDonation({
+        tokenContract,
+        donationContract: contract,
+        normalizedTokenAddress,
+        donationContractAddress,
+        normalizedCharityAddress,
+        parsedAmount,
+        currentAllowance,
+        wrapNativeIfNeeded,
+        provider,
+        chainId,
+        address,
+        setWrapping,
+        setApproving,
+      });
 
       // Skip the direct transfer when the atomic batch already executed it.
       if (!donationDone) {
