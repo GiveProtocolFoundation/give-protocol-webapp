@@ -8,6 +8,10 @@ import {
   useMultiChainSigner,
 } from "@/contexts/MultiChainContext.real";
 import type { UnifiedAccount, UnifiedWalletProvider } from "@/types/wallet";
+import {
+  WalletConnectionCancelledError,
+  isWalletConnectionCancelled,
+} from "@/lib/wallets/errors";
 
 const STORAGE_KEY = "giveprotocol_multichain_state";
 
@@ -147,6 +151,29 @@ describe("MultiChainContext", () => {
 
       expect(caught?.message).toMatch(/does not support solana/);
       expect(result.current.error?.message).toMatch(/does not support solana/);
+      expect(result.current.wallet).toBeNull();
+    });
+
+    it("does not set an error when the user cancels the wallet picker", async () => {
+      const wallet = makeWallet({
+        connect: jest
+          .fn<UnifiedWalletProvider["connect"]>()
+          .mockRejectedValue(new WalletConnectionCancelledError()),
+      });
+      const { result } = renderHook(() => useMultiChainContext(), { wrapper });
+
+      let caught: unknown = null;
+      await act(async () => {
+        try {
+          await result.current.connect(wallet);
+        } catch (err) {
+          caught = err;
+        }
+      });
+
+      expect(isWalletConnectionCancelled(caught)).toBe(true);
+      expect(result.current.error).toBeNull();
+      expect(result.current.isConnecting).toBe(false);
       expect(result.current.wallet).toBeNull();
     });
 

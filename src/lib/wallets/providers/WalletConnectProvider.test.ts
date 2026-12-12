@@ -8,6 +8,7 @@ import {
   type WalletConnectModal,
 } from "./WalletConnectProvider";
 import { BrowserProvider } from "ethers";
+import { isWalletConnectionCancelled } from "../errors";
 
 const ACCOUNT = "0x1111111111111111111111111111111111111111";
 
@@ -160,7 +161,9 @@ describe("WalletConnectProvider", () => {
     });
     const wc = new WalletConnectProvider("project-id", factory);
 
-    await expect(wc.connect()).rejects.toThrow("cancelled");
+    const error = await wc.connect().catch((err: unknown) => err);
+    expect(isWalletConnectionCancelled(error)).toBe(true);
+    expect((error as Error).message).toMatch(/cancelled/);
     expect(provider.signer.abortPairingAttempt).toHaveBeenCalled();
   });
 

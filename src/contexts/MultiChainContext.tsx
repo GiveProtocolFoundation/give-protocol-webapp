@@ -13,6 +13,7 @@ import React, {
   startTransition,
 } from "react";
 import { Logger } from "@/utils/logger";
+import { isWalletConnectionCancelled } from "@/lib/wallets/errors";
 import type {
   ChainType,
   UnifiedAccount,
@@ -181,6 +182,11 @@ export function MultiChainProvider({ children }: MultiChainProviderProps) {
           accountCount: connectedAccounts.length,
         });
       } catch (err) {
+        // Closing the wallet picker is a choice, not a failure: no error state.
+        if (isWalletConnectionCancelled(err)) {
+          Logger.info("MultiChain connection cancelled by user");
+          throw err;
+        }
         const message =
           err instanceof Error ? err.message : "Failed to connect wallet";
         const connectError = new Error(message);

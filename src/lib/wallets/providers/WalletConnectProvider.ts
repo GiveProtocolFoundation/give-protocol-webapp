@@ -20,6 +20,7 @@ import type {
   WalletCategory,
 } from "@/types/wallet";
 import { EVMAdapter } from "../adapters/EVMAdapter";
+import { WalletConnectionCancelledError } from "../errors";
 
 /** Minimal shape of the WalletConnect EIP-1193 provider used here. */
 export interface WalletConnectEthereumProvider {
@@ -258,7 +259,7 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
           modal.subscribeState((state) => {
             if (!state.open && !provider.session) {
               provider.signer.abortPairingAttempt();
-              reject(new Error("Connection request cancelled"));
+              reject(new WalletConnectionCancelledError());
             }
           }),
         );

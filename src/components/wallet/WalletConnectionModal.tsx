@@ -6,6 +6,7 @@ import { Button } from "../ui/Button";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useWallet, type WalletProvider } from "@/hooks/useWallet";
 import { useLegacyWalletConnect } from "@/hooks/useLegacyWalletConnect";
+import { isWalletConnectionCancelled } from "@/lib/wallets/errors";
 import { Logger } from "@/utils/logger";
 
 interface WalletConnectionModalProps {
@@ -56,8 +57,11 @@ export const WalletConnectionModal: React.FC<WalletConnectionModalProps> = ({
         const message =
           err instanceof Error ? err.message : t("modal.wallet.failedConnect");
 
-        // Don't show error for user rejection
-        if (message.toLowerCase().includes("user rejected")) {
+        // Don't show error for user rejection or a closed wallet picker
+        if (
+          isWalletConnectionCancelled(err) ||
+          message.toLowerCase().includes("user rejected")
+        ) {
           setSelectedWallet(null);
           return;
         }

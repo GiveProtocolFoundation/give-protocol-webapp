@@ -23,6 +23,7 @@ import { useUnifiedWallets } from "@/hooks/useWallet";
 import { useMultiChainContext } from "@/contexts/MultiChainContext";
 import type { UnifiedWalletProvider, ChainType } from "@/types/wallet";
 import { Logger } from "@/utils/logger";
+import { isWalletConnectionCancelled } from "@/lib/wallets/errors";
 
 /**
  * Wallet sign-in accepts EVM wallets only until Polkadot and Solana get a
@@ -513,6 +514,9 @@ const AuthRightPanel: React.FC = () => {
         }
         await signInWithWallet("donor", { wallet, chainType, address });
       } catch (err) {
+        if (isWalletConnectionCancelled(err)) {
+          throw err;
+        }
         const msg =
           err instanceof Error ? err.message : "Wallet sign-in failed";
         setFormError(msg);
