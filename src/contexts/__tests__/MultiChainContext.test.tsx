@@ -3,6 +3,8 @@ import { describe, it, expect, beforeEach, jest } from "@jest/globals";
 import { render, act, renderHook, waitFor } from "@testing-library/react";
 import {
   MultiChainProvider,
+  restoreWalletConnectSession,
+  type RestoredWalletSession,
   useMultiChainContext,
   useMultiChainEVM,
   useMultiChainSigner,
@@ -204,6 +206,95 @@ describe("MultiChainContext", () => {
       expect(
         localStorage.getItem("giveprotocol_wallet_disconnected"),
       ).toBeNull();
+    });
+  });
+
+  describe("restore after reload", () => {
+    function persistLastWallet(name: string) {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          activeChainType: "evm",
+          lastWalletName: name,
+          lastAccountId: "acct-1",
+        }),
+      );
+    }
+
+    function restoreWrapper(
+      restoreSession: () => Promise<RestoredWalletSession | null>,
+    ) {
+      return function RestoreWrapper({
+        children,
+      }: {
+        children: React.ReactNode;
+      }) {
+        return (
+          <MultiChainProvider restoreSession={restoreSession}>
+            {children}
+          </MultiChainProvider>
+        );
+      };
+    }
+
+    it("reconnects a WalletConnect session after a page reload", async () => {
+      persistLastWallet("WalletConnect");
+      const walletConnect = makeWallet({ name: "WalletConnect" });
+      const restoreSession = jest
+        .fn<() => Promise<RestoredWalletSession | null>>()
+        .mockResolvedValue({
+          wallet: walletConnect,
+          accounts: [makeAccount()],
+        });
+
+      const { result } = renderHook(() => useMultiChainContext(), {
+        wrapper: restoreWrapper(restoreSession),
+      });
+
+      await waitFor(() => expect(result.current.isConnected).toBe(true));
+      expect(result.current.wallet).toBe(walletConnect);
+      expect(result.current.activeAccount?.address).toBe("0xabc");
+      expect(restoreSession).toHaveBeenCalledTimes(1);
+      expect(walletConnect.connect).not.toHaveBeenCalled();
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+      expect(stored.lastWalletName).toBe("WalletConnect");
+    });
+
+    it("does not restore when the last wallet was not WalletConnect", async () => {
+      persistLastWallet("TestWallet");
+      const restoreSession = jest
+        .fn<() => Promise<RestoredWalletSession | null>>()
+        .mockResolvedValue(null);
+
+      const { result } = renderHook(() => useMultiChainContext(), {
+        wrapper: restoreWrapper(restoreSession),
+      });
+
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(restoreSession).not.toHaveBeenCalled();
+      expect(result.current.isConnected).toBe(false);
+    });
+
+    it("stays disconnected when no session is stored", async () => {
+      persistLastWallet("WalletConnect");
+      const restoreSession = jest
+        .fn<() => Promise<RestoredWalletSession | null>>()
+        .mockResolvedValue(null);
+
+      const { result } = renderHook(() => useMultiChainContext(), {
+        wrapper: restoreWrapper(restoreSession),
+      });
+
+      await waitFor(() => expect(restoreSession).toHaveBeenCalled());
+      expect(result.current.isConnected).toBe(false);
+      expect(result.current.error).toBeNull();
+    });
+
+    it("skips the restore after the donor disconnected", async () => {
+      localStorage.setItem("giveprotocol_wallet_disconnected", "true");
+      await expect(restoreWalletConnectSession()).resolves.toBeNull();
     });
   });
 

@@ -22,6 +22,7 @@ import type {
   UnifiedTransactionRequest,
 } from "@/types/wallet";
 import { DEFAULT_EVM_CHAIN_ID } from "@/config/chains";
+import { createWalletConnectProvider } from "@/lib/wallets/providers/WalletConnectProvider";
 
 const STORAGE_KEY = "giveprotocol_multichain_state";
 
@@ -77,6 +78,45 @@ function savePersistedState(state: PersistedState): void {
   }
 }
 
+/** Name of the WalletConnect provider, as saved in lastWalletName. */
+const WALLETCONNECT_WALLET_NAME = "WalletConnect";
+
+/** A wallet connection brought back after a page reload. */
+export interface RestoredWalletSession {
+  wallet: UnifiedWalletProvider;
+  accounts: UnifiedAccount[];
+}
+
+/**
+ * Bring back a stored WalletConnect session after a page reload. Phone wallets
+ * connect through WalletConnect, and Android Chrome often reloads the tab while
+ * the donor is in their wallet app. This never opens the picker or the wallet.
+ * @returns The restored session, or null when there is none to restore
+ */
+export async function restoreWalletConnectSession(): Promise<RestoredWalletSession | null> {
+  try {
+    if (localStorage.getItem("giveprotocol_wallet_disconnected") === "true") {
+      return null;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  const walletConnect = createWalletConnectProvider();
+  if (!walletConnect) {
+    return null;
+  }
+  try {
+    const accounts = await walletConnect.restoreSession();
+    if (accounts.length === 0) {
+      return null;
+    }
+    return { wallet: walletConnect, accounts };
+  } catch (error) {
+    Logger.warn("Could not restore WalletConnect session", { error });
+    return null;
+  }
+}
+
 const MultiChainContext = createContext<MultiChainContextType | undefined>();
 
 /**
@@ -84,6 +124,8 @@ const MultiChainContext = createContext<MultiChainContextType | undefined>();
  */
 interface MultiChainProviderProps {
   children: React.ReactNode;
+  /** Restores a wallet session after a reload; replaceable in tests. */
+  restoreSession?: () => Promise<RestoredWalletSession | null>;
 }
 
 /**
@@ -91,7 +133,10 @@ interface MultiChainProviderProps {
  * Manages unified wallet connections across EVM and Solana chains
  * @param children - Child components
  */
-export function MultiChainProvider({ children }: MultiChainProviderProps) {
+export function MultiChainProvider({
+  children,
+  restoreSession = restoreWalletConnectSession,
+}: MultiChainProviderProps) {
   // Initialize with SSR-safe defaults; hydrate from localStorage in useEffect
   const [wallet, setWallet] = useState<UnifiedWalletProvider | null>(null);
   const [accounts, setAccounts] = useState<UnifiedAccount[]>([]);
@@ -102,7 +147,13 @@ export function MultiChainProvider({ children }: MultiChainProviderProps) {
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
-  // Hydrate chain type from localStorage after mount
+  // Refs for avoiding stale closures
+  const walletRef = useRef<UnifiedWalletProvider | null>(null);
+  const isConnectingRef = useRef(false);
+  const restoreAttemptedRef = useRef(false);
+
+  // Hydrate from localStorage after mount. This runs before the persist effect
+  // below overwrites lastWalletName, so it still sees the wallet from last visit.
   useEffect(() => {
     const persisted = loadPersistedState();
     if (persisted.activeChainType !== "evm") {
@@ -110,11 +161,33 @@ export function MultiChainProvider({ children }: MultiChainProviderProps) {
         setActiveChainType(persisted.activeChainType);
       });
     }
-  }, []);
 
-  // Refs for avoiding stale closures
-  const walletRef = useRef<UnifiedWalletProvider | null>(null);
-  const isConnectingRef = useRef(false);
+    if (
+      restoreAttemptedRef.current ||
+      persisted.lastWalletName !== WALLETCONNECT_WALLET_NAME
+    ) {
+      return;
+    }
+    restoreAttemptedRef.current = true;
+    restoreSession()
+      .then((restored) => {
+        // A connection the donor started meanwhile wins over the restore.
+        if (!restored || walletRef.current || isConnectingRef.current) {
+          return;
+        }
+        walletRef.current = restored.wallet;
+        setWallet(restored.wallet);
+        setAccounts(restored.accounts);
+        setActiveAccount(restored.accounts[0]);
+        setActiveChainType("evm");
+        Logger.info("MultiChain wallet restored after reload", {
+          wallet: restored.wallet.name,
+        });
+      })
+      .catch((err: unknown) => {
+        Logger.warn("MultiChain wallet restore failed", { error: err });
+      });
+  }, [restoreSession]);
 
   // Keep refs in sync
   useEffect(() => {

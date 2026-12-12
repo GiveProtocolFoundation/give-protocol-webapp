@@ -300,6 +300,28 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
   }
 
   /**
+   * Reconnect a WalletConnect session still stored in this browser, for example
+   * after the page reloads while the donor was in their wallet app. Never opens
+   * the wallet picker or the wallet app.
+   * @returns Connected accounts, or an empty list when no session is stored
+   */
+  async restoreSession(): Promise<UnifiedAccount[]> {
+    if (!this.isInstalled()) {
+      return [];
+    }
+    const provider = await this.ensureProvider();
+    if (!provider.session) {
+      return [];
+    }
+    this.evmAdapter = new EVMAdapter(provider);
+    const accounts = await this.evmAdapter.connect();
+    Logger.info("WalletConnect session restored", {
+      accountCount: accounts.length,
+    });
+    return accounts;
+  }
+
+  /**
    * End the WalletConnect session (on the relay and in the wallet), then clear local state.
    */
   async disconnect(): Promise<void> {
