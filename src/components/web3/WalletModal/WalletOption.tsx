@@ -109,7 +109,7 @@ export const WalletOption: React.FC<WalletOptionProps> = ({
 
       {/* Wallet Name */}
       <span
-        className={`flex-1 min-w-0 font-medium truncate ${isInstalled ? "text-gray-900 dark:text-white" : "text-gray-400 dark:text-gray-500"}`}
+        className={`flex-1 min-w-0 font-medium truncate ${isInstalled ? "text-gray-900 dark:text-white" : "text-gray-400 dark:text-gray-400"}`}
       >
         {wallet.name}
       </span>
@@ -125,7 +125,7 @@ export const WalletOption: React.FC<WalletOptionProps> = ({
         </span>
       )}
       {!isInstalled && !isComingSoon && !isThisConnecting && (
-        <span className="inline-flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500 shrink-0 ml-2">
+        <span className="inline-flex items-center gap-1 text-xs text-gray-400 dark:text-gray-400 shrink-0 ml-2">
           {installUrl ? (
             <>
               <Download className="w-3 h-3" />
