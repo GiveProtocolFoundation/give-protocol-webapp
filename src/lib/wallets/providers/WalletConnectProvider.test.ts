@@ -194,7 +194,7 @@ describe("WalletConnectProvider", () => {
     jest.useFakeTimers();
     try {
       const { factory, provider } = setup();
-      let resolveConnect: () => void = () => undefined;
+      let resolveConnect: (() => void) | null = null;
       (provider.on as jest.Mock).mockImplementation((...args: unknown[]) => {
         if (args[0] === "display_uri") (args[1] as () => void)();
       });
@@ -211,7 +211,7 @@ describe("WalletConnectProvider", () => {
 
       const result = wc.connect();
       await jest.advanceTimersByTimeAsync(PAIRING_LINK_TIMEOUT_MS * 2);
-      resolveConnect();
+      resolveConnect?.();
 
       await expect(result).resolves.toHaveLength(1);
       expect(provider.signer.abortPairingAttempt).not.toHaveBeenCalled();
