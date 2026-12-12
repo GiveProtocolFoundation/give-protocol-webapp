@@ -23,8 +23,8 @@ import {
   recheckPending,
 } from "@/services/walletDesignationService";
 import { Logger } from "@/utils/logger";
+import { readWalletKind } from "@/services/walletCodeReader";
 import {
-  isContractWalletCode,
   isSafeDesignationChain,
   PENDING_SAFE_SIGNATURE,
   waitForSignature,
@@ -54,33 +54,6 @@ export interface UseWalletDesignationResult {
   recheck: (_charityProfileId: string) => Promise<void>;
   /** Reset back to idle (e.g. when closing the modal). */
   reset: () => void;
-}
-
-/** Minimal provider surface needed to read a wallet's bytecode. */
-interface CodeReader {
-  getCode: (_address: string) => Promise<string>;
-}
-
-/**
- * Finds out whether the connected account is a smart-contract wallet (Safe).
- * A failed read is treated as a standard wallet so the flow can continue.
- * @param provider - Provider of the connected network, if any
- * @param address - Connected account
- * @returns True for a contract wallet
- */
-async function detectContractWallet(
-  provider: CodeReader | null | undefined,
-  address: string,
-): Promise<boolean> {
-  if (!provider) return false;
-  try {
-    return isContractWalletCode(await provider.getCode(address));
-  } catch (err) {
-    Logger.warn("Could not read wallet code; treating as a standard wallet", {
-      error: err,
-    });
-    return false;
-  }
 }
 
 /**
@@ -128,7 +101,7 @@ function signingErrorMessage(err: unknown): string {
  * returned so a late signature can be passed on.
  * @param signer - Connected wallet signer
  * @param message - Designation message from the server
- * @param contractWallet - Whether the wallet is a smart-contract wallet
+ * @param contractWallet - Whether the wallet is, or may be, a smart-contract wallet
  * @returns The signature to submit, or an error message
  */
 async function collectSignature(
@@ -210,8 +183,12 @@ export function useWalletDesignation(): UseWalletDesignationResult {
       setPhase("requesting_nonce");
 
       // A Safe is a contract on one chain: find out which kind of wallet this
-      // is before asking the server for the message to sign.
-      const contractWallet = await detectContractWallet(provider, address);
+      // is before asking the server for the message to sign. When the code
+      // can't be read, treat the wallet like a Safe for the wait (a standard
+      // wallet still signs within it) and let the server check the chain.
+      const kind = await readWalletKind(chainId, address, provider);
+      const contractWallet = kind === "contract";
+      const mayBeContract = kind !== "eoa";
       setIsContractWallet(contractWallet);
       if (contractWallet && !isSafeDesignationChain(chainId)) {
         setError(
@@ -223,7 +200,9 @@ export function useWalletDesignation(): UseWalletDesignationResult {
       // Standard wallets sign for every chain at once, so they keep the
       // default (Base). Contract wallets name the chain they live on.
       const nonceChainId =
-        contractWallet && chainId !== null ? chainId : undefined;
+        mayBeContract && isSafeDesignationChain(chainId) && chainId !== null
+          ? chainId
+          : undefined;
       setDesignationChainId(nonceChainId ?? null);
 
       const nonceResult = await requestNonce(
@@ -241,7 +220,7 @@ export function useWalletDesignation(): UseWalletDesignationResult {
       const signed = await collectSignature(
         signer,
         nonceResult.data.message,
-        contractWallet,
+        mayBeContract,
       );
       if (!signed.ok) {
         setError(signed.error);
