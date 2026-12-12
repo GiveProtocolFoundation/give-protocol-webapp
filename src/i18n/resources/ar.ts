@@ -1584,6 +1584,14 @@ export default {
     "donation.networkFunds.switchTo": "التبديل إلى {{network}}",
     "donation.networkFunds.switchFailed":
       "لم تبدّل محفظتك الشبكة. يمكنك التبديل من تطبيق المحفظة بدلاً من ذلك.",
+    "donation.walletNetwork.current":
+      "محفظتك على شبكة {{network}}.",
+    "donation.walletNetwork.differs":
+      "محفظتك على شبكة {{current}}، لكنك اخترت {{picked}} عند الاتصال.",
+    "donation.walletNetwork.unsupported":
+      "محفظتك على شبكة {{network}}، ولا يدعم Give Protocol التبرعات عليها.",
+    "donation.walletNetwork.approveInWallet":
+      "وافق على التبديل في تطبيق محفظتك، ثم عد إلى هذه الصفحة.",
 
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":

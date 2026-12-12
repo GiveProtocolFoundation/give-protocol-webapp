@@ -1586,6 +1586,14 @@ export default {
     "donation.networkFunds.switchTo": "{{network}} पर स्विच करें",
     "donation.networkFunds.switchFailed":
       "आपके वॉलेट ने नेटवर्क नहीं बदला। आप अपने वॉलेट ऐप में बदल सकते हैं।",
+    "donation.walletNetwork.current":
+      "आपका वॉलेट {{network}} पर है।",
+    "donation.walletNetwork.differs":
+      "आपका वॉलेट {{current}} पर है, लेकिन कनेक्ट करते समय आपने {{picked}} चुना था।",
+    "donation.walletNetwork.unsupported":
+      "आपका वॉलेट {{network}} पर है, जिस पर Give Protocol दान का समर्थन नहीं करता।",
+    "donation.walletNetwork.approveInWallet":
+      "अपने वॉलेट ऐप में स्विच को मंज़ूरी दें, फिर इस पेज पर लौटें।",
 
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":

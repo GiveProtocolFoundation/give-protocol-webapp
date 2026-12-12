@@ -1594,6 +1594,13 @@ export default {
     "donation.networkFunds.switchTo": "{{network}}(으)로 전환",
     "donation.networkFunds.switchFailed":
       "지갑이 네트워크를 전환하지 않았습니다. 지갑 앱에서 직접 전환할 수 있습니다.",
+    "donation.walletNetwork.current": "지갑이 {{network}}에 연결되어 있습니다.",
+    "donation.walletNetwork.differs":
+      "지갑이 {{current}}에 연결되어 있지만, 연결할 때 {{picked}}을(를) 선택하셨습니다.",
+    "donation.walletNetwork.unsupported":
+      "지갑이 {{network}}에 연결되어 있으며, Give Protocol은 이 네트워크에서 기부를 지원하지 않습니다.",
+    "donation.walletNetwork.approveInWallet":
+      "지갑 앱에서 전환을 승인한 다음 이 페이지로 돌아오세요.",
 
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":

@@ -1678,6 +1678,13 @@ export default {
     "donation.networkFunds.switchTo": "Cambiar a {{network}}",
     "donation.networkFunds.switchFailed":
       "Tu billetera no cambió de red. Puedes cambiarla desde la app de tu billetera.",
+    "donation.walletNetwork.current": "Tu billetera está en {{network}}.",
+    "donation.walletNetwork.differs":
+      "Tu billetera está en {{current}}, pero elegiste {{picked}} al conectarte.",
+    "donation.walletNetwork.unsupported":
+      "Tu billetera está en {{network}}, que Give Protocol no admite para donaciones.",
+    "donation.walletNetwork.approveInWallet":
+      "Aprueba el cambio en la app de tu billetera y luego vuelve a esta página.",
 
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":

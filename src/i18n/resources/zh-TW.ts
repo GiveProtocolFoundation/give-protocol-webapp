@@ -1532,6 +1532,13 @@ export default {
     "donation.networkFunds.switchTo": "切換到 {{network}}",
     "donation.networkFunds.switchFailed":
       "您的錢包未切換網路。您可以在錢包應用程式中手動切換。",
+    "donation.walletNetwork.current": "您的錢包目前在 {{network}} 上。",
+    "donation.walletNetwork.differs":
+      "您的錢包目前在 {{current}} 上，但您連接時選擇了 {{picked}}。",
+    "donation.walletNetwork.unsupported":
+      "您的錢包目前在 {{network}} 上，Give Protocol 不支援在該網路上捐款。",
+    "donation.walletNetwork.approveInWallet":
+      "請在錢包應用程式中核准切換，然後返回此頁面。",
 
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":

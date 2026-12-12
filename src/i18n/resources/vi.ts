@@ -1629,6 +1629,13 @@ export default {
     "donation.networkFunds.switchTo": "Chuyển sang {{network}}",
     "donation.networkFunds.switchFailed":
       "Ví của bạn chưa chuyển mạng. Bạn có thể chuyển trong ứng dụng ví.",
+    "donation.walletNetwork.current": "Ví của bạn đang ở mạng {{network}}.",
+    "donation.walletNetwork.differs":
+      "Ví của bạn đang ở mạng {{current}}, nhưng bạn đã chọn {{picked}} khi kết nối.",
+    "donation.walletNetwork.unsupported":
+      "Ví của bạn đang ở mạng {{network}}, mạng mà Give Protocol không hỗ trợ để quyên góp.",
+    "donation.walletNetwork.approveInWallet":
+      "Hãy chấp thuận việc chuyển mạng trong ứng dụng ví, rồi quay lại trang này.",
 
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":

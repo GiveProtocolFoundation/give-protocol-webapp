@@ -1,6 +1,7 @@
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { useWeb3 } from "@/contexts/Web3Context";
+import { useChain } from "@/contexts/ChainContext";
 import type { ChainFunds } from "@/services/walletFundsScanner";
 import type { NetworkFundsSuggestion as Suggestion } from "@/hooks/web3/useNetworkFundsSuggestion";
 
@@ -11,7 +12,9 @@ jest.unstable_mockModule("@/hooks/web3/useNetworkFundsSuggestion", () => ({
 const { NetworkFundsSuggestion } = await import("../NetworkFundsSuggestion");
 
 const mockUseWeb3 = jest.mocked(useWeb3);
+const mockUseChain = jest.mocked(useChain);
 let mockSwitchChain: jest.Mock;
+let mockSelectChain: jest.Mock;
 
 const BASE_FUNDS: ChainFunds = {
   chainId: 8453,
@@ -36,6 +39,10 @@ const BASE_FUNDS: ChainFunds = {
 
 beforeEach(() => {
   mockSwitchChain = jest.fn(() => Promise.resolve());
+  mockSelectChain = jest.fn();
+  mockUseChain.mockReturnValue({
+    selectChain: mockSelectChain,
+  } as unknown as ReturnType<typeof useChain>);
   mockUseWeb3.mockReturnValue({
     chainId: 1,
     switchChain: mockSwitchChain,
@@ -75,6 +82,7 @@ describe("NetworkFundsSuggestion", () => {
     render(<NetworkFundsSuggestion />);
     fireEvent.click(screen.getByRole("button", { name: /Switch to Base/ }));
     await waitFor(() => expect(mockSwitchChain).toHaveBeenCalledWith(8453));
+    await waitFor(() => expect(mockSelectChain).toHaveBeenCalledWith(8453));
   });
 
   it("explains when the wallet refuses to switch", async () => {
