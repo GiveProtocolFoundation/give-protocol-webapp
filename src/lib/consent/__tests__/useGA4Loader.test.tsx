@@ -9,7 +9,10 @@ import {
 } from "@jest/globals";
 import { render, fireEvent, screen } from "@testing-library/react";
 import { ConsentProvider, useConsent } from "../ConsentProvider";
-import { DonationActiveProvider, useRegisterDonationActive } from "../DonationActiveContext";
+import {
+  DonationActiveProvider,
+  useRegisterDonationActive,
+} from "../DonationActiveContext";
 import { useGA4Loader } from "../useGA4Loader";
 
 /** Test harness that wires the loader and exposes consent actions. */
@@ -49,6 +52,10 @@ describe("useGA4Loader", () => {
     document
       .querySelectorAll('script[src*="googletagmanager"]')
       .forEach((el) => el.remove());
+    delete (window as unknown as Record<string, unknown>).gtag;
+    delete (window as unknown as Record<string, unknown>)[
+      "ga-disable-G-CBQHKLHD8T"
+    ];
   });
 
   it("does not inject a script tag when consent is undecided", () => {
@@ -126,5 +133,54 @@ describe("useGA4Loader", () => {
     expect(scriptCalls).toHaveLength(0);
 
     unmount();
+  });
+
+  it("disables an already-loaded gtag.js while a donation UI is mounted (G8)", () => {
+    // Simulate a library that was already loaded after an earlier consent
+    // decision on a non-donation route.
+    (window as unknown as Record<string, unknown>).gtag = jest.fn();
+
+    /** Simulates a mounted donation component that registers as active */
+    function FakeDonation() {
+      useRegisterDonationActive();
+      return <span data-testid="donation">donation</span>;
+    }
+
+    // 1) Grant consent with no donation UI mounted → gtag.js loads.
+    const { rerender } = render(
+      <ConsentProvider>
+        <DonationActiveProvider>
+          <Harness />
+        </DonationActiveProvider>
+      </ConsentProvider>,
+    );
+    fireEvent.click(screen.getByText("acceptOn"));
+
+    // 2) Later, navigate onto a donation route (donation UI mounts).
+    rerender(
+      <ConsentProvider>
+        <DonationActiveProvider>
+          <Harness />
+          <FakeDonation />
+        </DonationActiveProvider>
+      </ConsentProvider>,
+    );
+
+    // G8: the already-loaded library is disabled via the per-property flag.
+    expect(
+      (window as unknown as Record<string, unknown>)["ga-disable-G-CBQHKLHD8T"],
+    ).toBe(true);
+
+    // 3) Close the donation UI → collection is re-enabled.
+    rerender(
+      <ConsentProvider>
+        <DonationActiveProvider>
+          <Harness />
+        </DonationActiveProvider>
+      </ConsentProvider>,
+    );
+    expect(
+      (window as unknown as Record<string, unknown>)["ga-disable-G-CBQHKLHD8T"],
+    ).toBe(false);
   });
 });

@@ -28,5 +28,16 @@
 /src/components/web3/donation/        @drigobl @civicmastery
 /src/components/charity/DonateWidget.tsx @drigobl @civicmastery
 
+# WalletConnect / Reown provider (payment-page wallet script surface)
+/src/lib/wallets/providers/WalletConnectProvider.ts @drigobl @civicmastery
+
+# Dependency manifest + lockfile (payment-page script integrity)
+/package.json                         @drigobl @civicmastery
+/package-lock.json                    @drigobl @civicmastery
+
+# Review gate configuration itself
+/.github/CODEOWNERS                   @drigobl @civicmastery
+/.github/workflows/code-quality.yml   @drigobl @civicmastery
+
 # Security documentation
 /docs/security/                       @drigobl @civicmastery

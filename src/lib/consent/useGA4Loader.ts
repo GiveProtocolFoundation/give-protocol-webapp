@@ -3,6 +3,16 @@ import { useConsent } from "./ConsentProvider";
 import { useDonationActive } from "./DonationActiveContext";
 
 const GA4_MEASUREMENT_ID = "G-CBQHKLHD8T";
+const GA4_DISABLE_FLAG = `ga-disable-${GA4_MEASUREMENT_ID}`;
+
+/**
+ * Sets Google's per-property disable flag. When true, gtag.js stops sending
+ * hits for GA4_MEASUREMENT_ID even if the library was already loaded.
+ * @param disabled - Whether to disable GA4 collection.
+ */
+function setGA4Disabled(disabled: boolean): void {
+  (window as unknown as Record<string, boolean>)[GA4_DISABLE_FLAG] = disabled;
+}
 
 /**
  * Consent-gated GA4 library loader.
@@ -50,4 +60,12 @@ export function useGA4Loader(): void {
       // Silently ignore script injection failures
     }
   }, [hasDecided, categories.analytics, donationActive]);
+
+  // G8: suppress collection from an already-loaded library while a donation
+  // UI is mounted. The flag is orthogonal to consent state, so granting or
+  // withdrawing consent does not conflict with donation-flow suppression.
+  useEffect(() => {
+    setGA4Disabled(donationActive);
+    return () => setGA4Disabled(false);
+  }, [donationActive]);
 }
