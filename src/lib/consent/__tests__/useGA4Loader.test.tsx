@@ -9,7 +9,10 @@ import {
 } from "@jest/globals";
 import { render, fireEvent, screen } from "@testing-library/react";
 import { ConsentProvider, useConsent } from "../ConsentProvider";
-import { DonationActiveProvider, useRegisterDonationActive } from "../DonationActiveContext";
+import {
+  DonationActiveProvider,
+  useRegisterDonationActive,
+} from "../DonationActiveContext";
 import { useGA4Loader } from "../useGA4Loader";
 
 /** Test harness that wires the loader and exposes consent actions. */
@@ -50,7 +53,9 @@ describe("useGA4Loader", () => {
       .querySelectorAll('script[src*="googletagmanager"]')
       .forEach((el) => el.remove());
     delete (window as unknown as Record<string, unknown>).gtag;
-    delete (window as unknown as Record<string, unknown>)["ga-disable-G-CBQHKLHD8T"];
+    delete (window as unknown as Record<string, unknown>)[
+      "ga-disable-G-CBQHKLHD8T"
+    ];
   });
 
   it("does not inject a script tag when consent is undecided", () => {

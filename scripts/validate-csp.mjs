@@ -165,7 +165,12 @@ const inventory = JSON.parse(
   readFileSync(resolve(__dirname, "csp-inventory.json"), "utf8"),
 );
 
-const CHECKED_DIRECTIVES = ["script-src", "frame-src", "connect-src", "font-src"];
+const CHECKED_DIRECTIVES = [
+  "script-src",
+  "frame-src",
+  "connect-src",
+  "font-src",
+];
 
 for (const directive of CHECKED_DIRECTIVES) {
   const allowed = new Set(Object.keys(inventory[directive] || {}));

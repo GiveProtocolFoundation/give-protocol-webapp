@@ -29,7 +29,9 @@ try {
   try {
     execSync("node scripts/validate-csp.mjs", { cwd: root, stdio: "pipe" });
     // If the above doesn't throw, the validator incorrectly passed
-    console.error("✗ NEGATIVE TEST FAILED: validator did not reject unlisted source https://evil.example.com");
+    console.error(
+      "✗ NEGATIVE TEST FAILED: validator did not reject unlisted source https://evil.example.com",
+    );
     passed = false;
   } catch {
     // Expected — the validator should fail
@@ -45,7 +47,9 @@ try {
 
   try {
     execSync("node scripts/validate-csp.mjs", { cwd: root, stdio: "pipe" });
-    console.error("✗ NEGATIVE TEST FAILED: validator did not reject unlisted frame-src source");
+    console.error(
+      "✗ NEGATIVE TEST FAILED: validator did not reject unlisted frame-src source",
+    );
     passed = false;
   } catch {
     console.log("✓ Validator correctly rejects an unlisted frame-src source");
@@ -60,7 +64,9 @@ try {
 
   try {
     execSync("node scripts/validate-csp.mjs", { cwd: root, stdio: "pipe" });
-    console.error("✗ NEGATIVE TEST FAILED: validator did not reject unlisted connect-src source");
+    console.error(
+      "✗ NEGATIVE TEST FAILED: validator did not reject unlisted connect-src source",
+    );
     passed = false;
   } catch {
     console.log("✓ Validator correctly rejects an unlisted connect-src source");
@@ -75,7 +81,9 @@ try {
 
   try {
     execSync("node scripts/validate-csp.mjs", { cwd: root, stdio: "pipe" });
-    console.error("✗ NEGATIVE TEST FAILED: validator did not reject unlisted font-src source");
+    console.error(
+      "✗ NEGATIVE TEST FAILED: validator did not reject unlisted font-src source",
+    );
     passed = false;
   } catch {
     console.log("✓ Validator correctly rejects an unlisted font-src source");

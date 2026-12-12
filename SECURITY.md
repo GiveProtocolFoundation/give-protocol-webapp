@@ -156,15 +156,15 @@ All server-sent CSP headers include `report-to` (Reporting API v1) and `report-u
 
 ### Architecture
 
-| Config            | Location            | Reporting                                                    |
-| ----------------- | ------------------- | ------------------------------------------------------------ |
+| Config            | Location             | Reporting                                                                         |
+| ----------------- | -------------------- | --------------------------------------------------------------------------------- |
 | `netlify.toml`    | Netlify (production) | `Report-To` header + `report-to`/`report-uri` in CSP + Netlify Function collector |
-| `vercel.json`     | Vercel              | `Report-To` header + `report-to`/`report-uri` in CSP         |
-| `nginx.conf`      | Self-hosted         | `Report-To` header + `report-to`/`report-uri` in CSP         |
-| `.htaccess`       | Apache              | `Report-To` header + `report-to`/`report-uri` in CSP         |
-| `server.js`       | Express SSR dev     | `/api/csp-report` route (collector)                          |
-| `index.html`      | Meta tag            | No reporting (CSP meta tags cannot use report-to/report-uri) |
-| `SecurityManager` | TypeScript          | `report-to`/`report-uri` in generated CSP string             |
+| `vercel.json`     | Vercel               | `Report-To` header + `report-to`/`report-uri` in CSP                              |
+| `nginx.conf`      | Self-hosted          | `Report-To` header + `report-to`/`report-uri` in CSP                              |
+| `.htaccess`       | Apache               | `Report-To` header + `report-to`/`report-uri` in CSP                              |
+| `server.js`       | Express SSR dev      | `/api/csp-report` route (collector)                                               |
+| `index.html`      | Meta tag             | No reporting (CSP meta tags cannot use report-to/report-uri)                      |
+| `SecurityManager` | TypeScript           | `report-to`/`report-uri` in generated CSP string                                  |
 
 ### Collector endpoint
 
