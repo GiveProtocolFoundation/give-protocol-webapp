@@ -18,7 +18,11 @@ import {
  * noneFound: nothing donatable on any supported network that could be checked.
  */
 export type NetworkFundsStatus =
-  "idle" | "checking" | "fundedHere" | "suggest" | "noneFound";
+  | "idle"
+  | "checking"
+  | "fundedHere"
+  | "suggest"
+  | "noneFound";
 
 /** Result of the network funds lookup. */
 export interface NetworkFundsSuggestion {
@@ -122,6 +126,8 @@ export function useNetworkFundsSuggestion(
     run().catch(() => {
       if (!cancelled) setResult(IDLE);
     });
+    // skipcq: JS-0045 -- React requires the effect cleanup arrow; the rule
+    // misreads the void|Destructor EffectCallback return type here.
     return () => {
       cancelled = true;
     };

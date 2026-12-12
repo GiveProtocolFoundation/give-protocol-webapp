@@ -51,23 +51,23 @@ export function NetworkFundsSuggestion(): React.ReactElement | null {
   const [switchError, setSwitchError] = useState<string | null>(null);
 
   const handleSwitch = useCallback(
-    async (e: React.MouseEvent<HTMLButtonElement>) => {
+    (e: React.MouseEvent<HTMLButtonElement>) => {
       const target = Number(e.currentTarget.dataset.chainId);
       if (!target) return;
       setSwitchError(null);
       setSwitchingTo(target);
-      try {
-        await switchChain(target);
-      } catch (_err) {
-        setSwitchError(
-          t(
-            "donation.networkFunds.switchFailed",
-            "Your wallet did not switch networks. You can switch in your wallet app instead.",
-          ),
-        );
-      } finally {
-        setSwitchingTo(null);
-      }
+      switchChain(target)
+        .catch(() => {
+          setSwitchError(
+            t(
+              "donation.networkFunds.switchFailed",
+              "Your wallet did not switch networks. You can switch in your wallet app instead.",
+            ),
+          );
+        })
+        .finally(() => {
+          setSwitchingTo(null);
+        });
     },
     [switchChain, t],
   );

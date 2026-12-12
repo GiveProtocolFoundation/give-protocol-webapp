@@ -83,6 +83,8 @@ export function useDonationBalance(token: TokenConfig | null): DonationBalance {
     load().catch(() => {
       // Errors are handled inside load
     });
+    // skipcq: JS-0045 -- React requires the effect cleanup arrow; the rule
+    // misreads the void|Destructor EffectCallback return type here.
     return () => {
       cancelled = true;
     };

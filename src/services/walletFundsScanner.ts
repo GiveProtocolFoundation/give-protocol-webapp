@@ -162,25 +162,24 @@ async function readBalancesFromUrl(
  * @returns Balances keyed by token symbol
  * @throws When every endpoint fails
  */
-export async function readBalancesFromCandidates(
+export function readBalancesFromCandidates(
   urls: string[],
   chainId: number,
   address: string,
   tokens: TokenConfig[],
 ): Promise<Record<string, number>> {
-  let lastError: unknown = new Error(`No RPC endpoint for chain ${chainId}`);
-  for (const url of urls) {
-    try {
-      return await withTimeout(
-        readBalancesFromUrl(url, chainId, address, tokens),
-        CHAIN_SCAN_TIMEOUT_MS,
-        `Balance lookup on chain ${chainId}`,
-      );
-    } catch (err) {
-      lastError = err;
-    }
-  }
-  throw lastError;
+  // Chain the endpoints so each is tried only after the previous one fails.
+  return urls.reduce<Promise<Record<string, number>>>(
+    (previous, url) =>
+      previous.catch(() =>
+        withTimeout(
+          readBalancesFromUrl(url, chainId, address, tokens),
+          CHAIN_SCAN_TIMEOUT_MS,
+          `Balance lookup on chain ${chainId}`,
+        ),
+      ),
+    Promise.reject(new Error(`No RPC endpoint for chain ${chainId}`)),
+  );
 }
 
 /**
