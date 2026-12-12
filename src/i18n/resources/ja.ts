@@ -1610,6 +1610,27 @@ export default {
     "donation.approval.securityNote":
       "安全のため、承認されるのは正確な寄付金額のみで、トークンへの無制限アクセスは許可されません。",
 
+    // Donor-facing ETH label, wrap step and funded-network suggestion
+    "donation.token.wrappedNativeHint":
+      "{{wrapped}}として送信されます。必要に応じて{{native}}を自動でラップします。",
+    "donation.token.bridgedHint":
+      "このネットワーク上の{{native}}（{{wrapped}}として保有）",
+    "donation.wrap.step": "{{native}}をラップ",
+    "donation.wrap.inProgress": "{{native}}をラップ中...",
+    "donation.wrap.explainer":
+      "寄付は{{native}}のトークン形式である{{wrapped}}で送信されます。ウォレットはまず{{amount}} {{native}}を{{wrapped}}にラップするよう求めます。ラップは1:1で、かかるのはネットワーク手数料のみです。",
+    "donation.networkFunds.emptyHere":
+      "このウォレットには{{network}}で寄付できる資金がありませんが、別のネットワークで資金が見つかりました。",
+    "donation.networkFunds.noneFound":
+      "このウォレットには{{network}}およびサポート対象の他のネットワークで寄付できる資金が見つかりませんでした。このウォレットに入金するか、別のウォレットを接続してください。",
+    "donation.networkFunds.someUnchecked":
+      "一部のネットワークは現在確認できませんでした。",
+    "donation.networkFunds.needsGas":
+      "（ネットワーク手数料として少額の{{symbol}}も必要です）",
+    "donation.networkFunds.switchTo": "{{network}}に切り替える",
+    "donation.networkFunds.switchFailed":
+      "ウォレットがネットワークを切り替えませんでした。ウォレットアプリで切り替えてください。",
+
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":
       "Check your inbox — the link expires in 24 hours.",

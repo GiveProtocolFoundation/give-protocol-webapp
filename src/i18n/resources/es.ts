@@ -1658,6 +1658,27 @@ export default {
     "donation.approval.securityNote":
       "Por su seguridad, solo se aprueba el importe exacto de la donación, nunca un acceso ilimitado al token.",
 
+    // Donor-facing ETH label, wrap step and funded-network suggestion
+    "donation.token.wrappedNativeHint":
+      "Se envía como {{wrapped}}. Envolvemos tu {{native}} por ti si hace falta.",
+    "donation.token.bridgedHint":
+      "{{native}} en esta red, mantenido como {{wrapped}}",
+    "donation.wrap.step": "Envolver {{native}}",
+    "donation.wrap.inProgress": "Envolviendo {{native}}...",
+    "donation.wrap.explainer":
+      "Las donaciones se envían como {{wrapped}}, la forma de token de {{native}}. Tu billetera primero te pedirá envolver {{amount}} {{native}} en {{wrapped}}. Envolver es 1:1 y solo cuesta una comisión de red.",
+    "donation.networkFunds.emptyHere":
+      "Esta billetera no tiene fondos que puedas donar en {{network}}, pero encontramos fondos en otra red.",
+    "donation.networkFunds.noneFound":
+      "No encontramos fondos que puedas donar en esta billetera en {{network}} ni en las demás redes que admitimos. Añade fondos a esta billetera o conecta otra.",
+    "donation.networkFunds.someUnchecked":
+      "No se pudieron revisar algunas redes en este momento.",
+    "donation.networkFunds.needsGas":
+      "(también necesitarás un poco de {{symbol}} allí para las comisiones de red)",
+    "donation.networkFunds.switchTo": "Cambiar a {{network}}",
+    "donation.networkFunds.switchFailed":
+      "Tu billetera no cambió de red. Puedes cambiarla desde la app de tu billetera.",
+
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":
       "Check your inbox — the link expires in 24 hours.",

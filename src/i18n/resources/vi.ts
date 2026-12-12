@@ -1609,6 +1609,27 @@ export default {
     "donation.approval.securityNote":
       "Vì sự an toàn của bạn, chỉ số tiền quyên góp chính xác được phê duyệt — không bao giờ cấp quyền truy cập token không giới hạn.",
 
+    // Donor-facing ETH label, wrap step and funded-network suggestion
+    "donation.token.wrappedNativeHint":
+      "Gửi dưới dạng {{wrapped}}. Chúng tôi sẽ wrap {{native}} giúp bạn nếu cần.",
+    "donation.token.bridgedHint":
+      "{{native}} trên mạng này, được giữ dưới dạng {{wrapped}}",
+    "donation.wrap.step": "Wrap {{native}}",
+    "donation.wrap.inProgress": "Đang wrap {{native}}...",
+    "donation.wrap.explainer":
+      "Khoản quyên góp được gửi dưới dạng {{wrapped}}, dạng token của {{native}}. Ví của bạn sẽ yêu cầu wrap {{amount}} {{native}} thành {{wrapped}} trước. Việc wrap theo tỷ lệ 1:1 và chỉ tốn phí mạng.",
+    "donation.networkFunds.emptyHere":
+      "Ví này không có tiền để quyên góp trên {{network}}, nhưng chúng tôi tìm thấy tiền trên một mạng khác.",
+    "donation.networkFunds.noneFound":
+      "Chúng tôi không tìm thấy tiền có thể quyên góp trong ví này trên {{network}} hoặc các mạng khác mà chúng tôi hỗ trợ. Hãy nạp tiền vào ví này hoặc kết nối ví khác.",
+    "donation.networkFunds.someUnchecked":
+      "Hiện không thể kiểm tra một số mạng.",
+    "donation.networkFunds.needsGas":
+      "(bạn cũng cần một ít {{symbol}} ở đó để trả phí mạng)",
+    "donation.networkFunds.switchTo": "Chuyển sang {{network}}",
+    "donation.networkFunds.switchFailed":
+      "Ví của bạn chưa chuyển mạng. Bạn có thể chuyển trong ứng dụng ví.",
+
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":
       "Check your inbox — the link expires in 24 hours.",

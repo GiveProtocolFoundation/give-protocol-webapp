@@ -1574,6 +1574,27 @@ export default {
     "donation.approval.securityNote":
       "보안을 위해 정확한 기부 금액만 승인되며, 토큰에 대한 무제한 접근 권한은 부여되지 않습니다.",
 
+    // Donor-facing ETH label, wrap step and funded-network suggestion
+    "donation.token.wrappedNativeHint":
+      "{{wrapped}}(으)로 전송됩니다. 필요하면 {{native}}을(를) 대신 래핑해 드립니다.",
+    "donation.token.bridgedHint":
+      "이 네트워크의 {{native}}, {{wrapped}}(으)로 보유",
+    "donation.wrap.step": "{{native}} 래핑",
+    "donation.wrap.inProgress": "{{native}} 래핑 중...",
+    "donation.wrap.explainer":
+      "기부는 {{native}}의 토큰 형태인 {{wrapped}}(으)로 전송됩니다. 지갑에서 먼저 {{amount}} {{native}}을(를) {{wrapped}}(으)로 래핑하도록 요청합니다. 래핑은 1:1이며 네트워크 수수료만 듭니다.",
+    "donation.networkFunds.emptyHere":
+      "이 지갑에는 {{network}}에서 기부할 수 있는 자금이 없지만, 다른 네트워크에서 자금을 찾았습니다.",
+    "donation.networkFunds.noneFound":
+      "이 지갑의 {{network}} 및 지원되는 다른 네트워크에서 기부 가능한 자금을 찾지 못했습니다. 이 지갑에 자금을 추가하거나 다른 지갑을 연결하세요.",
+    "donation.networkFunds.someUnchecked":
+      "일부 네트워크는 지금 확인할 수 없습니다.",
+    "donation.networkFunds.needsGas":
+      "(네트워크 수수료를 위해 그곳에 약간의 {{symbol}}도 필요합니다)",
+    "donation.networkFunds.switchTo": "{{network}}(으)로 전환",
+    "donation.networkFunds.switchFailed":
+      "지갑이 네트워크를 전환하지 않았습니다. 지갑 앱에서 직접 전환할 수 있습니다.",
+
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":
       "Check your inbox — the link expires in 24 hours.",

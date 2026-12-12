@@ -1511,6 +1511,26 @@ export default {
     "donation.approval.securityNote":
       "为保障您的安全，仅批准确切的捐款金额，绝不会授予代币无限访问权限。",
 
+    // Donor-facing ETH label, wrap step and funded-network suggestion
+    "donation.token.wrappedNativeHint":
+      "以 {{wrapped}} 形式发送。如有需要，我们会为您包装 {{native}}。",
+    "donation.token.bridgedHint":
+      "此网络上的 {{native}}，以 {{wrapped}} 形式持有",
+    "donation.wrap.step": "包装 {{native}}",
+    "donation.wrap.inProgress": "正在包装 {{native}}...",
+    "donation.wrap.explainer":
+      "捐款以 {{wrapped}}（{{native}} 的代币形式）发送。您的钱包会先请您将 {{amount}} {{native}} 包装为 {{wrapped}}。包装按 1:1 进行，只需支付网络费用。",
+    "donation.networkFunds.emptyHere":
+      "此钱包在 {{network}} 上没有可捐赠的资金，但我们在另一个网络上找到了资金。",
+    "donation.networkFunds.noneFound":
+      "我们在此钱包的 {{network}} 及其他支持的网络上都未找到可捐赠的资金。请为此钱包充值，或连接其他钱包。",
+    "donation.networkFunds.someUnchecked": "部分网络暂时无法检查。",
+    "donation.networkFunds.needsGas":
+      "（您还需要在那里持有少量 {{symbol}} 支付网络费用）",
+    "donation.networkFunds.switchTo": "切换到 {{network}}",
+    "donation.networkFunds.switchFailed":
+      "您的钱包未切换网络。您可以在钱包应用中手动切换。",
+
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":
       "Check your inbox — the link expires in 24 hours.",

@@ -1567,6 +1567,26 @@ export default {
     "donation.approval.securityNote":
       "आपकी सुरक्षा के लिए, केवल सटीक दान राशि ही स्वीकृत की जाती है — टोकन तक असीमित पहुंच कभी नहीं।",
 
+    // Donor-facing ETH label, wrap step and funded-network suggestion
+    "donation.token.wrappedNativeHint":
+      "{{wrapped}} के रूप में भेजा जाता है। ज़रूरत होने पर हम आपके {{native}} को आपके लिए रैप कर देते हैं।",
+    "donation.token.bridgedHint":
+      "इस नेटवर्क पर {{native}}, {{wrapped}} के रूप में रखा गया",
+    "donation.wrap.step": "{{native}} रैप करें",
+    "donation.wrap.inProgress": "{{native}} रैप हो रहा है...",
+    "donation.wrap.explainer":
+      "दान {{wrapped}} के रूप में भेजे जाते हैं, जो {{native}} का टोकन रूप है। आपका वॉलेट पहले आपसे {{amount}} {{native}} को {{wrapped}} में रैप करने के लिए कहेगा। रैपिंग 1:1 होती है और इसमें केवल नेटवर्क शुल्क लगता है।",
+    "donation.networkFunds.emptyHere":
+      "इस वॉलेट में {{network}} पर दान करने योग्य कोई राशि नहीं है, लेकिन हमें किसी दूसरे नेटवर्क पर राशि मिली है।",
+    "donation.networkFunds.noneFound":
+      "हमें इस वॉलेट में {{network}} या हमारे समर्थित अन्य नेटवर्क पर दान करने योग्य कोई राशि नहीं मिली। इस वॉलेट में राशि जोड़ें या कोई दूसरा वॉलेट कनेक्ट करें।",
+    "donation.networkFunds.someUnchecked": "कुछ नेटवर्क अभी जाँचे नहीं जा सके।",
+    "donation.networkFunds.needsGas":
+      "(नेटवर्क शुल्क के लिए वहाँ थोड़ा {{symbol}} भी चाहिए होगा)",
+    "donation.networkFunds.switchTo": "{{network}} पर स्विच करें",
+    "donation.networkFunds.switchFailed":
+      "आपके वॉलेट ने नेटवर्क नहीं बदला। आप अपने वॉलेट ऐप में बदल सकते हैं।",
+
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":
       "Check your inbox — the link expires in 24 hours.",

@@ -17,7 +17,14 @@ import { getERC20TokensForChain, type TokenConfig } from "@/config/tokens";
 import { TokenSelector } from "./TokenSelector";
 import { DualAmountInput } from "./DualAmountInput";
 import { FiatPresets } from "./FiatPresets";
-import { useTokenBalance } from "@/hooks/web3/useTokenBalance";
+import { useDonationBalance } from "@/hooks/web3/useDonationBalance";
+import { NetworkFundsSuggestion } from "./NetworkFundsSuggestion";
+import { getDisplaySymbol, toDisplayToken } from "@/utils/donationTokens";
+import {
+  WRAPPED_NATIVE_ABI,
+  getRequiredWrapAmount,
+  wrapNative,
+} from "@/utils/wrapNative";
 import {
   Loader2,
   ExternalLink,
@@ -510,8 +517,22 @@ export function ScheduledDonationForm({
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [transactionHash, setTransactionHash] = useState<string | null>(null);
   const [transactionFee, setTransactionFee] = useState<string | null>(null);
-  const { balance, isLoading: isLoadingBalance } =
-    useTokenBalance(selectedToken);
+  const {
+    balance,
+    tokenBalance,
+    canWrapNative,
+    isLoading: isLoadingBalance,
+  } = useDonationBalance(selectedToken);
+  const displaySymbol = getDisplaySymbol(selectedToken);
+  const displayToken = useMemo(
+    () => toDisplayToken(selectedToken),
+    [selectedToken],
+  );
+  const needsWrap =
+    canWrapNative &&
+    amount > 0 &&
+    tokenBalance !== null &&
+    amount > tokenBalance;
 
   // Reset selected token when chain changes
   React.useEffect(() => {
@@ -574,7 +595,7 @@ export function ScheduledDonationForm({
       const validationError = validateFormInputs(
         amount,
         balance,
-        selectedToken.symbol,
+        displaySymbol,
       );
       if (validationError) {
         setError(validationError);
@@ -608,9 +629,23 @@ export function ScheduledDonationForm({
           [
             "function approve(address spender, uint256 amount) returns (bool)",
             "function allowance(address owner, address spender) view returns (uint256)",
+            ...(canWrapNative ? WRAPPED_NATIVE_ABI : []),
           ],
           signer,
         );
+
+        // ETH option: wrap the native ETH not covered by WETH, in a step the
+        // donor signs. The schedule itself is always funded in WETH.
+        if (canWrapNative && address) {
+          const wrapAmount = await getRequiredWrapAmount(
+            tokenContract,
+            address,
+            parsedAmount,
+          );
+          await wrapNative(tokenContract, wrapAmount).catch(
+            handleTransactionError,
+          );
+        }
 
         // Ensure token approval
         await ensureTokenApproval(
@@ -730,6 +765,8 @@ export function ScheduledDonationForm({
       connect,
       balance,
       selectedToken,
+      displaySymbol,
+      canWrapNative,
       tokenPrices,
       numberOfMonths,
       showToast,
@@ -754,7 +791,7 @@ export function ScheduledDonationForm({
         charityName={charityName}
         transactionHash={transactionHash}
         onClose={handleConfirmationClose}
-        tokenSymbol={selectedToken.symbol}
+        tokenSymbol={displaySymbol}
         numberOfMonths={numberOfMonths}
         transactionFee={transactionFee}
       />
@@ -778,6 +815,8 @@ export function ScheduledDonationForm({
 
       <ScheduleInfoBanner charityName={charityName} />
 
+      <NetworkFundsSuggestion />
+
       <TokenSelector
         selectedToken={selectedToken}
         onSelectToken={handleTokenSelect}
@@ -787,12 +826,12 @@ export function ScheduledDonationForm({
       />
 
       <FiatPresets
-        selectedToken={selectedToken}
+        selectedToken={displayToken}
         onAmountSelect={handleAmountChange}
       />
 
       <DualAmountInput
-        token={selectedToken}
+        token={displayToken}
         value={amount}
         onChange={handleAmountChange}
         maxBalance={balance ?? undefined}
@@ -817,7 +856,7 @@ export function ScheduledDonationForm({
       <SchedulePreview
         amount={amount}
         numberOfMonths={numberOfMonths}
-        tokenSymbol={selectedToken.symbol}
+        tokenSymbol={displaySymbol}
         startDate={startDate}
         endDate={endDate}
       />
@@ -831,6 +870,20 @@ export function ScheduledDonationForm({
             {MINIMUM_DONATION_USD} USD to prevent dust transactions
           </p>
         </div>
+      )}
+
+      {needsWrap && tokenBalance !== null && (
+        <p className="text-xs text-gray-600 dark:text-gray-300">
+          {t(
+            "donation.wrap.explainer",
+            "Donations are sent as {{wrapped}}, the token form of {{native}}. Your wallet will first ask you to wrap {{amount}} {{native}} into {{wrapped}}. Wrapping is 1:1 and costs only a network fee.",
+            {
+              wrapped: selectedToken.symbol,
+              native: displaySymbol,
+              amount: (amount - tokenBalance).toFixed(6),
+            },
+          )}
+        </p>
       )}
 
       {/* Art. 9(2)(a) donation consent gate (GIV-655) */}

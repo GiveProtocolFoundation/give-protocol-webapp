@@ -13,6 +13,11 @@ import {
 import { Logger } from "@/utils/logger";
 import { trackTransaction } from "@/lib/sentry";
 import { getContractAddress, CHAIN_IDS } from "@/config/contracts";
+import {
+  WRAPPED_NATIVE_ABI,
+  getRequiredWrapAmount,
+  wrapNative,
+} from "@/utils/wrapNative";
 
 // Minimal ERC20 ABI for allowance, approve, and decimals. `decimals()` is read
 // on-chain so amounts scale correctly for 6-decimal stablecoins (USDC/USDT) as
@@ -43,6 +48,11 @@ interface DonationParams {
   type: DonationType;
   _tokenAddress?: string; // Prefixed with _ as currently unused
   poolType?: PoolType;
+  /**
+   * The token is the chain's wrapped native coin (WETH/WAVAX): wrap the
+   * donor's native coin first when their wrapped balance is short.
+   */
+  wrapNativeIfNeeded?: boolean;
 }
 
 /** A single call within an EIP-5792 `wallet_sendCalls` batch. */
@@ -252,6 +262,25 @@ export async function approveTokenExact(
 }
 
 /**
+ * Encode a wrap call: deposit() on the wrapped-native token with native value.
+ * @param wrappedContract - The wrapped-native token contract.
+ * @param tokenAddress - The wrapped-native token address.
+ * @param amount - Raw amount of native coin to wrap.
+ * @returns The call for `wallet_sendCalls`.
+ */
+function buildWrapCall(
+  wrappedContract: Contract,
+  tokenAddress: string,
+  amount: bigint,
+): Eip5792Call {
+  return {
+    to: tokenAddress,
+    data: wrappedContract.interface.encodeFunctionData("deposit", []),
+    value: `0x${amount.toString(16)}`,
+  };
+}
+
+/**
  * Encode the EIP-5792 batch: approve (with optional reset-to-zero) + donate.
  * @param tokenContract - The ERC-20 token contract.
  * @param donationContract - The donation contract.
@@ -314,6 +343,7 @@ function buildAtomicBatchCalls(
  * @returns {Function} returns.withdraw - Process withdrawal: (amount: string) => Promise<string>
  * @returns {boolean} returns.loading - Loading state for donation/withdrawal operations
  * @returns {boolean} returns.approving - Loading state for the token-approval step
+ * @returns {boolean} returns.wrapping - Loading state for the native-coin wrap step
  * @returns {string | null} returns.error - Error message or null if no error
  * @example
  * ```tsx
@@ -340,6 +370,7 @@ export function useDonation() {
   const { showToast } = useToast();
   const [loading, setLoading] = useState(false);
   const [approving, setApproving] = useState(false);
+  const [wrapping, setWrapping] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   /**
@@ -353,6 +384,7 @@ export function useDonation() {
     type,
     _tokenAddress,
     poolType = PoolType._DIRECT,
+    wrapNativeIfNeeded = false,
   }: DonationParams) => {
     if (!contract || !address) {
       throw new Error("Contract or wallet not connected");
@@ -418,7 +450,7 @@ export function useDonation() {
 
       const tokenContract = new Contract(
         normalizedTokenAddress,
-        ERC20_ABI,
+        wrapNativeIfNeeded ? [...ERC20_ABI, ...WRAPPED_NATIVE_ABI] : ERC20_ABI,
         signer,
       );
 
@@ -440,17 +472,24 @@ export function useDonation() {
         decimals: decimals.toString(),
       });
 
+      // Donors see "ETH" for WETH: when their WETH balance is short, the
+      // shortfall is wrapped from native ETH in a step they sign (deposit()).
+      // What reaches the contract is always the wrapped token.
+      const wrapAmount = wrapNativeIfNeeded
+        ? await getRequiredWrapAmount(tokenContract, address, parsedAmount)
+        : 0n;
+
       // Approval is only required when the allowance is insufficient. Exact-amount
       // approval is used (never MaxUint256) so the wallet only authorizes this
       // donation — a security improvement surfaced in the UI (MVP-SEC-04).
       let donationDone = false;
-      if (currentAllowance < parsedAmount) {
+      const needsApproval = currentAllowance < parsedAmount;
+      if (needsApproval || wrapAmount > 0n) {
         // Ethereum USDT's `approve` reverts when changing a non-zero allowance to
         // another non-zero value, so reset to 0 first in that case.
-        const needsResetToZero =
-          currentAllowance > 0n && currentAllowance < parsedAmount;
+        const needsResetToZero = needsApproval && currentAllowance > 0n;
 
-        const calls = buildAtomicBatchCalls(
+        const donationCalls = buildAtomicBatchCalls(
           tokenContract,
           contract,
           normalizedTokenAddress,
@@ -459,6 +498,13 @@ export function useDonation() {
           parsedAmount,
           needsResetToZero,
         );
+        const calls = [
+          ...(wrapAmount > 0n
+            ? [buildWrapCall(tokenContract, normalizedTokenAddress, wrapAmount)]
+            : []),
+          // Drop the approve call(s) when the allowance already covers the amount.
+          ...(needsApproval ? donationCalls : donationCalls.slice(-1)),
+        ];
 
         // Tier 1 (EIP-5792): approve and donate in a single atomic transaction.
         // Tier 2 (fallback): guided two-step approve → donate.
@@ -475,13 +521,16 @@ export function useDonation() {
             chainId: chainId ?? CHAIN_IDS.BASE,
           });
         } else {
-          await approveTokenExact(
-            tokenContract,
-            donationContractAddress,
-            parsedAmount,
-            needsResetToZero,
-            setApproving,
-          );
+          await wrapNative(tokenContract, wrapAmount, setWrapping);
+          if (needsApproval) {
+            await approveTokenExact(
+              tokenContract,
+              donationContractAddress,
+              parsedAmount,
+              needsResetToZero,
+              setApproving,
+            );
+          }
         }
       }
 
@@ -574,6 +623,7 @@ export function useDonation() {
     withdraw,
     loading,
     approving,
+    wrapping,
     error,
   };
 }
