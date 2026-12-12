@@ -104,6 +104,57 @@ async function forwardLateSafeSignature(
   }
 }
 
+/** Outcome of asking the connected wallet to sign the designation message. */
+type CollectedSignature =
+  | { ok: true; signature: string; lateSafeSignature: Promise<string> | null }
+  | { ok: false; error: string };
+
+/**
+ * Turns a wallet signing failure into a message for the charity.
+ * @param err - Error thrown by the wallet
+ * @returns A short explanation
+ */
+function signingErrorMessage(err: unknown): string {
+  const message = err instanceof Error ? err.message : "Signing failed";
+  Logger.warn("User cancelled or wallet rejected signature", { message });
+  return message.toLowerCase().includes("reject")
+    ? "Signature was rejected"
+    : message;
+}
+
+/**
+ * Asks the connected wallet to sign. A Safe whose owners have not all signed
+ * within the wait gets the pending placeholder, and the still-open request is
+ * returned so a late signature can be passed on.
+ * @param signer - Connected wallet signer
+ * @param message - Designation message from the server
+ * @param contractWallet - Whether the wallet is a smart-contract wallet
+ * @returns The signature to submit, or an error message
+ */
+async function collectSignature(
+  signer: { signMessage: (_message: string) => Promise<string> },
+  message: string,
+  contractWallet: boolean,
+): Promise<CollectedSignature> {
+  try {
+    const signing = signer.signMessage(message);
+    if (!contractWallet) {
+      return { ok: true, signature: await signing, lateSafeSignature: null };
+    }
+    const waited = await waitForSignature(signing);
+    if (waited.status === "signed") {
+      return { ok: true, signature: waited.signature, lateSafeSignature: null };
+    }
+    return {
+      ok: true,
+      signature: PENDING_SAFE_SIGNATURE,
+      lateSafeSignature: signing,
+    };
+  } catch (err) {
+    return { ok: false, error: signingErrorMessage(err) };
+  }
+}
+
 /**
  * Drives the wallet-designation state machine from the charity portal UI.
  * Wraps the request-nonce → sign → submit flow with optional Safe polling.
@@ -187,32 +238,17 @@ export function useWalletDesignation(): UseWalletDesignationResult {
       }
 
       setPhase("awaiting_signature");
-      let signature: string;
-      let lateSafeSignature: Promise<string> | null = null;
-      try {
-        const signing = signer.signMessage(nonceResult.data.message);
-        if (contractWallet) {
-          const waited = await waitForSignature(signing);
-          if (waited.status === "signed") {
-            signature = waited.signature;
-          } else {
-            signature = PENDING_SAFE_SIGNATURE;
-            lateSafeSignature = signing;
-          }
-        } else {
-          signature = await signing;
-        }
-      } catch (err) {
-        const message = err instanceof Error ? err.message : "Signing failed";
-        Logger.warn("User cancelled or wallet rejected signature", { message });
-        setError(
-          message.toLowerCase().includes("reject")
-            ? "Signature was rejected"
-            : message,
-        );
+      const signed = await collectSignature(
+        signer,
+        nonceResult.data.message,
+        contractWallet,
+      );
+      if (!signed.ok) {
+        setError(signed.error);
         setPhase("error");
         return;
       }
+      const { signature, lateSafeSignature } = signed;
 
       setPhase("submitting");
       const submitResult = await submitSignature(
