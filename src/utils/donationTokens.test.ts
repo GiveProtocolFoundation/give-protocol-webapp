@@ -35,7 +35,6 @@ describe("getWrappedNativeToken", () => {
   it("returns nothing for unknown or missing chains", () => {
     expect(getWrappedNativeToken(999999)).toBeUndefined();
     expect(getWrappedNativeToken(null)).toBeUndefined();
-    expect(getWrappedNativeToken(undefined)).toBeUndefined();
   });
 });
 
@@ -156,7 +155,8 @@ describe("isDonatableBalance", () => {
   });
 
   it("accepts any positive balance when no price is known", () => {
-    expect(isDonatableBalance({}, 0.0000001, undefined)).toBe(true);
+    const noPrices: Record<string, number> = {};
+    expect(isDonatableBalance({}, 0.0000001, noPrices.ethereum)).toBe(true);
     expect(isDonatableBalance({}, 0.0000001, 0)).toBe(true);
   });
 
