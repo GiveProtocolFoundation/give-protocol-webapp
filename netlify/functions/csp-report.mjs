@@ -101,6 +101,12 @@ function normalizeReport(raw) {
   return null;
 }
 
+/**
+ * Builds a JSON Netlify response object.
+ * @param statusCode - HTTP status code.
+ * @param payload - Body to serialize as JSON.
+ * @returns Netlify response object.
+ */
 function json(statusCode, payload) {
   return {
     statusCode,
@@ -109,12 +115,19 @@ function json(statusCode, payload) {
   };
 }
 
-export const handler = async (event) => {
+/**
+ * Handles a CSP violation report. Accepts POST only, normalizes the payload,
+ * filters browser-extension and non-donation noise, and logs high-risk
+ * violations for log-drain routing.
+ * @param event - Netlify Function event ({ httpMethod, body }).
+ * @returns Netlify response object (405 for non-POST, 204 otherwise).
+ */
+export const handler = (event) => {
   if (event.httpMethod !== "POST") {
     return json(405, { error: "Method not allowed" });
   }
 
-  let report;
+  let report = null;
   try {
     report = normalizeReport(event.body ? JSON.parse(event.body) : null);
   } catch {

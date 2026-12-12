@@ -8,9 +8,9 @@ export const addIntegration = jest.fn();
 export const replayIntegration = jest.fn(() => ({}));
 export const browserTracingIntegration = jest.fn(() => ({}));
 export const setUser = jest.fn();
-export const close = jest.fn(async () => {
-  // no-op close
-});
+// Sentry.close() returns a Promise; mirror that without an async function so
+// DeepSource JS-0116 (async without await) does not fire.
+export const close = jest.fn(() => Promise.resolve());
 export const withScope = jest.fn((cb) =>
   cb({
     setContext: jest.fn(),
@@ -23,6 +23,19 @@ export const withScope = jest.fn((cb) =>
 export const captureException = jest.fn();
 export const captureMessage = jest.fn();
 export const addBreadcrumb = jest.fn();
+
+// ErrorBoundary passthrough — App.tsx wraps its tree in <Sentry.ErrorBoundary>;
+// error-catching is not exercised in unit tests (SentryFallback is tested
+// separately), so we render children directly.
+/**
+ * Renders children directly. Error-catching behavior is out of scope for unit
+ * tests (SentryFallback is unit-tested on its own).
+ * @param props - Component props ({ children }).
+ * @returns The children.
+ */
+export function ErrorBoundary({ children }) {
+  return children;
+}
 
 /** Controllable replay container returned by getReplay() in tests. */
 export const replayMock = {
