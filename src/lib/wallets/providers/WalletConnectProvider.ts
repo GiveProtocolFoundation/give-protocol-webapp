@@ -264,11 +264,14 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
       await new Promise<void>((resolve, reject) => {
         // Without a pairing link the wallet can never be opened, and the
         // picker would spin forever. Give up with a clear message instead.
-        linkTimer = setTimeout(() => {
+        /** Give up on pairing when no link has arrived in time. */
+        const onLinkTimeout = () => {
           provider.signer.abortPairingAttempt();
           reject(new Error(PAIRING_LINK_TIMEOUT_MESSAGE));
-        }, PAIRING_LINK_TIMEOUT_MS);
+        };
+        /** A pairing link arrived, so the wallet can be opened: stop the clock. */
         const onDisplayUri = () => clearTimeout(linkTimer);
+        linkTimer = setTimeout(onLinkTimeout, PAIRING_LINK_TIMEOUT_MS);
         provider.on("display_uri", onDisplayUri);
         subscriptions.push(() =>
           provider.removeListener("display_uri", onDisplayUri),
