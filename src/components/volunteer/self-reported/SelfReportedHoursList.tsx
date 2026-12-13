@@ -512,19 +512,13 @@ const HoursLedgerTable: React.FC<{
           <th scope="col" className="py-2.5 px-4 whitespace-nowrap">
             {t("volunteer.tableDateLocation", "Date & Location")}
           </th>
-          <th
-            scope="col"
-            className="py-2.5 px-4 text-right whitespace-nowrap"
-          >
+          <th scope="col" className="py-2.5 px-4 text-right whitespace-nowrap">
             {t("volunteer.tableHours", "Hours")}
           </th>
           <th scope="col" className="py-2.5 px-4 whitespace-nowrap">
             {t("volunteer.statusFilter", "Status")}
           </th>
-          <th
-            scope="col"
-            className="py-2.5 px-4 text-right whitespace-nowrap"
-          >
+          <th scope="col" className="py-2.5 px-4 text-right whitespace-nowrap">
             {t("common.actions", "Actions")}
           </th>
         </tr>

@@ -40,10 +40,7 @@ const DashboardTitle: React.FC<{
             ? "bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400"
             : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
         }`}
-        title={t(
-          "volunteer.aboutSelfReported",
-          "About Self-Reported Hours",
-        )}
+        title={t("volunteer.aboutSelfReported", "About Self-Reported Hours")}
         aria-expanded={showInfo}
       >
         <Info className="h-4 w-4" />
