@@ -557,10 +557,7 @@ export const SelfReportedHoursList: React.FC<SelfReportedHoursListProps> = ({
               <thead>
                 <tr className="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/70 text-xs font-medium text-gray-500 dark:text-gray-400">
                   <th scope="col" className="py-2.5 px-4">
-                    {t(
-                      "volunteer.tableOrgActivity",
-                      "Organization & Activity",
-                    )}
+                    {t("volunteer.tableOrgActivity", "Organization & Activity")}
                   </th>
                   <th scope="col" className="py-2.5 px-4 whitespace-nowrap">
                     {t("volunteer.tableDateLocation", "Date & Location")}

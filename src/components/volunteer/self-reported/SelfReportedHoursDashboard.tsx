@@ -272,9 +272,7 @@ export const SelfReportedHoursDashboard: React.FC<
         ) : (
           <>
             {/* Proportional Stats Bar */}
-            {stats?.recordCount > 0 && (
-              <SelfReportedHoursStats stats={stats} />
-            )}
+            {stats?.recordCount > 0 && <SelfReportedHoursStats stats={stats} />}
 
             {/* Ledger List */}
             <SelfReportedHoursList

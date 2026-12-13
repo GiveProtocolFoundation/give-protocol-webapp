@@ -1285,7 +1285,8 @@ function GdprCronHeader({
         </span>
       </div>
       <span className="text-xs text-gray-500">
-        Schedule: <span className="font-mono text-gray-700">0 2 * * *</span> (Nightly 02:00 UTC)
+        Schedule: <span className="font-mono text-gray-700">0 2 * * *</span>{" "}
+        (Nightly 02:00 UTC)
       </span>
     </div>
   );
@@ -1310,13 +1311,21 @@ function GdprCronMetricCard({
   return (
     <div className="rounded-md bg-gray-50 p-3">
       <span className="text-gray-500">{title}</span>
-      <p className={`mt-1 ${typeof mainValue === "number" ? "text-lg font-bold" : "font-medium"} text-gray-900`}>
+      <p
+        className={`mt-1 ${typeof mainValue === "number" ? "text-lg font-bold" : "font-medium"} text-gray-900`}
+      >
         {mainValue}
       </p>
       {isStatus && statusValue && (
         <p className="text-gray-400 mt-0.5">
           Status:{" "}
-          <span className={isFailed ? "text-red-600 font-semibold" : "text-emerald-600 font-medium"}>
+          <span
+            className={
+              isFailed
+                ? "text-red-600 font-semibold"
+                : "text-emerald-600 font-medium"
+            }
+          >
             {statusValue}
           </span>
         </p>
@@ -1395,10 +1404,7 @@ function PlatformHealthTab({
   useEffect(() => {
     setLoading(true);
     setError(null);
-    Promise.allSettled([
-      getPlatformHealthSummary(period),
-      getGdprCronStatus(),
-    ])
+    Promise.allSettled([getPlatformHealthSummary(period), getGdprCronStatus()])
       .then(([summaryResult, cronResult]) => {
         if (summaryResult.status === "fulfilled") {
           setRows(summaryResult.value);

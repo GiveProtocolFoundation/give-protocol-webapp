@@ -79,8 +79,7 @@ const CHIP_TONES: Record<ChipTone, string> = {
     "text-[#1b8a6b] bg-[#e6f4ef] dark:text-emerald-300 dark:bg-emerald-950/60",
   warning:
     "text-[#b06a12] bg-[#fbf0df] dark:text-amber-300 dark:bg-amber-950/60",
-  neutral:
-    "text-[#8a948f] bg-[#f1f3f2] dark:text-slate-300 dark:bg-white/10",
+  neutral: "text-[#8a948f] bg-[#f1f3f2] dark:text-slate-300 dark:bg-white/10",
   danger: "text-[#c8412b] bg-[#fbeae6] dark:text-red-300 dark:bg-red-950/60",
   info: "text-[#3a6bd0] bg-[#eaf0fb] dark:text-sky-300 dark:bg-sky-950/60",
 };
