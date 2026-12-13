@@ -142,6 +142,47 @@ interface ProofOutcomeContext {
 }
 
 /**
+ * Handles a wallet that did not sign: a Safe that cannot sign messages (the
+ * Safe{Wallet} phone app) proves control with a transaction instead; any
+ * other failure is shown.
+ * @param failure - The failed signing attempt
+ * @param proof - Provider, Safe, proof call, nonce and chain
+ * @param ctx - Profile, attempt check and state setters
+ * @param setProofMethod - Records that the Safe proves with a transaction
+ * @returns Resolves once the failure is handled
+ */
+async function handleSigningFailure(
+  failure: { error: string; useTransactionProof: boolean },
+  proof: ProveWithTransactionArgs,
+  ctx: ProofOutcomeContext,
+  setProofMethod: (_method: "signature" | "transaction") => void,
+): Promise<void> {
+  if (!failure.useTransactionProof) {
+    ctx.setError(failure.error);
+    ctx.setPhase("error");
+    return;
+  }
+  setProofMethod("transaction");
+  await designateWithTransaction(proof, ctx);
+}
+
+/**
+ * Proves control with the Safe's transaction and applies the outcome, unless
+ * a newer attempt has started meanwhile.
+ * @param proof - Provider, Safe, proof call, nonce and chain
+ * @param ctx - Profile, attempt check and state setters
+ * @returns Resolves once the outcome is applied
+ */
+async function designateWithTransaction(
+  proof: ProveWithTransactionArgs,
+  ctx: ProofOutcomeContext,
+): Promise<void> {
+  ctx.setPhase("awaiting_transaction");
+  const proved = await proveWithTransaction(proof);
+  if (ctx.isCurrent()) applyProofOutcome(proved, ctx);
+}
+
+/**
  * Moves the designation to the phase a proof submission leads to, and
  * passes on a safeTxHash that arrives later.
  * @param proved - Result of proveWithTransaction
@@ -188,7 +229,7 @@ export const SIGNING_NOT_ALLOWED_MESSAGE =
 /** Outcome of asking the connected wallet to sign the designation message. */
 type CollectedSignature =
   | { ok: true; signature: string; lateSafeSignature: Promise<string> | null }
-  | { ok: false; error: string; signingUnsupported: boolean };
+  | { ok: false; error: string; useTransactionProof: boolean };
 
 /** Shown when a Safe cannot sign and the page cannot send the proof transaction. */
 export const PROOF_TRANSACTION_UNAVAILABLE_MESSAGE =
@@ -242,9 +283,19 @@ async function collectSignature(
     return {
       ok: false,
       error: signingErrorMessage(err),
-      signingUnsupported: isSigningUnsupportedError(err),
+      // A Safe that cannot sign proves control with a transaction instead.
+      useTransactionProof: contractWallet && isSigningUnsupportedError(err),
     };
   }
+}
+
+/** What proveWithTransaction needs. */
+interface ProveWithTransactionArgs {
+  provider: unknown;
+  safeAddress: string;
+  proofTransaction: SafeProofTransaction | undefined;
+  nonce: string;
+  chainId: number | undefined;
 }
 
 /** Outcome of asking a Safe to execute the proof transaction. */
@@ -260,13 +311,9 @@ type ProofSubmission =
  * @param args - Provider, Safe, proof call, nonce and chain
  * @returns The submit result, or an error message
  */
-async function proveWithTransaction(args: {
-  provider: unknown;
-  safeAddress: string;
-  proofTransaction: SafeProofTransaction | undefined;
-  nonce: string;
-  chainId: number | undefined;
-}): Promise<ProofSubmission> {
+async function proveWithTransaction(
+  args: ProveWithTransactionArgs,
+): Promise<ProofSubmission> {
   if (!args.proofTransaction || !isJsonRpcSender(args.provider)) {
     return { ok: false, error: PROOF_TRANSACTION_UNAVAILABLE_MESSAGE };
   }
@@ -407,32 +454,26 @@ export function useWalletDesignation(): UseWalletDesignationResult {
         nonceResult.data.message,
         mayBeContract,
       );
-      if (!signed.ok && signed.signingUnsupported && mayBeContract) {
-        // The Safe{Wallet} phone app cannot sign: prove with a transaction.
-        setProofMethod("transaction");
-        setPhase("awaiting_transaction");
-        const proved = await proveWithTransaction({
-          provider,
-          safeAddress: address,
-          proofTransaction: nonceResult.data.proofTransaction,
-          nonce: nonceResult.data.nonce,
-          chainId: nonceChainId,
-        });
-        if (isCurrent()) {
-          applyProofOutcome(proved, {
+      if (!signed.ok) {
+        await handleSigningFailure(
+          signed,
+          {
+            provider,
+            safeAddress: address,
+            proofTransaction: nonceResult.data.proofTransaction,
+            nonce: nonceResult.data.nonce,
+            chainId: nonceChainId,
+          },
+          {
             charityProfileId,
             isCurrent,
             onVerified: markVerified,
             setError,
             setPhase,
             setSentToEmail,
-          });
-        }
-        return;
-      }
-      if (!signed.ok) {
-        setError(signed.error);
-        setPhase("error");
+          },
+          setProofMethod,
+        );
         return;
       }
       const { signature, lateSafeSignature } = signed;
