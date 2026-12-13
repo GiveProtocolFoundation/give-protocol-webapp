@@ -63,9 +63,13 @@ export const PAIRING_LINK_TIMEOUT_MS = 15_000;
 export const PAIRING_LINK_TIMEOUT_MESSAGE =
   "Could not reach WalletConnect from this browser window. Open this page in Chrome or Safari and try again.";
 
-/** Shown when the wallet approved a session that does not allow signing. */
+/**
+ * Shown when the wallet approved a session that does not allow signing. The
+ * Safe{Wallet} phone app is the usual case: it refuses every message-signing
+ * method, while Safe{Wallet} on the web supports them.
+ */
 export const SIGNING_NOT_APPROVED_MESSAGE =
-  "Your wallet connected without permission to sign messages, so the connection was closed. Connect the wallet again and approve the new connection request.";
+  "This wallet connection can't sign messages, so it was closed. The Safe{Wallet} phone app can't sign messages: on a computer, open app.safe.global, select your Safe, click the WalletConnect icon at the top and paste the connection link from Give Protocol.";
 
 /** Session namespace fields read here. */
 interface SessionNamespace {
