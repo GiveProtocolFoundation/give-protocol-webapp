@@ -22,8 +22,7 @@ export const SAFE_DESIGNATION_CHAIN_IDS: readonly number[] = [
 
 /** Result of waiting for a wallet signature. */
 export type SignatureWait =
-  | { status: "signed"; signature: string }
-  | { status: "waiting" };
+  { status: "signed"; signature: string } | { status: "waiting" };
 
 /**
  * Waits up to `ms` for a signature. Rejections (the signer declined) are
