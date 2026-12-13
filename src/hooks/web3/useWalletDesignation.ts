@@ -111,7 +111,11 @@ async function forwardLateSafeTxHash(
   try {
     const safeTxHash = await lateSafeTxHash;
     const result = await recheckSafeTxProof(charityProfileId, { safeTxHash });
-    if (isCurrent() && result.ok && result.data.results.some(isVerifiedResult)) {
+    if (
+      isCurrent() &&
+      result.ok &&
+      result.data.results.some(isVerifiedResult)
+    ) {
       onVerified();
     }
   } catch (err) {
