@@ -74,21 +74,28 @@ interface SessionNamespace {
 }
 
 /**
+ * Whether one session namespace allows personal_sign for its accounts.
+ * @param ns - Session namespace
+ * @returns True when it has no accounts or lists personal_sign
+ */
+function namespaceAllowsSigning(ns: SessionNamespace): boolean {
+  const hasAccounts = Array.isArray(ns.accounts) && ns.accounts.length > 0;
+  if (!hasAccounts) return true;
+  return Array.isArray(ns.methods) && ns.methods.includes("personal_sign");
+}
+
+/**
  * Whether a WalletConnect session lets the app ask for personal_sign on every
  * account it exposes. A session without namespace details counts as allowed.
  * @param session - The provider's current session
  * @returns False only when an account's namespace leaves personal_sign out
  */
 export function sessionAllowsSigning(session: unknown): boolean {
-  const namespaces = (session as { namespaces?: unknown } | null | undefined)
-    ?.namespaces;
+  if (typeof session !== "object" || session === null) return true;
+  const { namespaces } = session as { namespaces?: unknown };
   if (typeof namespaces !== "object" || namespaces === null) return true;
   return Object.values(namespaces as Record<string, SessionNamespace>).every(
-    function allowsPersonalSign(ns: SessionNamespace): boolean {
-      const hasAccounts = Array.isArray(ns.accounts) && ns.accounts.length > 0;
-      if (!hasAccounts) return true;
-      return Array.isArray(ns.methods) && ns.methods.includes("personal_sign");
-    },
+    namespaceAllowsSigning,
   );
 }
 
