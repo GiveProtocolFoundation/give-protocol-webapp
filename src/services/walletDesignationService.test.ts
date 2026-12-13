@@ -8,6 +8,8 @@ import {
   cancelWalletChange,
   cancelWalletChangeByToken,
   getDesignationState,
+  functionErrorMessage,
+  NOT_PROFILE_OWNER_MESSAGE,
 } from "./walletDesignationService";
 
 interface InvokeArgs {
@@ -323,5 +325,69 @@ describe("walletDesignationService", () => {
       const result = await getDesignationState("cp-1");
       expect(result?.status).toBe("unset");
     });
+  });
+});
+
+describe("functionErrorMessage", () => {
+  const generic = "Edge Function returned a non-2xx status code";
+
+  it("explains a 403 as the wrong signed-in account", async () => {
+    const message = await functionErrorMessage(
+      { message: generic, context: { status: 403 } },
+      "Request failed",
+    );
+    expect(message).toBe(NOT_PROFILE_OWNER_MESSAGE);
+  });
+
+  it("uses the error the server sent in its JSON body", async () => {
+    const message = await functionErrorMessage(
+      {
+        message: generic,
+        context: {
+          status: 503,
+          json: () =>
+            Promise.resolve({ error: "Could not reach Polygon right now" }),
+        },
+      },
+      "Submit failed",
+    );
+    expect(message).toBe("Could not reach Polygon right now");
+  });
+
+  it("falls back when the body is not JSON", async () => {
+    const message = await functionErrorMessage(
+      {
+        message: generic,
+        context: {
+          status: 500,
+          json: () => Promise.reject(new Error("not json")),
+        },
+      },
+      "Submit failed",
+    );
+    expect(message).toBe(generic);
+  });
+
+  it("uses the fallback when there is no message at all", async () => {
+    const message = await functionErrorMessage({}, "Cancel failed");
+    expect(message).toBe("Cancel failed");
+  });
+});
+
+describe("requestNonce with a non-2xx reply", () => {
+  it("shows the wrong-account message for a 403", async () => {
+    (
+      supabase.functions.invoke as unknown as {
+        mockResolvedValue: (_v: { data: unknown; error: unknown }) => void;
+      }
+    ).mockResolvedValue({
+      data: null,
+      error: {
+        message: "Edge Function returned a non-2xx status code",
+        context: { status: 403 },
+      },
+    });
+    const result = await requestNonce("cp-1", "0xabc");
+    expect(result).toEqual({ ok: false, error: NOT_PROFILE_OWNER_MESSAGE });
   });
 });

@@ -13,6 +13,7 @@ import { DualAmountInput } from "./DualAmountInput";
 import { FiatPresets } from "./FiatPresets";
 import { GasEstimateDisplay } from "./GasEstimateDisplay";
 import { NetworkFundsSuggestion } from "./NetworkFundsSuggestion";
+import { WalletNetworkNotice } from "./WalletNetworkNotice";
 import { getDisplaySymbol, toDisplayToken } from "@/utils/donationTokens";
 import { getERC20TokensForChain, type TokenConfig } from "@/config/tokens";
 import { CHAIN_IDS } from "@/config/contracts";
@@ -496,6 +497,8 @@ export function DonationForm({
           <p className="text-sm font-medium">{successMessage}</p>
         </div>
       )}
+
+      <WalletNetworkNotice />
 
       <NetworkFundsSuggestion />
 

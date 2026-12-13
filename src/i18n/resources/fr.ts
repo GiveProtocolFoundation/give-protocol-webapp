@@ -1706,6 +1706,13 @@ export default {
     "donation.networkFunds.switchTo": "Passer à {{network}}",
     "donation.networkFunds.switchFailed":
       "Votre portefeuille n'a pas changé de réseau. Vous pouvez le changer dans l'application de votre portefeuille.",
+    "donation.walletNetwork.current": "Votre portefeuille est sur {{network}}.",
+    "donation.walletNetwork.differs":
+      "Votre portefeuille est sur {{current}}, mais vous avez choisi {{picked}} lors de la connexion.",
+    "donation.walletNetwork.unsupported":
+      "Votre portefeuille est sur {{network}}, que Give Protocol ne prend pas en charge pour les dons.",
+    "donation.walletNetwork.approveInWallet":
+      "Approuvez le changement dans l'application de votre portefeuille, puis revenez sur cette page.",
 
     "charity.toast.verificationEmailSent": "Verification email sent",
     "charity.toast.verificationEmailMessage":

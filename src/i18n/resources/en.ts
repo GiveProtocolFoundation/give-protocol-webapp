@@ -2019,6 +2019,13 @@ export default {
     "donation.networkFunds.switchTo": "Switch to {{network}}",
     "donation.networkFunds.switchFailed":
       "Your wallet did not switch networks. You can switch in your wallet app instead.",
+    "donation.walletNetwork.current": "Your wallet is on {{network}}.",
+    "donation.walletNetwork.differs":
+      "Your wallet is on {{current}}, but you picked {{picked}} when you connected.",
+    "donation.walletNetwork.unsupported":
+      "Your wallet is on {{network}}, which Give Protocol does not support for donations.",
+    "donation.walletNetwork.approveInWallet":
+      "Approve the switch in your wallet app, then come back to this page.",
 
     // Donation gas estimate (GIV-799)
     "donation.gas.estimating": "Estimating network fee…",

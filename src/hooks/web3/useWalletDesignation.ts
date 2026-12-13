@@ -23,8 +23,8 @@ import {
   recheckPending,
 } from "@/services/walletDesignationService";
 import { Logger } from "@/utils/logger";
+import { readWalletKind } from "@/services/walletCodeReader";
 import {
-  isContractWalletCode,
   isSafeDesignationChain,
   PENDING_SAFE_SIGNATURE,
   waitForSignature,
@@ -156,6 +156,85 @@ async function collectSignature(
 }
 
 /**
+ * Passes a Safe signature that arrived after the hand-off to the server.
+ * @param charityProfileId - Charity profile being designated
+ * @param lateSignature - Combined signature returned by Safe{Wallet}
+ * @param isCurrent - Whether the attempt that started the signing is still current
+ * @param onVerified - Called when the server verified the signature
+ * @returns Resolves once the recheck finished
+ */
+async function forwardLateSafeSignature(
+  charityProfileId: string,
+  lateSignature: string,
+  isCurrent: () => boolean,
+  onVerified: () => void,
+): Promise<void> {
+  const result = await recheckPending(charityProfileId, lateSignature);
+  if (!isCurrent() || !result.ok) return;
+  if (result.data.results.some((r) => r.outcome === "verified")) {
+    onVerified();
+  }
+}
+
+/** Shown when the WalletConnect session does not allow message signing. */
+export const SIGNING_NOT_ALLOWED_MESSAGE =
+  "Your wallet connection does not allow message signing. Disconnect the wallet here, remove the Give Protocol connection in your wallet (in Safe{Wallet}, under WalletConnect), then connect again and retry.";
+
+/** Outcome of asking the connected wallet to sign the designation message. */
+type CollectedSignature =
+  | { ok: true; signature: string; lateSafeSignature: Promise<string> | null }
+  | { ok: false; error: string };
+
+/**
+ * Turns a wallet signing failure into a message for the charity.
+ * @param err - Error thrown by the wallet
+ * @returns A short explanation
+ */
+function signingErrorMessage(err: unknown): string {
+  const message = err instanceof Error ? err.message : "Signing failed";
+  Logger.warn("User cancelled or wallet rejected signature", { message });
+  if (message.includes("request() method")) {
+    return SIGNING_NOT_ALLOWED_MESSAGE;
+  }
+  return message.toLowerCase().includes("reject")
+    ? "Signature was rejected"
+    : message;
+}
+
+/**
+ * Asks the connected wallet to sign. A Safe whose owners have not all signed
+ * within the wait gets the pending placeholder, and the still-open request is
+ * returned so a late signature can be passed on.
+ * @param signer - Connected wallet signer
+ * @param message - Designation message from the server
+ * @param contractWallet - Whether the wallet is, or may be, a smart-contract wallet
+ * @returns The signature to submit, or an error message
+ */
+async function collectSignature(
+  signer: { signMessage: (_message: string) => Promise<string> },
+  message: string,
+  contractWallet: boolean,
+): Promise<CollectedSignature> {
+  try {
+    const signing = signer.signMessage(message);
+    if (!contractWallet) {
+      return { ok: true, signature: await signing, lateSafeSignature: null };
+    }
+    const waited = await waitForSignature(signing);
+    if (waited.status === "signed") {
+      return { ok: true, signature: waited.signature, lateSafeSignature: null };
+    }
+    return {
+      ok: true,
+      signature: PENDING_SAFE_SIGNATURE,
+      lateSafeSignature: signing,
+    };
+  } catch (err) {
+    return { ok: false, error: signingErrorMessage(err) };
+  }
+}
+
+/**
  * Drives the wallet-designation state machine from the charity portal UI.
  * Wraps the request-nonce → sign → submit flow with optional Safe polling.
  * @returns Phase, error, candidate address, and the start/recheck/reset controls.
@@ -210,8 +289,12 @@ export function useWalletDesignation(): UseWalletDesignationResult {
       setPhase("requesting_nonce");
 
       // A Safe is a contract on one chain: find out which kind of wallet this
-      // is before asking the server for the message to sign.
-      const contractWallet = await detectContractWallet(provider, address);
+      // is before asking the server for the message to sign. When the code
+      // can't be read, treat the wallet like a Safe for the wait (a standard
+      // wallet still signs within it) and let the server check the chain.
+      const kind = await readWalletKind(chainId, address, provider);
+      const contractWallet = kind === "contract";
+      const mayBeContract = kind !== "eoa";
       setIsContractWallet(contractWallet);
       if (contractWallet && !isSafeDesignationChain(chainId)) {
         setError(
@@ -223,7 +306,9 @@ export function useWalletDesignation(): UseWalletDesignationResult {
       // Standard wallets sign for every chain at once, so they keep the
       // default (Base). Contract wallets name the chain they live on.
       const nonceChainId =
-        contractWallet && chainId !== null ? chainId : undefined;
+        mayBeContract && isSafeDesignationChain(chainId) && chainId !== null
+          ? chainId
+          : undefined;
       setDesignationChainId(nonceChainId ?? null);
 
       const nonceResult = await requestNonce(
@@ -241,7 +326,7 @@ export function useWalletDesignation(): UseWalletDesignationResult {
       const signed = await collectSignature(
         signer,
         nonceResult.data.message,
-        contractWallet,
+        mayBeContract,
       );
       if (!signed.ok) {
         setError(signed.error);
