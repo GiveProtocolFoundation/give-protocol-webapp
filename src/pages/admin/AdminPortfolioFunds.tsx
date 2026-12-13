@@ -108,7 +108,7 @@ function CharitySelector({
             onClick={handleClick}
             className={`w-full text-left px-3 py-2 rounded text-sm transition-colors ${
               isSelected
-                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                ? "bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800"
                 : "hover:bg-gray-50 text-gray-700"
             }`}
           >

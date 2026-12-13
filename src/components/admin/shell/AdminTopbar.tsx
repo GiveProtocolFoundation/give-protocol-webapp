@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { useLocation } from "react-router-dom";
-import { Search, Bell } from "lucide-react";
+import { Search, Bell, Sun, Moon } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useSettings } from "@/contexts/SettingsContext";
 import { ConnectButton } from "@/components/web3/ConnectButton";
 import { resolveAdminPageMeta } from "./adminNav";
 
@@ -14,8 +15,18 @@ import { resolveAdminPageMeta } from "./adminNav";
  */
 export function AdminTopbar(): React.ReactElement {
   const { t } = useTranslation();
+  const { theme, setTheme } = useSettings();
   const location = useLocation();
   const meta = resolveAdminPageMeta(location.pathname);
+
+  const toggleTheme = useCallback(() => {
+    setTheme(theme === "dark" ? "light" : "dark");
+  }, [theme, setTheme]);
+
+  const themeToggleLabel =
+    theme === "dark"
+      ? t("admin.shell.switchToLight", "Switch to light mode")
+      : t("admin.shell.switchToDark", "Switch to dark mode");
 
   return (
     <header className="sticky top-0 z-10 flex h-16 flex-none items-center gap-5 border-b border-[#e4e8e6] bg-[#f4f6f5]/90 px-8 backdrop-blur-md dark:border-white/10 dark:bg-[#050a09]/90">
@@ -49,6 +60,21 @@ export function AdminTopbar(): React.ReactElement {
           ⌘K
         </span>
       </div>
+
+      {/* Theme toggle */}
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={themeToggleLabel}
+        title={themeToggleLabel}
+        className="flex h-[38px] w-[38px] items-center justify-center rounded-[10px] border border-[#e4e8e6] bg-white text-[#445] transition-colors hover:bg-gray-50 dark:border-white/10 dark:bg-[#0e1514] dark:text-slate-300 dark:hover:bg-white/5"
+      >
+        {theme === "dark" ? (
+          <Sun size={17} strokeWidth={1.9} aria-hidden="true" />
+        ) : (
+          <Moon size={17} strokeWidth={1.9} aria-hidden="true" />
+        )}
+      </button>
 
       {/* Notifications */}
       <button

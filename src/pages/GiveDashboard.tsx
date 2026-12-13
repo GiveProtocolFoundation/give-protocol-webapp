@@ -156,46 +156,72 @@ function DashboardSkeletonCard() {
   );
 }
 
-/** Filter bar with year/type selectors and export button for contributions. */
+/** Filter bar with date range, type selector, and export button for contributions. */
 function ContributionsFilterBar({
-  selectedYear,
+  dateFrom,
+  dateTo,
   selectedType,
-  years,
-  onYearChange,
+  onDateFromChange,
+  onDateToChange,
+  onClearDates,
   onTypeChange,
   onExport,
   t,
 }: {
-  selectedYear: string;
+  dateFrom: string;
+  dateTo: string;
   selectedType: string;
-  years: string[];
-  onYearChange: (_e: React.ChangeEvent<HTMLSelectElement>) => void;
+  onDateFromChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
+  onDateToChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
+  onClearDates: () => void;
   onTypeChange: (_e: React.ChangeEvent<HTMLSelectElement>) => void;
   onExport: () => void;
   t: (_key: string, _fallback?: string) => string;
 }) {
+  const hasDateFilter = Boolean(dateFrom || dateTo);
+
   return (
-    <div className="p-6 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
-      <h2 className="text-xl font-semibold text-gray-900">
+    <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
+      <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
         {t("dashboard.contributions")}
       </h2>
-      <div className="flex items-center space-x-4 flex-wrap gap-2">
-        <select
-          value={selectedYear}
-          onChange={onYearChange}
-          className="px-4 py-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500"
-          aria-label="Filter by year"
-        >
-          {years.map((year) => (
-            <option key={year} value={year}>
-              {year === "all" ? t("filter.allYears", "All Years") : year}
-            </option>
-          ))}
-        </select>
+      <div className="flex items-center flex-wrap gap-2">
+        <div className="flex items-center gap-1.5">
+          <input
+            id="contributions-date-from"
+            type="date"
+            aria-label={t("volunteer.filterFrom", "From")}
+            title={t("volunteer.filterFrom", "From")}
+            value={dateFrom}
+            onChange={onDateFromChange}
+            className="h-9 border border-gray-300 dark:border-gray-700 rounded-md px-2.5 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          />
+          <span className="text-xs text-gray-400" aria-hidden="true">
+            –
+          </span>
+          <input
+            id="contributions-date-to"
+            type="date"
+            aria-label={t("volunteer.filterTo", "To")}
+            title={t("volunteer.filterTo", "To")}
+            value={dateTo}
+            onChange={onDateToChange}
+            className="h-9 border border-gray-300 dark:border-gray-700 rounded-md px-2.5 text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          />
+          {hasDateFilter && (
+            <button
+              type="button"
+              onClick={onClearDates}
+              className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 underline ml-1"
+            >
+              {t("volunteer.clearFilters", "Clear filters")}
+            </button>
+          )}
+        </div>
         <select
           value={selectedType}
           onChange={onTypeChange}
-          className="px-4 py-2 border border-gray-300 rounded-md focus:ring-emerald-500 focus:border-emerald-500"
+          className="h-9 px-3 border border-gray-300 dark:border-gray-700 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
           aria-label="Filter by type"
         >
           <option value="all">{t("filter.allTypes", "All Types")}</option>
@@ -433,7 +459,8 @@ export const GiveDashboard: React.FC = () => {
   const { user, userType } = useAuth();
   const { isConnected } = useWeb3();
   const location = useLocation();
-  const [selectedYear, setSelectedYear] = useState<string>("all");
+  const [dateFrom, setDateFrom] = useState<string>("");
+  const [dateTo, setDateTo] = useState<string>("");
   const [selectedType, setSelectedType] = useState<string>("all");
   const [showExportModal, setShowExportModal] = useState(false);
   const [showWalletSettings, setShowWalletSettings] = useState(false);
@@ -477,12 +504,24 @@ export const GiveDashboard: React.FC = () => {
       ? "bg-primary-100 text-primary-900"
       : "text-gray-700 hover:bg-primary-50";
 
-  const handleYearChange = useCallback(
-    (e: React.ChangeEvent<HTMLSelectElement>) => {
-      setSelectedYear(e.target.value);
+  const handleDateFromChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setDateFrom(e.target.value);
     },
     [],
   );
+
+  const handleDateToChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setDateTo(e.target.value);
+    },
+    [],
+  );
+
+  const handleClearDates = useCallback(() => {
+    setDateFrom("");
+    setDateTo("");
+  }, []);
 
   const handleTypeChange = useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -561,12 +600,18 @@ export const GiveDashboard: React.FC = () => {
   const filteredContributions = contributions
     .filter((contribution) => {
       const contributionDate = new Date(contribution.timestamp);
-      const matchesYear =
-        selectedYear === "all" ||
-        contributionDate.getFullYear().toString() === selectedYear;
+      const fromTime = dateFrom
+        ? new Date(`${dateFrom}T00:00:00`).getTime()
+        : null;
+      const toTime = dateTo
+        ? new Date(`${dateTo}T23:59:59.999`).getTime()
+        : null;
+      const timestamp = contributionDate.getTime();
+      const matchesFrom = fromTime === null || timestamp >= fromTime;
+      const matchesTo = toTime === null || timestamp <= toTime;
       const matchesType =
         selectedType === "all" || contribution.purpose === selectedType;
-      return matchesYear && matchesType;
+      return matchesFrom && matchesTo && matchesType;
     })
     .sort((a, b) => {
       if (!sortConfig.key) return 0;
@@ -574,13 +619,6 @@ export const GiveDashboard: React.FC = () => {
       const bValue = getSortValue(b, sortConfig.key);
       return compareValues(aValue, bValue, sortConfig.direction);
     });
-
-  const years = [
-    "all",
-    ...new Set(
-      contributions.map((c) => new Date(c.timestamp).getFullYear().toString()),
-    ),
-  ].sort((a, b) => b.localeCompare(a));
 
   // Allow access if user is authenticated OR wallet is connected
   if (!user && !isConnected) {
@@ -736,12 +774,14 @@ export const GiveDashboard: React.FC = () => {
       <MyVolunteerApplications />
 
       {/* Contributions - Flattened to reduce nesting */}
-      <div className="bg-white rounded-lg shadow-md mb-8 overflow-x-auto">
+      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md mb-8 overflow-x-auto">
         <ContributionsFilterBar
-          selectedYear={selectedYear}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
           selectedType={selectedType}
-          years={years}
-          onYearChange={handleYearChange}
+          onDateFromChange={handleDateFromChange}
+          onDateToChange={handleDateToChange}
+          onClearDates={handleClearDates}
           onTypeChange={handleTypeChange}
           onExport={handleShowExportModal}
           t={t}

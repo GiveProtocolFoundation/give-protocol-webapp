@@ -1280,7 +1280,7 @@ function GdprCronHeader({
         <h3 className="text-sm font-semibold text-gray-900">
           GDPR Erasure Cron Job (Art. 17 & Art. 5(1)(e))
         </h3>
-        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-200">
+        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800">
           {isActive ? "Active / Scheduled" : "Inactive"}
         </span>
       </div>
