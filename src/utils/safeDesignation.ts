@@ -22,7 +22,8 @@ export const SAFE_DESIGNATION_CHAIN_IDS: readonly number[] = [
 
 /** Result of waiting for a wallet signature. */
 export type SignatureWait =
-  { status: "signed"; signature: string } | { status: "waiting" };
+  | { status: "signed"; signature: string }
+  | { status: "waiting" };
 
 /**
  * Waits up to `ms` for a signature. Rejections (the signer declined) are
@@ -129,14 +130,15 @@ export function isSigningUnsupportedError(err: unknown): boolean {
     typeof err === "object" && err !== null
       ? (err as { code?: unknown }).code
       : undefined;
-  if (code === 4200 || code === 5101) return true;
+  if (code === 4200 || code === 5101 || code === -32601) return true;
   const message = err instanceof Error ? err.message : String(err ?? "");
   const lower = message.toLowerCase();
   return (
     message.includes("request() method") ||
     lower.includes("unsupported method") ||
     lower.includes("unsupported_methods") ||
-    lower.includes("method not supported")
+    lower.includes("method not supported") ||
+    lower.includes("method not found")
   );
 }
 

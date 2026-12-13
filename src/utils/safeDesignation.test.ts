@@ -97,6 +97,8 @@ describe("isSigningUnsupportedError", () => {
     ).toBe(true);
     expect(isSigningUnsupportedError({ code: 5101 })).toBe(true);
     expect(isSigningUnsupportedError({ code: 4200 })).toBe(true);
+    expect(isSigningUnsupportedError({ code: -32601 })).toBe(true);
+    expect(isSigningUnsupportedError(new Error("Method not found"))).toBe(true);
     expect(isSigningUnsupportedError(new Error("Unsupported method"))).toBe(
       true,
     );
