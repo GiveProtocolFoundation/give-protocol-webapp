@@ -5,6 +5,7 @@ import {
   submitSignature,
   submitSafeTxProof,
   recheckPending,
+  recheckSafeTxProof,
   confirmWalletByToken,
   cancelWalletChange,
   cancelWalletChangeByToken,
@@ -197,7 +198,7 @@ describe("walletDesignationService", () => {
       });
       const hash = `0x${"cd".repeat(32)}`;
 
-      await recheckPending("p1", undefined, { safeTxHash: hash });
+      await recheckSafeTxProof("p1", { safeTxHash: hash });
 
       const call = (invokeMock as unknown as jest.Mock).mock.calls[0] as [
         string,

@@ -15,11 +15,14 @@ const mockSubmitSignature =
 const mockRecheckPending = jest.fn<(..._args: unknown[]) => Promise<unknown>>();
 const mockSubmitSafeTxProof =
   jest.fn<(..._args: unknown[]) => Promise<unknown>>();
+const mockRecheckSafeTxProof =
+  jest.fn<(..._args: unknown[]) => Promise<unknown>>();
 jest.unstable_mockModule("@/services/walletDesignationService", () => ({
   requestNonce: mockRequestNonce,
   submitSignature: mockSubmitSignature,
   submitSafeTxProof: mockSubmitSafeTxProof,
   recheckPending: mockRecheckPending,
+  recheckSafeTxProof: mockRecheckSafeTxProof,
 }));
 const mockReadWalletKind =
   jest.fn<
@@ -76,6 +79,7 @@ beforeEach(() => {
   mockSubmitSignature.mockReset();
   mockRecheckPending.mockReset();
   mockSubmitSafeTxProof.mockReset();
+  mockRecheckSafeTxProof.mockReset();
   mockRequestNonce.mockResolvedValue({
     ok: true,
     data: { nonce: "n1", message: "Sign this", expiresAt: "x", chainId: 137 },
@@ -377,7 +381,7 @@ describe("useWalletDesignation with a Safe that cannot sign (phone app)", () => 
         candidateAddress: SAFE,
       },
     });
-    mockRecheckPending.mockResolvedValue({
+    mockRecheckSafeTxProof.mockResolvedValue({
       ok: true,
       data: { results: [{ pendingId: "p1", outcome: "verified" }] },
     });
@@ -393,7 +397,11 @@ describe("useWalletDesignation with a Safe that cannot sign (phone app)", () => 
       await started;
     });
 
-    expect(mockSubmitSafeTxProof).toHaveBeenCalledWith("n1", 8453, undefined);
+    expect(mockSubmitSafeTxProof.mock.calls[0]?.slice(0, 2)).toEqual([
+      "n1",
+      8453,
+    ]);
+    expect(mockSubmitSafeTxProof.mock.calls[0]?.[2]).toBeUndefined();
     expect(result.current.phase).toBe("pending_safe");
 
     await act(async () => {
@@ -401,7 +409,7 @@ describe("useWalletDesignation with a Safe that cannot sign (phone app)", () => 
       await jest.runOnlyPendingTimersAsync();
     });
 
-    expect(mockRecheckPending).toHaveBeenCalledWith(PROFILE, undefined, {
+    expect(mockRecheckSafeTxProof).toHaveBeenCalledWith(PROFILE, {
       safeTxHash: SAFE_TX_HASH,
     });
     expect(result.current.phase).toBe("pending_email");

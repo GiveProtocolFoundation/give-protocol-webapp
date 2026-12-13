@@ -253,28 +253,49 @@ async function invokeSubmit(
  * @param charityProfileId - Charity profile with a pending Safe signature
  * @param signature - Optional signature the Safe returned after the first
  *   submit (multi-owner Safes answer once every owner has signed)
- * @param proof - Optional proof-transaction references: the safeTxHash the
- *   Safe returned late, or the chain transaction hash of the execution
  * @returns One result per pending signature
  */
-export async function recheckPending(
+export function recheckPending(
   charityProfileId: string,
   signature?: string,
-  proof?: { safeTxHash?: string; txHash?: string },
+): Promise<ServiceOutcome<RecheckResult>> {
+  return invokeRecheck({
+    charityProfileId,
+    ...(signature === undefined ? {} : { signature }),
+  });
+}
+
+/**
+ * Re-check a Safe that proves control with a transaction, passing on what
+ * the wallet returned after the first submit.
+ * @param charityProfileId - Charity profile with a pending Safe proof
+ * @param proof - The safeTxHash the Safe returned late, or the chain
+ *   transaction hash of the execution
+ * @returns One result per pending proof
+ */
+export function recheckSafeTxProof(
+  charityProfileId: string,
+  proof: { safeTxHash?: string; txHash?: string },
+): Promise<ServiceOutcome<RecheckResult>> {
+  return invokeRecheck({
+    charityProfileId,
+    ...(proof.safeTxHash === undefined ? {} : { safeTxHash: proof.safeTxHash }),
+    ...(proof.txHash === undefined ? {} : { txHash: proof.txHash }),
+  });
+}
+
+/**
+ * Calls wallet-designation-recheck.
+ * @param body - Request body
+ * @returns One result per pending row
+ */
+async function invokeRecheck(
+  body: Record<string, unknown>,
 ): Promise<ServiceOutcome<RecheckResult>> {
   try {
     const { data, error } = await supabase.functions.invoke(
       "wallet-designation-recheck",
-      {
-        body: {
-          charityProfileId,
-          ...(signature === undefined ? {} : { signature }),
-          ...(proof?.safeTxHash === undefined
-            ? {}
-            : { safeTxHash: proof.safeTxHash }),
-          ...(proof?.txHash === undefined ? {} : { txHash: proof.txHash }),
-        },
-      },
+      { body },
     );
     if (error) {
       Logger.error("wallet-designation-recheck failed", { error });

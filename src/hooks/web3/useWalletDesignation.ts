@@ -27,6 +27,7 @@ import {
   submitSignature,
   submitSafeTxProof,
   recheckPending,
+  recheckSafeTxProof,
   type SubmitResult,
 } from "@/services/walletDesignationService";
 import { Logger } from "@/utils/logger";
@@ -89,6 +90,42 @@ async function forwardLateSafeSignature(
   if (result.data.results.some((r) => r.outcome === "verified")) {
     onVerified();
   }
+}
+
+/**
+ * Passes a Safe transaction hash that arrived after the hand-off to the
+ * server. A request that ends without one is only logged: the owners can
+ * still finish in the Safe app, and "Re-check now" picks it up.
+ * @param charityProfileId - Charity profile being designated
+ * @param lateSafeTxHash - Still-open eth_sendTransaction request
+ * @param isCurrent - Whether the attempt that sent it is still current
+ * @param onVerified - Called when the server verified the proof
+ */
+function forwardLateSafeTxHash(
+  charityProfileId: string,
+  lateSafeTxHash: Promise<string>,
+  isCurrent: () => boolean,
+  onVerified: () => void,
+): void {
+  lateSafeTxHash.then(
+    async function recheckWithHash(safeTxHash: string): Promise<void> {
+      const result = await recheckSafeTxProof(charityProfileId, { safeTxHash });
+      if (!isCurrent() || !result.ok) return;
+      if (result.data.results.some(isVerifiedResult)) onVerified();
+    },
+    function logEnded(err: unknown): void {
+      Logger.info("Safe proof transaction request ended", { error: err });
+    },
+  );
+}
+
+/**
+ * Whether a recheck row was verified.
+ * @param row - One recheck result
+ * @returns True for a verified row
+ */
+function isVerifiedResult(row: { outcome: string }): boolean {
+  return row.outcome === "verified";
 }
 
 /** Shown when the WalletConnect session does not allow message signing. */
@@ -340,22 +377,14 @@ export function useWalletDesignation(): UseWalletDesignationResult {
           return;
         }
         setPhase("pending_safe");
-        proved.lateSafeTxHash
-          ?.then((safeTxHash) =>
-            recheckPending(charityProfileId, undefined, { safeTxHash }),
-          )
-          .then((result) => {
-            if (
-              isCurrent() &&
-              result?.ok &&
-              result.data.results.some((r) => r.outcome === "verified")
-            ) {
-              markVerified();
-            }
-          })
-          .catch((err: unknown) => {
-            Logger.info("Safe proof transaction request ended", { error: err });
-          });
+        if (proved.lateSafeTxHash) {
+          forwardLateSafeTxHash(
+            charityProfileId,
+            proved.lateSafeTxHash,
+            isCurrent,
+            markVerified,
+          );
+        }
         return;
       }
       if (!signed.ok) {
