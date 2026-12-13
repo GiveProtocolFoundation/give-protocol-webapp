@@ -63,6 +63,35 @@ export const PAIRING_LINK_TIMEOUT_MS = 15_000;
 export const PAIRING_LINK_TIMEOUT_MESSAGE =
   "Could not reach WalletConnect from this browser window. Open this page in Chrome or Safari and try again.";
 
+/** Shown when the wallet approved a session that does not allow signing. */
+export const SIGNING_NOT_APPROVED_MESSAGE =
+  "Your wallet connected without permission to sign messages, so the connection was closed. Connect the wallet again and approve the new connection request.";
+
+/** Session namespace fields read here. */
+interface SessionNamespace {
+  accounts?: unknown;
+  methods?: unknown;
+}
+
+/**
+ * Whether a WalletConnect session lets the app ask for personal_sign on every
+ * account it exposes. A session without namespace details counts as allowed.
+ * @param session - The provider's current session
+ * @returns False only when an account's namespace leaves personal_sign out
+ */
+export function sessionAllowsSigning(session: unknown): boolean {
+  const namespaces = (session as { namespaces?: unknown } | null | undefined)
+    ?.namespaces;
+  if (typeof namespaces !== "object" || namespaces === null) return true;
+  return Object.values(namespaces as Record<string, SessionNamespace>).every(
+    function allowsPersonalSign(ns: SessionNamespace): boolean {
+      const hasAccounts = Array.isArray(ns.accounts) && ns.accounts.length > 0;
+      if (!hasAccounts) return true;
+      return Array.isArray(ns.methods) && ns.methods.includes("personal_sign");
+    },
+  );
+}
+
 /**
  * Read the WalletConnect (Reown Cloud) project id from the environment.
  * @returns The project id, or an empty string when unset
@@ -251,6 +280,23 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
   }
 
   /**
+   * End a session that cannot sign, so the next connection pairs afresh.
+   * @param provider - WalletConnect provider
+   */
+  private async dropSession(
+    provider: WalletConnectEthereumProvider,
+  ): Promise<void> {
+    Logger.warn(
+      "WalletConnect session does not allow personal_sign; ending it",
+    );
+    try {
+      await provider.disconnect();
+    } catch (error) {
+      Logger.warn("Could not end WalletConnect session", { error });
+    }
+  }
+
+  /**
    * Open the wallet picker and wait for the donor to approve the session.
    * @param provider - WalletConnect provider
    */
@@ -306,8 +352,16 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
     }
     try {
       const provider = await this.ensureProvider();
+      if (provider.session && !sessionAllowsSigning(provider.session)) {
+        // An older session that cannot sign: start over with a fresh one.
+        await this.dropSession(provider);
+      }
       if (!provider.session) {
         await this.pair(provider);
+      }
+      if (!sessionAllowsSigning(provider.session)) {
+        await this.dropSession(provider);
+        throw new Error(SIGNING_NOT_APPROVED_MESSAGE);
       }
       this.evmAdapter = new EVMAdapter(provider);
       const accounts = await this.evmAdapter.connect();
@@ -333,6 +387,9 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
       return [];
     }
     const provider = await this.ensureProvider();
+    if (provider.session && !sessionAllowsSigning(provider.session)) {
+      await this.dropSession(provider);
+    }
     if (!provider.session) {
       return [];
     }

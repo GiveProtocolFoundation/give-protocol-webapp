@@ -8,6 +8,8 @@ import {
   type WalletConnectModal,
   PAIRING_LINK_TIMEOUT_MS,
   PAIRING_LINK_TIMEOUT_MESSAGE,
+  SIGNING_NOT_APPROVED_MESSAGE,
+  sessionAllowsSigning,
 } from "./WalletConnectProvider";
 import { BrowserProvider } from "ethers";
 import { isWalletConnectionCancelled } from "../errors";
@@ -27,17 +29,38 @@ interface FakeSetup {
  * @returns Fakes and the factory that returns them
  */
 function setup(
-  options: { existingSession?: boolean; rejectSwitch?: number } = {},
+  options: {
+    existingSession?: boolean;
+    rejectSwitch?: number;
+    existingMethods?: string[];
+    pairedMethods?: string[];
+  } = {},
 ): FakeSetup {
   const requests: Array<{ method: string; params?: unknown[] }> = [];
   let chainId = 8453;
+  /**
+   * Build a fake session, with namespaces when methods are given.
+   * @param methods - Methods the wallet approved
+   * @returns Fake session
+   */
+  const makeSession = (methods?: string[]) =>
+    methods
+      ? {
+          topic: "t",
+          namespaces: {
+            eip155: { accounts: [`eip155:1:${ACCOUNT}`], methods },
+          },
+        }
+      : { topic: "t" };
   const provider = {
-    session: options.existingSession ? { topic: "t" } : undefined,
+    session: options.existingSession
+      ? makeSession(options.existingMethods)
+      : undefined,
     signer: { abortPairingAttempt: jest.fn() },
     on: jest.fn(),
     removeListener: jest.fn(),
     connect: jest.fn(() => {
-      provider.session = { topic: "t" };
+      provider.session = makeSession(options.pairedMethods);
       return Promise.resolve();
     }),
     disconnect: jest.fn(() => {
@@ -315,6 +338,83 @@ describe("WalletConnectProvider", () => {
     await expect(
       wc.signTransaction({ chainType: "evm" } as never),
     ).rejects.toThrow("only supports EVM");
+  });
+});
+
+describe("WalletConnect sessions that cannot sign", () => {
+  beforeEach(() => {
+    (BrowserProvider as unknown as jest.Mock).mockImplementation(() => ({
+      getNetwork: () => Promise.resolve({ chainId: 8453n }),
+      getSigner: () => Promise.resolve({ signMessage: mockSignMessage }),
+    }));
+  });
+
+  it("drops a stored session without personal_sign instead of restoring it", async () => {
+    const { provider, factory } = setup({
+      existingSession: true,
+      existingMethods: ["eth_sendTransaction"],
+    });
+    const wc = new WalletConnectProvider("project-id", factory);
+
+    await expect(wc.restoreSession()).resolves.toEqual([]);
+    expect(provider.disconnect).toHaveBeenCalled();
+  });
+
+  it("pairs afresh when the stored session cannot sign", async () => {
+    const { provider, modal, factory } = setup({
+      existingSession: true,
+      existingMethods: ["eth_sendTransaction"],
+      pairedMethods: ["personal_sign", "eth_sendTransaction"],
+    });
+    const wc = new WalletConnectProvider("project-id", factory);
+
+    const accounts = await wc.connect("evm");
+
+    expect(provider.disconnect).toHaveBeenCalled();
+    expect(modal.open).toHaveBeenCalled();
+    expect(accounts[0]?.address).toBe(ACCOUNT);
+  });
+
+  it("closes a new session that leaves out personal_sign and says why", async () => {
+    const { provider, factory } = setup({
+      pairedMethods: ["eth_sendTransaction"],
+    });
+    const wc = new WalletConnectProvider("project-id", factory);
+
+    await expect(wc.connect("evm")).rejects.toThrow(
+      SIGNING_NOT_APPROVED_MESSAGE,
+    );
+    expect(provider.disconnect).toHaveBeenCalled();
+  });
+});
+
+describe("sessionAllowsSigning", () => {
+  it("allows sessions whose accounts may use personal_sign", () => {
+    expect(
+      sessionAllowsSigning({
+        namespaces: {
+          eip155: { accounts: ["eip155:1:0xabc"], methods: ["personal_sign"] },
+        },
+      }),
+    ).toBe(true);
+  });
+
+  it("refuses a session whose account namespace leaves personal_sign out", () => {
+    expect(
+      sessionAllowsSigning({
+        namespaces: {
+          eip155: { accounts: ["eip155:1:0xabc"], methods: ["eth_sign"] },
+        },
+      }),
+    ).toBe(false);
+  });
+
+  it("allows sessions without namespace details", () => {
+    expect(sessionAllowsSigning(null)).toBe(true);
+    expect(sessionAllowsSigning({ topic: "t" })).toBe(true);
+    expect(
+      sessionAllowsSigning({ namespaces: { eip155: { accounts: [] } } }),
+    ).toBe(true);
   });
 });
 

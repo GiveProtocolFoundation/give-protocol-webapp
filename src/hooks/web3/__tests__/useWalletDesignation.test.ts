@@ -29,7 +29,7 @@ const mockReadWalletKind =
 jest.unstable_mockModule("@/services/walletCodeReader", () => ({
   readWalletKind: mockReadWalletKind,
 }));
-const { useWalletDesignation } =
+const { useWalletDesignation, SIGNING_NOT_ALLOWED_MESSAGE } =
   await import("@/hooks/web3/useWalletDesignation");
 const { SAFE_SIGNATURE_WAIT_MS } = await import("@/utils/safeDesignation");
 
@@ -231,5 +231,29 @@ describe("useWalletDesignation when the wallet type can't be read", () => {
     expect(mockRequestNonce).toHaveBeenCalledWith(PROFILE, SAFE, 1);
     expect(mockSubmitSignature).toHaveBeenCalledWith("n1", "0x", 1);
     expect(result.current.phase).toBe("pending_safe");
+  });
+});
+
+describe("useWalletDesignation when the wallet connection cannot sign", () => {
+  it("explains how to reconnect instead of showing the raw error", async () => {
+    connect({
+      code: "0x6080",
+      chainId: 1,
+      signMessage: () =>
+        Promise.reject(
+          new Error(
+            'could not coalesce error (error={ "message": "Missing or invalid. request() method: personal_sign" })',
+          ),
+        ),
+    });
+    const { result } = renderHook(() => useWalletDesignation());
+
+    await act(async () => {
+      await result.current.start(PROFILE);
+    });
+
+    expect(result.current.phase).toBe("error");
+    expect(result.current.error).toBe(SIGNING_NOT_ALLOWED_MESSAGE);
+    expect(mockSubmitSignature).not.toHaveBeenCalled();
   });
 });

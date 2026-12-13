@@ -77,6 +77,10 @@ async function forwardLateSafeSignature(
   }
 }
 
+/** Shown when the WalletConnect session does not allow message signing. */
+export const SIGNING_NOT_ALLOWED_MESSAGE =
+  "Your wallet connection does not allow message signing. Disconnect the wallet here, remove the Give Protocol connection in your wallet (in Safe{Wallet}, under WalletConnect), then connect again and retry.";
+
 /** Outcome of asking the connected wallet to sign the designation message. */
 type CollectedSignature =
   | { ok: true; signature: string; lateSafeSignature: Promise<string> | null }
@@ -90,6 +94,9 @@ type CollectedSignature =
 function signingErrorMessage(err: unknown): string {
   const message = err instanceof Error ? err.message : "Signing failed";
   Logger.warn("User cancelled or wallet rejected signature", { message });
+  if (message.includes("request() method")) {
+    return SIGNING_NOT_ALLOWED_MESSAGE;
+  }
   return message.toLowerCase().includes("reject")
     ? "Signature was rejected"
     : message;
