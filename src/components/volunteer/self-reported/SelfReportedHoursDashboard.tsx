@@ -416,10 +416,7 @@ export const SelfReportedHoursDashboard: React.FC<
       )}
 
       {deleteConfirm && (
-        <DeleteConfirmModal
-          onCancel={cancelDelete}
-          onConfirm={confirmDelete}
-        />
+        <DeleteConfirmModal onCancel={cancelDelete} onConfirm={confirmDelete} />
       )}
     </div>
   );
