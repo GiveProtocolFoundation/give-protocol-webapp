@@ -7,6 +7,7 @@ export default {
     "common.cancel": "取消",
     "common.edit": "編輯",
     "common.delete": "刪除",
+    "common.actions": "操作",
     "common.creating": "建立中...",
     "common.unknown": "未知",
     "common.notAvailable": "不適用",
@@ -269,6 +270,9 @@ export default {
 
     // Volunteer - SelfReportedHoursList
     "volunteer.statusFilter": "狀態",
+    "volunteer.tableOrgActivity": "組織與活動",
+    "volunteer.tableDateLocation": "日期與地點",
+    "volunteer.tableHours": "小時",
     "volunteer.activityTypeFilter": "活動類型",
     "volunteer.filterFrom": "從",
     "volunteer.filterTo": "到",
@@ -288,6 +292,7 @@ export default {
     "volunteer.hoursUnit": "小時",
     "volunteer.recordSingular": "筆紀錄",
     "volunteer.recordPlural": "筆紀錄",
+    "volunteer.totalLoggedAcross": "記錄於",
 
     // Volunteer - VolunteerApplicationForm
     "volunteer.applicationTitle": "志工機會申請",
@@ -1763,6 +1768,8 @@ export default {
     "admin.shell.signOut": "登出",
     "admin.shell.backToPublicSite": "返回公開網站",
     "admin.shell.homeLink": "Give Protocol 首頁",
+    "admin.shell.switchToLight": "切換到淺色模式",
+    "admin.shell.switchToDark": "切換到深色模式",
     "admin.dashboard.severityHigh": "高優先",
     "admin.dashboard.severityMedium": "需要留意",
     "admin.dashboard.severityLow": "待審查",

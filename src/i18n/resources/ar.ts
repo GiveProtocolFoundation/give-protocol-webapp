@@ -7,6 +7,7 @@ export default {
     "common.cancel": "إلغاء",
     "common.edit": "تعديل",
     "common.delete": "حذف",
+    "common.actions": "إجراءات",
     "common.creating": "جارٍ الإنشاء...",
     "common.unknown": "غير معروف",
     "common.notAvailable": "غ/م",
@@ -279,6 +280,9 @@ export default {
 
     // Volunteer - SelfReportedHoursList
     "volunteer.statusFilter": "الحالة",
+    "volunteer.tableOrgActivity": "المؤسسة والنشاط",
+    "volunteer.tableDateLocation": "التاريخ والموقع",
+    "volunteer.tableHours": "ساعات",
     "volunteer.activityTypeFilter": "نوع النشاط",
     "volunteer.filterFrom": "من",
     "volunteer.filterTo": "إلى",
@@ -298,6 +302,7 @@ export default {
     "volunteer.hoursUnit": "س",
     "volunteer.recordSingular": "سجل",
     "volunteer.recordPlural": "سجلات",
+    "volunteer.totalLoggedAcross": "مُسجَّلة عبر",
 
     // Volunteer - VolunteerApplicationForm
     "volunteer.applicationTitle": "طلب فرصة تطوع",
@@ -1822,6 +1827,8 @@ export default {
     "admin.shell.signOut": "تسجيل الخروج",
     "admin.shell.backToPublicSite": "العودة إلى الموقع العام",
     "admin.shell.homeLink": "الصفحة الرئيسية لـ Give Protocol",
+    "admin.shell.switchToLight": "التبديل إلى الوضع الفاتح",
+    "admin.shell.switchToDark": "التبديل إلى الوضع الداكن",
     "admin.dashboard.severityHigh": "أولوية عالية",
     "admin.dashboard.severityMedium": "يحتاج إلى اهتمام",
     "admin.dashboard.severityLow": "للمراجعة",

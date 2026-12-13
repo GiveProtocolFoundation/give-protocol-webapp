@@ -7,6 +7,7 @@ export default {
     "common.cancel": "キャンセル",
     "common.edit": "編集",
     "common.delete": "削除",
+    "common.actions": "操作",
     "common.creating": "作成中...",
     "common.unknown": "不明",
     "common.notAvailable": "N/A",
@@ -285,6 +286,9 @@ export default {
 
     // Volunteer - SelfReportedHoursList
     "volunteer.statusFilter": "ステータス",
+    "volunteer.tableOrgActivity": "団体と活動",
+    "volunteer.tableDateLocation": "日付と場所",
+    "volunteer.tableHours": "時間",
     "volunteer.activityTypeFilter": "活動タイプ",
     "volunteer.filterFrom": "開始日",
     "volunteer.filterTo": "終了日",
@@ -305,6 +309,7 @@ export default {
     "volunteer.hoursUnit": "時間",
     "volunteer.recordSingular": "件",
     "volunteer.recordPlural": "件",
+    "volunteer.totalLoggedAcross": "にわたって記録",
 
     // Volunteer - VolunteerApplicationForm
     "volunteer.applicationTitle": "ボランティア機会への応募",
@@ -1877,6 +1882,8 @@ export default {
     "admin.shell.signOut": "サインアウト",
     "admin.shell.backToPublicSite": "公開サイトに戻る",
     "admin.shell.homeLink": "Give Protocolホーム",
+    "admin.shell.switchToLight": "ライトモードに切り替え",
+    "admin.shell.switchToDark": "ダークモードに切り替え",
     "admin.dashboard.severityHigh": "優先度：高",
     "admin.dashboard.severityMedium": "対応が必要",
     "admin.dashboard.severityLow": "要確認",

@@ -7,6 +7,7 @@ export default {
     "common.cancel": "取消",
     "common.edit": "编辑",
     "common.delete": "删除",
+    "common.actions": "操作",
     "common.creating": "创建中...",
     "common.unknown": "未知",
     "common.notAvailable": "不适用",
@@ -269,6 +270,9 @@ export default {
 
     // Volunteer - SelfReportedHoursList
     "volunteer.statusFilter": "状态",
+    "volunteer.tableOrgActivity": "组织与活动",
+    "volunteer.tableDateLocation": "日期与地点",
+    "volunteer.tableHours": "小时",
     "volunteer.activityTypeFilter": "活动类型",
     "volunteer.filterFrom": "从",
     "volunteer.filterTo": "到",
@@ -288,6 +292,7 @@ export default {
     "volunteer.hoursUnit": "小时",
     "volunteer.recordSingular": "条记录",
     "volunteer.recordPlural": "条记录",
+    "volunteer.totalLoggedAcross": "记录于",
 
     // Volunteer - VolunteerApplicationForm
     "volunteer.applicationTitle": "志愿服务机会申请",
@@ -1759,6 +1764,8 @@ export default {
     "admin.shell.signOut": "退出登录",
     "admin.shell.backToPublicSite": "返回公开网站",
     "admin.shell.homeLink": "Give Protocol主页",
+    "admin.shell.switchToLight": "切换到浅色模式",
+    "admin.shell.switchToDark": "切换到深色模式",
     "admin.dashboard.severityHigh": "高优先级",
     "admin.dashboard.severityMedium": "需要关注",
     "admin.dashboard.severityLow": "待审核",

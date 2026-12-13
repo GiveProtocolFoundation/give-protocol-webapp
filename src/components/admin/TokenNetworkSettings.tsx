@@ -61,7 +61,7 @@ function NetworkRow({
           Available
         </span>
       ) : (
-        <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
+        <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-300">
           {option.unavailableReason}
         </span>
       )}

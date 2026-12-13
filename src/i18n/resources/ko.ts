@@ -7,6 +7,7 @@ export default {
     "common.cancel": "취소",
     "common.edit": "편집",
     "common.delete": "삭제",
+    "common.actions": "작업",
     "common.creating": "생성 중...",
     "common.unknown": "알 수 없음",
     "common.notAvailable": "해당 없음",
@@ -282,6 +283,9 @@ export default {
 
     // Volunteer - SelfReportedHoursList
     "volunteer.statusFilter": "상태",
+    "volunteer.tableOrgActivity": "단체 및 활동",
+    "volunteer.tableDateLocation": "날짜 및 위치",
+    "volunteer.tableHours": "시간",
     "volunteer.activityTypeFilter": "활동 유형",
     "volunteer.filterFrom": "시작일",
     "volunteer.filterTo": "종료일",
@@ -301,6 +305,7 @@ export default {
     "volunteer.hoursUnit": "시간",
     "volunteer.recordSingular": "건",
     "volunteer.recordPlural": "건",
+    "volunteer.totalLoggedAcross": "에 기록",
 
     // Volunteer - VolunteerApplicationForm
     "volunteer.applicationTitle": "봉사 기회 신청서",
@@ -1832,6 +1837,8 @@ export default {
     "admin.shell.signOut": "로그아웃",
     "admin.shell.backToPublicSite": "공개 사이트로 돌아가기",
     "admin.shell.homeLink": "Give Protocol 홈",
+    "admin.shell.switchToLight": "라이트 모드로 전환",
+    "admin.shell.switchToDark": "다크 모드로 전환",
     "admin.dashboard.severityHigh": "높은 우선순위",
     "admin.dashboard.severityMedium": "주의 필요",
     "admin.dashboard.severityLow": "검토 대상",

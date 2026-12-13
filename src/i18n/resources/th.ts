@@ -7,6 +7,7 @@ export default {
     "common.cancel": "ยกเลิก",
     "common.edit": "แก้ไข",
     "common.delete": "ลบ",
+    "common.actions": "การดำเนินการ",
     "common.creating": "กำลังสร้าง...",
     "common.unknown": "ไม่ทราบ",
     "common.notAvailable": "ไม่มีข้อมูล",
@@ -275,6 +276,9 @@ export default {
 
     // Volunteer - SelfReportedHoursList
     "volunteer.statusFilter": "สถานะ",
+    "volunteer.tableOrgActivity": "องค์กรและกิจกรรม",
+    "volunteer.tableDateLocation": "วันที่และสถานที่",
+    "volunteer.tableHours": "ชั่วโมง",
     "volunteer.activityTypeFilter": "ประเภทกิจกรรม",
     "volunteer.filterFrom": "ตั้งแต่",
     "volunteer.filterTo": "ถึง",
@@ -294,6 +298,7 @@ export default {
     "volunteer.hoursUnit": "ชม.",
     "volunteer.recordSingular": "บันทึก",
     "volunteer.recordPlural": "บันทึก",
+    "volunteer.totalLoggedAcross": "บันทึกไว้ใน",
 
     // Volunteer - VolunteerApplicationForm
     "volunteer.applicationTitle": "ใบสมัครอาสาสมัคร",
@@ -1791,6 +1796,8 @@ export default {
     "admin.shell.signOut": "ออกจากระบบ",
     "admin.shell.backToPublicSite": "กลับไปยังเว็บไซต์สาธารณะ",
     "admin.shell.homeLink": "หน้าแรก Give Protocol",
+    "admin.shell.switchToLight": "สลับเป็นโหมดสว่าง",
+    "admin.shell.switchToDark": "สลับเป็นโหมดมืด",
     "admin.dashboard.severityHigh": "ความสำคัญสูง",
     "admin.dashboard.severityMedium": "ต้องให้ความสนใจ",
     "admin.dashboard.severityLow": "รอการตรวจสอบ",

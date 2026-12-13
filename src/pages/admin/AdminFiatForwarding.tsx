@@ -55,7 +55,7 @@ const GRANT_STATUS_STYLES: Record<FiatDisbursementStatus, string> = {
 function StatusPill({ status }: { status: string }) {
   const style =
     GRANT_STATUS_STYLES[status as FiatDisbursementStatus] ??
-    "bg-gray-100 text-gray-800";
+    "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200";
   return (
     <span
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${style}`}
@@ -1153,8 +1153,8 @@ export const AdminFiatForwarding: React.FC = () => {
           onClick={() => setActiveTab("runs")}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium ${
             activeTab === "runs"
-              ? "bg-emerald-50 text-emerald-700"
-              : "text-gray-600 hover:bg-gray-100"
+              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+              : "text-gray-600 hover:bg-gray-100 dark:hover:bg-white/10"
           }`}
         >
           <ArrowRightLeft className="h-4 w-4" />
@@ -1173,8 +1173,8 @@ export const AdminFiatForwarding: React.FC = () => {
           onClick={() => setActiveTab("ledger")}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium ${
             activeTab === "ledger"
-              ? "bg-emerald-50 text-emerald-700"
-              : "text-gray-600 hover:bg-gray-100"
+              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+              : "text-gray-600 hover:bg-gray-100 dark:hover:bg-white/10"
           }`}
         >
           <BookOpen className="h-4 w-4" />
@@ -1193,8 +1193,8 @@ export const AdminFiatForwarding: React.FC = () => {
           onClick={() => setActiveTab("rules")}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium ${
             activeTab === "rules"
-              ? "bg-emerald-50 text-emerald-700"
-              : "text-gray-600 hover:bg-gray-100"
+              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+              : "text-gray-600 hover:bg-gray-100 dark:hover:bg-white/10"
           }`}
         >
           <Settings className="h-4 w-4" />

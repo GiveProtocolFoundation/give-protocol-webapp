@@ -7,6 +7,7 @@ export default {
     "common.cancel": "Hủy",
     "common.edit": "Chỉnh sửa",
     "common.delete": "Xóa",
+    "common.actions": "Thao tác",
     "common.creating": "Đang tạo...",
     "common.unknown": "Không xác định",
     "common.notAvailable": "N/A",
@@ -287,6 +288,9 @@ export default {
 
     // Volunteer - SelfReportedHoursList
     "volunteer.statusFilter": "Trạng thái",
+    "volunteer.tableOrgActivity": "Tổ chức và hoạt động",
+    "volunteer.tableDateLocation": "Ngày và địa điểm",
+    "volunteer.tableHours": "Giờ",
     "volunteer.activityTypeFilter": "Loại hoạt động",
     "volunteer.filterFrom": "Từ",
     "volunteer.filterTo": "Đến",
@@ -307,6 +311,7 @@ export default {
     "volunteer.hoursUnit": "giờ",
     "volunteer.recordSingular": "bản ghi",
     "volunteer.recordPlural": "bản ghi",
+    "volunteer.totalLoggedAcross": "được ghi nhận trên",
 
     // Volunteer - VolunteerApplicationForm
     "volunteer.applicationTitle": "Đơn đăng ký cơ hội tình nguyện",
@@ -1875,6 +1880,8 @@ export default {
     "admin.shell.signOut": "Đăng xuất",
     "admin.shell.backToPublicSite": "Quay lại trang công khai",
     "admin.shell.homeLink": "Trang chủ Give Protocol",
+    "admin.shell.switchToLight": "Chuyển sang chế độ sáng",
+    "admin.shell.switchToDark": "Chuyển sang chế độ tối",
     "admin.dashboard.severityHigh": "Ưu tiên cao",
     "admin.dashboard.severityMedium": "Cần chú ý",
     "admin.dashboard.severityLow": "Cần xem xét",

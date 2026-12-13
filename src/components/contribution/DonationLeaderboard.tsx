@@ -162,7 +162,7 @@ export const DonationLeaderboard: React.FC<DonationLeaderboardProps> = ({
 
   if (error) {
     return (
-      <div className="p-4 bg-red-50 text-red-600 rounded-lg">
+      <div className="p-4 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-300 rounded-lg">
         {t(
           "tracker.loadError",
           "Failed to load leaderboard data. Please try again.",

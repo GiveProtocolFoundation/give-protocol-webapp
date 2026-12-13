@@ -61,7 +61,7 @@ function StatusBadge({ status }: { status: string }) {
   const classes: Record<string, string> = {
     active: "bg-green-100 text-green-800",
     paused: "bg-yellow-100 text-yellow-800",
-    archived: "bg-gray-100 text-gray-800",
+    archived: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200",
   };
   const labels: Record<string, string> = {
     active: t("admin.portfolio.statusActive", "active"),
@@ -108,7 +108,7 @@ function CharitySelector({
             onClick={handleClick}
             className={`w-full text-left px-3 py-2 rounded text-sm transition-colors ${
               isSelected
-                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                ? "bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800"
                 : "hover:bg-gray-50 text-gray-700"
             }`}
           >
@@ -170,7 +170,7 @@ function FundListItem({
           type="button"
           data-fund-id={fund.id}
           onClick={onEdit}
-          className="p-2 rounded-md hover:bg-gray-100 text-gray-500 hover:text-gray-700"
+          className="p-2 rounded-md hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
           aria-label={`Edit ${fund.name}`}
         >
           <Edit className="h-4 w-4" />
@@ -180,7 +180,7 @@ function FundListItem({
             type="button"
             data-fund-id={fund.id}
             onClick={onArchive}
-            className="p-2 rounded-md hover:bg-gray-100 text-gray-500 hover:text-red-600"
+            className="p-2 rounded-md hover:bg-gray-100 dark:hover:bg-white/10 text-gray-500 hover:text-red-600"
             aria-label={`Archive ${fund.name}`}
           >
             <Archive className="h-4 w-4" />

@@ -285,10 +285,10 @@ describe("GiveDashboard", () => {
   });
 
   describe("Filter Functionality", () => {
-    it("renders year filter dropdown", () => {
+    it("renders date range filter inputs", () => {
       renderWithRouter();
-      const yearFilter = screen.getByLabelText("Filter by year");
-      expect(yearFilter).toBeInTheDocument();
+      expect(screen.getByLabelText("From")).toBeInTheDocument();
+      expect(screen.getByLabelText("To")).toBeInTheDocument();
     });
 
     it("renders type filter dropdown", () => {
@@ -297,12 +297,14 @@ describe("GiveDashboard", () => {
       expect(typeFilter).toBeInTheDocument();
     });
 
-    it("handles year filter change", () => {
+    it("handles date range filter changes", () => {
       renderWithRouter();
-      const yearFilter = screen.getByLabelText("Filter by year");
-      // With no contributions, only "all" is available; verify the filter is present and functional
-      fireEvent.change(yearFilter, { target: { value: "all" } });
-      expect(yearFilter).toHaveValue("all");
+      const fromInput = screen.getByLabelText("From");
+      const toInput = screen.getByLabelText("To");
+      fireEvent.change(fromInput, { target: { value: "2026-01-01" } });
+      fireEvent.change(toInput, { target: { value: "2026-12-31" } });
+      expect(fromInput).toHaveValue("2026-01-01");
+      expect(toInput).toHaveValue("2026-12-31");
     });
 
     it("handles type filter change", () => {

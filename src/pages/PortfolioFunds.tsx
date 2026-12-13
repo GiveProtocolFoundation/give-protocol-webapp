@@ -37,8 +37,8 @@ const DonationTypeSelector: React.FC<{
         <label
           className={`flex-1 py-2 px-4 rounded-md text-sm font-medium cursor-pointer text-center ${
             donationType === "native"
-              ? "bg-blue-600 text-gray-900"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              ? "bg-blue-600 text-white"
+              : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
           }`}
         >
           <input
@@ -54,8 +54,8 @@ const DonationTypeSelector: React.FC<{
         <label
           className={`flex-1 py-2 px-4 rounded-md text-sm font-medium cursor-pointer text-center ${
             donationType === "token"
-              ? "bg-blue-600 text-gray-900"
-              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              ? "bg-blue-600 text-white"
+              : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
           }`}
         >
           <input

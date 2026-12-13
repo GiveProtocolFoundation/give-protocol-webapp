@@ -7,6 +7,7 @@ export default {
     "common.cancel": "Cancel",
     "common.edit": "Edit",
     "common.delete": "Delete",
+    "common.actions": "Actions",
     "common.creating": "Creating...",
     "common.unknown": "Unknown",
     "common.notAvailable": "N/A",
@@ -290,6 +291,9 @@ export default {
 
     // Volunteer - SelfReportedHoursList
     "volunteer.statusFilter": "Status",
+    "volunteer.tableOrgActivity": "Organization & Activity",
+    "volunteer.tableDateLocation": "Date & Location",
+    "volunteer.tableHours": "Hours",
     "volunteer.activityTypeFilter": "Activity Type",
     "volunteer.filterFrom": "From",
     "volunteer.filterTo": "To",
@@ -309,6 +313,7 @@ export default {
     "volunteer.hoursUnit": "hrs",
     "volunteer.recordSingular": "record",
     "volunteer.recordPlural": "records",
+    "volunteer.totalLoggedAcross": "logged across",
 
     // Volunteer - VolunteerApplicationForm
     "volunteer.applicationTitle": "Volunteer Opportunity Application",
@@ -1089,6 +1094,8 @@ export default {
     "admin.shell.signOut": "Sign out",
     "admin.shell.backToPublicSite": "Back to public site",
     "admin.shell.homeLink": "Give Protocol home",
+    "admin.shell.switchToLight": "Switch to light mode",
+    "admin.shell.switchToDark": "Switch to dark mode",
 
     // Admin console redesign — Dashboard
     "admin.dashboard.severityHigh": "High Priority",

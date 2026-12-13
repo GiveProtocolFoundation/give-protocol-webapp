@@ -13,7 +13,7 @@ interface AdminShellProps {
  */
 export function AdminShell({ children }: AdminShellProps): React.ReactElement {
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[#f4f6f5] font-display text-[#16201c]">
+    <div className="flex h-screen w-full overflow-hidden bg-[#f4f6f5] font-display text-[#16201c] dark:bg-[#050a09] dark:text-slate-100">
       <AdminSidebar />
       <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
         <AdminTopbar />

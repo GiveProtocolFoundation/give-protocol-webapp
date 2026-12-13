@@ -649,7 +649,7 @@ export const AdminFeeSettings: React.FC = () => {
         <div
           role="alert"
           data-testid="fee-mismatch-alert"
-          className="flex items-start gap-3 rounded-lg border border-red-300 bg-red-50 p-4 text-red-900"
+          className="flex items-start gap-3 rounded-lg border border-red-300 bg-red-50 p-4 text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
         >
           <ShieldAlert
             className="mt-0.5 h-5 w-5 shrink-0 text-red-600"
@@ -679,7 +679,7 @@ export const AdminFeeSettings: React.FC = () => {
         <div
           role="alert"
           data-testid="fee-rpc-error-alert"
-          className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900"
+          className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
         >
           <AlertTriangle
             className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"

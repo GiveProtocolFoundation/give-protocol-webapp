@@ -1280,12 +1280,13 @@ function GdprCronHeader({
         <h3 className="text-sm font-semibold text-gray-900">
           GDPR Erasure Cron Job (Art. 17 & Art. 5(1)(e))
         </h3>
-        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-200">
+        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800">
           {isActive ? "Active / Scheduled" : "Inactive"}
         </span>
       </div>
       <span className="text-xs text-gray-500">
-        Schedule: <span className="font-mono text-gray-700">0 2 * * *</span> (Nightly 02:00 UTC)
+        Schedule: <span className="font-mono text-gray-700">0 2 * * *</span>{" "}
+        (Nightly 02:00 UTC)
       </span>
     </div>
   );
@@ -1310,13 +1311,21 @@ function GdprCronMetricCard({
   return (
     <div className="rounded-md bg-gray-50 p-3">
       <span className="text-gray-500">{title}</span>
-      <p className={`mt-1 ${typeof mainValue === "number" ? "text-lg font-bold" : "font-medium"} text-gray-900`}>
+      <p
+        className={`mt-1 ${typeof mainValue === "number" ? "text-lg font-bold" : "font-medium"} text-gray-900`}
+      >
         {mainValue}
       </p>
       {isStatus && statusValue && (
         <p className="text-gray-400 mt-0.5">
           Status:{" "}
-          <span className={isFailed ? "text-red-600 font-semibold" : "text-emerald-600 font-medium"}>
+          <span
+            className={
+              isFailed
+                ? "text-red-600 font-semibold"
+                : "text-emerald-600 font-medium"
+            }
+          >
             {statusValue}
           </span>
         </p>
@@ -1395,10 +1404,7 @@ function PlatformHealthTab({
   useEffect(() => {
     setLoading(true);
     setError(null);
-    Promise.allSettled([
-      getPlatformHealthSummary(period),
-      getGdprCronStatus(),
-    ])
+    Promise.allSettled([getPlatformHealthSummary(period), getGdprCronStatus()])
       .then(([summaryResult, cronResult]) => {
         if (summaryResult.status === "fulfilled") {
           setRows(summaryResult.value);
