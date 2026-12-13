@@ -122,14 +122,14 @@ function FooterConnect() {
           <FaBluesky aria-hidden="true" className="h-5 w-5" />
         </a>
         <a
-          href="https://github.com/giveprotocol"
+          href="https://github.com/GiveProtocolFoundation/give-protocol-webapp"
           className="text-white/90 hover:text-white transition-colors focus:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded p-2"
           aria-label="GitHub"
         >
           <FaGithub aria-hidden="true" className="h-5 w-5" />
         </a>
         <a
-          href="https://discord.gg/giveprotocol"
+          href="https://discord.gg/dWv77jF4W"
           className="text-white/90 hover:text-white transition-colors focus:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded p-2"
           aria-label="Discord"
         >
