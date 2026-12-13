@@ -1702,6 +1702,16 @@ export default {
       "您可以關閉此視窗。足夠的所有者簽署後，請回來點選 Re-check now，我們將以電子郵件寄送確認連結。此請求保留 7 天。",
     "wallet.designation.safeWaitingBody":
       "您的 Safe 仍需其他所有者核准。每位所有者在 Safe{Wallet} 的 Transactions → Messages 中簽署 Give Protocol 訊息。簽署人數足夠後，點選 Re-check now，我們將以電子郵件寄送確認連結。",
+    "wallet.designation.safePhoneHelp":
+      "正在使用 Safe{Wallet} 手機應用程式？它無法簽署訊息，因此您的 Safe 改以交易確認：向 Give Protocol 確認地址發送一筆金額為 0 的交易。它不會移動任何資金，執行者支付網路手續費。您的 Safe 擁有者會像處理其他 Safe 交易一樣核准並執行它。",
+    "wallet.designation.safeTxPendingBody":
+      "您在 {{network}} 上的 Safe {{address}} 現有一筆待處理的 Give Protocol 確認交易（金額為 0）。足夠數量的擁有者需在 Safe 應用程式的「交易」中核准，然後由一位擁有者執行。",
+    "wallet.designation.safeTxPendingBodyNoNetwork":
+      "您的 Safe {{address}} 現有一筆待處理的 Give Protocol 確認交易（金額為 0）。足夠數量的擁有者需在 Safe 應用程式的「交易」中核准，然後由一位擁有者執行。",
+    "wallet.designation.safeTxPendingClose":
+      "您可以關閉此視窗。交易執行後，請回來點擊「立即重新檢查」，我們會以電子郵件寄送確認連結。此請求將保留 7 天。",
+    "wallet.designation.safeTxWaitingBody":
+      "透過 Safe 手機應用程式確認？足夠數量的擁有者在「交易」中核准 Give Protocol 交易（金額為 0），然後由一位擁有者執行。",
     "wallet.safe.verifyTitle": "驗證 Safe 所有權",
     "wallet.safe.verifying": "驗證中...",
     "wallet.setup.addAnother": "新增另一個",

@@ -13,10 +13,16 @@ const mockRequestNonce = jest.fn<(..._args: unknown[]) => Promise<unknown>>();
 const mockSubmitSignature =
   jest.fn<(..._args: unknown[]) => Promise<unknown>>();
 const mockRecheckPending = jest.fn<(..._args: unknown[]) => Promise<unknown>>();
+const mockSubmitSafeTxProof =
+  jest.fn<(..._args: unknown[]) => Promise<unknown>>();
+const mockRecheckSafeTxProof =
+  jest.fn<(..._args: unknown[]) => Promise<unknown>>();
 jest.unstable_mockModule("@/services/walletDesignationService", () => ({
   requestNonce: mockRequestNonce,
   submitSignature: mockSubmitSignature,
+  submitSafeTxProof: mockSubmitSafeTxProof,
   recheckPending: mockRecheckPending,
+  recheckSafeTxProof: mockRecheckSafeTxProof,
 }));
 const mockReadWalletKind =
   jest.fn<
@@ -29,8 +35,11 @@ const mockReadWalletKind =
 jest.unstable_mockModule("@/services/walletCodeReader", () => ({
   readWalletKind: mockReadWalletKind,
 }));
-const { useWalletDesignation, SIGNING_NOT_ALLOWED_MESSAGE } =
-  await import("@/hooks/web3/useWalletDesignation");
+const {
+  useWalletDesignation,
+  SIGNING_NOT_ALLOWED_MESSAGE,
+  PROOF_TRANSACTION_UNAVAILABLE_MESSAGE,
+} = await import("@/hooks/web3/useWalletDesignation");
 const { SAFE_SIGNATURE_WAIT_MS } = await import("@/utils/safeDesignation");
 
 const mockUseWeb3 = jest.mocked(useWeb3);
@@ -45,13 +54,17 @@ function connect(opts: {
   code: string;
   chainId: number;
   signMessage: () => Promise<string>;
+  send?: (_method: string, _params: unknown[]) => Promise<unknown>;
 }): void {
   mockUseWeb3.mockReturnValue({
     address: SAFE,
     isConnected: true,
     chainId: opts.chainId,
     signer: { signMessage: jest.fn(opts.signMessage) },
-    provider: { getCode: jest.fn(() => Promise.resolve(opts.code)) },
+    provider: {
+      getCode: jest.fn(() => Promise.resolve(opts.code)),
+      ...(opts.send ? { send: jest.fn(opts.send) } : {}),
+    },
   } as unknown as ReturnType<typeof useWeb3>);
 }
 
@@ -65,6 +78,8 @@ beforeEach(() => {
   mockRequestNonce.mockReset();
   mockSubmitSignature.mockReset();
   mockRecheckPending.mockReset();
+  mockSubmitSafeTxProof.mockReset();
+  mockRecheckSafeTxProof.mockReset();
   mockRequestNonce.mockResolvedValue({
     ok: true,
     data: { nonce: "n1", message: "Sign this", expiresAt: "x", chainId: 137 },
@@ -237,7 +252,7 @@ describe("useWalletDesignation when the wallet type can't be read", () => {
 describe("useWalletDesignation when the wallet connection cannot sign", () => {
   it("explains how to reconnect instead of showing the raw error", async () => {
     connect({
-      code: "0x6080",
+      code: "0x",
       chainId: 1,
       signMessage: () =>
         Promise.reject(
@@ -255,5 +270,199 @@ describe("useWalletDesignation when the wallet connection cannot sign", () => {
     expect(result.current.phase).toBe("error");
     expect(result.current.error).toBe(SIGNING_NOT_ALLOWED_MESSAGE);
     expect(mockSubmitSignature).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * signMessage of a wallet that cannot sign (the Safe{Wallet} phone app).
+ * @returns A rejection like WalletConnect's
+ */
+function UNSUPPORTED(): Promise<string> {
+  return Promise.reject(
+    new Error("Missing or invalid. request() method: personal_sign"),
+  );
+}
+const PROOF_TX = {
+  to: "0xb2d1c44CE4bcF6067B3fFeBe49cE3Dc78b38e232",
+  value: "0x0",
+  data: "0x4769766550726f746f636f6c",
+};
+const SAFE_TX_HASH = `0x${"ab".repeat(32)}`;
+
+describe("useWalletDesignation with a Safe that cannot sign (phone app)", () => {
+  beforeEach(() => {
+    mockRequestNonce.mockResolvedValue({
+      ok: true,
+      data: {
+        nonce: "n1",
+        message: "Sign this",
+        expiresAt: "x",
+        chainId: 8453,
+        proofTransaction: PROOF_TX,
+      },
+    });
+  });
+
+  it("asks the Safe for the proof transaction and submits its safeTxHash", async () => {
+    const send = jest.fn((_method: string, _params: unknown[]) =>
+      Promise.resolve<unknown>(SAFE_TX_HASH),
+    );
+    connect({
+      code: "0x6080",
+      chainId: 8453,
+      signMessage: UNSUPPORTED,
+      send,
+    });
+    mockSubmitSafeTxProof.mockResolvedValue({
+      ok: true,
+      data: {
+        status: "pending_signature_verification",
+        candidateAddress: SAFE,
+        proofMethod: "safe_tx",
+      },
+    });
+    const { result } = renderHook(() => useWalletDesignation());
+
+    await act(async () => {
+      await result.current.start(PROFILE);
+    });
+
+    expect(send).toHaveBeenCalledWith("eth_sendTransaction", [
+      { from: SAFE, ...PROOF_TX },
+    ]);
+    expect(mockSubmitSafeTxProof).toHaveBeenCalledWith(
+      "n1",
+      8453,
+      SAFE_TX_HASH,
+    );
+    expect(mockSubmitSignature).not.toHaveBeenCalled();
+    expect(result.current.phase).toBe("pending_safe");
+    expect(result.current.proofMethod).toBe("transaction");
+  });
+
+  it("goes straight to the email step when a one-owner Safe already executed it", async () => {
+    connect({
+      code: "0x6080",
+      chainId: 8453,
+      signMessage: UNSUPPORTED,
+      send: () => Promise.resolve(SAFE_TX_HASH),
+    });
+    mockSubmitSafeTxProof.mockResolvedValue({
+      ok: true,
+      data: {
+        status: "pending_email_confirmation",
+        candidateAddress: SAFE,
+        sentToEmail: "a@b.org",
+      },
+    });
+    const { result } = renderHook(() => useWalletDesignation());
+
+    await act(async () => {
+      await result.current.start(PROFILE);
+    });
+
+    expect(result.current.phase).toBe("pending_email");
+    expect(result.current.sentToEmail).toBe("a@b.org");
+  });
+
+  it("hands off without the hash when the Safe is slow, then passes it on", async () => {
+    jest.useFakeTimers();
+    let created: (_hash: string) => void = () => {
+      // Replaced by the promise executor below
+    };
+    connect({
+      code: "0x6080",
+      chainId: 8453,
+      signMessage: UNSUPPORTED,
+      send: () =>
+        new Promise<unknown>((resolve) => {
+          created = resolve;
+        }),
+    });
+    mockSubmitSafeTxProof.mockResolvedValue({
+      ok: true,
+      data: {
+        status: "pending_signature_verification",
+        candidateAddress: SAFE,
+      },
+    });
+    mockRecheckSafeTxProof.mockResolvedValue({
+      ok: true,
+      data: { results: [{ pendingId: "p1", outcome: "verified" }] },
+    });
+    const { result } = renderHook(() => useWalletDesignation());
+
+    let started: Promise<void> = Promise.resolve();
+    await act(async () => {
+      started = result.current.start(PROFILE);
+      await Promise.resolve();
+    });
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(SAFE_SIGNATURE_WAIT_MS);
+      await started;
+    });
+
+    expect(mockSubmitSafeTxProof.mock.calls[0]?.slice(0, 2)).toEqual([
+      "n1",
+      8453,
+    ]);
+    expect(mockSubmitSafeTxProof.mock.calls[0]?.[2]).toBeUndefined();
+    expect(result.current.phase).toBe("pending_safe");
+
+    await act(async () => {
+      created(SAFE_TX_HASH);
+      await jest.runOnlyPendingTimersAsync();
+    });
+
+    expect(mockRecheckSafeTxProof).toHaveBeenCalledWith(PROFILE, {
+      safeTxHash: SAFE_TX_HASH,
+    });
+    expect(result.current.phase).toBe("pending_email");
+  });
+
+  it("reports a rejected transaction without submitting", async () => {
+    connect({
+      code: "0x6080",
+      chainId: 8453,
+      signMessage: UNSUPPORTED,
+      send: () => Promise.reject(new Error("User rejected the request")),
+    });
+    const { result } = renderHook(() => useWalletDesignation());
+
+    await act(async () => {
+      await result.current.start(PROFILE);
+    });
+
+    expect(result.current.phase).toBe("error");
+    expect(result.current.error).toBe(
+      "The confirmation transaction was rejected",
+    );
+    expect(mockSubmitSafeTxProof).not.toHaveBeenCalled();
+  });
+
+  it("explains when the server sent no proof transaction", async () => {
+    mockRequestNonce.mockResolvedValue({
+      ok: true,
+      data: {
+        nonce: "n1",
+        message: "Sign this",
+        expiresAt: "x",
+        chainId: 8453,
+      },
+    });
+    connect({
+      code: "0x6080",
+      chainId: 8453,
+      signMessage: UNSUPPORTED,
+      send: () => Promise.resolve(SAFE_TX_HASH),
+    });
+    const { result } = renderHook(() => useWalletDesignation());
+
+    await act(async () => {
+      await result.current.start(PROFILE);
+    });
+
+    expect(result.current.error).toBe(PROOF_TRANSACTION_UNAVAILABLE_MESSAGE);
+    expect(mockSubmitSafeTxProof).not.toHaveBeenCalled();
   });
 });

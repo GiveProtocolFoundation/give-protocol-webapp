@@ -3,7 +3,9 @@ import { supabase } from "@/lib/supabase";
 import {
   requestNonce,
   submitSignature,
+  submitSafeTxProof,
   recheckPending,
+  recheckSafeTxProof,
   confirmWalletByToken,
   cancelWalletChange,
   cancelWalletChangeByToken,
@@ -138,6 +140,76 @@ describe("walletDesignationService", () => {
       expect(result).toEqual({
         ok: false,
         error: "Signature verification failed",
+      });
+    });
+  });
+
+  describe("submitSafeTxProof", () => {
+    it("sends the transaction proof instead of a signature", async () => {
+      invokeMock.mockResolvedValue({
+        data: {
+          success: true,
+          status: "pending_signature_verification",
+          candidateAddress: "0xSafe",
+          proofMethod: "safe_tx",
+        },
+        error: null,
+      });
+      const hash = `0x${"ab".repeat(32)}`;
+
+      const result = await submitSafeTxProof("n1", 8453, hash);
+
+      expect(result.ok).toBe(true);
+      expect(result).toMatchObject({
+        ok: true,
+        data: { proofMethod: "safe_tx" },
+      });
+      const call = (invokeMock as unknown as jest.Mock).mock.calls[0] as [
+        string,
+        InvokeArgs,
+      ];
+      expect(call[0]).toBe("wallet-designation-submit");
+      expect(call[1].body).toEqual({
+        nonce: "n1",
+        proofMethod: "safe_tx",
+        chainId: 8453,
+        safeTxHash: hash,
+      });
+    });
+
+    it("leaves out the hash when the Safe has not returned one", async () => {
+      invokeMock.mockResolvedValue({
+        data: { success: true, status: "pending_signature_verification" },
+        error: null,
+      });
+
+      await submitSafeTxProof("n1", 8453);
+
+      const call = (invokeMock as unknown as jest.Mock).mock.calls[0] as [
+        string,
+        InvokeArgs,
+      ];
+      expect(call[1].body).not.toHaveProperty("safeTxHash");
+    });
+  });
+
+  describe("recheckPending with a proof transaction", () => {
+    it("passes the late safeTxHash", async () => {
+      invokeMock.mockResolvedValue({
+        data: { success: true, results: [] },
+        error: null,
+      });
+      const hash = `0x${"cd".repeat(32)}`;
+
+      await recheckSafeTxProof("p1", { safeTxHash: hash });
+
+      const call = (invokeMock as unknown as jest.Mock).mock.calls[0] as [
+        string,
+        InvokeArgs,
+      ];
+      expect(call[1].body).toEqual({
+        charityProfileId: "p1",
+        safeTxHash: hash,
       });
     });
   });

@@ -1893,6 +1893,16 @@ export default {
       "Vous pouvez fermer cette fenêtre. Quand assez de propriétaires auront signé, revenez et cliquez sur Re-check now : nous enverrons le lien de confirmation par e-mail. La demande reste ouverte 7 jours.",
     "wallet.designation.safeWaitingBody":
       "Votre Safe attend encore l'approbation de ses autres propriétaires. Chaque propriétaire signe le message de Give Protocol dans Safe{Wallet}, sous Transactions puis Messages. Quand assez ont signé, cliquez sur Re-check now et nous enverrons le lien de confirmation par e-mail.",
+    "wallet.designation.safePhoneHelp":
+      "Vous utilisez l'application mobile Safe{Wallet} ? Elle ne peut pas signer de messages : votre Safe confirme donc par une transaction, d'une valeur de 0, vers l'adresse de confirmation de Give Protocol. Aucun fonds n'est déplacé ; la personne qui l'exécute paie les frais de réseau. Les propriétaires de votre Safe l'approuvent et l'exécutent comme toute autre transaction Safe.",
+    "wallet.designation.safeTxPendingBody":
+      "Une transaction de confirmation Give Protocol (valeur 0) attend maintenant votre Safe {{address}} sur {{network}}. Suffisamment de propriétaires doivent l'approuver dans l'application Safe, sous Transactions, puis un propriétaire l'exécute.",
+    "wallet.designation.safeTxPendingBodyNoNetwork":
+      "Une transaction de confirmation Give Protocol (valeur 0) attend maintenant votre Safe {{address}}. Suffisamment de propriétaires doivent l'approuver dans l'application Safe, sous Transactions, puis un propriétaire l'exécute.",
+    "wallet.designation.safeTxPendingClose":
+      "Vous pouvez fermer cette fenêtre. Une fois la transaction exécutée, revenez et cliquez sur Revérifier maintenant : nous vous enverrons le lien de confirmation par e-mail. La demande reste ouverte 7 jours.",
+    "wallet.designation.safeTxWaitingBody":
+      "Vous confirmez depuis l'application mobile Safe ? Suffisamment de propriétaires approuvent la transaction Give Protocol (valeur 0) sous Transactions, puis un propriétaire l'exécute.",
     "wallet.safe.verifyTitle": "Vérifier la propriété du Safe",
     "wallet.safe.verifying": "Vérification en cours...",
     "wallet.setup.addAnother": "Ajouter un autre",

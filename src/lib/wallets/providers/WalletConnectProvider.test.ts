@@ -10,6 +10,7 @@ import {
   PAIRING_LINK_TIMEOUT_MESSAGE,
   SIGNING_NOT_APPROVED_MESSAGE,
   sessionAllowsSigning,
+  sessionIsUsable,
 } from "./WalletConnectProvider";
 import { BrowserProvider } from "ethers";
 import { isWalletConnectionCancelled } from "../errors";
@@ -349,10 +350,10 @@ describe("WalletConnect sessions that cannot sign", () => {
     }));
   });
 
-  it("drops a stored session without personal_sign instead of restoring it", async () => {
+  it("drops a stored session that can neither sign nor transact", async () => {
     const { provider, factory } = setup({
       existingSession: true,
-      existingMethods: ["eth_sendTransaction"],
+      existingMethods: ["eth_chainId"],
     });
     const wc = new WalletConnectProvider("project-id", factory);
 
@@ -360,10 +361,10 @@ describe("WalletConnect sessions that cannot sign", () => {
     expect(provider.disconnect).toHaveBeenCalled();
   });
 
-  it("pairs afresh when the stored session cannot sign", async () => {
+  it("pairs afresh when the stored session can neither sign nor transact", async () => {
     const { provider, modal, factory } = setup({
       existingSession: true,
-      existingMethods: ["eth_sendTransaction"],
+      existingMethods: ["eth_chainId"],
       pairedMethods: ["personal_sign", "eth_sendTransaction"],
     });
     const wc = new WalletConnectProvider("project-id", factory);
@@ -375,9 +376,21 @@ describe("WalletConnect sessions that cannot sign", () => {
     expect(accounts[0]?.address).toBe(ACCOUNT);
   });
 
-  it("closes a new session that leaves out personal_sign and says why", async () => {
+  it("keeps a transaction-only session (Safe{Wallet} phone app)", async () => {
     const { provider, factory } = setup({
-      pairedMethods: ["eth_sendTransaction"],
+      pairedMethods: ["eth_sendTransaction", "wallet_sendCalls"],
+    });
+    const wc = new WalletConnectProvider("project-id", factory);
+
+    const accounts = await wc.connect("evm");
+
+    expect(accounts[0]?.address).toBe(ACCOUNT);
+    expect(provider.disconnect).not.toHaveBeenCalled();
+  });
+
+  it("closes a new session that can neither sign nor transact and says why", async () => {
+    const { provider, factory } = setup({
+      pairedMethods: ["eth_chainId"],
     });
     const wc = new WalletConnectProvider("project-id", factory);
 
@@ -385,6 +398,28 @@ describe("WalletConnect sessions that cannot sign", () => {
       SIGNING_NOT_APPROVED_MESSAGE,
     );
     expect(provider.disconnect).toHaveBeenCalled();
+  });
+});
+
+describe("sessionIsUsable", () => {
+  /**
+   * A session whose one account may use the given methods.
+   * @param methods - Allowed methods
+   * @returns The session
+   */
+  function session(methods: string[]): unknown {
+    return {
+      namespaces: { eip155: { accounts: ["eip155:8453:0xabc"], methods } },
+    };
+  }
+
+  it("accepts signing sessions and transaction-only sessions", () => {
+    expect(sessionIsUsable(session(["personal_sign"]))).toBe(true);
+    expect(sessionIsUsable(session(["eth_sendTransaction"]))).toBe(true);
+  });
+
+  it("refuses a session that can do neither", () => {
+    expect(sessionIsUsable(session(["eth_chainId"]))).toBe(false);
   });
 });
 

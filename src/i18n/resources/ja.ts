@@ -1813,6 +1813,16 @@ export default {
       "このウィンドウは閉じても構いません。十分な所有者が署名したら戻って「Re-check now」を押してください。確認リンクをメールでお送りします。リクエストは7日間有効です。",
     "wallet.designation.safeWaitingBody":
       "Safeには他の所有者の承認がまだ必要です。各所有者はSafe{Wallet}のTransactions → MessagesでGive Protocolのメッセージに署名します。十分な署名が集まったら「Re-check now」を押してください。確認リンクをメールでお送りします。",
+    "wallet.designation.safePhoneHelp":
+      "Safe{Wallet} のスマートフォンアプリをお使いですか？このアプリはメッセージに署名できないため、Safe は代わりにトランザクションで確認します。Give Protocol の確認用アドレスへの 0 値のトランザクションです。資金は移動せず、実行した人がネットワーク手数料を支払います。Safe のオーナーは他の Safe トランザクションと同じように承認して実行します。",
+    "wallet.designation.safeTxPendingBody":
+      "{{network}} 上の Safe {{address}} に、Give Protocol の確認トランザクション（0 値）が待機中です。Safe アプリの「トランザクション」で十分な数のオーナーが承認し、その後オーナーの 1 人が実行してください。",
+    "wallet.designation.safeTxPendingBodyNoNetwork":
+      "Safe {{address}} に、Give Protocol の確認トランザクション（0 値）が待機中です。Safe アプリの「トランザクション」で十分な数のオーナーが承認し、その後オーナーの 1 人が実行してください。",
+    "wallet.designation.safeTxPendingClose":
+      "このウィンドウは閉じてかまいません。トランザクションが実行されたら、ここに戻って「今すぐ再確認」を押してください。確認リンクをメールでお送りします。リクエストは 7 日間有効です。",
+    "wallet.designation.safeTxWaitingBody":
+      "Safe のスマートフォンアプリで確認しますか？十分な数のオーナーが「トランザクション」で Give Protocol のトランザクション（0 値）を承認し、その後オーナーの 1 人が実行します。",
     "wallet.safe.verifyTitle": "Safeの所有権を確認",
     "wallet.safe.verifying": "確認中...",
     "wallet.setup.addAnother": "別のウォレットを追加",

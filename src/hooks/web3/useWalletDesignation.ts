@@ -13,6 +13,11 @@
  * chain. A multi-owner Safe only answers once every owner has signed, so after
  * a short wait the designation is handed to the server ("pending_safe") and a
  * signature that arrives later is passed on with a recheck.
+ *
+ * Safes that cannot sign messages (the Safe{Wallet} phone app refuses every
+ * signing method) prove control with a transaction instead: the Safe executes
+ * the zero-value proof call from request-nonce ("awaiting_transaction"), and
+ * the server checks the execution on-chain.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -20,20 +25,28 @@ import { useWeb3 } from "@/contexts/Web3Context";
 import {
   requestNonce,
   submitSignature,
+  submitSafeTxProof,
   recheckPending,
+  recheckSafeTxProof,
+  type SubmitResult,
 } from "@/services/walletDesignationService";
 import { Logger } from "@/utils/logger";
 import { readWalletKind } from "@/services/walletCodeReader";
 import {
+  isJsonRpcSender,
   isSafeDesignationChain,
+  isSigningUnsupportedError,
   PENDING_SAFE_SIGNATURE,
+  sendSafeProofTransaction,
   waitForSignature,
+  type SafeProofTransaction,
 } from "@/utils/safeDesignation";
 
 export type DesignationPhase =
   | "idle"
   | "requesting_nonce"
   | "awaiting_signature"
+  | "awaiting_transaction"
   | "submitting"
   | "pending_email"
   | "pending_safe"
@@ -48,6 +61,8 @@ export interface UseWalletDesignationResult {
   isContractWallet: boolean;
   /** Chain the contract wallet was designated on, when it is one. */
   designationChainId: number | null;
+  /** How the Safe proves control: a signed message or a transaction. */
+  proofMethod: "signature" | "transaction";
   /** Kick off the flow with the wallet currently connected via Web3Context. */
   start: (_charityProfileId: string) => Promise<void>;
   /** Manually re-check pending Safe signatures for this profile. */
@@ -77,6 +92,136 @@ async function forwardLateSafeSignature(
   }
 }
 
+/**
+ * Passes a Safe transaction hash that arrived after the hand-off to the
+ * server. A request that ends without one is only logged: the owners can
+ * still finish in the Safe app, and "Re-check now" picks it up.
+ * @param charityProfileId - Charity profile being designated
+ * @param lateSafeTxHash - Still-open eth_sendTransaction request
+ * @param isCurrent - Whether the attempt that sent it is still current
+ * @param onVerified - Called when the server verified the proof
+ * @returns Resolves once the recheck finished or the request ended
+ */
+async function forwardLateSafeTxHash(
+  charityProfileId: string,
+  lateSafeTxHash: Promise<string>,
+  isCurrent: () => boolean,
+  onVerified: () => void,
+): Promise<void> {
+  try {
+    const safeTxHash = await lateSafeTxHash;
+    const result = await recheckSafeTxProof(charityProfileId, { safeTxHash });
+    if (
+      isCurrent() &&
+      result.ok &&
+      result.data.results.some(isVerifiedResult)
+    ) {
+      onVerified();
+    }
+  } catch (err) {
+    logProofRequestEnded(err);
+  }
+}
+
+/**
+ * Logs a proof-transaction request that ended without a usable answer.
+ * @param err - Why it ended
+ */
+function logProofRequestEnded(err: unknown): void {
+  Logger.info("Safe proof transaction request ended", { error: err });
+}
+
+/** State setters and context the proof outcome is applied with. */
+interface ProofOutcomeContext {
+  charityProfileId: string;
+  isCurrent: () => boolean;
+  onVerified: () => void;
+  setError: (_error: string | null) => void;
+  setPhase: (_phase: DesignationPhase) => void;
+  setSentToEmail: (_email: string | null) => void;
+}
+
+/**
+ * Handles a wallet that did not sign: a Safe that cannot sign messages (the
+ * Safe{Wallet} phone app) proves control with a transaction instead; any
+ * other failure is shown.
+ * @param failure - The failed signing attempt
+ * @param proof - Provider, Safe, proof call, nonce and chain
+ * @param ctx - Profile, attempt check and state setters
+ * @param setProofMethod - Records that the Safe proves with a transaction
+ * @returns Resolves once the failure is handled
+ */
+async function handleSigningFailure(
+  failure: { error: string; useTransactionProof: boolean },
+  proof: ProveWithTransactionArgs,
+  ctx: ProofOutcomeContext,
+  setProofMethod: (_method: "signature" | "transaction") => void,
+): Promise<void> {
+  if (!failure.useTransactionProof) {
+    ctx.setError(failure.error);
+    ctx.setPhase("error");
+    return;
+  }
+  setProofMethod("transaction");
+  await designateWithTransaction(proof, ctx);
+}
+
+/**
+ * Proves control with the Safe's transaction and applies the outcome, unless
+ * a newer attempt has started meanwhile.
+ * @param proof - Provider, Safe, proof call, nonce and chain
+ * @param ctx - Profile, attempt check and state setters
+ * @returns Resolves once the outcome is applied
+ */
+async function designateWithTransaction(
+  proof: ProveWithTransactionArgs,
+  ctx: ProofOutcomeContext,
+): Promise<void> {
+  ctx.setPhase("awaiting_transaction");
+  const proved = await proveWithTransaction(proof);
+  if (ctx.isCurrent()) applyProofOutcome(proved, ctx);
+}
+
+/**
+ * Moves the designation to the phase a proof submission leads to, and
+ * passes on a safeTxHash that arrives later.
+ * @param proved - Result of proveWithTransaction
+ * @param ctx - Profile, attempt check and state setters
+ */
+function applyProofOutcome(
+  proved: ProofSubmission,
+  ctx: ProofOutcomeContext,
+): void {
+  if (!proved.ok) {
+    ctx.setError(proved.error);
+    ctx.setPhase("error");
+    return;
+  }
+  if (proved.result.status === "pending_email_confirmation") {
+    ctx.setSentToEmail(proved.result.sentToEmail ?? null);
+    ctx.setPhase("pending_email");
+    return;
+  }
+  ctx.setPhase("pending_safe");
+  if (proved.lateSafeTxHash) {
+    forwardLateSafeTxHash(
+      ctx.charityProfileId,
+      proved.lateSafeTxHash,
+      ctx.isCurrent,
+      ctx.onVerified,
+    );
+  }
+}
+
+/**
+ * Whether a recheck row was verified.
+ * @param row - One recheck result
+ * @returns True for a verified row
+ */
+function isVerifiedResult(row: { outcome: string }): boolean {
+  return row.outcome === "verified";
+}
+
 /** Shown when the WalletConnect session does not allow message signing. */
 export const SIGNING_NOT_ALLOWED_MESSAGE =
   "Your wallet connection does not allow message signing. Disconnect the wallet here, remove the Give Protocol connection in your wallet (in Safe{Wallet}, under WalletConnect), then connect again and retry.";
@@ -84,7 +229,11 @@ export const SIGNING_NOT_ALLOWED_MESSAGE =
 /** Outcome of asking the connected wallet to sign the designation message. */
 type CollectedSignature =
   | { ok: true; signature: string; lateSafeSignature: Promise<string> | null }
-  | { ok: false; error: string };
+  | { ok: false; error: string; useTransactionProof: boolean };
+
+/** Shown when a Safe cannot sign and the page cannot send the proof transaction. */
+export const PROOF_TRANSACTION_UNAVAILABLE_MESSAGE =
+  "This Safe connection can't sign messages, and the confirmation transaction could not be prepared. Reconnect the Safe and try again.";
 
 /**
  * Turns a wallet signing failure into a message for the charity.
@@ -131,8 +280,74 @@ async function collectSignature(
       lateSafeSignature: signing,
     };
   } catch (err) {
-    return { ok: false, error: signingErrorMessage(err) };
+    return {
+      ok: false,
+      error: signingErrorMessage(err),
+      // A Safe that cannot sign proves control with a transaction instead.
+      useTransactionProof: contractWallet && isSigningUnsupportedError(err),
+    };
   }
+}
+
+/** What proveWithTransaction needs. */
+interface ProveWithTransactionArgs {
+  provider: unknown;
+  safeAddress: string;
+  proofTransaction: SafeProofTransaction | undefined;
+  nonce: string;
+  chainId: number | undefined;
+}
+
+/** Outcome of asking a Safe to execute the proof transaction. */
+type ProofSubmission =
+  | { ok: true; result: SubmitResult; lateSafeTxHash: Promise<string> | null }
+  | { ok: false; error: string };
+
+/**
+ * Asks the Safe to execute the proof transaction and submits it. The Safe
+ * answers with its safeTxHash once an owner has created it; when that takes
+ * longer than the wait, the designation is handed to the server without it
+ * and the late hash is returned so it can be passed on.
+ * @param args - Provider, Safe, proof call, nonce and chain
+ * @returns The submit result, or an error message
+ */
+async function proveWithTransaction(
+  args: ProveWithTransactionArgs,
+): Promise<ProofSubmission> {
+  if (!args.proofTransaction || !isJsonRpcSender(args.provider)) {
+    return { ok: false, error: PROOF_TRANSACTION_UNAVAILABLE_MESSAGE };
+  }
+  const sending = sendSafeProofTransaction(
+    args.provider,
+    args.safeAddress,
+    args.proofTransaction,
+  );
+  let safeTxHash: string | undefined;
+  let lateSafeTxHash: Promise<string> | null = null;
+  try {
+    const waited = await waitForSignature(sending);
+    if (waited.status === "signed") {
+      safeTxHash = waited.signature;
+    } else {
+      lateSafeTxHash = sending;
+    }
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Transaction failed";
+    Logger.warn("Safe proof transaction was not created", { message });
+    return {
+      ok: false,
+      error: message.toLowerCase().includes("reject")
+        ? "The confirmation transaction was rejected"
+        : message,
+    };
+  }
+  const submitted = await submitSafeTxProof(
+    args.nonce,
+    args.chainId,
+    safeTxHash,
+  );
+  if (!submitted.ok) return { ok: false, error: submitted.error };
+  return { ok: true, result: submitted.data, lateSafeTxHash };
 }
 
 /**
@@ -149,6 +364,9 @@ export function useWalletDesignation(): UseWalletDesignationResult {
   const [isContractWallet, setIsContractWallet] = useState(false);
   const [designationChainId, setDesignationChainId] = useState<number | null>(
     null,
+  );
+  const [proofMethod, setProofMethod] = useState<"signature" | "transaction">(
+    "signature",
   );
   // Bumped on every start/reset so a late Safe signature from an abandoned
   // attempt cannot change the state of a newer one.
@@ -169,6 +387,7 @@ export function useWalletDesignation(): UseWalletDesignationResult {
     setCandidateAddress(null);
     setIsContractWallet(false);
     setDesignationChainId(null);
+    setProofMethod("signature");
   }, []);
 
   /**
@@ -186,6 +405,7 @@ export function useWalletDesignation(): UseWalletDesignationResult {
       attemptRef.current = attempt;
       setError(null);
       setCandidateAddress(address);
+      setProofMethod("signature");
 
       setPhase("requesting_nonce");
 
@@ -223,6 +443,11 @@ export function useWalletDesignation(): UseWalletDesignationResult {
         return;
       }
 
+      /** Checks whether this designation attempt is still the active one. */
+      const isCurrent = (): boolean => attemptRef.current === attempt;
+      /** Advances the designation phase once a late Safe answer is verified. */
+      const markVerified = (): void => setPhase("pending_email");
+
       setPhase("awaiting_signature");
       const signed = await collectSignature(
         signer,
@@ -230,8 +455,25 @@ export function useWalletDesignation(): UseWalletDesignationResult {
         mayBeContract,
       );
       if (!signed.ok) {
-        setError(signed.error);
-        setPhase("error");
+        await handleSigningFailure(
+          signed,
+          {
+            provider,
+            safeAddress: address,
+            proofTransaction: nonceResult.data.proofTransaction,
+            nonce: nonceResult.data.nonce,
+            chainId: nonceChainId,
+          },
+          {
+            charityProfileId,
+            isCurrent,
+            onVerified: markVerified,
+            setError,
+            setPhase,
+            setSentToEmail,
+          },
+          setProofMethod,
+        );
         return;
       }
       const { signature, lateSafeSignature } = signed;
@@ -258,10 +500,6 @@ export function useWalletDesignation(): UseWalletDesignationResult {
       if (lateSafeSignature) {
         // When the last owner signs while this page is open, Safe{Wallet}
         // returns the combined signature here: pass it to the server.
-        /** Checks whether this designation attempt is still the active one. */
-        const isCurrent = (): boolean => attemptRef.current === attempt;
-        /** Advances the designation phase once the late Safe signature is verified. */
-        const markVerified = (): void => setPhase("pending_email");
         lateSafeSignature
           .then((lateSignature) =>
             forwardLateSafeSignature(
@@ -302,7 +540,7 @@ export function useWalletDesignation(): UseWalletDesignationResult {
     const expired = result.data.results.find((r) => r.outcome === "expired");
     if (expired && !verified) {
       setError(
-        "The Safe signature window expired before threshold was reached. Please restart.",
+        "The Safe approval window expired before enough owners approved. Please restart.",
       );
       setPhase("error");
     }
@@ -316,6 +554,7 @@ export function useWalletDesignation(): UseWalletDesignationResult {
     candidateAddress,
     isContractWallet,
     designationChainId,
+    proofMethod,
     start,
     recheck,
     reset,

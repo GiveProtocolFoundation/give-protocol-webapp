@@ -9,7 +9,13 @@ export const requestNonce = jest.fn(() =>
 export const submitSignature = jest.fn(() =>
   Promise.resolve({ ok: false, error: "not mocked" }),
 );
+export const submitSafeTxProof = jest.fn(() =>
+  Promise.resolve({ ok: false, error: "not mocked" }),
+);
 export const recheckPending = jest.fn(() =>
+  Promise.resolve({ ok: true, data: { results: [] } }),
+);
+export const recheckSafeTxProof = jest.fn(() =>
   Promise.resolve({ ok: true, data: { results: [] } }),
 );
 export const confirmWalletByToken = jest.fn(() =>

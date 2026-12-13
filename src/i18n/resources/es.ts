@@ -1860,6 +1860,16 @@ export default {
       "Puede cerrar esta ventana. Cuando hayan firmado suficientes propietarios, vuelva y pulse Re-check now; le enviaremos el enlace de confirmación por correo. La solicitud sigue abierta durante 7 días.",
     "wallet.designation.safeWaitingBody":
       "Su Safe aún necesita la aprobación de sus otros propietarios. Cada propietario firma el mensaje de Give Protocol en Safe{Wallet}, en Transactions y luego Messages. Cuando hayan firmado suficientes, pulse Re-check now y le enviaremos el enlace de confirmación.",
+    "wallet.designation.safePhoneHelp":
+      "¿Usas la app móvil de Safe{Wallet}? No puede firmar mensajes, así que tu Safe confirma con una transacción: una transacción de valor 0 a la dirección de confirmación de Give Protocol. No mueve fondos; quien la ejecuta paga la comisión de red. Los propietarios de tu Safe la aprueban y ejecutan como cualquier otra transacción de Safe.",
+    "wallet.designation.safeTxPendingBody":
+      "Tu Safe en {{address}} en {{network}} tiene ahora pendiente una transacción de confirmación de Give Protocol (valor 0). Suficientes propietarios deben aprobarla en la app de Safe, en Transacciones, y luego un propietario la ejecuta.",
+    "wallet.designation.safeTxPendingBodyNoNetwork":
+      "Tu Safe en {{address}} tiene ahora pendiente una transacción de confirmación de Give Protocol (valor 0). Suficientes propietarios deben aprobarla en la app de Safe, en Transacciones, y luego un propietario la ejecuta.",
+    "wallet.designation.safeTxPendingClose":
+      "Puedes cerrar esta ventana. Cuando la transacción se haya ejecutado, vuelve y pulsa Volver a comprobar, y te enviaremos el enlace de confirmación por correo. La solicitud sigue abierta durante 7 días.",
+    "wallet.designation.safeTxWaitingBody":
+      "¿Confirmas desde la app móvil de Safe? Suficientes propietarios aprueban la transacción de Give Protocol (valor 0) en Transacciones y luego un propietario la ejecuta.",
     "wallet.safe.verifyTitle": "Verificar propiedad de la Safe",
     "wallet.safe.verifying": "Verificando...",
     "wallet.setup.addAnother": "Añadir otra",
