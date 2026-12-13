@@ -64,7 +64,7 @@ export class SecurityManager {
     this.sanitizer = InputSanitizer.getInstance();
     this.rateLimiter = RateLimiter.getInstance();
     this.trustedDomains = this.initializeTrustedDomains();
-    this.securityHeaders = this.initializeSecurityHeaders();
+    this.securityHeaders = SecurityManager.initializeSecurityHeaders();
     this.highRiskPatterns = [
       "sql injection",
       "xss attempt",
@@ -112,7 +112,7 @@ export class SecurityManager {
    * Constructs the Content-Security-Policy and other security headers.
    * This MUST mirror the canonical CSP in index.html. Validated by scripts/validate-csp.mjs.
    */
-  private initializeSecurityHeaders(): SecurityHeaders {
+  private static initializeSecurityHeaders(): SecurityHeaders {
     return {
       "Content-Security-Policy": `
         default-src 'self';
