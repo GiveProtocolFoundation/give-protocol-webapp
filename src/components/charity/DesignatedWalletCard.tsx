@@ -181,6 +181,12 @@ function PendingSignaturePanel({
               "Your Safe still needs approvals from its other owners. Each owner signs the Give Protocol message in Safe{Wallet} under Transactions, then Messages. When enough have signed, press Re-check now and we'll email the confirmation link.",
             )}
           </p>
+          <p className="mt-1">
+            {t(
+              "wallet.designation.safeTxWaitingBody",
+              "Confirming from the Safe phone app? Enough owners approve the Give Protocol transaction (0 value) under Transactions, then one owner executes it.",
+            )}
+          </p>
         </div>
       </div>
       <Button

@@ -91,3 +91,75 @@ export function chainName(chainId: number | null): string | null {
   if (chainId === null) return null;
   return CHAIN_NAMES[chainId] ?? null;
 }
+
+/** The zero-value call a Safe executes to prove control (from request-nonce). */
+export interface SafeProofTransaction {
+  to: string;
+  value: string;
+  data: string;
+}
+
+/** The part of an ethers BrowserProvider used to send the proof transaction. */
+export interface JsonRpcSender {
+  send: (_method: string, _params: unknown[]) => Promise<unknown>;
+}
+
+/**
+ * Whether a provider can send raw JSON-RPC requests to the wallet.
+ * @param provider - Provider from Web3Context
+ * @returns True when it has a send method
+ */
+export function isJsonRpcSender(provider: unknown): provider is JsonRpcSender {
+  return (
+    typeof provider === "object" &&
+    provider !== null &&
+    typeof (provider as { send?: unknown }).send === "function"
+  );
+}
+
+/**
+ * True when a signing error means the wallet cannot sign messages at all
+ * (the Safe{Wallet} phone app, or a WalletConnect session without
+ * personal_sign), rather than that the user declined.
+ * @param err - Error thrown by signMessage
+ * @returns Whether to fall back to the proof transaction
+ */
+export function isSigningUnsupportedError(err: unknown): boolean {
+  const code =
+    typeof err === "object" && err !== null
+      ? (err as { code?: unknown }).code
+      : undefined;
+  if (code === 4200 || code === 5101) return true;
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  const lower = message.toLowerCase();
+  return (
+    message.includes("request() method") ||
+    lower.includes("unsupported method") ||
+    lower.includes("unsupported_methods") ||
+    lower.includes("method not supported")
+  );
+}
+
+/**
+ * Asks the connected Safe to execute the proof transaction. A Safe answers
+ * with its safeTxHash, not a chain transaction hash, so the request is sent
+ * raw instead of through ethers' sendTransaction (which would wait for a
+ * chain transaction that does not exist yet).
+ * @param sender - Provider that talks to the wallet
+ * @param from - The Safe's address
+ * @param tx - Proof transaction from request-nonce
+ * @returns The hash the wallet returned (a safeTxHash for a Safe)
+ */
+export async function sendSafeProofTransaction(
+  sender: JsonRpcSender,
+  from: string,
+  tx: SafeProofTransaction,
+): Promise<string> {
+  const hash = await sender.send("eth_sendTransaction", [
+    { from, to: tx.to, value: tx.value, data: tx.data },
+  ]);
+  if (typeof hash !== "string") {
+    throw new Error("The wallet did not return a transaction reference");
+  }
+  return hash;
+}

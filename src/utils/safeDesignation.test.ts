@@ -5,6 +5,9 @@ import {
   isSafeDesignationChain,
   chainName,
   PENDING_SAFE_SIGNATURE,
+  isJsonRpcSender,
+  isSigningUnsupportedError,
+  sendSafeProofTransaction,
 } from "./safeDesignation";
 
 describe("waitForSignature", () => {
@@ -82,5 +85,59 @@ describe("chainName", () => {
   it("returns null for an unknown or missing chain", () => {
     expect(chainName(56)).toBeNull();
     expect(chainName(null)).toBeNull();
+  });
+});
+
+describe("isSigningUnsupportedError", () => {
+  it("recognises wallets that cannot sign messages", () => {
+    expect(
+      isSigningUnsupportedError(
+        new Error("Missing or invalid. request() method: personal_sign"),
+      ),
+    ).toBe(true);
+    expect(isSigningUnsupportedError({ code: 5101 })).toBe(true);
+    expect(isSigningUnsupportedError({ code: 4200 })).toBe(true);
+    expect(isSigningUnsupportedError(new Error("Unsupported method"))).toBe(
+      true,
+    );
+  });
+
+  it("does not treat a declined request as unsupported", () => {
+    expect(
+      isSigningUnsupportedError(new Error("User rejected the request")),
+    ).toBe(false);
+    expect(isSigningUnsupportedError({ code: 4001 })).toBe(false);
+    expect(isSigningUnsupportedError(undefined)).toBe(false);
+  });
+});
+
+describe("sendSafeProofTransaction", () => {
+  const tx = { to: "0xTarget", value: "0x0", data: "0xabcd" };
+
+  it("sends eth_sendTransaction raw and returns the wallet's hash", async () => {
+    const send = jest.fn((_m: string, _p: unknown[]) =>
+      Promise.resolve<unknown>("0xhash"),
+    );
+    await expect(sendSafeProofTransaction({ send }, "0xSafe", tx)).resolves.toBe(
+      "0xhash",
+    );
+    expect(send).toHaveBeenCalledWith("eth_sendTransaction", [
+      { from: "0xSafe", to: "0xTarget", value: "0x0", data: "0xabcd" },
+    ]);
+  });
+
+  it("fails when the wallet returns no hash", async () => {
+    const send = () => Promise.resolve<unknown>(null);
+    await expect(sendSafeProofTransaction({ send }, "0xSafe", tx)).rejects.toThrow(
+      "did not return",
+    );
+  });
+
+  it("detects providers that can send raw requests", () => {
+    expect(isJsonRpcSender({ send: () => Promise.resolve() })).toBe(true);
+    expect(isJsonRpcSender({ getCode: () => Promise.resolve("0x") })).toBe(
+      false,
+    );
+    expect(isJsonRpcSender(null)).toBe(false);
   });
 });

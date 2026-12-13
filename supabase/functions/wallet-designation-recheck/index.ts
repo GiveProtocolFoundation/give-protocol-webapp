@@ -21,6 +21,11 @@
  * pass isValidSignature on-chain. If the charity already has an active
  * wallet, a verified Safe starts the CHANGE flow (email + 72h cooldown)
  * instead of the first-designation flow.
+ *
+ * Rows parked with proof_method 'safe_tx' (Safe{Wallet} phone app) wait for
+ * the Safe to execute the proof transaction instead; see safe-tx-proof.ts.
+ * In user mode the client may hand over the safeTxHash its wallet returned
+ * late (body.safeTxHash) or the chain transaction hash (body.txHash).
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -32,6 +37,8 @@ import { promoteToPendingEmail } from "../_shared/wallet-designation-promote.ts"
 import { startWalletChange } from "../_shared/wallet-designation-change.ts";
 import { allowedDesignationChainIds } from "../_shared/designation-chains.ts";
 import { findValidContractSignature } from "../_shared/contract-signature.ts";
+import { isHash32, safeTxProofSignature } from "../_shared/safe-tx-proof.ts";
+import { verifySafeTxProof } from "../_shared/safe-tx-proof-verify.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -50,6 +57,9 @@ interface PendingSigRow {
   chain_id: number;
   initiated_by: string;
   expires_at: string;
+  proof_method?: "signature" | "safe_tx" | null;
+  proof_data?: string | null;
+  safe_tx_hash?: string | null;
 }
 
 interface ProfileRow {
@@ -79,6 +89,10 @@ interface ProcessOneArgs {
   resendFromEmail?: string;
   /** A signature the client's wallet returned after the first submit. */
   extraSignature?: string;
+  /** Safe transaction hash the wallet returned after the first submit. */
+  extraSafeTxHash?: string;
+  /** Chain transaction hash of the executed proof, given by the charity. */
+  extraTxHash?: string;
 }
 
 interface ProcessOneResult {
@@ -127,23 +141,40 @@ async function processOne(args: ProcessOneArgs): Promise<ProcessOneResult> {
     };
   }
 
-  const candidates = [
-    ...(args.extraSignature ? [args.extraSignature] : []),
-    pending.signature,
-  ];
-  const validSignature = await findValidContractSignature({
-    contractAddress: pending.candidate_address,
-    chainId: pending.chain_id,
-    message: pending.message,
-    messageHash: pending.message_hash,
-    candidates,
-  });
+  let validSignature: string | null;
+  let safeTxHash = pending.safe_tx_hash ?? null;
+  if (pending.proof_method === "safe_tx" && pending.proof_data) {
+    safeTxHash = args.extraSafeTxHash ?? safeTxHash;
+    const provedBy = await verifySafeTxProof({
+      safeAddress: pending.candidate_address,
+      chainId: pending.chain_id,
+      expectedData: pending.proof_data,
+      safeTxHash,
+      txHash: args.extraTxHash ?? null,
+    });
+    validSignature = provedBy ? safeTxProofSignature(provedBy) : null;
+  } else {
+    const candidates = [
+      ...(args.extraSignature ? [args.extraSignature] : []),
+      pending.signature,
+    ];
+    validSignature = await findValidContractSignature({
+      contractAddress: pending.candidate_address,
+      chainId: pending.chain_id,
+      message: pending.message,
+      messageHash: pending.message_hash,
+      candidates,
+    });
+  }
 
   await serviceClient
     .from("wallet_designation_pending_contract_sigs")
     .update({
       last_checked_at: new Date().toISOString(),
       ...(validSignature ? { signature: validSignature } : {}),
+      ...(safeTxHash !== (pending.safe_tx_hash ?? null)
+        ? { safe_tx_hash: safeTxHash }
+        : {}),
     })
     .eq("id", pending.id);
 
@@ -269,6 +300,8 @@ serve(async (req: Request) => {
 
   let scope: { pending: PendingSigRow[] };
   let extraSignature: string | undefined;
+  let extraSafeTxHash: string | undefined;
+  let extraTxHash: string | undefined;
 
   if (xCron && cronSecret && xCron === cronSecret) {
     // Cron mode: process every non-expired pending row.
@@ -285,7 +318,12 @@ serve(async (req: Request) => {
     scope = { pending: (data ?? []) as PendingSigRow[] };
   } else if (authHeader) {
     // User mode: scope to the caller's owned profile(s).
-    let body: { charityProfileId?: string; signature?: string } = {};
+    let body: {
+      charityProfileId?: string;
+      signature?: string;
+      safeTxHash?: string;
+      txHash?: string;
+    } = {};
     try {
       body = await req.json();
     } catch {
@@ -327,6 +365,8 @@ serve(async (req: Request) => {
     if (typeof body.signature === "string" && /^0x[0-9a-fA-F]*$/.test(body.signature)) {
       extraSignature = body.signature;
     }
+    if (isHash32(body.safeTxHash)) extraSafeTxHash = body.safeTxHash;
+    if (isHash32(body.txHash)) extraTxHash = body.txHash;
   } else {
     return jsonResponse({ success: false, error: "Unauthorized" }, 401);
   }
@@ -342,6 +382,8 @@ serve(async (req: Request) => {
       resendApiKey,
       resendFromEmail,
       extraSignature,
+      extraSafeTxHash,
+      extraTxHash,
     });
     results.push(r);
   }

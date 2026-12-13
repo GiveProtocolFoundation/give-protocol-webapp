@@ -10,6 +10,10 @@
  * The optional chainId names the chain the wallet lives on (a Safe exists on
  * one chain). It is written into the signed message, so submit must be sent
  * the same chainId or the signature will not verify. Defaults to Base.
+ *
+ * The reply also carries proofTransaction: the zero-value call a Safe can
+ * execute instead of signing (the Safe{Wallet} phone app cannot sign
+ * messages). Its calldata binds the profile, wallet, chain and nonce.
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -20,6 +24,7 @@ import {
   allowedDesignationChainIds,
   resolveDesignationChainId,
 } from "../_shared/designation-chains.ts";
+import { buildSafeTxProofCall } from "../_shared/safe-tx-proof.ts";
 
 const NONCE_TTL_MS = 10 * 60 * 1000;
 
@@ -198,6 +203,12 @@ serve(async (req: Request) => {
       message,
       expiresAt,
       chainId: chain.chainId,
+      proofTransaction: buildSafeTxProofCall({
+        charityProfileId: profile.id,
+        candidateAddress,
+        chainId: chain.chainId,
+        nonce,
+      }),
     },
     200,
   );

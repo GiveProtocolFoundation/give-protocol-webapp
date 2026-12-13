@@ -1770,6 +1770,16 @@ export default {
       "이 창은 닫아도 됩니다. 충분한 소유자가 서명하면 돌아와서 Re-check now를 누르세요. 확인 링크를 이메일로 보내드립니다. 요청은 7일 동안 유지됩니다.",
     "wallet.designation.safeWaitingBody":
       "Safe에 아직 다른 소유자의 승인이 필요합니다. 각 소유자는 Safe{Wallet}의 Transactions → Messages에서 Give Protocol 메시지에 서명합니다. 충분히 서명되면 Re-check now를 누르세요. 확인 링크를 이메일로 보내드립니다.",
+    "wallet.designation.safePhoneHelp":
+      "Safe{Wallet} 휴대폰 앱을 사용하시나요? 이 앱은 메시지에 서명할 수 없으므로 Safe는 대신 트랜잭션으로 확인합니다. Give Protocol 확인 주소로 보내는 금액 0의 트랜잭션입니다. 자금은 이동하지 않으며 실행하는 사람이 네트워크 수수료를 냅니다. Safe 소유자는 다른 Safe 트랜잭션처럼 승인하고 실행합니다.",
+    "wallet.designation.safeTxPendingBody":
+      "{{network}}의 Safe {{address}}에 Give Protocol 확인 트랜잭션(금액 0)이 대기 중입니다. 충분한 수의 소유자가 Safe 앱의 트랜잭션에서 승인한 뒤 소유자 한 명이 실행해야 합니다.",
+    "wallet.designation.safeTxPendingBodyNoNetwork":
+      "Safe {{address}}에 Give Protocol 확인 트랜잭션(금액 0)이 대기 중입니다. 충분한 수의 소유자가 Safe 앱의 트랜잭션에서 승인한 뒤 소유자 한 명이 실행해야 합니다.",
+    "wallet.designation.safeTxPendingClose":
+      "이 창을 닫아도 됩니다. 트랜잭션이 실행되면 돌아와서 지금 다시 확인을 누르세요. 확인 링크를 이메일로 보내 드립니다. 요청은 7일 동안 유지됩니다.",
+    "wallet.designation.safeTxWaitingBody":
+      "Safe 휴대폰 앱에서 확인하시나요? 충분한 수의 소유자가 트랜잭션에서 Give Protocol 트랜잭션(금액 0)을 승인한 뒤 소유자 한 명이 실행합니다.",
     "wallet.safe.verifyTitle": "Safe 소유권 확인",
     "wallet.safe.verifying": "확인 중...",
     "wallet.setup.addAnother": "추가",

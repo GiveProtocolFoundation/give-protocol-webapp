@@ -14,6 +14,7 @@
 
 import { supabase } from "@/lib/supabase";
 import { Logger } from "@/utils/logger";
+import type { SafeProofTransaction } from "@/utils/safeDesignation";
 
 export type WalletDesignationStatus =
   | "unset"
@@ -27,6 +28,8 @@ export interface RequestNonceResult {
   message: string;
   expiresAt: string;
   chainId: number;
+  /** Zero-value call a Safe can execute instead of signing (phone app). */
+  proofTransaction?: SafeProofTransaction;
 }
 
 export interface SubmitResult {
@@ -36,6 +39,8 @@ export interface SubmitResult {
   expiresAt?: string;
   /** True when the submit was a CHANGE (profile already had an active wallet). */
   isChange?: boolean;
+  /** How the parked Safe must prove control. */
+  proofMethod?: "signature" | "safe_tx";
 }
 
 export interface CancelResult {
@@ -142,6 +147,7 @@ export async function requestNonce(
         message: resp.message,
         expiresAt: resp.expiresAt,
         chainId: resp.chainId,
+        proofTransaction: resp.proofTransaction,
       },
     };
   } catch (err) {
@@ -163,21 +169,53 @@ export async function requestNonce(
  * @param chainId - Same chain id that was sent to requestNonce
  * @returns The designation's next status
  */
-export async function submitSignature(
+export function submitSignature(
   nonce: string,
   signature: string,
   chainId?: number,
 ): Promise<ServiceOutcome<SubmitResult>> {
+  return invokeSubmit({
+    nonce,
+    signature,
+    ...(chainId === undefined ? {} : { chainId }),
+  });
+}
+
+/**
+ * Submit a Safe's proof-of-control transaction instead of a signature (for
+ * the Safe{Wallet} phone app, which cannot sign messages). The server checks
+ * on-chain that the Safe executed the proof call; until then the designation
+ * waits like a Safe collecting signatures.
+ * @param nonce - Nonce from requestNonce
+ * @param chainId - Chain the Safe lives on (same as sent to requestNonce)
+ * @param safeTxHash - Safe transaction hash the wallet returned, if it has yet
+ * @returns The designation's next status
+ */
+export function submitSafeTxProof(
+  nonce: string,
+  chainId: number | undefined,
+  safeTxHash?: string,
+): Promise<ServiceOutcome<SubmitResult>> {
+  return invokeSubmit({
+    nonce,
+    proofMethod: "safe_tx",
+    ...(chainId === undefined ? {} : { chainId }),
+    ...(safeTxHash === undefined ? {} : { safeTxHash }),
+  });
+}
+
+/**
+ * Calls wallet-designation-submit.
+ * @param body - Request body
+ * @returns The designation's next status
+ */
+async function invokeSubmit(
+  body: Record<string, unknown>,
+): Promise<ServiceOutcome<SubmitResult>> {
   try {
     const { data, error } = await supabase.functions.invoke(
       "wallet-designation-submit",
-      {
-        body: {
-          nonce,
-          signature,
-          ...(chainId === undefined ? {} : { chainId }),
-        },
-      },
+      { body },
     );
     if (error) {
       Logger.error("wallet-designation-submit failed", { error });
@@ -198,6 +236,7 @@ export async function submitSignature(
         sentToEmail: resp.sentToEmail,
         expiresAt: resp.expiresAt,
         isChange: (resp as { isChange?: boolean }).isChange,
+        proofMethod: resp.proofMethod,
       },
     };
   } catch (err) {
@@ -214,11 +253,14 @@ export async function submitSignature(
  * @param charityProfileId - Charity profile with a pending Safe signature
  * @param signature - Optional signature the Safe returned after the first
  *   submit (multi-owner Safes answer once every owner has signed)
+ * @param proof - Optional proof-transaction references: the safeTxHash the
+ *   Safe returned late, or the chain transaction hash of the execution
  * @returns One result per pending signature
  */
 export async function recheckPending(
   charityProfileId: string,
   signature?: string,
+  proof?: { safeTxHash?: string; txHash?: string },
 ): Promise<ServiceOutcome<RecheckResult>> {
   try {
     const { data, error } = await supabase.functions.invoke(
@@ -227,6 +269,10 @@ export async function recheckPending(
         body: {
           charityProfileId,
           ...(signature === undefined ? {} : { signature }),
+          ...(proof?.safeTxHash === undefined
+            ? {}
+            : { safeTxHash: proof.safeTxHash }),
+          ...(proof?.txHash === undefined ? {} : { txHash: proof.txHash }),
         },
       },
     );
