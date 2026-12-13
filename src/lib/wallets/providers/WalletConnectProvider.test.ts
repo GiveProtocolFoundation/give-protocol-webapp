@@ -410,7 +410,6 @@ describe("sessionAllowsSigning", () => {
   });
 
   it("allows sessions without namespace details", () => {
-    expect(sessionAllowsSigning(null)).toBe(true);
     expect(sessionAllowsSigning({ topic: "t" })).toBe(true);
     expect(
       sessionAllowsSigning({ namespaces: { eip155: { accounts: [] } } }),

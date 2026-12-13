@@ -152,6 +152,22 @@ function buildMetadata() {
 }
 
 /**
+ * End a session that cannot sign, so the next connection pairs afresh.
+ * @param provider - WalletConnect provider
+ * @returns Resolves once the session is ended, or the attempt failed
+ */
+async function dropSession(
+  provider: WalletConnectEthereumProvider,
+): Promise<void> {
+  Logger.warn("WalletConnect session does not allow personal_sign; ending it");
+  try {
+    await provider.disconnect();
+  } catch (error) {
+    Logger.warn("Could not end WalletConnect session", { error });
+  }
+}
+
+/**
  * Default factory: loads the WalletConnect packages only when the donor
  * chooses WalletConnect, so they add nothing to the initial page load.
  */
@@ -287,23 +303,6 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
   }
 
   /**
-   * End a session that cannot sign, so the next connection pairs afresh.
-   * @param provider - WalletConnect provider
-   */
-  private async dropSession(
-    provider: WalletConnectEthereumProvider,
-  ): Promise<void> {
-    Logger.warn(
-      "WalletConnect session does not allow personal_sign; ending it",
-    );
-    try {
-      await provider.disconnect();
-    } catch (error) {
-      Logger.warn("Could not end WalletConnect session", { error });
-    }
-  }
-
-  /**
    * Open the wallet picker and wait for the donor to approve the session.
    * @param provider - WalletConnect provider
    */
@@ -361,13 +360,13 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
       const provider = await this.ensureProvider();
       if (provider.session && !sessionAllowsSigning(provider.session)) {
         // An older session that cannot sign: start over with a fresh one.
-        await this.dropSession(provider);
+        await dropSession(provider);
       }
       if (!provider.session) {
         await this.pair(provider);
       }
       if (!sessionAllowsSigning(provider.session)) {
-        await this.dropSession(provider);
+        await dropSession(provider);
         throw new Error(SIGNING_NOT_APPROVED_MESSAGE);
       }
       this.evmAdapter = new EVMAdapter(provider);
@@ -395,7 +394,7 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
     }
     const provider = await this.ensureProvider();
     if (provider.session && !sessionAllowsSigning(provider.session)) {
-      await this.dropSession(provider);
+      await dropSession(provider);
     }
     if (!provider.session) {
       return [];
