@@ -24,13 +24,13 @@ The **single source of truth** for the Content Security Policy is the `<meta htt
 
 All other CSP locations **must mirror** the canonical definition:
 
-| Location                      | Role                                                         | Must match canonical?              |
-| ----------------------------- | ------------------------------------------------------------ | ---------------------------------- |
-| `index.html` meta tag         | **Canonical** — enforced by browser on every page load       | N/A (is the source)                |
-| `netlify.toml` [[headers]]    | HTTP header for Netlify (production hosting)                 | Yes                                |
-| `nginx.conf` add_header       | HTTP header for nginx (self-hosted fallback)                 | Yes                                |
-| `vercel.json` headers         | HTTP header for Vercel (alternative hosting)                 | Yes                                |
-| `src/utils/security/index.ts` | `SecurityManager` runtime reference (not injected today)     | Yes (HTTP-only directives allowed) |
+| Location                      | Role                                                     | Must match canonical?              |
+| ----------------------------- | -------------------------------------------------------- | ---------------------------------- |
+| `index.html` meta tag         | **Canonical** — enforced by browser on every page load   | N/A (is the source)                |
+| `netlify.toml` [[headers]]    | HTTP header for Netlify (production hosting)             | Yes                                |
+| `nginx.conf` add_header       | HTTP header for nginx (self-hosted fallback)             | Yes                                |
+| `vercel.json` headers         | HTTP header for Vercel (alternative hosting)             | Yes                                |
+| `src/utils/security/index.ts` | `SecurityManager` runtime reference (not injected today) | Yes (HTTP-only directives allowed) |
 
 ### Hardening Rules (per GIV-60)
 
@@ -162,7 +162,7 @@ All server-sent CSP headers include `report-to` (Reporting API v1) and `report-u
 | `vercel.json`     | Vercel               | `Report-To` header + `report-to`/`report-uri` in CSP                              |
 | `nginx.conf`      | Self-hosted          | `Report-To` header + `report-to`/`report-uri` in CSP                              |
 | `index.html`      | Meta tag             | No reporting (CSP meta tags cannot use report-to/report-uri)                      |
-| `SecurityManager` | TypeScript           | `report-to`/`report-uri` in generated CSP string (defense in depth)                |
+| `SecurityManager` | TypeScript           | `report-to`/`report-uri` in generated CSP string (defense in depth)               |
 
 ### Collector endpoint
 
