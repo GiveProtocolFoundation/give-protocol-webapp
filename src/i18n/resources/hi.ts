@@ -7,6 +7,7 @@ export default {
     "common.cancel": "रद्द करें",
     "common.edit": "संपादित करें",
     "common.delete": "हटाएं",
+    "common.actions": "कार्रवाइयाँ",
     "common.creating": "बना रहे हैं...",
     "common.unknown": "अज्ञात",
     "common.notAvailable": "उपलब्ध नहीं",
@@ -282,6 +283,9 @@ export default {
 
     // Volunteer - SelfReportedHoursList
     "volunteer.statusFilter": "स्थिति",
+    "volunteer.tableOrgActivity": "संगठन और गतिविधि",
+    "volunteer.tableDateLocation": "तिथि और स्थान",
+    "volunteer.tableHours": "घंटे",
     "volunteer.activityTypeFilter": "गतिविधि प्रकार",
     "volunteer.filterFrom": "से",
     "volunteer.filterTo": "तक",
@@ -301,6 +305,7 @@ export default {
     "volunteer.hoursUnit": "घंटे",
     "volunteer.recordSingular": "रिकॉर्ड",
     "volunteer.recordPlural": "रिकॉर्ड",
+    "volunteer.totalLoggedAcross": "में दर्ज",
 
     // Volunteer - VolunteerApplicationForm
     "volunteer.applicationTitle": "स्वयंसेवक अवसर आवेदन",
@@ -1818,6 +1823,8 @@ export default {
     "admin.shell.signOut": "साइन आउट करें",
     "admin.shell.backToPublicSite": "सार्वजनिक साइट पर वापस जाएँ",
     "admin.shell.homeLink": "Give Protocol होम",
+    "admin.shell.switchToLight": "लाइट मोड पर स्विच करें",
+    "admin.shell.switchToDark": "डार्क मोड पर स्विच करें",
     "admin.dashboard.severityHigh": "उच्च प्राथमिकता",
     "admin.dashboard.severityMedium": "ध्यान देने की आवश्यकता",
     "admin.dashboard.severityLow": "समीक्षा हेतु",

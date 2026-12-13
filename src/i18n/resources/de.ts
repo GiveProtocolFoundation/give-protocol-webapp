@@ -7,6 +7,7 @@ export default {
     "common.cancel": "Abbrechen",
     "common.edit": "Bearbeiten",
     "common.delete": "Löschen",
+    "common.actions": "Aktionen",
     "common.creating": "Wird erstellt...",
     "common.unknown": "Unbekannt",
     "common.notAvailable": "k. A.",
@@ -298,6 +299,9 @@ export default {
 
     // Volunteer - SelfReportedHoursList
     "volunteer.statusFilter": "Status",
+    "volunteer.tableOrgActivity": "Organisation & Aktivität",
+    "volunteer.tableDateLocation": "Datum & Standort",
+    "volunteer.tableHours": "Stunden",
     "volunteer.activityTypeFilter": "Aktivitätstyp",
     "volunteer.filterFrom": "Von",
     "volunteer.filterTo": "Bis",
@@ -319,6 +323,7 @@ export default {
     "volunteer.hoursUnit": "Std.",
     "volunteer.recordSingular": "Eintrag",
     "volunteer.recordPlural": "Einträge",
+    "volunteer.totalLoggedAcross": "erfasst über",
 
     // Volunteer - VolunteerApplicationForm
     "volunteer.applicationTitle": "Bewerbung als Freiwillige/r",
@@ -1963,6 +1968,8 @@ export default {
     "admin.shell.signOut": "Abmelden",
     "admin.shell.backToPublicSite": "Zurück zur öffentlichen Website",
     "admin.shell.homeLink": "Give Protocol Startseite",
+    "admin.shell.switchToLight": "Zum hellen Modus wechseln",
+    "admin.shell.switchToDark": "Zum dunklen Modus wechseln",
 
     // Admin - Dashboard (new keys)
     "admin.dashboard.severityHigh": "Hohe Priorität",
