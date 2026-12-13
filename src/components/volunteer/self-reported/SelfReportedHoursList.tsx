@@ -190,6 +190,147 @@ const HoursFilterPanel: React.FC<{
   );
 };
 
+/** Organization, activity description, and adjustment/rejection notes cell. */
+const LedgerOrgCell: React.FC<{
+  record: SelfReportedHoursDisplay;
+  activityTypeLabel: string;
+  hasAdjustedHours: boolean;
+  rejectionReasonLabel?: string;
+}> = ({
+  record,
+  activityTypeLabel,
+  hasAdjustedHours,
+  rejectionReasonLabel,
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <td className="py-3.5 px-4 max-w-md">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="font-medium text-sm text-gray-900 dark:text-gray-100">
+          {record.organizationDisplayName}
+        </span>
+        {record.isVerifiedOrganization && (
+          <span className="text-xs bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded font-medium">
+            {t("volunteer.verifiedBadge", "Verified")}
+          </span>
+        )}
+      </div>
+      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">
+        <span className="font-medium text-gray-700 dark:text-gray-300">
+          {activityTypeLabel}
+        </span>
+        {record.description ? ` — ${record.description}` : ""}
+      </p>
+
+      {hasAdjustedHours && record.adjustmentNote && (
+        <div className="mt-1.5 px-2 py-1 bg-amber-50 dark:bg-amber-900/30 border border-amber-200/70 dark:border-amber-800 rounded text-xs text-amber-800 dark:text-amber-300">
+          <span className="font-medium">
+            {t("volunteer.adjustmentNote", "Adjustment note")}:
+          </span>{" "}
+          {record.adjustmentNote}
+        </div>
+      )}
+
+      {record.validationStatus === ValidationStatus.REJECTED &&
+        (rejectionReasonLabel || record.rejectionNotes) && (
+          <div className="mt-1.5 px-2 py-1 bg-red-50 dark:bg-red-900/30 border border-red-200/70 dark:border-red-800 rounded text-xs text-red-700 dark:text-red-300">
+            <span className="font-medium">
+              {t("volunteer.rejectionReason", "Rejection reason")}:
+            </span>{" "}
+            {[rejectionReasonLabel, record.rejectionNotes]
+              .filter(Boolean)
+              .join(" — ")}
+          </div>
+        )}
+    </td>
+  );
+};
+
+/** Horizontal row of action buttons for a single volunteer hours ledger row. */
+const LedgerActionsCell: React.FC<{
+  canCancelPending: boolean;
+  canResubmitRejected: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  onView: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  onCancel: () => void;
+  onResubmit: () => void;
+}> = ({
+  canCancelPending,
+  canResubmitRejected,
+  canEdit,
+  canDelete,
+  onView,
+  onEdit,
+  onDelete,
+  onCancel,
+  onResubmit,
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+      <div className="inline-flex items-center justify-end gap-1">
+        <button
+          type="button"
+          onClick={onView}
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+        >
+          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t("common.view", "View")}</span>
+        </button>
+
+        {canCancelPending && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/30 transition-colors"
+          >
+            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t("volunteer.cancelValidation", "Cancel Request")}</span>
+          </button>
+        )}
+
+        {canResubmitRejected && (
+          <button
+            type="button"
+            onClick={onResubmit}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t("volunteer.resubmitValidation", "Resubmit")}</span>
+          </button>
+        )}
+
+        {canEdit && (
+          <button
+            type="button"
+            onClick={onEdit}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+          >
+            <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t("common.edit", "Edit")}</span>
+          </button>
+        )}
+
+        {canDelete && (
+          <button
+            type="button"
+            onClick={onDelete}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t("common.delete", "Delete")}</span>
+          </button>
+        )}
+      </div>
+    </td>
+  );
+};
+
 /** Single ledger table row for a self-reported volunteer hours record. */
 const HoursLedgerRow: React.FC<{
   record: SelfReportedHoursDisplay;
@@ -254,46 +395,12 @@ const HoursLedgerRow: React.FC<{
 
   return (
     <tr className="hover:bg-gray-50/80 dark:hover:bg-gray-800/50 transition-colors align-top">
-      {/* Organization & Activity */}
-      <td className="py-3.5 px-4 max-w-md">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-medium text-sm text-gray-900 dark:text-gray-100">
-            {record.organizationDisplayName}
-          </span>
-          {record.isVerifiedOrganization && (
-            <span className="text-xs bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded font-medium">
-              {t("volunteer.verifiedBadge", "Verified")}
-            </span>
-          )}
-        </div>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">
-          <span className="font-medium text-gray-700 dark:text-gray-300">
-            {activityTypeLabel}
-          </span>
-          {record.description ? ` — ${record.description}` : ""}
-        </p>
-
-        {hasAdjustedHours && record.adjustmentNote && (
-          <div className="mt-1.5 px-2 py-1 bg-amber-50 dark:bg-amber-900/30 border border-amber-200/70 dark:border-amber-800 rounded text-xs text-amber-800 dark:text-amber-300">
-            <span className="font-medium">
-              {t("volunteer.adjustmentNote", "Adjustment note")}:
-            </span>{" "}
-            {record.adjustmentNote}
-          </div>
-        )}
-
-        {record.validationStatus === ValidationStatus.REJECTED &&
-          (rejectionReasonLabel || record.rejectionNotes) && (
-            <div className="mt-1.5 px-2 py-1 bg-red-50 dark:bg-red-900/30 border border-red-200/70 dark:border-red-800 rounded text-xs text-red-700 dark:text-red-300">
-              <span className="font-medium">
-                {t("volunteer.rejectionReason", "Rejection reason")}:
-              </span>{" "}
-              {[rejectionReasonLabel, record.rejectionNotes]
-                .filter(Boolean)
-                .join(" — ")}
-            </div>
-          )}
-      </td>
+      <LedgerOrgCell
+        record={record}
+        activityTypeLabel={activityTypeLabel}
+        hasAdjustedHours={hasAdjustedHours}
+        rejectionReasonLabel={rejectionReasonLabel}
+      />
 
       {/* Date & Location */}
       <td className="py-3.5 px-4 whitespace-nowrap text-xs text-gray-600 dark:text-gray-300">
@@ -337,64 +444,111 @@ const HoursLedgerRow: React.FC<{
         />
       </td>
 
-      {/* Actions */}
-      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-        <div className="inline-flex items-center justify-end gap-1">
-          <button
-            type="button"
-            onClick={handleView}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-          >
-            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t("common.view", "View")}</span>
-          </button>
-
-          {canCancelPending && (
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/30 transition-colors"
-            >
-              <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("volunteer.cancelValidation", "Cancel Request")}</span>
-            </button>
-          )}
-
-          {canResubmitRejected && (
-            <button
-              type="button"
-              onClick={handleResubmit}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("volunteer.resubmitValidation", "Resubmit")}</span>
-            </button>
-          )}
-
-          {record.canEdit && (
-            <button
-              type="button"
-              onClick={handleEdit}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-            >
-              <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("common.edit", "Edit")}</span>
-            </button>
-          )}
-
-          {record.canDelete && (
-            <button
-              type="button"
-              onClick={handleDelete}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
-            >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{t("common.delete", "Delete")}</span>
-            </button>
-          )}
-        </div>
-      </td>
+      <LedgerActionsCell
+        canCancelPending={canCancelPending}
+        canResubmitRejected={canResubmitRejected}
+        canEdit={record.canEdit}
+        canDelete={record.canDelete}
+        onView={handleView}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        onCancel={handleCancel}
+        onResubmit={handleResubmit}
+      />
     </tr>
+  );
+};
+
+/** Empty state shown when no volunteer hours match the current filters or none exist. */
+const EmptyHoursState: React.FC<{ hasActiveFilters: boolean }> = ({
+  hasActiveFilters,
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="text-center py-12 border border-dashed border-gray-200 dark:border-gray-700 rounded-lg">
+      <ClipboardList className="h-10 w-10 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
+      <h3 className="text-base font-medium text-gray-900 dark:text-gray-100 mb-1">
+        {hasActiveFilters
+          ? t("volunteer.noMatchingRecords", "No matching records")
+          : t("volunteer.noHoursLogged", "No volunteer hours logged yet")}
+      </h3>
+      <p className="text-sm text-gray-500 dark:text-gray-400">
+        {hasActiveFilters
+          ? t(
+              "volunteer.adjustFilters",
+              "Try adjusting your filters to find records.",
+            )
+          : t(
+              "volunteer.startLogging",
+              "Start by logging your first volunteer hours.",
+            )}
+      </p>
+    </div>
+  );
+};
+
+/** Ledger table rendering filtered self-reported volunteer hours records. */
+const HoursLedgerTable: React.FC<{
+  records: SelfReportedHoursDisplay[];
+  onView: (_id: string) => void;
+  onEdit: (_id: string) => void;
+  onDelete: (_id: string) => void;
+  onCancelValidation?: (_requestId: string) => void;
+  onResubmitValidation?: (_requestId: string) => void;
+}> = ({
+  records,
+  onView,
+  onEdit,
+  onDelete,
+  onCancelValidation,
+  onResubmitValidation,
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="overflow-x-auto border border-gray-200 dark:border-gray-800 rounded-lg">
+      <table className="w-full text-left border-collapse">
+        <thead>
+          <tr className="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/70 text-xs font-medium text-gray-500 dark:text-gray-400">
+            <th scope="col" className="py-2.5 px-4">
+              {t("volunteer.tableOrgActivity", "Organization & Activity")}
+            </th>
+            <th scope="col" className="py-2.5 px-4 whitespace-nowrap">
+              {t("volunteer.tableDateLocation", "Date & Location")}
+            </th>
+            <th
+              scope="col"
+              className="py-2.5 px-4 text-right whitespace-nowrap"
+            >
+              {t("volunteer.tableHours", "Hours")}
+            </th>
+            <th scope="col" className="py-2.5 px-4 whitespace-nowrap">
+              {t("volunteer.statusFilter", "Status")}
+            </th>
+            <th
+              scope="col"
+              className="py-2.5 px-4 text-right whitespace-nowrap"
+            >
+              {t("common.actions", "Actions")}
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-200 dark:divide-gray-800 bg-white dark:bg-gray-900">
+          {records.map((record) => (
+            <HoursLedgerRow
+              key={record.id}
+              record={record}
+              onView={onView}
+              onEdit={onEdit}
+              onDelete={onDelete}
+              onCancelValidation={onCancelValidation}
+              onResubmitValidation={onResubmitValidation}
+            />
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 };
 
@@ -426,7 +580,6 @@ export const SelfReportedHoursList: React.FC<SelfReportedHoursListProps> = ({
   onCancelValidation,
   onResubmitValidation,
 }) => {
-  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleSearchChange = useCallback(
@@ -530,71 +683,18 @@ export const SelfReportedHoursList: React.FC<SelfReportedHoursListProps> = ({
           <LoadingSpinner size="lg" />
         </div>
       )}
-      {!loading && visibleRecords.length === 0 ? (
-        <div className="text-center py-12 border border-dashed border-gray-200 dark:border-gray-700 rounded-lg">
-          <ClipboardList className="h-10 w-10 text-gray-300 dark:text-gray-600 mx-auto mb-3" />
-          <h3 className="text-base font-medium text-gray-900 dark:text-gray-100 mb-1">
-            {hasActiveFilters
-              ? t("volunteer.noMatchingRecords", "No matching records")
-              : t("volunteer.noHoursLogged", "No volunteer hours logged yet")}
-          </h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            {hasActiveFilters
-              ? t(
-                  "volunteer.adjustFilters",
-                  "Try adjusting your filters to find records.",
-                )
-              : t(
-                  "volunteer.startLogging",
-                  "Start by logging your first volunteer hours.",
-                )}
-          </p>
-        </div>
-      ) : (
-        !loading && (
-          <div className="overflow-x-auto border border-gray-200 dark:border-gray-800 rounded-lg">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/70 text-xs font-medium text-gray-500 dark:text-gray-400">
-                  <th scope="col" className="py-2.5 px-4">
-                    {t("volunteer.tableOrgActivity", "Organization & Activity")}
-                  </th>
-                  <th scope="col" className="py-2.5 px-4 whitespace-nowrap">
-                    {t("volunteer.tableDateLocation", "Date & Location")}
-                  </th>
-                  <th
-                    scope="col"
-                    className="py-2.5 px-4 text-right whitespace-nowrap"
-                  >
-                    {t("volunteer.tableHours", "Hours")}
-                  </th>
-                  <th scope="col" className="py-2.5 px-4 whitespace-nowrap">
-                    {t("volunteer.statusFilter", "Status")}
-                  </th>
-                  <th
-                    scope="col"
-                    className="py-2.5 px-4 text-right whitespace-nowrap"
-                  >
-                    {t("common.actions", "Actions")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-800 bg-white dark:bg-gray-900">
-                {visibleRecords.map((record) => (
-                  <HoursLedgerRow
-                    key={record.id}
-                    record={record}
-                    onView={onView}
-                    onEdit={onEdit}
-                    onDelete={onDelete}
-                    onCancelValidation={onCancelValidation}
-                    onResubmitValidation={onResubmitValidation}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )
+      {!loading && visibleRecords.length === 0 && (
+        <EmptyHoursState hasActiveFilters={hasActiveFilters} />
+      )}
+      {!loading && visibleRecords.length > 0 && (
+        <HoursLedgerTable
+          records={visibleRecords}
+          onView={onView}
+          onEdit={onEdit}
+          onDelete={onDelete}
+          onCancelValidation={onCancelValidation}
+          onResubmitValidation={onResubmitValidation}
+        />
       )}
     </div>
   );
