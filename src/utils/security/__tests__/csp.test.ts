@@ -102,6 +102,23 @@ describe("SecurityManager CSP (PCI DSS SAQ A-EP Requirement 6.4.3)", () => {
     expect(frameSrc).toContain("https://secure.helcim.app");
   });
 
+  it("mirrors the canonical font, Verify frame and WalletConnect connect sources", () => {
+    const manager = SecurityManager.getInstance();
+    const csp = (manager as unknown as SecurityManagerPrivate).securityHeaders[
+      "Content-Security-Policy"
+    ];
+    expect(getDirective(csp, "font-src")).toContain("https://fonts.reown.com");
+    expect(getDirective(csp, "frame-src")).toContain(
+      "https://verify.walletconnect.org",
+    );
+    expect(getDirective(csp, "connect-src")).toContain(
+      "wss://relay.walletconnect.org",
+    );
+    expect(getDirective(csp, "connect-src")).toContain(
+      "https://api.web3modal.org",
+    );
+  });
+
   it("retains self as allowed script source", () => {
     const manager = SecurityManager.getInstance();
     const csp = (manager as unknown as SecurityManagerPrivate).securityHeaders[

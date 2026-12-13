@@ -20,17 +20,17 @@ We take security seriously and are committed to:
 
 ### Canonical Source of Truth
 
-The **single source of truth** for the Content Security Policy is the `<meta http-equiv="Content-Security-Policy">` tag in **`index.html`** (lines 7-15).
+The **single source of truth** for the Content Security Policy is the `<meta http-equiv="Content-Security-Policy">` tag in **`index.html`**.
 
 All other CSP locations **must mirror** the canonical definition:
 
-| Location                      | Role                                                   | Must match canonical? |
-| ----------------------------- | ------------------------------------------------------ | --------------------- |
-| `index.html` meta tag         | **Canonical** — enforced by browser on every page load | N/A (is the source)   |
-| `netlify.toml` [[headers]]    | HTTP header for Netlify (production hosting)           | Yes                   |
-| `nginx.conf` add_header       | HTTP header for nginx (self-hosted fallback)           | Yes                   |
-| `vercel.json` headers         | HTTP header for Vercel (alternative hosting)           | Yes                   |
-| `src/utils/security/index.ts` | Runtime CSP reference for SecurityManager              | Structurally aligned  |
+| Location                      | Role                                                         | Must match canonical?              |
+| ----------------------------- | ------------------------------------------------------------ | ---------------------------------- |
+| `index.html` meta tag         | **Canonical** — enforced by browser on every page load       | N/A (is the source)                |
+| `netlify.toml` [[headers]]    | HTTP header for Netlify (production hosting)                 | Yes                                |
+| `nginx.conf` add_header       | HTTP header for nginx (self-hosted fallback)                 | Yes                                |
+| `vercel.json` headers         | HTTP header for Vercel (alternative hosting)                 | Yes                                |
+| `src/utils/security/index.ts` | `SecurityManager` runtime reference (not injected today)     | Yes (HTTP-only directives allowed) |
 
 ### Hardening Rules (per GIV-60)
 
@@ -45,17 +45,17 @@ All other CSP locations **must mirror** the canonical definition:
 The script `scripts/validate-csp.mjs` (run via `npm run validate:csp`) validates:
 
 1. No `'unsafe-inline'` or `'unsafe-eval'` in any `script-src`.
-2. All secondary locations (nginx.conf, vercel.json, netlify.toml) match the canonical index.html meta tag directive-for-directive.
+2. All secondary locations (`nginx.conf`, `vercel.json`, `netlify.toml`, `src/utils/security/index.ts`) match the canonical `index.html` meta tag directive-for-directive.
+3. Every `script-src`, `frame-src`, `connect-src`, and `font-src` source is listed in `scripts/csp-inventory.json`; `scripts/validate-csp-negative.test.mjs` proves an unlisted source fails the check.
 
 This check runs in the **Code Quality** CI workflow on every push and PR.
 
 ### Changing the CSP
 
 1. Edit the `<meta>` tag in `index.html` (the canonical source).
-2. Copy the updated CSP value to `netlify.toml`, `nginx.conf`, and `vercel.json`.
-3. Update `src/utils/security/index.ts` if directive structure changed.
-4. Run `npm run validate:csp` locally to verify.
-5. CI will also verify on push.
+2. Copy the updated CSP value to `netlify.toml`, `nginx.conf`, `vercel.json`, and `src/utils/security/index.ts`.
+3. Run `npm run validate:csp` locally to verify.
+4. CI will also verify on push.
 
 ---
 
@@ -161,10 +161,8 @@ All server-sent CSP headers include `report-to` (Reporting API v1) and `report-u
 | `netlify.toml`    | Netlify (production) | `Report-To` header + `report-to`/`report-uri` in CSP + Netlify Function collector |
 | `vercel.json`     | Vercel               | `Report-To` header + `report-to`/`report-uri` in CSP                              |
 | `nginx.conf`      | Self-hosted          | `Report-To` header + `report-to`/`report-uri` in CSP                              |
-| `.htaccess`       | Apache               | `Report-To` header + `report-to`/`report-uri` in CSP                              |
-| `server.js`       | Express SSR dev      | `/api/csp-report` route (collector)                                               |
 | `index.html`      | Meta tag             | No reporting (CSP meta tags cannot use report-to/report-uri)                      |
-| `SecurityManager` | TypeScript           | `report-to`/`report-uri` in generated CSP string                                  |
+| `SecurityManager` | TypeScript           | `report-to`/`report-uri` in generated CSP string (defense in depth)                |
 
 ### Collector endpoint
 
