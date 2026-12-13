@@ -157,10 +157,10 @@ describe("walletDesignationService", () => {
       });
       const hash = `0x${"ab".repeat(32)}`;
 
-      const r = await submitSafeTxProof("n1", 8453, hash);
+      const result = await submitSafeTxProof("n1", 8453, hash);
 
-      expect(r.ok).toBe(true);
-      expect(r).toMatchObject({ ok: true, data: { proofMethod: "safe_tx" } });
+      expect(result.ok).toBe(true);
+      expect(result).toMatchObject({ ok: true, data: { proofMethod: "safe_tx" } });
       const call = (invokeMock as unknown as jest.Mock).mock.calls[0] as [
         string,
         InvokeArgs,
