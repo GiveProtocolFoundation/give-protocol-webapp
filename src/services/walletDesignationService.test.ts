@@ -160,7 +160,10 @@ describe("walletDesignationService", () => {
       const result = await submitSafeTxProof("n1", 8453, hash);
 
       expect(result.ok).toBe(true);
-      expect(result).toMatchObject({ ok: true, data: { proofMethod: "safe_tx" } });
+      expect(result).toMatchObject({
+        ok: true,
+        data: { proofMethod: "safe_tx" },
+      });
       const call = (invokeMock as unknown as jest.Mock).mock.calls[0] as [
         string,
         InvokeArgs,
