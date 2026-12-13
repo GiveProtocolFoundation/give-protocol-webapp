@@ -118,9 +118,9 @@ describe("sendSafeProofTransaction", () => {
     const send = jest.fn((_m: string, _p: unknown[]) =>
       Promise.resolve<unknown>("0xhash"),
     );
-    await expect(sendSafeProofTransaction({ send }, "0xSafe", tx)).resolves.toBe(
-      "0xhash",
-    );
+    await expect(
+      sendSafeProofTransaction({ send }, "0xSafe", tx),
+    ).resolves.toBe("0xhash");
     expect(send).toHaveBeenCalledWith("eth_sendTransaction", [
       { from: "0xSafe", to: "0xTarget", value: "0x0", data: "0xabcd" },
     ]);
@@ -128,9 +128,9 @@ describe("sendSafeProofTransaction", () => {
 
   it("fails when the wallet returns no hash", async () => {
     const send = () => Promise.resolve<unknown>(null);
-    await expect(sendSafeProofTransaction({ send }, "0xSafe", tx)).rejects.toThrow(
-      "did not return",
-    );
+    await expect(
+      sendSafeProofTransaction({ send }, "0xSafe", tx),
+    ).rejects.toThrow("did not return");
   });
 
   it("detects providers that can send raw requests", () => {

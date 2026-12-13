@@ -430,7 +430,12 @@ describe("useWalletDesignation with a Safe that cannot sign (phone app)", () => 
   it("explains when the server sent no proof transaction", async () => {
     mockRequestNonce.mockResolvedValue({
       ok: true,
-      data: { nonce: "n1", message: "Sign this", expiresAt: "x", chainId: 8453 },
+      data: {
+        nonce: "n1",
+        message: "Sign this",
+        expiresAt: "x",
+        chainId: 8453,
+      },
     });
     connect({
       code: "0x6080",

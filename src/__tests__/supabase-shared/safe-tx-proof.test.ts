@@ -101,9 +101,9 @@ describe("hash helpers", () => {
   });
 
   it("formats the audit signature", () => {
-    expect(safeTxProofSignature(TX_HASH.toUpperCase().replace("0X", "0x"))).toBe(
-      `safe-tx:${TX_HASH}`,
-    );
+    expect(
+      safeTxProofSignature(TX_HASH.toUpperCase().replace("0X", "0x")),
+    ).toBe(`safe-tx:${TX_HASH}`);
   });
 });
 
@@ -157,7 +157,9 @@ describe("parseServiceMultisigTx", () => {
   it("ignores queued or failed transactions and junk", () => {
     expect(parseServiceMultisigTx({ ...raw, isExecuted: false })).toBeNull();
     expect(parseServiceMultisigTx({ ...raw, isSuccessful: false })).toBeNull();
-    expect(parseServiceMultisigTx({ ...raw, transactionHash: null })).toBeNull();
+    expect(
+      parseServiceMultisigTx({ ...raw, transactionHash: null }),
+    ).toBeNull();
     expect(parseServiceMultisigTx(null)).toBeNull();
   });
 });

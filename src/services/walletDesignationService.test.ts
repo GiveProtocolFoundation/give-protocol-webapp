@@ -203,7 +203,10 @@ describe("walletDesignationService", () => {
         string,
         InvokeArgs,
       ];
-      expect(call[1].body).toEqual({ charityProfileId: "p1", safeTxHash: hash });
+      expect(call[1].body).toEqual({
+        charityProfileId: "p1",
+        safeTxHash: hash,
+      });
     });
   });
 
