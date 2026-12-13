@@ -3,6 +3,9 @@
  * meta tag in index.html AND that every script-src/frame-src/connect-src/font-src
  * source is listed in the payment-page script inventory (scripts/csp-inventory.json).
  *
+ * Checked locations: index.html, nginx.conf, vercel.json, netlify.toml and
+ * src/utils/security/index.ts (the SecurityManager runtime reference).
+ *
  * Run via `node scripts/validate-csp.mjs`.
  *
  * Exits 0 on success, throws if any location diverges, contains forbidden
@@ -80,6 +83,19 @@ function extractFromNetlify() {
   return match[1];
 }
 
+/** Extract the CSP from the SecurityManager runtime reference */
+function extractFromSecurityManager() {
+  const source = readFileSync(
+    resolve(root, "src/utils/security/index.ts"),
+    "utf8",
+  );
+  const match = source.match(/"Content-Security-Policy":\s*`([\s\S]*?)`/);
+  if (!match) {
+    throw new Error("Could not find CSP in src/utils/security/index.ts");
+  }
+  return match[1];
+}
+
 // ── main ─────────────────────────────────────────────────────────────────────
 
 const FORBIDDEN_SCRIPT_TOKENS = ["'unsafe-inline'", "'unsafe-eval'"];
@@ -111,6 +127,10 @@ const locations = [
   { name: "nginx.conf", extract: extractFromNginx },
   { name: "vercel.json", extract: extractFromVercel },
   { name: "netlify.toml", extract: extractFromNetlify },
+  {
+    name: "src/utils/security/index.ts",
+    extract: extractFromSecurityManager,
+  },
 ];
 
 for (const loc of locations) {

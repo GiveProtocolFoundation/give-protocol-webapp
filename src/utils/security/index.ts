@@ -64,7 +64,7 @@ export class SecurityManager {
     this.sanitizer = InputSanitizer.getInstance();
     this.rateLimiter = RateLimiter.getInstance();
     this.trustedDomains = this.initializeTrustedDomains();
-    this.securityHeaders = this.initializeSecurityHeaders();
+    this.securityHeaders = SecurityManager.initializeSecurityHeaders();
     this.highRiskPatterns = [
       "sql injection",
       "xss attempt",
@@ -112,34 +112,20 @@ export class SecurityManager {
    * Constructs the Content-Security-Policy and other security headers.
    * This MUST mirror the canonical CSP in index.html. Validated by scripts/validate-csp.mjs.
    */
-  private initializeSecurityHeaders(): SecurityHeaders {
-    const connectSrcDomains = this.trustedDomains
-      .map((d) => `https://${d}`)
-      .concat([
-        "wss://*.supabase.co",
-        "https://*.sentry.io",
-        "https://www.google-analytics.com",
-        "https://analytics.google.com",
-        "https://www.paypal.com",
-        "https://api-m.paypal.com",
-        "https://api-m.sandbox.paypal.com",
-      ])
-      .join(" ");
-
+  private static initializeSecurityHeaders(): SecurityHeaders {
     return {
       "Content-Security-Policy": `
         default-src 'self';
         script-src 'self' 'sha256-rum+BkA883k4o7T5Fk/eJ/2bXkW23qG+uAmv8xJCpSI=' https://www.googletagmanager.com https://www.google-analytics.com;
         style-src 'self' 'unsafe-inline';
         img-src 'self' data: https: blob:;
-        font-src 'self';
-        connect-src 'self' ${connectSrcDomains};
-        frame-src 'self' https://secure.helcim.app https://www.paypal.com https://www.sandbox.paypal.com;
+        font-src 'self' https://fonts.reown.com;
+        connect-src 'self' https://*.supabase.co https://*.sentry.io wss://*.supabase.co https://api.giveprotocol.io https://www.google-analytics.com https://analytics.google.com https://api.coingecko.com https://secure.helcim.app https://api.helcim.com https://www.paypal.com https://api-m.paypal.com https://api-m.sandbox.paypal.com https://mainnet.base.org https://base.publicnode.com https://mainnet.optimism.io https://sepolia.base.org https://sepolia.optimism.io https://rpc.ankr.com https://eth.drpc.org https://arb1.arbitrum.io https://polygon-bor-rpc.publicnode.com https://api.avax.network https://api.avax-test.network https://s3.amazonaws.com wss://relay.walletconnect.org https://rpc.walletconnect.org https://verify.walletconnect.org https://api.web3modal.org;
+        frame-src 'self' https://secure.helcim.app https://www.paypal.com https://www.sandbox.paypal.com https://verify.walletconnect.org;
         frame-ancestors 'none';
         object-src 'none';
         base-uri 'self';
         form-action 'self';
-        upgrade-insecure-requests;
         report-uri /api/csp-report;
         report-to csp-endpoint;
       `
