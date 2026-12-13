@@ -408,14 +408,10 @@ const HoursLedgerRow: React.FC<{
           {formatDate(record.activityDate, false)}
         </div>
         <div className="text-gray-500 dark:text-gray-400 mt-0.5 flex items-center gap-1">
-          {record.location ? (
-            <>
-              <MapPin className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
-              <span>{record.location}</span>
-            </>
-          ) : (
-            <span>—</span>
+          {record.location && (
+            <MapPin className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
           )}
+          <span>{record.location || "—"}</span>
         </div>
       </td>
 
@@ -507,48 +503,46 @@ const HoursLedgerTable: React.FC<{
   const { t } = useTranslation();
 
   return (
-    <div className="overflow-x-auto border border-gray-200 dark:border-gray-800 rounded-lg">
-      <table className="w-full text-left border-collapse">
-        <thead>
-          <tr className="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/70 text-xs font-medium text-gray-500 dark:text-gray-400">
-            <th scope="col" className="py-2.5 px-4">
-              {t("volunteer.tableOrgActivity", "Organization & Activity")}
-            </th>
-            <th scope="col" className="py-2.5 px-4 whitespace-nowrap">
-              {t("volunteer.tableDateLocation", "Date & Location")}
-            </th>
-            <th
-              scope="col"
-              className="py-2.5 px-4 text-right whitespace-nowrap"
-            >
-              {t("volunteer.tableHours", "Hours")}
-            </th>
-            <th scope="col" className="py-2.5 px-4 whitespace-nowrap">
-              {t("volunteer.statusFilter", "Status")}
-            </th>
-            <th
-              scope="col"
-              className="py-2.5 px-4 text-right whitespace-nowrap"
-            >
-              {t("common.actions", "Actions")}
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-200 dark:divide-gray-800 bg-white dark:bg-gray-900">
-          {records.map((record) => (
-            <HoursLedgerRow
-              key={record.id}
-              record={record}
-              onView={onView}
-              onEdit={onEdit}
-              onDelete={onDelete}
-              onCancelValidation={onCancelValidation}
-              onResubmitValidation={onResubmitValidation}
-            />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <table className="w-full text-left border-collapse">
+      <thead>
+        <tr className="border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/70 text-xs font-medium text-gray-500 dark:text-gray-400">
+          <th scope="col" className="py-2.5 px-4">
+            {t("volunteer.tableOrgActivity", "Organization & Activity")}
+          </th>
+          <th scope="col" className="py-2.5 px-4 whitespace-nowrap">
+            {t("volunteer.tableDateLocation", "Date & Location")}
+          </th>
+          <th
+            scope="col"
+            className="py-2.5 px-4 text-right whitespace-nowrap"
+          >
+            {t("volunteer.tableHours", "Hours")}
+          </th>
+          <th scope="col" className="py-2.5 px-4 whitespace-nowrap">
+            {t("volunteer.statusFilter", "Status")}
+          </th>
+          <th
+            scope="col"
+            className="py-2.5 px-4 text-right whitespace-nowrap"
+          >
+            {t("common.actions", "Actions")}
+          </th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-gray-200 dark:divide-gray-800 bg-white dark:bg-gray-900">
+        {records.map((record) => (
+          <HoursLedgerRow
+            key={record.id}
+            record={record}
+            onView={onView}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            onCancelValidation={onCancelValidation}
+            onResubmitValidation={onResubmitValidation}
+          />
+        ))}
+      </tbody>
+    </table>
   );
 };
 
@@ -687,14 +681,16 @@ export const SelfReportedHoursList: React.FC<SelfReportedHoursListProps> = ({
         <EmptyHoursState hasActiveFilters={hasActiveFilters} />
       )}
       {!loading && visibleRecords.length > 0 && (
-        <HoursLedgerTable
-          records={visibleRecords}
-          onView={onView}
-          onEdit={onEdit}
-          onDelete={onDelete}
-          onCancelValidation={onCancelValidation}
-          onResubmitValidation={onResubmitValidation}
-        />
+        <div className="overflow-x-auto border border-gray-200 dark:border-gray-800 rounded-lg">
+          <HoursLedgerTable
+            records={visibleRecords}
+            onView={onView}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            onCancelValidation={onCancelValidation}
+            onResubmitValidation={onResubmitValidation}
+          />
+        </div>
       )}
     </div>
   );

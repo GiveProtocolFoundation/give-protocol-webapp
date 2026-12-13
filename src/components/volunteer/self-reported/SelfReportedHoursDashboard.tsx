@@ -20,6 +20,38 @@ interface SelfReportedHoursDashboardProps {
 
 type ViewMode = "list" | "create" | "edit" | "view";
 
+/** Dashboard title row with an info toggle button. */
+const DashboardTitle: React.FC<{
+  showInfo: boolean;
+  onToggleInfo: () => void;
+}> = ({ showInfo, onToggleInfo }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex items-center gap-2">
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+        {t("volunteer.volunteerHoursTitle", "Volunteer Hours")}
+      </h2>
+      <button
+        type="button"
+        onClick={onToggleInfo}
+        className={`p-1 rounded-full transition-colors ${
+          showInfo
+            ? "bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400"
+            : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+        }`}
+        title={t(
+          "volunteer.aboutSelfReported",
+          "About Self-Reported Hours",
+        )}
+        aria-expanded={showInfo}
+      >
+        <Info className="h-4 w-4" />
+      </button>
+    </div>
+  );
+};
+
 /** Header bar for the volunteer hours dashboard with optional info banner. */
 const DashboardHeader: React.FC<{
   showInfo: boolean;
@@ -33,27 +65,7 @@ const DashboardHeader: React.FC<{
   return (
     <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            {t("volunteer.volunteerHoursTitle", "Volunteer Hours")}
-          </h2>
-          <button
-            type="button"
-            onClick={onToggleInfo}
-            className={`p-1 rounded-full transition-colors ${
-              showInfo
-                ? "bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400"
-                : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-            }`}
-            title={t(
-              "volunteer.aboutSelfReported",
-              "About Self-Reported Hours",
-            )}
-            aria-expanded={showInfo}
-          >
-            <Info className="h-4 w-4" />
-          </button>
-        </div>
+        <DashboardTitle showInfo={showInfo} onToggleInfo={onToggleInfo} />
         <div className="flex items-center gap-2">
           {showLogButton && (
             <Button
@@ -105,6 +117,34 @@ const DashboardHeader: React.FC<{
   );
 };
 
+/** Modal header with a title and close button. */
+const ModalHeader: React.FC<{
+  id: string;
+  title: string;
+  onClose: () => void;
+}> = ({ id, title, onClose }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800">
+      <h3
+        id={id}
+        className="text-lg font-semibold text-gray-900 dark:text-gray-100"
+      >
+        {title}
+      </h3>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={t("common.close", "Close")}
+        className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  );
+};
+
 /** Centered modal wrapper for creating or editing a volunteer hours record. */
 const HoursFormModal: React.FC<{
   isEdit: boolean;
@@ -123,24 +163,15 @@ const HoursFormModal: React.FC<{
       aria-labelledby="volunteer-hours-modal-title"
     >
       <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800">
-          <h3
-            id="volunteer-hours-modal-title"
-            className="text-lg font-semibold text-gray-900 dark:text-gray-100"
-          >
-            {isEdit
+        <ModalHeader
+          id="volunteer-hours-modal-title"
+          title={
+            isEdit
               ? t("volunteer.editRecord", "Edit Record")
-              : t("volunteer.logVolunteerHours", "Log Volunteer Hours")}
-          </h3>
-          <button
-            type="button"
-            onClick={onCancel}
-            aria-label={t("common.close", "Close")}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+              : t("volunteer.logVolunteerHours", "Log Volunteer Hours")
+          }
+          onClose={onCancel}
+        />
         <div className="p-6 overflow-y-auto">
           <SelfReportedHoursForm
             initialData={
