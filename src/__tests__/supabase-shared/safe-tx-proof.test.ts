@@ -97,7 +97,7 @@ describe("hash helpers", () => {
   it("recognises 32-byte hashes only", () => {
     expect(isHash32(SAFE_TX_HASH)).toBe(true);
     expect(isHash32("0x1234")).toBe(false);
-    expect(isHash32(undefined)).toBe(false);
+    expect(isHash32(null)).toBe(false);
   });
 
   it("formats the audit signature", () => {

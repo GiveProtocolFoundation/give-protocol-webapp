@@ -100,23 +100,72 @@ async function forwardLateSafeSignature(
  * @param lateSafeTxHash - Still-open eth_sendTransaction request
  * @param isCurrent - Whether the attempt that sent it is still current
  * @param onVerified - Called when the server verified the proof
+ * @returns Resolves once the recheck finished or the request ended
  */
-function forwardLateSafeTxHash(
+async function forwardLateSafeTxHash(
   charityProfileId: string,
   lateSafeTxHash: Promise<string>,
   isCurrent: () => boolean,
   onVerified: () => void,
+): Promise<void> {
+  try {
+    const safeTxHash = await lateSafeTxHash;
+    const result = await recheckSafeTxProof(charityProfileId, { safeTxHash });
+    if (isCurrent() && result.ok && result.data.results.some(isVerifiedResult)) {
+      onVerified();
+    }
+  } catch (err) {
+    logProofRequestEnded(err);
+  }
+}
+
+/**
+ * Logs a proof-transaction request that ended without a usable answer.
+ * @param err - Why it ended
+ */
+function logProofRequestEnded(err: unknown): void {
+  Logger.info("Safe proof transaction request ended", { error: err });
+}
+
+/** State setters and context the proof outcome is applied with. */
+interface ProofOutcomeContext {
+  charityProfileId: string;
+  isCurrent: () => boolean;
+  onVerified: () => void;
+  setError: (_error: string | null) => void;
+  setPhase: (_phase: DesignationPhase) => void;
+  setSentToEmail: (_email: string | null) => void;
+}
+
+/**
+ * Moves the designation to the phase a proof submission leads to, and
+ * passes on a safeTxHash that arrives later.
+ * @param proved - Result of proveWithTransaction
+ * @param ctx - Profile, attempt check and state setters
+ */
+function applyProofOutcome(
+  proved: ProofSubmission,
+  ctx: ProofOutcomeContext,
 ): void {
-  lateSafeTxHash.then(
-    async function recheckWithHash(safeTxHash: string): Promise<void> {
-      const result = await recheckSafeTxProof(charityProfileId, { safeTxHash });
-      if (!isCurrent() || !result.ok) return;
-      if (result.data.results.some(isVerifiedResult)) onVerified();
-    },
-    function logEnded(err: unknown): void {
-      Logger.info("Safe proof transaction request ended", { error: err });
-    },
-  );
+  if (!proved.ok) {
+    ctx.setError(proved.error);
+    ctx.setPhase("error");
+    return;
+  }
+  if (proved.result.status === "pending_email_confirmation") {
+    ctx.setSentToEmail(proved.result.sentToEmail ?? null);
+    ctx.setPhase("pending_email");
+    return;
+  }
+  ctx.setPhase("pending_safe");
+  if (proved.lateSafeTxHash) {
+    forwardLateSafeTxHash(
+      ctx.charityProfileId,
+      proved.lateSafeTxHash,
+      ctx.isCurrent,
+      ctx.onVerified,
+    );
+  }
 }
 
 /**
@@ -365,25 +414,15 @@ export function useWalletDesignation(): UseWalletDesignationResult {
           nonce: nonceResult.data.nonce,
           chainId: nonceChainId,
         });
-        if (!isCurrent()) return;
-        if (!proved.ok) {
-          setError(proved.error);
-          setPhase("error");
-          return;
-        }
-        if (proved.result.status === "pending_email_confirmation") {
-          setSentToEmail(proved.result.sentToEmail ?? null);
-          setPhase("pending_email");
-          return;
-        }
-        setPhase("pending_safe");
-        if (proved.lateSafeTxHash) {
-          forwardLateSafeTxHash(
+        if (isCurrent()) {
+          applyProofOutcome(proved, {
             charityProfileId,
-            proved.lateSafeTxHash,
             isCurrent,
-            markVerified,
-          );
+            onVerified: markVerified,
+            setError,
+            setPhase,
+            setSentToEmail,
+          });
         }
         return;
       }

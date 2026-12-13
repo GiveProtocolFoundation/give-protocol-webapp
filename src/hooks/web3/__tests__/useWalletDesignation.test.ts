@@ -273,10 +273,15 @@ describe("useWalletDesignation when the wallet connection cannot sign", () => {
   });
 });
 
-const UNSUPPORTED = () =>
-  Promise.reject(
+/**
+ * signMessage of a wallet that cannot sign (the Safe{Wallet} phone app).
+ * @returns A rejection like WalletConnect's
+ */
+function UNSUPPORTED(): Promise<string> {
+  return Promise.reject(
     new Error("Missing or invalid. request() method: personal_sign"),
   );
+}
 const PROOF_TX = {
   to: "0xb2d1c44CE4bcF6067B3fFeBe49cE3Dc78b38e232",
   value: "0x0",

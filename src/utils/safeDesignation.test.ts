@@ -107,7 +107,7 @@ describe("isSigningUnsupportedError", () => {
       isSigningUnsupportedError(new Error("User rejected the request")),
     ).toBe(false);
     expect(isSigningUnsupportedError({ code: 4001 })).toBe(false);
-    expect(isSigningUnsupportedError(undefined)).toBe(false);
+    expect(isSigningUnsupportedError(null)).toBe(false);
   });
 });
 
@@ -127,7 +127,9 @@ describe("sendSafeProofTransaction", () => {
   });
 
   it("fails when the wallet returns no hash", async () => {
-    const send = () => Promise.resolve<unknown>(null);
+    const send = jest.fn((_m: string, _p: unknown[]) =>
+      Promise.resolve<unknown>(null),
+    );
     await expect(
       sendSafeProofTransaction({ send }, "0xSafe", tx),
     ).rejects.toThrow("did not return");

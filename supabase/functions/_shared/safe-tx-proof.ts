@@ -184,7 +184,11 @@ export function safeClientGatewayTxUrl(
   return `${SAFE_CLIENT_GATEWAY_BASE_URL}/v1/chains/${chainId}/transactions/${safeTxHash}`;
 }
 
-/** Reads a field as a string, or null. */
+/**
+ * Reads a field as a string.
+ * @param value - String, number or bigint field
+ * @returns The string, or null for anything else
+ */
 function str(value: unknown): string | null {
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "bigint") {
@@ -193,7 +197,11 @@ function str(value: unknown): string | null {
   return null;
 }
 
-/** Reads a string field, or an { value } object's value (Client Gateway style). */
+/**
+ * Reads an address field: a string, or a Client Gateway { value } object.
+ * @param value - The field
+ * @returns The address, or null
+ */
 function addr(value: unknown): string | null {
   if (typeof value === "string") return value;
   if (typeof value === "object" && value !== null) {

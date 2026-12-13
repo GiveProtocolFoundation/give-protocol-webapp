@@ -402,9 +402,16 @@ describe("WalletConnect sessions that cannot sign", () => {
 });
 
 describe("sessionIsUsable", () => {
-  const session = (methods: string[]) => ({
-    namespaces: { eip155: { accounts: ["eip155:8453:0xabc"], methods } },
-  });
+  /**
+   * A session whose one account may use the given methods.
+   * @param methods - Allowed methods
+   * @returns The session
+   */
+  function session(methods: string[]): unknown {
+    return {
+      namespaces: { eip155: { accounts: ["eip155:8453:0xabc"], methods } },
+    };
+  }
 
   it("accepts signing sessions and transaction-only sessions", () => {
     expect(sessionIsUsable(session(["personal_sign"]))).toBe(true);

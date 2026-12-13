@@ -62,6 +62,10 @@ async function getJson(
  * the wallet returned one (Transaction Service with SAFE_API_KEY, then the
  * keyless Client Gateway), otherwise the Safe's recent transactions to the
  * proof target (Transaction Service, needs SAFE_API_KEY).
+ * @param safeAddress - The Safe
+ * @param chainId - Chain the Safe lives on
+ * @param safeTxHash - Safe transaction hash the wallet returned, if known
+ * @returns Candidate executions, still to be checked on-chain
  */
 async function findExecutions(
   safeAddress: string,
@@ -103,7 +107,19 @@ async function findExecutions(
 }
 
 /**
- * Reads a transaction receipt's logs, or null when it failed or is missing.
+ * Copies the fields of a receipt log that the proof check reads.
+ * @param log - Log from ethers
+ * @returns Plain log
+ */
+function toReceiptLog(log: ethers.Log): ReceiptLog {
+  return { address: log.address, topics: log.topics, data: log.data };
+}
+
+/**
+ * Reads a transaction receipt's logs.
+ * @param provider - Chain provider
+ * @param txHash - Chain transaction hash
+ * @returns The logs, or null when the transaction failed or is missing
  */
 async function successfulReceiptLogs(
   provider: ethers.JsonRpcProvider,
@@ -111,17 +127,17 @@ async function successfulReceiptLogs(
 ): Promise<ReceiptLog[] | null> {
   const receipt = await provider.getTransactionReceipt(txHash);
   if (!receipt || receipt.status !== 1) return null;
-  return receipt.logs.map((log) => ({
-    address: log.address,
-    topics: log.topics,
-    data: log.data,
-  }));
+  return receipt.logs.map(toReceiptLog);
 }
 
 /**
  * Checks one execution found through Safe's APIs: recomputes its safeTxHash
  * on the Safe contract and requires the Safe's ExecutionSuccess for it in the
  * receipt of the transaction that carried it.
+ * @param provider - Chain provider
+ * @param safeAddress - The Safe
+ * @param exec - Execution found through Safe's APIs
+ * @returns Whether the chain confirms it
  */
 async function verifyExecution(
   provider: ethers.JsonRpcProvider,
@@ -153,6 +169,11 @@ async function verifyExecution(
  * on the Safe directly with the proof call, and the Safe must report the
  * execution as successful. (One execTransaction emits exactly one execution
  * event, and the proof target has no code to emit others.)
+ * @param provider - Chain provider
+ * @param safeAddress - The Safe
+ * @param txHash - Chain transaction hash
+ * @param expectedData - Calldata from buildSafeTxProofCall
+ * @returns Whether it executed the proof call successfully
  */
 async function verifyDirectExecution(
   provider: ethers.JsonRpcProvider,
