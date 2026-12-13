@@ -52,7 +52,9 @@ export const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
 
   const rowClass = [
     'flex items-center justify-between p-4 rounded-lg',
-    isCurrentUser ? 'bg-emerald-50 border border-emerald-100' : 'bg-gray-50',
+    isCurrentUser
+      ? 'bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/60'
+      : 'bg-gray-50 dark:bg-gray-800/60',
     rank <= 3 ? 'border-l-4 border-l-yellow-500' : '',
   ].filter(Boolean).join(' ');
 
@@ -60,18 +62,18 @@ export const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
     <div className={rowClass}>
       <div className="flex items-center space-x-4">
         <div className="w-8 text-center">
-          {getRankIcon() || <span className="text-gray-600">{rank}</span>}
+          {getRankIcon() || <span className="text-gray-600 dark:text-gray-400">{rank}</span>}
         </div>
         <div>
-          <span className="font-medium text-gray-900">{name}</span>
+          <span className="font-medium text-gray-900 dark:text-gray-100">{name}</span>
           {walletAddress && (
-            <span className="text-xs text-gray-500 block font-mono">{walletAddress.substring(0, 6)}...{walletAddress.substring(walletAddress.length - 4)}</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400 block font-mono">{walletAddress.substring(0, 6)}...{walletAddress.substring(walletAddress.length - 4)}</span>
           )}
         </div>
       </div>
 
       <div className="flex items-center space-x-4">
-        <span className="font-semibold text-gray-900">
+        <span className="font-semibold text-gray-900 dark:text-gray-100">
           {metric === 'donations' ? formatCurrency(value) : `${value} hours`}
         </span>
 

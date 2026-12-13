@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { useSelfReportedHours } from "@/hooks/useSelfReportedHours";
 import { SelfReportedHoursStats } from "./SelfReportedHoursStats";
 import { SelfReportedHoursList } from "./SelfReportedHoursList";
@@ -127,6 +127,22 @@ export const SelfReportedHoursDashboard: React.FC<
     setSelectedRecord(null);
   }, []);
 
+  useEffect(() => {
+    if (viewMode === "list" && !deleteConfirm) return undefined;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (deleteConfirm) {
+          setDeleteConfirm(null);
+        } else if (viewMode !== "list") {
+          setViewMode("list");
+          setSelectedRecord(null);
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [viewMode, deleteConfirm]);
+
   const handleCancelValidation = useCallback(
     async (requestId: string) => {
       await cancelValidation(requestId);
@@ -147,7 +163,7 @@ export const SelfReportedHoursDashboard: React.FC<
 
   if (loading && !hours.length) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6">
+      <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm p-6">
         <div className="flex justify-center py-12">
           <LoadingSpinner size="lg" />
         </div>
@@ -157,7 +173,7 @@ export const SelfReportedHoursDashboard: React.FC<
 
   if (error) {
     return (
-      <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md p-6">
+      <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm p-6">
         <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded-lg p-4 text-red-700 dark:text-red-300">
           {error}
         </div>
@@ -166,59 +182,67 @@ export const SelfReportedHoursDashboard: React.FC<
   }
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-lg shadow-md">
+    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm">
       {/* Header */}
-      <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <h2 className="text-xl font-semibold text-gray-900">
-            {t("volunteer.volunteerHoursTitle", "Volunteer Hours")}
-          </h2>
-          <button
-            type="button"
-            onClick={toggleInfo}
-            className={`p-1 rounded-full transition-colors ${
-              showInfo
-                ? "bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400"
-                : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
-            }`}
-            title={t(
-              "volunteer.aboutSelfReported",
-              "About Self-Reported Hours",
-            )}
-          >
-            <Info className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="flex items-center gap-3">
-          {viewMode === "list" && (
-            <Button onClick={handleCreate} icon={<Plus className="h-4 w-4" />}>
-              {t("volunteer.logHoursButton", "Log Hours")}
-            </Button>
-          )}
-          {onToggle && (
-            <Button
-              variant="ghost"
-              onClick={onToggle}
-              icon={<X className="h-4 w-4" />}
+      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+              {t("volunteer.volunteerHoursTitle", "Volunteer Hours")}
+            </h2>
+            <button
+              type="button"
+              onClick={toggleInfo}
+              className={`p-1 rounded-full transition-colors ${
+                showInfo
+                  ? "bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400"
+                  : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+              }`}
+              title={t(
+                "volunteer.aboutSelfReported",
+                "About Self-Reported Hours",
+              )}
+              aria-expanded={showInfo}
             >
-              {t("common.close", "Close")}
-            </Button>
-          )}
+              <Info className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
+            {viewMode === "list" && (
+              <Button
+                onClick={handleCreate}
+                size="sm"
+                icon={<Plus className="h-4 w-4" />}
+              >
+                {t("volunteer.logHoursButton", "Log Hours")}
+              </Button>
+            )}
+            {onToggle && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onToggle}
+                icon={<X className="h-4 w-4" />}
+              >
+                {t("common.close", "Close")}
+              </Button>
+            )}
+          </div>
         </div>
 
-        {/* Info banner - toggled by (i) button */}
+        {/* Info banner - stacked cleanly below header row */}
         {showInfo && (
-          <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg">
+          <div className="mt-3 p-3.5 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg">
             <div className="flex items-start gap-3">
-              <Info className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
-              <div className="text-sm text-blue-800">
-                <p className="font-medium">
+              <Info className="h-4 w-4 text-blue-500 flex-shrink-0 mt-0.5" />
+              <div className="text-xs text-blue-800 dark:text-blue-200 flex-1">
+                <p className="font-semibold">
                   {t(
                     "volunteer.aboutSelfReported",
                     "About Self-Reported Hours",
                   )}
                 </p>
-                <p className="mt-1">
+                <p className="mt-1 leading-relaxed">
                   {t(
                     "volunteer.selfReportedInfo",
                     "Only hours validated by verified organizations count toward the Global Impact Rankings. Hours for organizations not on our platform can be tracked but will be marked as \u201cUnvalidated\u201d until validation is received.",
@@ -228,7 +252,8 @@ export const SelfReportedHoursDashboard: React.FC<
               <button
                 type="button"
                 onClick={toggleInfo}
-                className="text-blue-400 hover:text-blue-600 flex-shrink-0"
+                aria-label={t("common.close", "Close")}
+                className="text-blue-400 hover:text-blue-600 dark:hover:text-blue-300 flex-shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -238,17 +263,20 @@ export const SelfReportedHoursDashboard: React.FC<
       </div>
 
       {/* Content */}
-      <div className="p-6">
-        {viewMode === "list" && (
+      <div className="p-6 space-y-5">
+        {viewMode === "view" && selectedRecord ? (
+          <SelfReportedRecordDetails
+            record={selectedRecord}
+            onBack={handleCancel}
+          />
+        ) : (
           <>
-            {/* Stats */}
+            {/* Proportional Stats Bar */}
             {stats?.recordCount > 0 && (
-              <div className="mb-6">
-                <SelfReportedHoursStats stats={stats} />
-              </div>
+              <SelfReportedHoursStats stats={stats} />
             )}
 
-            {/* List */}
+            {/* Ledger List */}
             <SelfReportedHoursList
               records={hours}
               loading={loading}
@@ -262,54 +290,78 @@ export const SelfReportedHoursDashboard: React.FC<
             />
           </>
         )}
-
-        {(viewMode === "create" || viewMode === "edit") && (
-          <div>
-            <h3 className="text-lg font-medium text-gray-900 mb-4">
-              {viewMode === "create"
-                ? t("volunteer.logVolunteerHours", "Log Volunteer Hours")
-                : t("volunteer.editRecord", "Edit Record")}
-            </h3>
-            <SelfReportedHoursForm
-              initialData={
-                selectedRecord
-                  ? {
-                      activityDate: selectedRecord.activityDate,
-                      hours: selectedRecord.hours,
-                      activityType: selectedRecord.activityType,
-                      description: selectedRecord.description,
-                      location: selectedRecord.location,
-                      organizationId: selectedRecord.organizationId,
-                      organizationName: selectedRecord.organizationName,
-                      organizationContactEmail:
-                        selectedRecord.organizationContactEmail,
-                    }
-                  : undefined
-              }
-              onSubmit={handleFormSubmit}
-              onCancel={handleCancel}
-              isEdit={viewMode === "edit"}
-              isLoading={isFormLoading}
-            />
-          </div>
-        )}
-
-        {viewMode === "view" && selectedRecord && (
-          <SelfReportedRecordDetails
-            record={selectedRecord}
-            onBack={handleCancel}
-          />
-        )}
       </div>
+
+      {/* Create / Edit Hours Centered Modal */}
+      {(viewMode === "create" || viewMode === "edit") && (
+        <div
+          className="fixed inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="volunteer-hours-modal-title"
+        >
+          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-800">
+              <h3
+                id="volunteer-hours-modal-title"
+                className="text-lg font-semibold text-gray-900 dark:text-gray-100"
+              >
+                {viewMode === "create"
+                  ? t("volunteer.logVolunteerHours", "Log Volunteer Hours")
+                  : t("volunteer.editRecord", "Edit Record")}
+              </h3>
+              <button
+                type="button"
+                onClick={handleCancel}
+                aria-label={t("common.close", "Close")}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto">
+              <SelfReportedHoursForm
+                initialData={
+                  selectedRecord
+                    ? {
+                        activityDate: selectedRecord.activityDate,
+                        hours: selectedRecord.hours,
+                        activityType: selectedRecord.activityType,
+                        description: selectedRecord.description,
+                        location: selectedRecord.location,
+                        organizationId: selectedRecord.organizationId,
+                        organizationName: selectedRecord.organizationName,
+                        organizationContactEmail:
+                          selectedRecord.organizationContactEmail,
+                      }
+                    : undefined
+                }
+                onSubmit={handleFormSubmit}
+                onCancel={handleCancel}
+                isEdit={viewMode === "edit"}
+                isLoading={isFormLoading}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Delete confirmation modal */}
       {deleteConfirm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-900 rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
+        <div
+          className="fixed inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4 z-50"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-hours-modal-title"
+        >
+          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-xl p-6 max-w-md w-full">
+            <h3
+              id="delete-hours-modal-title"
+              className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2"
+            >
               {t("volunteer.deleteRecord", "Delete Record?")}
             </h3>
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-5">
               {t(
                 "volunteer.deleteConfirmation",
                 "Are you sure you want to delete this volunteer hours record? This action cannot be undone.",

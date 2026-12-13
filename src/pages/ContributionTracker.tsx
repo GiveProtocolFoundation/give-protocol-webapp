@@ -56,7 +56,7 @@ const RankingsPrivacyToggle: React.FC<RankingsPrivacyProps> = ({
 }) => {
   const { t } = useTranslation();
   return (
-    <div className="flex items-start gap-3 rounded-[10px] border border-emerald-100 bg-emerald-50 p-4 md:max-w-xl">
+    <div className="flex items-start gap-3 rounded-[10px] border border-emerald-100 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 p-4 md:max-w-xl">
       <input
         id="hide-contributions"
         type="checkbox"
@@ -64,20 +64,26 @@ const RankingsPrivacyToggle: React.FC<RankingsPrivacyProps> = ({
         disabled={saving}
         onChange={onChange}
         aria-describedby="hide-contributions-help"
-        className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 disabled:opacity-50 cursor-pointer"
+        className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300 dark:border-gray-600 dark:bg-gray-800 text-emerald-600 focus:ring-emerald-500 disabled:opacity-50 cursor-pointer"
       />
       <div className="flex flex-col gap-1">
         <label
           htmlFor="hide-contributions"
-          className="flex items-center gap-2 font-medium text-gray-900 cursor-pointer"
+          className="flex items-center gap-2 font-medium text-gray-900 dark:text-gray-100 cursor-pointer"
         >
-          <EyeOff className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+          <EyeOff
+            className="h-4 w-4 text-emerald-700 dark:text-emerald-400"
+            aria-hidden="true"
+          />
           {t(
             "tracker.hideContributions",
             "Hide my contributions from rankings",
           )}
         </label>
-        <p id="hide-contributions-help" className="text-sm text-gray-600">
+        <p
+          id="hide-contributions-help"
+          className="text-sm text-gray-600 dark:text-gray-300"
+        >
           {t(
             "tracker.hideContributionsHelp",
             "Your name and totals will not appear in public donation or volunteer rankings. You can change this at any time.",
@@ -166,7 +172,7 @@ const ContributionFilters: React.FC<{
         </div>
       </div>
       {(privacy !== null || isConnected) && (
-        <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between border-t border-gray-100 pt-4">
+        <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between border-t border-gray-100 dark:border-gray-800 pt-4">
           {privacy !== null && (
             <RankingsPrivacyToggle
               hidden={privacy.hidden}
@@ -176,9 +182,11 @@ const ContributionFilters: React.FC<{
           )}
           {isConnected && alias && (
             <div className="flex items-center space-x-2">
-              <span className="text-sm text-gray-600">
+              <span className="text-sm text-gray-600 dark:text-gray-300">
                 {t("tracker.yourAlias", "Your alias:")}{" "}
-                <span className="font-medium text-emerald-600">{alias}</span>
+                <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                  {alias}
+                </span>
               </span>
               <Button variant="secondary" size="sm" onClick={onChangeAlias}>
                 {t("tracker.changeAlias", "Change")}
