@@ -260,6 +260,21 @@ app.get("/api/exchangerate/{*path}", async (req, res) => {
   }
 });
 
+// Android Digital Asset Links (App Links and passkeys for the Android app).
+// sirv skips dot-directories, so serve this one file explicitly as JSON
+// instead of letting the SSR handler answer it with HTML.
+app.get("/.well-known/assetlinks.json", async (_req, res) => {
+  try {
+    const file = isProduction
+      ? "./dist/client/.well-known/assetlinks.json"
+      : "./public/.well-known/assetlinks.json";
+    const body = await fs.readFile(file, "utf-8");
+    res.status(200).set({ "Content-Type": "application/json" }).send(body);
+  } catch {
+    res.status(404).set({ "Content-Type": "text/plain" }).end("Not Found");
+  }
+});
+
 // Add Vite or respective production middlewares
 let vite = null;
 if (!isProduction) {
