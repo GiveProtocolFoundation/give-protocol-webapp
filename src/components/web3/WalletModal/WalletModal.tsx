@@ -19,6 +19,7 @@ import {
   hasInjectedWallet,
   isMobileBrowser,
 } from "@/utils/mobileWallet";
+import { isNativeApp } from "@/lib/platform";
 
 /** Two-step modal flow: network selection then wallet selection. */
 type ModalStep = "network" | "wallet";
@@ -379,11 +380,13 @@ export const WalletModal: React.FC<WalletModalProps> = ({
     });
   }, [wallets, selectedChainType]);
 
-  // Phones without an injected wallet get links to open the page in a wallet's browser
+  // Phones without an injected wallet get links to open the page in a wallet's
+  // browser. Not in the app shell, where there is no web page to hand over.
   const showWalletBrowserLinks = useMemo(
     () =>
       isOpen &&
       selectedChainType === "evm" &&
+      !isNativeApp() &&
       isMobileBrowser() &&
       !hasInjectedWallet(),
     [isOpen, selectedChainType],
