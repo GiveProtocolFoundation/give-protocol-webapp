@@ -6,6 +6,7 @@ import {
   getDiscoveryPanelId,
   getDiscoveryTabId,
   readTabParam,
+  getVisibleTabIds,
 } from "./DiscoveryTabs";
 
 describe("readTabParam", () => {
@@ -140,5 +141,20 @@ describe("DiscoveryTabs", () => {
       key: "a",
     });
     expect(onTabChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("Portfolio Funds tab in the Android app", () => {
+  it("is listed on the website and hidden in the Android app", () => {
+    expect(getVisibleTabIds(false)).toEqual(["charities", "causes", "funds"]);
+    expect(getVisibleTabIds(true)).toEqual(["charities", "causes"]);
+  });
+
+  it("treats ?tab=funds as the default tab when funds are hidden", () => {
+    const params = new URLSearchParams("tab=funds");
+    expect(readTabParam(params, ["charities", "causes"])).toBe("charities");
+    expect(readTabParam(params, ["charities", "causes", "funds"])).toBe(
+      "funds",
+    );
   });
 });

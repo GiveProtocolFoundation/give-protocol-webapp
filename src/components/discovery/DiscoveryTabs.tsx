@@ -2,6 +2,7 @@ import React, { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { cn } from "@/utils/cn";
 import { useTranslation } from "@/hooks/useTranslation";
+import { hidesOutOfMvpRoutes } from "@/lib/outOfMvpRoutes";
 
 /** Tab identifiers for the browse discovery page. */
 export type DiscoveryTab = "charities" | "causes" | "funds";
@@ -9,6 +10,19 @@ export type DiscoveryTab = "charities" | "causes" | "funds";
 const TAB_IDS: DiscoveryTab[] = ["charities", "causes", "funds"];
 
 const VALID_TABS = new Set<string>(TAB_IDS);
+
+/**
+ * Tabs shown in this build. The Android app hides Portfolio Funds, which is
+ * outside the MVP; the website shows all three.
+ * @param hideOutOfMvp - Whether out-of-MVP features are hidden
+ * @returns Visible tab ids, in order
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function getVisibleTabIds(
+  hideOutOfMvp: boolean = hidesOutOfMvpRoutes(),
+): DiscoveryTab[] {
+  return hideOutOfMvp ? TAB_IDS.filter((tab) => tab !== "funds") : TAB_IDS;
+}
 
 /**
  * DOM id of a tab button, so panels can reference it via aria-labelledby.
@@ -34,12 +48,18 @@ export function getDiscoveryPanelId(tab: DiscoveryTab): string {
  * Reads the current discovery tab from the URL search params.
  * Falls back to "charities" when no valid tab param is present.
  * @param searchParams - URLSearchParams instance
+ * @param visibleTabs - Tabs shown in this build
  * @returns The active discovery tab
  */
 // eslint-disable-next-line react-refresh/only-export-components
-export function readTabParam(searchParams: URLSearchParams): DiscoveryTab {
+export function readTabParam(
+  searchParams: URLSearchParams,
+  visibleTabs: readonly DiscoveryTab[] = getVisibleTabIds(),
+): DiscoveryTab {
   const raw = searchParams.get("tab") ?? "";
-  return VALID_TABS.has(raw) ? (raw as DiscoveryTab) : "charities";
+  return VALID_TABS.has(raw) && visibleTabs.includes(raw as DiscoveryTab)
+    ? (raw as DiscoveryTab)
+    : "charities";
 }
 
 /**
@@ -93,6 +113,7 @@ export const DiscoveryTabs: React.FC<DiscoveryTabsProps> = ({
   onTabChange,
 }) => {
   const { t } = useTranslation();
+  const visibleTabIds = useMemo(() => getVisibleTabIds(), []);
 
   const tabs = useMemo(
     () => [
@@ -108,8 +129,8 @@ export const DiscoveryTabs: React.FC<DiscoveryTabsProps> = ({
         id: "funds" as DiscoveryTab,
         label: t("browse.tabs.funds", "Portfolio Funds"),
       },
-    ],
-    [t],
+    ].filter((tab) => visibleTabIds.includes(tab.id)),
+    [t, visibleTabIds],
   );
 
   const handleClick = useCallback(
@@ -124,25 +145,25 @@ export const DiscoveryTabs: React.FC<DiscoveryTabsProps> = ({
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLButtonElement>) => {
-      const current = TAB_IDS.indexOf(
+      const current = visibleTabIds.indexOf(
         event.currentTarget.dataset.tab as DiscoveryTab,
       );
       if (current === -1) return;
 
+      const count = visibleTabIds.length;
       let next = -1;
-      if (event.key === "ArrowRight") next = (current + 1) % TAB_IDS.length;
-      else if (event.key === "ArrowLeft")
-        next = (current - 1 + TAB_IDS.length) % TAB_IDS.length;
+      if (event.key === "ArrowRight") next = (current + 1) % count;
+      else if (event.key === "ArrowLeft") next = (current - 1 + count) % count;
       else if (event.key === "Home") next = 0;
-      else if (event.key === "End") next = TAB_IDS.length - 1;
+      else if (event.key === "End") next = count - 1;
       if (next === -1) return;
 
       event.preventDefault();
-      const nextTab = TAB_IDS[next];
+      const nextTab = visibleTabIds[next];
       onTabChange(nextTab);
       document.getElementById(getDiscoveryTabId(nextTab))?.focus();
     },
-    [onTabChange],
+    [onTabChange, visibleTabIds],
   );
 
   return (
