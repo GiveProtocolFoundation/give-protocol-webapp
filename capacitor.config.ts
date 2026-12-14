@@ -1,0 +1,20 @@
+import type { CapacitorConfig } from "@capacitor/cli";
+
+/**
+ * Capacitor shell for the Android app (Phase 2 spike, foundation-ops#103).
+ * The app loads the bundled SPA build from `webDir`; it never loads the live
+ * site, so `server.url` is deliberately not set.
+ */
+const config: CapacitorConfig = {
+  // [DECISION:] a published Play Store application id cannot change later.
+  appId: "io.giveprotocol.app",
+  appName: "Give Protocol",
+  // Output of `vite build --mode android` (same directory as `npm run build:spa`).
+  webDir: "dist",
+  server: {
+    // Page origin inside the shell is https://localhost.
+    androidScheme: "https",
+  },
+};
+
+export default config;
