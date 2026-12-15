@@ -66,7 +66,8 @@ jobs:
         run: |
           set -euo pipefail
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          # (yes || true): under pipefail, yes exits 141 on SIGPIPE when sdkmanager stops reading.
+          (yes || true) | "$SDKMANAGER" --licenses > /dev/null
           PKG=$("$SDKMANAGER" --list 2>/dev/null | awk '{print $1}' | grep -E '^platforms;android-37(\.[0-9]+)?$' | sort -u | head -n1 || true)
           if [ -z "$PKG" ]; then
             echo "::warning::No platforms;android-37 package listed; leaving it to Gradle to fetch."
@@ -74,7 +75,7 @@ jobs:
             exit 0
           fi
           echo "Installing $PKG"
-          yes | "$SDKMANAGER" "$PKG" > /dev/null
+          (yes || true) | "$SDKMANAGER" "$PKG" > /dev/null
 
       - name: Build web assets and sync Android
         run: npm run build:android
