@@ -1,0 +1,79 @@
+name: Android spike APK
+
+# Builds a debug APK of the Capacitor Android spike (foundation-ops#103) so it
+# can be installed on a phone without a local Android toolchain. Spike branch
+# only; never runs on main or on pull requests.
+#
+# Build values: add a repository secret ANDROID_ENV_FILE whose content is the
+# whole .env.android file (see .env.android.example), for example the
+# VITE_SUPABASE_*, VITE_WALLETCONNECT_PROJECT_ID, VITE_SHOW_TESTNETS and
+# testnet contract address lines. Without it the APK builds but cannot reach
+# Supabase or WalletConnect.
+
+on:
+  push:
+    branches: [spike/capacitor-android]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CYPRESS_INSTALL_BINARY: "0"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Write .env.android
+        env:
+          ANDROID_ENV_FILE: ${{ secrets.ANDROID_ENV_FILE }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_ENV_FILE:-}" ]; then
+            printf '%s\n' "$ANDROID_ENV_FILE" > .env.android
+          else
+            echo "::warning::ANDROID_ENV_FILE secret is not set; building without Supabase/WalletConnect values."
+            : > .env.android
+          fi
+          grep -q '^VITE_APP_BASE_URL=' .env.android || echo 'VITE_APP_BASE_URL=https://giveprotocol.io' >> .env.android
+          grep -q '^VITE_NATIVE_SCHEME=' .env.android || echo 'VITE_NATIVE_SCHEME=giveprotocol' >> .env.android
+          echo "Variables set (names only):"
+          cut -d= -f1 .env.android | grep -v '^#' | sed '/^$/d'
+
+      - name: Install Android SDK platform 37
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" > /dev/null
+
+      - name: Build web assets and sync Android
+        run: npm run build:android
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Signing fingerprint of this build
+        run: |
+          echo "Each run signs with a fresh debug key. For App Links and passkeys:"
+          scripts/android-cert-fingerprint.sh
+          scripts/android-apk-key-hash.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: give-protocol-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
