@@ -98,7 +98,7 @@ jobs:
           set -euo pipefail
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)
           HEX=$("$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk \
-            | awk -F': ' '/certificate SHA-256 digest/ { print $2; exit }')
+            | awk '/certificate SHA-256 digest/ { print $NF; exit }')
           FINGERPRINT=$(echo "$HEX" | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
           echo "Each run signs with a fresh debug key. For App Links and passkeys:"
           echo "SHA-256 fingerprint (assetlinks.json): $FINGERPRINT"
