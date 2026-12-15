@@ -116,20 +116,21 @@ export const DiscoveryTabs: React.FC<DiscoveryTabsProps> = ({
   const visibleTabIds = useMemo(() => getVisibleTabIds(), []);
 
   const tabs = useMemo(
-    () => [
-      {
-        id: "charities" as DiscoveryTab,
-        label: t("browse.tabs.charities", "Charities"),
-      },
-      {
-        id: "causes" as DiscoveryTab,
-        label: t("browse.tabs.causes", "Causes"),
-      },
-      {
-        id: "funds" as DiscoveryTab,
-        label: t("browse.tabs.funds", "Portfolio Funds"),
-      },
-    ].filter((tab) => visibleTabIds.includes(tab.id)),
+    () =>
+      [
+        {
+          id: "charities" as DiscoveryTab,
+          label: t("browse.tabs.charities", "Charities"),
+        },
+        {
+          id: "causes" as DiscoveryTab,
+          label: t("browse.tabs.causes", "Causes"),
+        },
+        {
+          id: "funds" as DiscoveryTab,
+          label: t("browse.tabs.funds", "Portfolio Funds"),
+        },
+      ].filter((tab) => visibleTabIds.includes(tab.id)),
     [t, visibleTabIds],
   );
 

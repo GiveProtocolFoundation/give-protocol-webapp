@@ -13,7 +13,10 @@ import {
  * @param platform - What getPlatform reports
  * @returns Fake runtime
  */
-function fakeCapacitor(native: boolean, platform: string): CapacitorPlatformInfo {
+function fakeCapacitor(
+  native: boolean,
+  platform: string,
+): CapacitorPlatformInfo {
   return {
     isNativePlatform: () => native,
     getPlatform: () => platform,

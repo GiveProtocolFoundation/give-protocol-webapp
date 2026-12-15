@@ -20,7 +20,9 @@ export const NATIVE_PASSKEY_CANCELLED_MESSAGE = "Passkey request cancelled";
 
 /** Plugin surface used here; injectable for tests. */
 export interface NativePasskeyPlugin {
-  createPasskey: (_options: CreatePasskeyOptions) => Promise<CreatePasskeyResult>;
+  createPasskey: (
+    _options: CreatePasskeyOptions,
+  ) => Promise<CreatePasskeyResult>;
   getPasskey: (_options: GetPasskeyOptions) => Promise<GetPasskeyResult>;
 }
 

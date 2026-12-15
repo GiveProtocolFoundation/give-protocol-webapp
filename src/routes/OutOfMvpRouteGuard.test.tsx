@@ -18,10 +18,7 @@ function renderAt(path: string, hide?: boolean) {
           <Route path="/governance" element={<p>Governance page</p>} />
           <Route path="/admin/*" element={<p>Admin page</p>} />
           <Route path="/portfolio/:id" element={<p>Portfolio page</p>} />
-          <Route
-            path="/scheduled-donations"
-            element={<p>Scheduled page</p>}
-          />
+          <Route path="/scheduled-donations" element={<p>Scheduled page</p>} />
           <Route path="/browse" element={<p>Browse page</p>} />
         </Routes>
       </OutOfMvpRouteGuard>

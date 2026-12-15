@@ -37,7 +37,11 @@ interface LinkParts {
  * @param siteUrl - The public site URL
  * @returns The parts, or null for any other link
  */
-function parseLink(url: string, scheme: string, siteUrl: string): LinkParts | null {
+function parseLink(
+  url: string,
+  scheme: string,
+  siteUrl: string,
+): LinkParts | null {
   let parsed: URL;
   try {
     parsed = new URL(url);

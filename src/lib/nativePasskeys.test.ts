@@ -17,7 +17,11 @@ const authentication = {
   id: "cred",
   rawId: "cred",
   type: "public-key" as const,
-  response: { authenticatorData: "ad", clientDataJSON: "cdj", signature: "sig" },
+  response: {
+    authenticatorData: "ad",
+    clientDataJSON: "cdj",
+    signature: "sig",
+  },
 };
 
 /**
@@ -44,7 +48,10 @@ describe("native passkeys", () => {
 
   it("returns authentication JSON the verify function accepts", async () => {
     await expect(
-      startNativeAuthentication({ challenge: "c", rpId: "giveprotocol.io" }, loader()),
+      startNativeAuthentication(
+        { challenge: "c", rpId: "giveprotocol.io" },
+        loader(),
+      ),
     ).resolves.toEqual({ ...authentication, clientExtensionResults: {} });
   });
 

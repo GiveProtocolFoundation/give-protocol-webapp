@@ -112,10 +112,7 @@ export function usePasskeyAuth(): UsePasskeyAuthReturn {
   const [isConditionalSupported, setIsConditionalSupported] = useState(false);
 
   // The app shell uses the platform credential manager instead of WebAuthn.
-  const isSupported = useMemo(
-    () => isNativeApp() || checkPasskeySupport(),
-    [],
-  );
+  const isSupported = useMemo(() => isNativeApp() || checkPasskeySupport(), []);
 
   // Check conditional mediation support on mount
   useEffect(() => {

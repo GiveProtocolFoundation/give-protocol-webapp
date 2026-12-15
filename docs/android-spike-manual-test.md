@@ -148,25 +148,25 @@ From the console during the runs above:
 
 ## Results
 
-| Round trip | Wallet or browser | Chain | Pass / fail | Notes |
-| ---------- | ----------------- | ----- | ----------- | ----- |
-| 1. WalletConnect connect + return | MetaMask | Base Sepolia | | |
-| 1. WalletConnect sign | MetaMask | Base Sepolia | | |
-| 1. WalletConnect send tx | MetaMask | Base Sepolia | | |
-| 1. WalletConnect connect/sign/send | MetaMask | Optimism Sepolia | | |
-| 1. WalletConnect connect/sign/send | Coinbase Wallet | Base Sepolia | | |
-| 1. WalletConnect connect/sign/send | Coinbase Wallet | Optimism Sepolia | | |
-| 1. WalletConnect connect/sign/send | Third wallet: | Base Sepolia | | |
-| 1. WalletConnect connect/sign/send | Third wallet: | Optimism Sepolia | | |
-| 1. Session survives background / restart | | | | |
-| 2. Email confirmation return | Gmail app / | n/a | | |
-| 2. Magic link return | | n/a | | |
-| 2. Password reset return | | n/a | | |
-| 3. Passkey register | Google Password Manager | n/a | | |
-| 3. Passkey sign-in | Google Password Manager | n/a | | |
-| 4. HelcimPay.js sandbox | WebView | n/a | | |
-| 4. PayPal sandbox | WebView | n/a | | |
-| 5. Origins accepted (Supabase / Reown / Helcim) | | | | |
-| App Links verified (`get-app-links`) | | n/a | | |
+| Round trip                                      | Wallet or browser       | Chain            | Pass / fail | Notes |
+| ----------------------------------------------- | ----------------------- | ---------------- | ----------- | ----- |
+| 1. WalletConnect connect + return               | MetaMask                | Base Sepolia     |             |       |
+| 1. WalletConnect sign                           | MetaMask                | Base Sepolia     |             |       |
+| 1. WalletConnect send tx                        | MetaMask                | Base Sepolia     |             |       |
+| 1. WalletConnect connect/sign/send              | MetaMask                | Optimism Sepolia |             |       |
+| 1. WalletConnect connect/sign/send              | Coinbase Wallet         | Base Sepolia     |             |       |
+| 1. WalletConnect connect/sign/send              | Coinbase Wallet         | Optimism Sepolia |             |       |
+| 1. WalletConnect connect/sign/send              | Third wallet:           | Base Sepolia     |             |       |
+| 1. WalletConnect connect/sign/send              | Third wallet:           | Optimism Sepolia |             |       |
+| 1. Session survives background / restart        |                         |                  |             |       |
+| 2. Email confirmation return                    | Gmail app /             | n/a              |             |       |
+| 2. Magic link return                            |                         | n/a              |             |       |
+| 2. Password reset return                        |                         | n/a              |             |       |
+| 3. Passkey register                             | Google Password Manager | n/a              |             |       |
+| 3. Passkey sign-in                              | Google Password Manager | n/a              |             |       |
+| 4. HelcimPay.js sandbox                         | WebView                 | n/a              |             |       |
+| 4. PayPal sandbox                               | WebView                 | n/a              |             |       |
+| 5. Origins accepted (Supabase / Reown / Helcim) |                         |                  |             |       |
+| App Links verified (`get-app-links`)            |                         | n/a              |             |       |
 
 Tester: ______ Date: ______ Phone and Android version: ______ WebView version: ______

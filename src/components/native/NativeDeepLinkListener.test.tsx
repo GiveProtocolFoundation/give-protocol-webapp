@@ -10,7 +10,9 @@ import {
 /** Shows the current path and query so tests can read where the router went. */
 function CurrentLocation() {
   const location = useLocation();
-  return <p data-testid="location">{`${location.pathname}${location.search}`}</p>;
+  return (
+    <p data-testid="location">{`${location.pathname}${location.search}`}</p>
+  );
 }
 
 interface FakePlugin {
