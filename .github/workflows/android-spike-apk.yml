@@ -60,8 +60,21 @@ jobs:
           echo "Variables set (names only):"
           cut -d= -f1 .env.android | grep -v '^#' | sed '/^$/d'
 
+      # The SDK 37 package id may carry a minor suffix (e.g. android-37.0), so
+      # pick whatever the repository lists rather than hard-coding it.
       - name: Install Android SDK platform 37
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" > /dev/null
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          PKG=$("$SDKMANAGER" --list 2>/dev/null | awk '{print $1}' | grep -E '^platforms;android-37(\.[0-9]+)?$' | sort -u | head -n1 || true)
+          if [ -z "$PKG" ]; then
+            echo "::warning::No platforms;android-37 package listed; leaving it to Gradle to fetch."
+            "$SDKMANAGER" --list 2>/dev/null | grep 'platforms;' | tail -n 10 || true
+            exit 0
+          fi
+          echo "Installing $PKG"
+          yes | "$SDKMANAGER" "$PKG" > /dev/null
 
       - name: Build web assets and sync Android
         run: npm run build:android
