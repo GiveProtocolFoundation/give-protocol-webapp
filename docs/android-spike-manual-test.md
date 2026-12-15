@@ -77,7 +77,11 @@ adb shell pm set-app-links --package io.giveprotocol.app 2 giveprotocol.io
 
 ## 1. WalletConnect: connect, sign, send, return
 
-For each wallet, on two testnets (Base Sepolia and Optimism Sepolia; Avalanche Fuji if time allows):
+For each wallet, on Base Sepolia (Avalanche Fuji if time allows):
+
+> Optimism Sepolia is skipped for now: no Optimism Sepolia deployment record exists in the
+> contracts repo, so its `VITE_OPTIMISM_SEPOLIA_*` addresses are blank in the app's env. Add it to
+> this checklist once that deployment exists (open item, 2026-12-15).
 
 - [ ] Connect: Connect, pick the network, pick WalletConnect. The Reown picker lists wallets.
       Tapping a wallet opens the wallet app, not a page inside the Give Protocol app.
