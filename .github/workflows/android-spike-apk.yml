@@ -36,6 +36,13 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          # Cache Gradle dependencies: uncached runs re-download AGP's tree
+          # and Maven Central has answered 429 Too Many Requests.
+          cache: gradle
+          cache-dependency-path: |
+            android/*.gradle*
+            android/**/gradle-wrapper.properties
+            android/variables.gradle
 
       # Same npm as package.json's packageManager; npm 11 (bundled with Node 24)
       # rejects this lockfile, which CI on Node 22 / npm 10 accepts.
@@ -82,7 +89,8 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        # One retry after a pause, for transient 429s from Maven Central.
+        run: ./gradlew assembleDebug --no-daemon || { sleep 90; ./gradlew assembleDebug --no-daemon; }
 
       - uses: actions/upload-artifact@v4
         with:
