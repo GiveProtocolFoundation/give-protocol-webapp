@@ -6,7 +6,8 @@ import type { CapacitorConfig } from "@capacitor/cli";
  * site, so `server.url` is deliberately not set.
  */
 const config: CapacitorConfig = {
-  // [DECISION:] a published Play Store application id cannot change later.
+  // Confirmed by Rodrigo on 2026-12-15. A published Play Store application id
+  // cannot change later.
   appId: "io.giveprotocol.app",
   appName: "Give Protocol",
   // Output of `vite build --mode android` (same directory as `npm run build:spa`).

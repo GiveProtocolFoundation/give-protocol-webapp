@@ -7,6 +7,13 @@ The app is the same SPA build as the website, bundled into a Capacitor shell. It
 files (`webDir: dist`), never the live site. Inside the shell the page origin is
 `https://localhost` (`server.androidScheme: "https"`).
 
+## Decisions (confirmed 2026-12-15)
+
+- Application id: `io.giveprotocol.app`. It cannot change once published on Google Play.
+- Phase 3 is rebuilt from `main`, cherry-picking from this spike branch (`platform.ts`, the
+  deep-link hand-off, the passkey origin list, `assetlinks.json`). This branch is not merged.
+- `build:app` is retired; `build:android` is the app build.
+
 ## Versions (pinned exactly in package.json)
 
 | Package                          | Version | Why                                                    |
