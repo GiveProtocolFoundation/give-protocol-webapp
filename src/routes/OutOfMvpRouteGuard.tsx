@@ -13,15 +13,15 @@ interface OutOfMvpRouteGuardProps {
  * /scheduled-donations, /admin/*) to the home page. On the website it renders
  * its children unchanged.
  * @param props - Routes to guard, and the test seam
- * @returns The routes, or a redirect to "/"
+ * @returns The routes as given, or a redirect to "/"
  */
 export function OutOfMvpRouteGuard({
   children,
   hide = hidesOutOfMvpRoutes(),
-}: OutOfMvpRouteGuardProps): React.ReactElement {
+}: OutOfMvpRouteGuardProps): React.ReactNode {
   const { pathname } = useLocation();
   if (hide && isOutOfMvpPath(pathname)) {
     return <Navigate to="/" replace />;
   }
-  return <>{children}</>;
+  return children;
 }
