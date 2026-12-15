@@ -13,6 +13,11 @@ files (`webDir: dist`), never the live site. Inside the shell the page origin is
 - Phase 3 is rebuilt from `main`, cherry-picking from this spike branch (`platform.ts`, the
   deep-link hand-off, the passkey origin list, `assetlinks.json`). This branch is not merged.
 - `build:app` is retired; `build:android` is the app build.
+- Shell origin: the spike keeps `https://localhost`. Before Phase 3 the app moves to a
+  Foundation-owned hostname (for example `app.giveprotocol.io`, via `server.hostname`), so CORS
+  allowlists (Helcim, Reown) name an origin unique to the app.
+- Minification: off for the spike (`--mode android` keeps `console` output for debugging). On for
+  the Phase 3 release build, and that release build is tested before store submission.
 
 ## Versions (pinned exactly in package.json)
 
