@@ -84,14 +84,27 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Signing fingerprint of this build
-        run: |
-          echo "Each run signs with a fresh debug key. For App Links and passkeys:"
-          scripts/android-cert-fingerprint.sh
-          scripts/android-apk-key-hash.sh
-
       - uses: actions/upload-artifact@v4
         with:
           name: give-protocol-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
+
+      # Read the certificate from the APK itself: AGP may keep its debug
+      # keystore somewhere other than ~/.android on the runner.
+      - name: Signing fingerprint of this build
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)
+          HEX=$("$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk \
+            | awk -F': ' '/certificate SHA-256 digest/ { print $2; exit }')
+          FINGERPRINT=$(echo "$HEX" | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
+          echo "Each run signs with a fresh debug key. For App Links and passkeys:"
+          echo "SHA-256 fingerprint (assetlinks.json): $FINGERPRINT"
+          FINGERPRINT="$FINGERPRINT" scripts/android-apk-key-hash.sh
+          {
+            echo "### Debug signing certificate"
+            echo "- SHA-256 fingerprint (assetlinks.json): \`$FINGERPRINT\`"
+            echo "- Passkey origin: \`$(FINGERPRINT="$FINGERPRINT" scripts/android-apk-key-hash.sh | tail -n1)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
