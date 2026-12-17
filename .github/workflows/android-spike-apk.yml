@@ -64,6 +64,13 @@ jobs:
           fi
           grep -q '^VITE_APP_BASE_URL=' .env.android || echo 'VITE_APP_BASE_URL=https://giveprotocol.io' >> .env.android
           grep -q '^VITE_NATIVE_SCHEME=' .env.android || echo 'VITE_NATIVE_SCHEME=giveprotocol' >> .env.android
+          # This APK exists to test on testnets, and the network picker lists no
+          # network at all when VITE_SHOW_TESTNETS is anything but exactly "true".
+          # Show the saved value (it is not a secret), then pin it.
+          echo "VITE_SHOW_TESTNETS as saved (cat -A marks stray characters): [$(grep '^VITE_SHOW_TESTNETS=' .env.android | tail -n1 | cat -A || true)]"
+          { grep -v '^VITE_SHOW_TESTNETS=' .env.android || true; } > .env.android.tmp
+          mv .env.android.tmp .env.android
+          echo 'VITE_SHOW_TESTNETS=true' >> .env.android
           echo "Variables set (names only):"
           cut -d= -f1 .env.android | grep -v '^#' | sed '/^$/d'
 
