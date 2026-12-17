@@ -19,7 +19,7 @@ import {
   hasInjectedWallet,
   isMobileBrowser,
 } from "@/utils/mobileWallet";
-import { isNativeApp } from "@/lib/platform";
+import { isAndroidBuild, isNativeApp } from "@/lib/platform";
 
 /** Two-step modal flow: network selection then wallet selection. */
 type ModalStep = "network" | "wallet";
@@ -84,14 +84,16 @@ const NetworkDialogContent: React.FC<{
         >
           {t("modal.network.nextStep")}
         </button>
-        <div className="mt-3 text-center">
-          <a
-            href="/network-selection"
-            className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
-          >
-            {t("modal.network.learnMore")}
-          </a>
-        </div>
+        {!isNativeApp() && (
+          <div className="mt-3 text-center">
+            <a
+              href="/network-selection"
+              className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+            >
+              {t("modal.network.learnMore")}
+            </a>
+          </div>
+        )}
       </div>
     </dialog>
   );
@@ -328,16 +330,18 @@ export const WalletModal: React.FC<WalletModalProps> = ({
 
   const { availableChains, selectChain } = useChain();
 
-  // Mainnet chains only for Step 1, limited to the allowed chain types
+  // Mainnet chains only for Step 1, limited to the allowed chain types.
+  // The Android test build also lists testnets so the spike can be tested.
+  const keepTestnets = isAndroidBuild();
   const mainnetChains = useMemo(
     () =>
       availableChains.filter(
         (chain) =>
-          !chain.isTestnet &&
+          (!chain.isTestnet || keepTestnets) &&
           (allowedChainTypes === undefined ||
             allowedChainTypes.includes(chain.chainType ?? "evm")),
       ),
-    [availableChains, allowedChainTypes],
+    [availableChains, allowedChainTypes, keepTestnets],
   );
 
   const chainTabs = useMemo(
