@@ -80,5 +80,21 @@ All of it is behind `isNativeApp()` (`src/lib/platform.ts`) or the Android build
   `public/.well-known/assetlinks.json`.
 - `scripts/android-apk-key-hash.sh [keystore]` prints the `android:apk-key-hash:...` origin for
   `PASSKEY_ALLOWED_ORIGINS`.
+- `assetlinks.json` ships with the placeholder `REPLACE_WITH_SIGNING_CERT_SHA256`. It is not a
+  valid fingerprint, so Android rejects the statement and App Links and passkeys fail closed
+  (nothing is trusted by mistake). `src/config/assetlinks.test.ts` allows only the placeholder or
+  a real colon-separated SHA-256, so a half-edited value fails the tests.
+
+### Values to supply before App Links and passkeys work
+
+1. The signing certificate SHA-256 for `assetlinks.json`: the Play App Signing certificate from the
+   Play Console for store builds, plus a debug build's fingerprint while testing. Each GitHub
+   build prints its own on the run summary.
+2. `PASSKEY_ALLOWED_ORIGINS` on the `passkey-register-verify` and `passkey-login-verify` edge
+   functions: `https://giveprotocol.io` plus `android:apk-key-hash:<hash from
+scripts/android-apk-key-hash.sh>`. Set by the project owner; not set from this branch.
+3. Deploy `assetlinks.json` to giveprotocol.io, then check
+   `https://giveprotocol.io/.well-known/assetlinks.json` returns 200 `application/json`.
+
 - With no argument both read the debug keystore (`~/.android/debug.keystore`). Never commit a
   keystore; `.gitignore` excludes `*.keystore` and `*.jks`.
