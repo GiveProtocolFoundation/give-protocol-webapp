@@ -16,6 +16,8 @@ import {
 } from "../config/contracts";
 import { ENV } from "../config/env";
 import { usePlatformConfig } from "@/hooks/usePlatformConfig";
+import { filterChainsByAdminList } from "@/lib/adminNetworkFilter";
+import { isAndroidBuild } from "@/lib/platform";
 
 const STORAGE_KEY = "giveprotocol_selected_chain";
 
@@ -90,9 +92,11 @@ export const ChainProvider: React.FC<ChainProviderProps> = ({ children }) => {
   // An empty array means no networks are configured (e.g. admin misconfiguration)
   // rather than an intentional block-everything state, so show all in that case too.
   const availableChains = React.useMemo(() => {
-    const allChains = getAvailableChains(showTestnets);
-    if (!supportedNetworks || supportedNetworks.length === 0) return allChains;
-    return allChains.filter((c) => supportedNetworks.includes(c.id));
+    return filterChainsByAdminList(
+      getAvailableChains(showTestnets),
+      supportedNetworks,
+      showTestnets && isAndroidBuild(),
+    );
   }, [showTestnets, supportedNetworks]);
 
   // Get selected chain config
