@@ -233,29 +233,57 @@ serve(async (req: Request) => {
     const confirmUrl = buildConfirmationUrl(payload.email_data);
     const html = renderEmail(config, confirmUrl);
 
-    console.log("send-email-hook: sending", actionType, "email to", userEmail);
+    // GoTrue runs the Send Email hook inside the signup transaction with a
+    // hard 5s HTTP budget ("hook_timeout" / issue #733). Sending via Resend
+    // synchronously can exceed that on an edge-function cold start or a slow
+    // Resend response, which aborts a real user's signup with HTTP 422 even
+    // though the app code and the /auth/confirm link are fine. Return success
+    // to GoTrue immediately and finish the send in the background:
+    // EdgeRuntime.waitUntil keeps the isolate alive until the Resend call
+    // completes, without blocking the response.
+    const sendEmail = async (): Promise<void> => {
+      try {
+        console.log(
+          "send-email-hook: sending",
+          actionType,
+          "email to",
+          userEmail,
+        );
 
-    const resendRes = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: FROM_EMAIL,
-        to: userEmail,
-        subject: config.subject,
-        html,
-      }),
-    });
+        const resendRes = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: FROM_EMAIL,
+            to: userEmail,
+            subject: config.subject,
+            html,
+          }),
+        });
 
-    if (!resendRes.ok) {
-      const errBody = await resendRes.text();
-      return hookError(`Resend API error ${resendRes.status}: ${errBody}`, 502);
-    }
+        if (!resendRes.ok) {
+          const errBody = await resendRes.text();
+          throw new Error(`Resend API error ${resendRes.status}: ${errBody}`);
+        }
 
-    const result = await resendRes.json();
-    console.log("send-email-hook: sent successfully, Resend ID:", result.id);
+        const result = await resendRes.json();
+        console.log(
+          "send-email-hook: sent successfully, Resend ID:",
+          result.id,
+        );
+      } catch (err) {
+        // GoTrue has already returned success at this point, so this cannot
+        // fail the signup. Log loudly so an email outage (bad key, quota,
+        // network) is still visible in edge-function logs instead of silently
+        // dropping confirmation emails.
+        console.error("send-email-hook: background send failed:", err);
+      }
+    };
+
+    EdgeRuntime.waitUntil(sendEmail());
 
     return new Response(JSON.stringify({}), {
       status: 200,
