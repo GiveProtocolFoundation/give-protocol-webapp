@@ -11,6 +11,8 @@ import {
   Check,
 } from "lucide-react";
 import { useWeb3 } from "@/contexts/Web3Context";
+import { useChain } from "@/contexts/ChainContext";
+import { isNativeApp } from "@/lib/platform";
 import { useUnifiedWallets } from "@/hooks/useWallet";
 import { useMultiChainContext } from "@/contexts/MultiChainContext";
 import { Button } from "../ui/Button";
@@ -30,6 +32,28 @@ import type {
   UnifiedWalletProvider,
   UnifiedAccount,
 } from "@/types/wallet";
+
+/**
+ * In the Android app, asks the wallet to move to the network picked in the
+ * network list, because a WalletConnect session can report another chain.
+ * Best effort: a refusal is logged and the connection stays.
+ * @param chainType - Chain type of the connected wallet
+ * @param chainId - Network the donor picked
+ * @param switchChain - Wallet chain switch from the multi-chain context
+ * @returns Resolves when the switch was tried or skipped
+ */
+async function alignWalletWithSelectedChain(
+  chainType: ChainType,
+  chainId: number,
+  switchChain: (_chainId: number, _chainType: ChainType) => Promise<void>,
+): Promise<void> {
+  if (!isNativeApp() || chainType !== "evm") return;
+  try {
+    await switchChain(chainId, chainType);
+  } catch (error) {
+    Logger.warn("Wallet did not switch to the selected network", { error });
+  }
+}
 
 /**
  * Account dropdown menu for connected wallet
@@ -194,6 +218,7 @@ export function ConnectButton() {
 
   // Legacy Web3 context for backward compatibility
   const web3 = useWeb3();
+  const { selectedChainId } = useChain();
 
   // Get unified wallet providers
   const { wallets: unifiedWallets } = useUnifiedWallets();
@@ -247,6 +272,11 @@ export function ConnectButton() {
       try {
         setConnectionError(null);
         await multiChain.connect(wallet, chainType);
+        await alignWalletWithSelectedChain(
+          chainType,
+          selectedChainId,
+          multiChain.switchChain,
+        );
         setShowWalletModal(false);
 
         Logger.info("Wallet connected via modal", {
@@ -268,7 +298,7 @@ export function ConnectButton() {
         throw err;
       }
     },
-    [multiChain],
+    [multiChain, selectedChainId],
   );
 
   // Handle disconnect
