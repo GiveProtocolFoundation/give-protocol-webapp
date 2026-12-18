@@ -352,23 +352,46 @@ describeSuite(
         .first()
         .click();
 
-      // After signup GoTrue triggers the send-email-hook and the app navigates
-      // to /auth/registration-success.
-      cy.url({ timeout: 15_000 }).should("include", "registration-success");
-
-      // Record the created user's id from the signup response. GoTrue returns
-      // the user object at the top level when email confirmation is pending
-      // (no session yet); older/other shapes nest it under `user`.
-      cy.wait("@giv921Signup").then((interception) => {
-        const respBody = (interception.response?.body ?? {}) as {
+      // Wait for the signup request and surface the real Supabase error BEFORE
+      // asserting the post-signup navigation. When GoTrue aborts signup (e.g.
+      // HTTP 422 `hook_timeout` — the send-email-hook exceeded its 5s Auth-hook
+      // budget), the URL assertion below would otherwise fail with an opaque
+      // "expected ... registration-success" timeout that hides the real cause.
+      cy.wait("@giv921Signup", { timeout: 15_000 }).then((interception) => {
+        const response = interception.response;
+        const status = response?.statusCode ?? 0;
+        const body = (response?.body ?? {}) as {
+          code?: number;
+          error_code?: string;
+          msg?: string;
           id?: string;
           user?: { id?: string };
         };
+
+        if (status !== 200 && status !== 201) {
+          const reason = [body.error_code, body.msg].filter(Boolean).join(": ");
+          throw new Error(
+            `signup POST failed with HTTP ${status}` +
+              (reason ? ` — ${reason}` : "") +
+              `. If error_code is hook_timeout, the send-email-hook edge function ` +
+              `exceeded Supabase's 5s Auth-hook budget (cold start / Resend latency) — ` +
+              `re-run the workflow or inspect edge-function logs; this is not a broken ` +
+              `/auth/confirm link.`,
+          );
+        }
+
+        // Record the created user's id from the signup response. GoTrue returns
+        // the user object at the top level when email confirmation is pending
+        // (no session yet); older/other shapes nest it under `user`.
         Cypress.env(
           "__giv921_signupUserId",
-          respBody.id ?? respBody.user?.id ?? "",
+          body.id ?? body.user?.id ?? "",
         );
       });
+
+      // After a successful signup, GoTrue triggers the send-email-hook and the
+      // app navigates to /auth/registration-success.
+      cy.url({ timeout: 15_000 }).should("include", "registration-success");
     });
 
     /* ---------------------------------------------------------------- */
