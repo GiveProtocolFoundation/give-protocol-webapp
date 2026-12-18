@@ -383,10 +383,7 @@ describeSuite(
         // Record the created user's id from the signup response. GoTrue returns
         // the user object at the top level when email confirmation is pending
         // (no session yet); older/other shapes nest it under `user`.
-        Cypress.env(
-          "__giv921_signupUserId",
-          body.id ?? body.user?.id ?? "",
-        );
+        Cypress.env("__giv921_signupUserId", body.id ?? body.user?.id ?? "");
       });
 
       // After a successful signup, GoTrue triggers the send-email-hook and the
