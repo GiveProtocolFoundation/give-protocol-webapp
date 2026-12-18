@@ -371,12 +371,14 @@ describeSuite(
         if (status !== 200 && status !== 201) {
           const reason = [body.error_code, body.msg].filter(Boolean).join(": ");
           throw new Error(
-            `signup POST failed with HTTP ${status}` +
-              (reason ? ` — ${reason}` : "") +
-              `. If error_code is hook_timeout, the send-email-hook edge function ` +
-              `exceeded Supabase's 5s Auth-hook budget (cold start / Resend latency) — ` +
-              `re-run the workflow or inspect edge-function logs; this is not a broken ` +
-              `/auth/confirm link.`,
+            [
+              `signup POST failed with HTTP ${status}`,
+              reason ? ` — ${reason}` : "",
+              ". If error_code is hook_timeout, the send-email-hook edge function ",
+              "exceeded Supabase's 5s Auth-hook budget (cold start / Resend latency) — ",
+              "re-run the workflow or inspect edge-function logs; this is not a broken ",
+              "/auth/confirm link.",
+            ].join(""),
           );
         }
 
