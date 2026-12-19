@@ -1,0 +1,173 @@
+name: Auth Email Hook Delivery Monitor
+
+# After #733, send-email-hook returns 200 to GoTrue before the Resend request
+# finishes. A bad RESEND_API_KEY, Resend quota/outage, or other background send
+# failure therefore no longer fails signup or the HTTP signup smoke test — it
+# only logs `send-email-hook: background send failed`.
+#
+# This workflow scans Supabase function logs for that line and opens/updates a
+# GitHub issue so delivery outages stay visible. The query runs through the
+# Supabase Management API (SUPABASE_ACCESS_TOKEN), the same access path the
+# scheduled schema drift check uses.
+
+# Do not add a pull_request trigger: this workflow runs with
+# SUPABASE_ACCESS_TOKEN, and a same-repository PR can modify workflow code and
+# exfiltrate repository secrets. Script/workflow changes should be validated
+# with the unit tests locally; the scheduled run exercises the live query after
+# merge.
+on:
+  schedule:
+    - cron: "0 6,18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: auth-email-hook-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    name: Auth email hook background send failures
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      PROJECT_REF: lhbyfidtlhojnrewpstp
+      LOOKBACK_HOURS: "12"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Verify access token is configured
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            echo "::error::SUPABASE_ACCESS_TOKEN is not set as a repository secret."
+            exit 1
+          fi
+          echo "Access token is present."
+
+      - name: Test log-check script
+        run: node --test scripts/ci/auth-email-hook-log-check.test.mjs
+
+      - name: Query auth email hook function logs
+        id: query
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          end="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          start="$(date -u -d "${LOOKBACK_HOURS} hours ago" +%Y-%m-%dT%H:%M:%SZ)"
+          {
+            echo "window_start=${start}"
+            echo "window_end=${end}"
+          } >> "$GITHUB_OUTPUT"
+
+          cat > logs.sql <<'SQL'
+          -- auth email hook background delivery failures
+          select toString(timestamp) as ts, event_message
+          from logs
+          where source = 'function_logs'
+            and event_message ilike '%send-email-hook: background send failed%'
+          order by timestamp desc
+          limit 1000
+          SQL
+
+          http_code="$(curl -sS --get \
+            "https://api.supabase.com/v1/projects/${PROJECT_REF}/analytics/endpoints/logs" \
+            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+            --data-urlencode "sql@logs.sql" \
+            --data-urlencode "iso_timestamp_start=${start}" \
+            --data-urlencode "iso_timestamp_end=${end}" \
+            -o hook-logs.json \
+            -w '%{http_code}')"
+
+          if [ "${http_code}" != "200" ]; then
+            echo "::error::Supabase logs API returned HTTP ${http_code}"
+            head -c 2000 hook-logs.json || true
+            exit 1
+          fi
+
+          echo "Logs API query succeeded (window ${start} → ${end})."
+
+      - name: Summarize background send failures
+        id: check
+        run: |
+          set -euo pipefail
+          node scripts/ci/auth-email-hook-log-check.mjs \
+            --input hook-logs.json \
+            --window-start "${{ steps.query.outputs.window_start }}" \
+            --window-end "${{ steps.query.outputs.window_end }}" \
+            --summary hook-summary.md \
+            --github-output "$GITHUB_OUTPUT"
+          cat hook-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create or update failure issue
+        if: steps.check.outputs.failure_count != '0' && github.event_name == 'schedule'
+        uses: actions/github-script@v7
+        env:
+          FAILURE_COUNT: ${{ steps.check.outputs.failure_count }}
+        with:
+          script: |
+            const fs = require("node:fs");
+            const summary = fs.readFileSync("hook-summary.md", "utf8").trim();
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const title = "[AUTO] Auth email hook background send failures";
+            const body = [
+              summary,
+              "",
+              `**Run:** ${runUrl}`,
+              "",
+              "### What to check",
+              "- `send-email-hook` has `RESEND_API_KEY` set and valid",
+              "- Resend dashboard for quota, rate-limit, or outage",
+              "- Supabase edge function logs for the full error",
+              "",
+              "The hook now responds to GoTrue before the Resend call finishes, so these",
+              "failures do not fail signup — the HTTP signup smoke test can stay green",
+              "during a delivery outage.",
+              "",
+              "This issue was updated automatically by the `auth-email-hook-monitor` workflow.",
+            ].join("\n");
+
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              per_page: 100,
+            });
+            const dupe = existing.data.find((issue) => issue.title === title);
+            if (dupe) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: dupe.number,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ["bug", "auth", "critical"],
+              });
+            }
+
+      - name: Mark run failed when delivery failures are present
+        if: steps.check.outputs.failure_count != '0'
+        env:
+          FAILURE_COUNT: ${{ steps.check.outputs.failure_count }}
+        run: |
+          echo "::error::${FAILURE_COUNT} send-email-hook background send failure(s) found in the last ${LOOKBACK_HOURS}h. See the job summary and GitHub issue."
+          exit 1

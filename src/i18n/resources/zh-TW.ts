@@ -1030,7 +1030,7 @@ export default {
     "home.footer.resources.blog": "部落格（即將推出）",
     "home.footer.resources.community": "社群（即將推出）",
     "home.footer.connect.title": "聯繫我們",
-    "home.footer.connect.contact": "聯絡方式（即將推出）",
+    "home.footer.connect.contact": "聯絡我們",
     "home.footer.copyright":
       "Give Protocol。多鏈設計。由 Give Protocol 志工驅動。",
     "auth.signin.welcomeBack": "歡迎回來",
@@ -1221,6 +1221,7 @@ export default {
     "footer.resources.title": "資源",
     "footer.resources.faq": "常見問題",
     "footer.resources.about": "關於我們",
+    "footer.resources.contact": "聯絡我們",
     "footer.legal.title": "法律資訊",
     "footer.legal.terms": "服務條款",
     "footer.legal.privacy": "隱私權政策",
@@ -1478,6 +1479,8 @@ export default {
     "charity.profile.contact": "聯絡",
     "charity.profile.donate.support": "支持",
     "charity.profile.donate.walletUnset": "此組織尚未設定官方收款錢包。",
+    "charity.profile.donate.cryptoUnavailable":
+      "此組織暫不支援錢包捐款，您仍可使用信用卡捐款。",
     "charity.profile.donate.walletPending":
       "此組織正在完成錢包設定 — 捐款暫時無法使用。",
     "charity.profile.donate.walletLegacy": "此組織正在使用舊版錢包地址。",

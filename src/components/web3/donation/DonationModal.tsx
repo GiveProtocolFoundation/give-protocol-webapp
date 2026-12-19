@@ -245,6 +245,8 @@ interface DonationModalProps {
   onSuccess?: (_result: DonationResult) => void;
   /** Optional primary wallet record for displaying wallet-type badge */
   primaryWallet?: CharityWallet | null;
+  /** False when the charity has no usable wallet: card only (default true) */
+  cryptoAvailable?: boolean;
 }
 
 /** Creates the initial reducer state for the donation modal based on the selected frequency. */
@@ -313,6 +315,7 @@ function donationReducer(
  * @param {DonationFrequency} props.frequency - Initial frequency ('once' or 'monthly'); the user can toggle inside the modal.
  * @param {function} props.onClose - Close callback
  * @param {function} [props.onSuccess] - Success callback
+ * @param {boolean} [props.cryptoAvailable] - False when only card gifts are possible
  * @returns {React.ReactElement} Donation modal
  */
 export const DonationModal: React.FC<DonationModalProps> = ({
@@ -323,6 +326,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   onClose,
   onSuccess,
   primaryWallet,
+  cryptoAvailable = true,
 }) => {
   const { t } = useTranslation();
   useRegisterDonationActive();
@@ -566,6 +570,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
             value={state.paymentMethod}
             onChange={handlePaymentMethodChange}
             disabled={state.step === "processing"}
+            cryptoDisabled={!cryptoAvailable}
           />
         </div>
 

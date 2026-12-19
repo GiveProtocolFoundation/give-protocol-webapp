@@ -1148,7 +1148,7 @@ export default {
     "home.footer.resources.blog": "Blog (Bientôt disponible)",
     "home.footer.resources.community": "Communauté (Bientôt disponible)",
     "home.footer.connect.title": "Contact",
-    "home.footer.connect.contact": "Contact (Bientôt disponible)",
+    "home.footer.connect.contact": "Contact",
     "home.footer.copyright":
       "Give Protocol. Multichaîne par conception. Propulsé par les bénévoles de Give Protocol.",
     "auth.signin.welcomeBack": "Bienvenue",
@@ -1364,6 +1364,7 @@ export default {
     "footer.resources.title": "Ressources",
     "footer.resources.faq": "FAQ",
     "footer.resources.about": "À Propos",
+    "footer.resources.contact": "Contact",
     "footer.legal.title": "Mentions Légales",
     "footer.legal.terms": "Conditions d'Utilisation",
     "footer.legal.privacy": "Politique de Confidentialité",
@@ -1644,6 +1645,8 @@ export default {
     "charity.profile.donate.support": "Soutenir",
     "charity.profile.donate.walletUnset":
       "Cette organisation n'a pas encore configuré de portefeuille officiel.",
+    "charity.profile.donate.cryptoUnavailable":
+      "Les dons par portefeuille ne sont pas encore disponibles pour cette organisation. Vous pouvez toujours donner par carte.",
     "charity.profile.donate.walletPending":
       "Cette organisation finalise la configuration de son portefeuille — les dons sont temporairement indisponibles.",
     "charity.profile.donate.walletLegacy":

@@ -1071,7 +1071,7 @@ export default {
     "home.footer.resources.blog": "ब्लॉग (शीघ्र उपलब्ध)",
     "home.footer.resources.community": "समुदाय (शीघ्र उपलब्ध)",
     "home.footer.connect.title": "संपर्क करें",
-    "home.footer.connect.contact": "संपर्क (शीघ्र उपलब्ध)",
+    "home.footer.connect.contact": "संपर्क करें",
     "home.footer.copyright":
       "Give Protocol. डिज़ाइन से मल्टीचेन। Give Protocol स्वयंसेवकों द्वारा संचालित।",
     "auth.signin.welcomeBack": "पुनः स्वागत है",
@@ -1265,6 +1265,7 @@ export default {
     "footer.resources.title": "संसाधन",
     "footer.resources.faq": "अक्सर पूछे जाने वाले प्रश्न",
     "footer.resources.about": "हमारे बारे में",
+    "footer.resources.contact": "संपर्क करें",
     "footer.legal.title": "कानूनी",
     "footer.legal.terms": "सेवा की शर्तें",
     "footer.legal.privacy": "गोपनीयता नीति",
@@ -1530,6 +1531,8 @@ export default {
     "charity.profile.donate.support": "सहायता करें",
     "charity.profile.donate.walletUnset":
       "इस संगठन ने अभी तक एक आधिकारिक प्राप्ति वॉलेट सेट नहीं किया है।",
+    "charity.profile.donate.cryptoUnavailable":
+      "इस संगठन के लिए वॉलेट दान अभी उपलब्ध नहीं हैं। आप फिर भी कार्ड से दान कर सकते हैं।",
     "charity.profile.donate.walletPending":
       "यह संगठन अपना वॉलेट सेटअप पूरा कर रहा है — दान अस्थायी रूप से अनुपलब्ध है।",
     "charity.profile.donate.walletLegacy":

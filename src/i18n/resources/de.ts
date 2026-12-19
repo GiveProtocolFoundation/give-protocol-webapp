@@ -1142,7 +1142,7 @@ export default {
     "home.footer.resources.blog": "Blog (Demnächst)",
     "home.footer.resources.community": "Community (Demnächst)",
     "home.footer.connect.title": "Kontakt",
-    "home.footer.connect.contact": "Kontakt (Demnächst)",
+    "home.footer.connect.contact": "Kontakt",
     "home.footer.copyright":
       "Give Protocol. Multichain by Design. Betrieben von Give Protocol-Freiwilligen.",
     "auth.signin.welcomeBack": "Willkommen zurück",
@@ -1359,6 +1359,7 @@ export default {
     "footer.resources.title": "Ressourcen",
     "footer.resources.faq": "FAQ",
     "footer.resources.about": "Über uns",
+    "footer.resources.contact": "Kontakt",
     "footer.legal.title": "Rechtliches",
     "footer.legal.terms": "Nutzungsbedingungen",
     "footer.legal.privacy": "Datenschutzrichtlinie",
@@ -1639,6 +1640,8 @@ export default {
     "charity.profile.donate.support": "Unterstützen",
     "charity.profile.donate.walletUnset":
       "Diese Organisation hat noch keine offizielle Empfangswallet eingerichtet.",
+    "charity.profile.donate.cryptoUnavailable":
+      "Wallet-Spenden sind für diese Organisation noch nicht verfügbar. Sie können weiterhin per Karte spenden.",
     "charity.profile.donate.walletPending":
       "Diese Organisation richtet gerade ihre Wallet ein — Spenden sind vorübergehend nicht verfügbar.",
     "charity.profile.donate.walletLegacy":

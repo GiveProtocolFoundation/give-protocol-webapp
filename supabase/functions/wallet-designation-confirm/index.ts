@@ -163,19 +163,35 @@ serve(async (req: Request) => {
     const startedAt = new Date();
     const effectiveAt = new Date(startedAt.getTime() + COOLDOWN_DURATION_MS);
 
-    const { error: updateError } = await serviceClient
+    // Guard the transition on the exact active/pending state we loaded. A
+    // newer submission (or a concurrent confirmation) may have replaced the
+    // pending address; only one request may start the cooldown.
+    const { data: startedRows, error: updateError } = await serviceClient
       .from("charity_profiles")
       .update({
         wallet_designation_status: "pending_change_cooldown",
         pending_wallet_started_at: startedAt.toISOString(),
         pending_wallet_effective_at: effectiveAt.toISOString(),
       })
-      .eq("id", profile.id);
+      .eq("id", profile.id)
+      .eq("wallet_designation_status", "active")
+      .eq("pending_wallet_address", confirmation.candidate_address)
+      .select("id");
     if (updateError) {
       console.error("Failed to enter cooldown:", updateError);
       return jsonResponse(
         { success: false, error: "Could not start cooldown" },
         500,
+      );
+    }
+    if (!startedRows || startedRows.length !== 1) {
+      return jsonResponse(
+        {
+          success: false,
+          error:
+            "This confirmation link no longer matches the pending wallet change. Please request a new change confirmation.",
+        },
+        409,
       );
     }
 
@@ -231,20 +247,33 @@ serve(async (req: Request) => {
   }
 
   const nowIso = new Date().toISOString();
-  const { error: updateError } = await serviceClient
+  // Guard on the status we loaded so two confirmation tokens cannot both
+  // activate the profile and overwrite wallet_address.
+  const { data: activatedRows, error: updateError } = await serviceClient
     .from("charity_profiles")
     .update({
       wallet_address: confirmation.candidate_address,
       wallet_designation_status: "active",
       wallet_designated_at: nowIso,
     })
-    .eq("id", profile.id);
+    .eq("id", profile.id)
+    .eq("wallet_designation_status", "pending_email_confirmation")
+    .select("id");
 
   if (updateError) {
     console.error("Failed to activate wallet:", updateError);
     return jsonResponse(
       { success: false, error: "Could not activate wallet" },
       500,
+    );
+  }
+  if (!activatedRows || activatedRows.length !== 1) {
+    return jsonResponse(
+      {
+        success: false,
+        error: "Profile is no longer awaiting email confirmation.",
+      },
+      409,
     );
   }
 

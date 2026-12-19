@@ -1054,7 +1054,7 @@ export default {
     "home.footer.resources.blog": "บล็อก (เร็วๆ นี้)",
     "home.footer.resources.community": "ชุมชน (เร็วๆ นี้)",
     "home.footer.connect.title": "เชื่อมต่อ",
-    "home.footer.connect.contact": "ติดต่อ (เร็วๆ นี้)",
+    "home.footer.connect.contact": "ติดต่อเรา",
     "home.footer.copyright":
       "Give Protocol หลายเชนโดยการออกแบบ ขับเคลื่อนโดยอาสาสมัคร Give Protocol",
     "auth.signin.welcomeBack": "ยินดีต้อนรับกลับ",
@@ -1244,6 +1244,7 @@ export default {
     "footer.resources.title": "แหล่งข้อมูล",
     "footer.resources.faq": "คำถามที่พบบ่อย",
     "footer.resources.about": "เกี่ยวกับเรา",
+    "footer.resources.contact": "ติดต่อเรา",
     "footer.legal.title": "กฎหมาย",
     "footer.legal.terms": "ข้อกำหนดการใช้บริการ",
     "footer.legal.privacy": "นโยบายความเป็นส่วนตัว",
@@ -1505,6 +1506,8 @@ export default {
     "charity.profile.donate.support": "สนับสนุน",
     "charity.profile.donate.walletUnset":
       "องค์กรนี้ยังไม่ได้ตั้งค่ากระเป๋าเงินรับอย่างเป็นทางการ",
+    "charity.profile.donate.cryptoUnavailable":
+      "องค์กรนี้ยังไม่รองรับการบริจาคผ่านกระเป๋าเงิน แต่คุณยังบริจาคด้วยบัตรได้",
     "charity.profile.donate.walletPending":
       "องค์กรนี้กำลังตั้งค่ากระเป๋าเงิน — การบริจาคไม่สามารถใช้ได้ชั่วคราว",
     "charity.profile.donate.walletLegacy": "องค์กรนี้ใช้ที่อยู่กระเป๋าเงินรุ่นเก่า",

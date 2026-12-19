@@ -1410,7 +1410,7 @@ export default {
     "home.footer.resources.blog": "Blog (Coming Soon)",
     "home.footer.resources.community": "Community (Coming Soon)",
     "home.footer.connect.title": "Connect",
-    "home.footer.connect.contact": "Contact (Coming Soon)",
+    "home.footer.connect.contact": "Contact",
     "home.footer.copyright":
       "Give Protocol. Multichain by design. Powered by Give Protocol volunteers.",
 
@@ -1657,6 +1657,7 @@ export default {
     "footer.resources.title": "Resources",
     "footer.resources.faq": "FAQ",
     "footer.resources.about": "About Us",
+    "footer.resources.contact": "Contact",
     "footer.legal.title": "Legal",
     "footer.legal.terms": "Terms of Service",
     "footer.legal.privacy": "Privacy Policy",
@@ -1957,6 +1958,8 @@ export default {
     "charity.profile.donate.support": "Support",
     "charity.profile.donate.walletUnset":
       "This charity hasn't set up an official receiving wallet yet.",
+    "charity.profile.donate.cryptoUnavailable":
+      "Wallet donations aren't available for this charity yet. You can still give by card.",
     "charity.profile.donate.walletPending":
       "This charity is finishing wallet setup — donations are temporarily unavailable.",
     "charity.profile.donate.walletLegacy":

@@ -1132,7 +1132,7 @@ export default {
     "home.footer.resources.blog": "Blog (Próximamente)",
     "home.footer.resources.community": "Comunidad (Próximamente)",
     "home.footer.connect.title": "Conectar",
-    "home.footer.connect.contact": "Contacto (Próximamente)",
+    "home.footer.connect.contact": "Contacto",
     "home.footer.copyright":
       "Give Protocol. Multicadena por diseño. Impulsado por los voluntarios de Give Protocol.",
     "auth.signin.welcomeBack": "Bienvenido de nuevo",
@@ -1345,6 +1345,7 @@ export default {
     "footer.resources.title": "Recursos",
     "footer.resources.faq": "Preguntas Frecuentes",
     "footer.resources.about": "Acerca de Nosotros",
+    "footer.resources.contact": "Contacto",
     "footer.legal.title": "Legal",
     "footer.legal.terms": "Términos de Servicio",
     "footer.legal.privacy": "Política de Privacidad",
@@ -1621,6 +1622,8 @@ export default {
     "charity.profile.donate.support": "Apoyar",
     "charity.profile.donate.walletUnset":
       "Esta organización aún no ha configurado una billetera oficial.",
+    "charity.profile.donate.cryptoUnavailable":
+      "Las donaciones con billetera aún no están disponibles para esta organización. Aún puedes donar con tarjeta.",
     "charity.profile.donate.walletPending":
       "Esta organización está configurando su billetera — las donaciones no están disponibles temporalmente.",
     "charity.profile.donate.walletLegacy":

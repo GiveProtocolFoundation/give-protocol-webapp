@@ -1098,7 +1098,7 @@ export default {
     "home.footer.resources.blog": "ブログ（近日公開）",
     "home.footer.resources.community": "コミュニティ（近日公開）",
     "home.footer.connect.title": "つながる",
-    "home.footer.connect.contact": "お問い合わせ（近日公開）",
+    "home.footer.connect.contact": "お問い合わせ",
     "home.footer.copyright":
       "Give Protocol. マルチチェーン設計。Give Protocolボランティアによって運営されています。",
     "auth.signin.welcomeBack": "おかえりなさい",
@@ -1302,6 +1302,7 @@ export default {
     "footer.resources.title": "リソース",
     "footer.resources.faq": "よくある質問",
     "footer.resources.about": "私たちについて",
+    "footer.resources.contact": "お問い合わせ",
     "footer.legal.title": "法的情報",
     "footer.legal.terms": "利用規約",
     "footer.legal.privacy": "プライバシーポリシー",
@@ -1573,6 +1574,8 @@ export default {
     "charity.profile.donate.support": "支援する",
     "charity.profile.donate.walletUnset":
       "この団体はまだ公式の受取ウォレットを設定していません。",
+    "charity.profile.donate.cryptoUnavailable":
+      "この団体へのウォレットでの寄付はまだご利用いただけません。カードでの寄付は可能です。",
     "charity.profile.donate.walletPending":
       "この団体はウォレットの設定中です — 寄付は一時的に利用できません。",
     "charity.profile.donate.walletLegacy":

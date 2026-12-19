@@ -34,11 +34,17 @@
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  createClient,
+  type SupabaseClient,
+} from "https://esm.sh/@supabase/supabase-js@2";
 import { ethers } from "https://esm.sh/ethers@6.9.0";
 import { buildDesignationMessage } from "../_shared/wallet-designation-message.ts";
 import { promoteToPendingEmail } from "../_shared/wallet-designation-promote.ts";
-import { startWalletChange } from "../_shared/wallet-designation-change.ts";
+import {
+  findLiveChangeConfirmation,
+  startWalletChange,
+} from "../_shared/wallet-designation-change.ts";
 import { buildNoticeRecipients } from "../_shared/wallet-designation-recipients.ts";
 import {
   collectOfficerNames,
@@ -123,6 +129,52 @@ function readIp(req: Request): string | null {
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();
   return req.headers.get("x-real-ip");
+}
+
+const PENDING_CHANGE_RACE_ERROR =
+  "Another wallet change was submitted at the same time and is waiting for email confirmation. Use the link sent to the authorized signer, or submit again after that link expires (within 24 hours).";
+
+/**
+ * Rejects a change while an earlier one still has a live confirmation link.
+ * A pending change whose link expired does not block: startWalletChange
+ * clears it.
+ * @param serviceClient - Service-role Supabase client
+ * @param profile - The charity profile being changed
+ * @returns A 409 response when a live pending change exists, otherwise null
+ */
+async function pendingChangeConflict(
+  serviceClient: SupabaseClient,
+  profile: CharityProfileRow,
+): Promise<Response | null> {
+  if (
+    profile.wallet_designation_status !== "active" ||
+    !profile.pending_wallet_address
+  ) {
+    return null;
+  }
+  let liveUntil: string | null;
+  try {
+    liveUntil = await findLiveChangeConfirmation(
+      serviceClient,
+      profile.id,
+      profile.pending_wallet_address,
+    );
+  } catch (err) {
+    console.error("Pending change lookup failed:", err);
+    return jsonResponse(
+      { success: false, error: "Could not check for a pending wallet change" },
+      500,
+    );
+  }
+  if (!liveUntil) return null;
+  return jsonResponse(
+    {
+      success: false,
+      error: `A wallet change is already waiting for confirmation. Use the link emailed to the authorized signer, or submit a new change after that link expires at ${liveUntil}.`,
+      pendingChangeExpiresAt: liveUntil,
+    },
+    409,
+  );
 }
 
 serve(async (req: Request) => {
@@ -262,6 +314,11 @@ serve(async (req: Request) => {
       409,
     );
   }
+  // A change can also be awaiting email confirmation (status still 'active'
+  // with pending_wallet_address set). Only a change whose confirmation link
+  // is still live blocks a new one; an expired one is cleared on submit.
+  const pendingConflict = await pendingChangeConflict(serviceClient, profile);
+  if (pendingConflict) return pendingConflict;
   const isChange = profile.wallet_designation_status === "active";
 
   const message = buildDesignationMessage({
@@ -467,8 +524,9 @@ serve(async (req: Request) => {
     // CHANGE flow: wallet_address stays at the current address until cooldown
     // promotes the new one. Persist the new wallet attestation on the
     // pending_wallet_* columns and send a change-confirmation email.
+    let started: boolean;
     try {
-      await startWalletChange({
+      started = await startWalletChange({
         serviceClient,
         supabaseUrl,
         supabaseServiceKey,
@@ -493,6 +551,15 @@ serve(async (req: Request) => {
           error: err instanceof Error ? err.message : "Change submission failed",
         },
         500,
+      );
+    }
+    if (!started) {
+      return jsonResponse(
+        {
+          success: false,
+          error: PENDING_CHANGE_RACE_ERROR,
+        },
+        409,
       );
     }
 
