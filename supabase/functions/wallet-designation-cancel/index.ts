@@ -31,6 +31,7 @@ interface ProfileRow {
   authorized_signer_email: string | null;
   second_contact_email: string | null;
   pending_wallet_address: string | null;
+  pending_wallet_started_at: string | null;
 }
 
 type CancelOutcome = "cancelled" | "state_changed" | "update_failed";
@@ -105,8 +106,14 @@ async function performCancel(args: {
   const pendingAddressQuery = cancelledAddress
     ? updateQuery.eq("pending_wallet_address", cancelledAddress)
     : updateQuery.is("pending_wallet_address", null);
+  const pendingStateQuery = args.profile.pending_wallet_started_at
+    ? pendingAddressQuery.eq(
+        "pending_wallet_started_at",
+        args.profile.pending_wallet_started_at,
+      )
+    : pendingAddressQuery.is("pending_wallet_started_at", null);
   const { data: cancelledRows, error: updateError } =
-    await pendingAddressQuery.select("id");
+    await pendingStateQuery.select("id");
   if (updateError) {
     console.error("Failed to cancel pending wallet change:", updateError);
     return "update_failed";
@@ -214,7 +221,7 @@ serve(async (req: Request) => {
     const { data: profileData } = await serviceClient
       .from("charity_profiles")
       .select(
-        "id, name, wallet_designation_status, wallet_address, authorized_signer_email, second_contact_email, pending_wallet_address",
+        "id, name, wallet_designation_status, wallet_address, authorized_signer_email, second_contact_email, pending_wallet_address, pending_wallet_started_at",
       )
       .eq("id", tokenRow.charity_profile_id)
       .maybeSingle();
@@ -277,7 +284,7 @@ serve(async (req: Request) => {
   const { data: profileData } = await serviceClient
     .from("charity_profiles")
     .select(
-      "id, name, claimed_by, wallet_designation_status, wallet_address, authorized_signer_email, second_contact_email, pending_wallet_address",
+      "id, name, claimed_by, wallet_designation_status, wallet_address, authorized_signer_email, second_contact_email, pending_wallet_address, pending_wallet_started_at",
     )
     .eq("id", b.charityProfileId)
     .maybeSingle();

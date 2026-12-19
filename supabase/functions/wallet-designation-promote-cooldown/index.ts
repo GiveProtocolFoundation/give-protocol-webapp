@@ -125,10 +125,11 @@ async function promoteOne(
   }
 
   const nowIso = new Date().toISOString();
-  // Conditional on the exact pending state we screened: a concurrent cancel
-  // (or a second promotion) changes status/pending_wallet_address, so this
-  // update must match exactly one row before we emit audit rows or email.
-  const { data: promotedRows, error: updateError } = await serviceClient
+  // Conditional on the exact pending change we screened: a concurrent cancel,
+  // a second promotion, or a replacement change (even to the same address)
+  // changes this snapshot, so the update must match exactly one row before we
+  // emit audit rows or email.
+  const pendingChangeQuery = serviceClient
     .from("charity_profiles")
     .update({
       wallet_address: profile.pending_wallet_address,
@@ -152,8 +153,15 @@ async function promoteOne(
     })
     .eq("id", profile.id)
     .eq("wallet_designation_status", "pending_change_cooldown")
-    .eq("pending_wallet_address", profile.pending_wallet_address)
-    .select("id");
+    .eq("pending_wallet_address", profile.pending_wallet_address);
+  const exactPendingChangeQuery = profile.pending_wallet_started_at
+    ? pendingChangeQuery.eq(
+        "pending_wallet_started_at",
+        profile.pending_wallet_started_at,
+      )
+    : pendingChangeQuery.is("pending_wallet_started_at", null);
+  const { data: promotedRows, error: updateError } =
+    await exactPendingChangeQuery.select("id");
   if (updateError) {
     return {
       profileId: profile.id,
@@ -257,6 +265,36 @@ async function maybeSendReminder(
   }
   const cancelUrl = `${env.publicAppUrl.replace(/\/$/, "")}/charity-portal/cancel-wallet-change?token=${cancelToken}`;
 
+  // Claim this reminder before sending. Overlapping cron invocations can both
+  // pass the snapshot checks above; only the run whose conditional update
+  // matches exactly one row may send the email and record the history row.
+  // The update pins the exact pending change (started_at) as well as status
+  // and address so a replacement change cannot inherit a stale claim.
+  const claimedAt = new Date().toISOString();
+  const { data: claimedRows, error: claimError } = await serviceClient
+    .from("charity_profiles")
+    .update({ [alreadySentField]: claimedAt })
+    .eq("id", profile.id)
+    .eq("wallet_designation_status", "pending_change_cooldown")
+    .eq("pending_wallet_address", profile.pending_wallet_address)
+    .eq("pending_wallet_started_at", profile.pending_wallet_started_at)
+    .is(alreadySentField, null)
+    .select("id");
+  if (claimError) {
+    return {
+      profileId: profile.id,
+      outcome: "skipped",
+      reason: `reminder_claim_failed: ${claimError.message}`,
+    };
+  }
+  if (!claimedRows || claimedRows.length !== 1) {
+    return {
+      profileId: profile.id,
+      outcome: "skipped",
+      reason: "reminder_already_sent",
+    };
+  }
+
   try {
     await sendCooldownReminderEmail({
       supabaseUrl: env.supabaseUrl,
@@ -275,17 +313,22 @@ async function maybeSendReminder(
     });
   } catch (err) {
     console.error(`Reminder ${milestone} email failed:`, err);
+    // Release the claim so a later run can retry, but only if the marker is
+    // still the one we wrote on the same pending change.
+    await serviceClient
+      .from("charity_profiles")
+      .update({ [alreadySentField]: null })
+      .eq("id", profile.id)
+      .eq("wallet_designation_status", "pending_change_cooldown")
+      .eq("pending_wallet_address", profile.pending_wallet_address)
+      .eq("pending_wallet_started_at", profile.pending_wallet_started_at)
+      .eq(alreadySentField, claimedAt);
     return {
       profileId: profile.id,
       outcome: "skipped",
       reason: `email_failed: ${milestone}`,
     };
   }
-
-  await serviceClient
-    .from("charity_profiles")
-    .update({ [alreadySentField]: new Date().toISOString() })
-    .eq("id", profile.id);
 
   await serviceClient.from("charity_wallet_designations_history").insert({
     charity_profile_id: profile.id,
