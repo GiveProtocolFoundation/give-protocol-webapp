@@ -102,39 +102,39 @@ column.
 
 ### Run metadata
 
-| Field | Value |
-| --- | --- |
-| Date (UTC) | |
-| Tester | |
-| Build / deploy URL | |
-| Reown Cloud project id | `7afb1577c83fc9df1339bb66b14573df` |
-| Testnet DONATION contract address | |
-| Testnet token allowlist (symbols) | |
-| Testnet charity (cause) wallet used | |
-| Chains covered | |
-| Devices | |
-| Wallets + versions | |
+| Field                               | Value                              |
+| ----------------------------------- | ---------------------------------- |
+| Date (UTC)                          |                                    |
+| Tester                              |                                    |
+| Build / deploy URL                  |                                    |
+| Reown Cloud project id              | `7afb1577c83fc9df1339bb66b14573df` |
+| Testnet DONATION contract address   |                                    |
+| Testnet token allowlist (symbols)   |                                    |
+| Testnet charity (cause) wallet used |                                    |
+| Chains covered                      |                                    |
+| Devices                             |                                    |
+| Wallets + versions                  |                                    |
 
 ### Section sign-off
 
-| Section | Result (pass / fail / not run) | Evidence (tx hash, screenshot, notes) | Divergence flagged? |
-| --- | --- | --- | --- |
-| 1. Connect through WalletConnect | | | |
-| 2. Crypto donations (MVP-DON-02, MVP-DON-04) | | | |
-| 3. Wallet sign-in and wallet linking | | | |
-| 4. Exact-amount approvals (MVP-SEC-04) | | | |
-| 5. Desktop is unchanged | | | |
-| 6. Phone layouts | | | |
+| Section                                      | Result (pass / fail / not run) | Evidence (tx hash, screenshot, notes) | Divergence flagged? |
+| -------------------------------------------- | ------------------------------ | ------------------------------------- | ------------------- |
+| 1. Connect through WalletConnect             |                                |                                       |                     |
+| 2. Crypto donations (MVP-DON-02, MVP-DON-04) |                                |                                       |                     |
+| 3. Wallet sign-in and wallet linking         |                                |                                       |                     |
+| 4. Exact-amount approvals (MVP-SEC-04)       |                                |                                       |                     |
+| 5. Desktop is unchanged                      |                                |                                       |                     |
+| 6. Phone layouts                             |                                |                                       |                     |
 
 ### Donation transaction log
 
 One row per chain that was actually run.
 
-| Chain | Unrestricted tx hash | Cause tx hash | Charity 99.5% / fee 0.5% observed? | One transaction (no two-step)? |
-| --- | --- | --- | --- | --- |
-| Base Sepolia | | | | |
-| Optimism Sepolia | | | | |
-| Avalanche Fuji | | | | |
+| Chain            | Unrestricted tx hash | Cause tx hash | Charity 99.5% / fee 0.5% observed? | One transaction (no two-step)? |
+| ---------------- | -------------------- | ------------- | ---------------------------------- | ------------------------------ |
+| Base Sepolia     |                      |               |                                    |                                |
+| Optimism Sepolia |                      |               |                                    |                                |
+| Avalanche Fuji   |                      |               |                                    |                                |
 
 ### Overall
 

@@ -6,11 +6,11 @@ Status: plan only, nothing implemented. Written 2026-11-29 from the committed mi
 
 GP-48 as written understates the problem. Choosing your own role is not confined to `wallet-auth`. Reading the 134 migrations shows three independent routes to the **admin** role, open to anyone who can create an account with an email address. That is now GP-79, rated Critical, and it has to be fixed before GP-47 or GP-48 mean anything.
 
-| Route | Mechanism | Source |
-|---|---|---|
-| A. Sign up as admin | `handle_new_user_profile()` copies `raw_user_meta_data->>'type'` into `profiles.type` unfiltered, and `profiles_type_check` permits `'admin'`. A browser call to `supabase.auth.signUp({ options: { data: { type: 'admin' } } })` yields an admin profile. | `20261129000000_vetting_form_charity_request.sql:25-30`; baseline check constraint `20260908010000…:47` |
-| B. Edit your own metadata | `is_admin_user()` returns true when `auth.jwt()->'user_metadata'->>'type' = 'admin'`, and eight other functions and ten policies test the same claim inline. Any signed-in user can set it with `supabase.auth.updateUser({ data: { type: 'admin' } })`. | `20260525200000…:29`; inventory in 4.2 |
-| C. Edit your own profile row | The newest own-row policies on `profiles` have no `FOR` clause, so Postgres treats them as `FOR ALL` with `USING (auth.uid() = user_id)`. No column grant or trigger protects `type`, `role` or `user_status`. `update profiles set type = 'admin'` on your own row passes, and `is_admin_user()` then succeeds through its profiles fallback. | `20250807144624_fix_rls_performance_batch.sql:22-24, 66-68` |
+| Route                        | Mechanism                                                                                                                                                                                                                                                                                                                                      | Source                                                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| A. Sign up as admin          | `handle_new_user_profile()` copies `raw_user_meta_data->>'type'` into `profiles.type` unfiltered, and `profiles_type_check` permits `'admin'`. A browser call to `supabase.auth.signUp({ options: { data: { type: 'admin' } } })` yields an admin profile.                                                                                     | `20261129000000_vetting_form_charity_request.sql:25-30`; baseline check constraint `20260908010000…:47` |
+| B. Edit your own metadata    | `is_admin_user()` returns true when `auth.jwt()->'user_metadata'->>'type' = 'admin'`, and eight other functions and ten policies test the same claim inline. Any signed-in user can set it with `supabase.auth.updateUser({ data: { type: 'admin' } })`.                                                                                       | `20260525200000…:29`; inventory in 4.2                                                                  |
+| C. Edit your own profile row | The newest own-row policies on `profiles` have no `FOR` clause, so Postgres treats them as `FOR ALL` with `USING (auth.uid() = user_id)`. No column grant or trigger protects `type`, `role` or `user_status`. `update profiles set type = 'admin'` on your own row passes, and `is_admin_user()` then succeeds through its profiles fallback. | `20250807144624_fix_rls_performance_batch.sql:22-24, 66-68`                                             |
 
 What admin reaches, among other things: `admin_update_charity_verifications` (approve a charity, including one's own), `admin_swap_primary_wallet` (change a charity's primary payout wallet), `admin_update_user_status`, and the read-PII RPCs. Admin therefore links straight to payout redirection, the same end as GP-55 but with no email confirmation in the way.
 
@@ -187,14 +187,14 @@ New table `wallet_auth_challenges`: `nonce text primary key`, `purpose text chec
 
 ## 6. Decisions
 
-| ID | Question | Recommendation |
-|---|---|---|
-| D1 | Canonical role store | `profiles.type`, owner and service-role writable only |
-| D2 | Meaning of `charity` before verification | (a) account kind; capabilities gated on verified status |
-| D3 | ERC-1271 sign-in for contract wallets | Not in this PR; clear rejection |
-| D4 | Polkadot and Solana branches in `wallet-auth` | Remove |
-| D5 | Revoke wallet-only sessions at cutover | Yes |
-| D6 | Disclosure if Step 0 finds unexpected admins | Yours to make; not a code question |
+| ID  | Question                                      | Recommendation                                          |
+| --- | --------------------------------------------- | ------------------------------------------------------- |
+| D1  | Canonical role store                          | `profiles.type`, owner and service-role writable only   |
+| D2  | Meaning of `charity` before verification      | (a) account kind; capabilities gated on verified status |
+| D3  | ERC-1271 sign-in for contract wallets         | Not in this PR; clear rejection                         |
+| D4  | Polkadot and Solana branches in `wallet-auth` | Remove                                                  |
+| D5  | Revoke wallet-only sessions at cutover        | Yes                                                     |
+| D6  | Disclosure if Step 0 finds unexpected admins  | Yours to make; not a code question                      |
 
 ## 7. Not fixed by this plan
 
