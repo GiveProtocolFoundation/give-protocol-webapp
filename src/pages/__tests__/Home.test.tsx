@@ -175,10 +175,13 @@ describe("Home", () => {
       expect(screen.getByText("Connect")).toBeInTheDocument();
     });
 
-    it("links the footer Contact item to the support email", () => {
+    it("links the footer Contact item to the support page", () => {
       renderHome();
       const contact = screen.getByText("Contact").closest("a");
-      expect(contact).toHaveAttribute("href", "mailto:support@giveprotocol.io");
+      expect(contact).toHaveAttribute(
+        "href",
+        "https://docs.giveprotocol.io/docs/support/",
+      );
     });
   });
 

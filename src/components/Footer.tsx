@@ -58,7 +58,7 @@ function FooterResources() {
         </li>
         <li>
           <a
-            href="mailto:support@giveprotocol.io"
+            href={`${DOCS_CONFIG.url}/docs/support/`}
             className="text-sm text-white/90 hover:text-white focus:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded px-1 -mx-1 transition-colors inline-block"
           >
             {t("footer.resources.contact")}

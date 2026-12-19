@@ -79,7 +79,10 @@ describe("Footer", () => {
     renderFooter();
 
     const contact = screen.getByRole("link", { name: /contact/i });
-    expect(contact).toHaveAttribute("href", "mailto:support@giveprotocol.io");
+    expect(contact).toHaveAttribute(
+      "href",
+      "https://docs.giveprotocol.io/docs/support/",
+    );
   });
 
   it("renders with proper layout structure", () => {

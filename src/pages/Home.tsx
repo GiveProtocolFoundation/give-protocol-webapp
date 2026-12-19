@@ -13,6 +13,7 @@ import {
 import { Logo } from "@/components/Logo";
 import { useTranslation } from "@/hooks/useTranslation";
 import { CustomizeModal } from "@/components/consent/CustomizeModal";
+import { DOCS_CONFIG } from "@/config/docs";
 
 interface FooterLink {
   label: string;
@@ -437,7 +438,8 @@ function HomeFooter() {
     },
     {
       label: t("home.footer.connect.contact"),
-      href: "mailto:support@giveprotocol.io",
+      href: `${DOCS_CONFIG.url}/docs/support/`,
+      isExternal: true,
     },
   ];
 
