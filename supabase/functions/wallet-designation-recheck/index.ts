@@ -211,7 +211,14 @@ async function processOne(args: ProcessOneArgs): Promise<ProcessOneResult> {
 
   try {
     if (isChange) {
-      await startWalletChange(common);
+      const started = await startWalletChange(common);
+      if (!started) {
+        return {
+          pendingId: pending.id,
+          outcome: "skipped",
+          reason: "change_already_pending",
+        };
+      }
     } else {
       await promoteToPendingEmail(common);
     }

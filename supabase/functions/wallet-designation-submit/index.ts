@@ -235,6 +235,22 @@ serve(async (req: Request) => {
       409,
     );
   }
+  // A change can also be awaiting email confirmation (status still 'active'
+  // with pending_wallet_address set). Reject new submissions until it is
+  // confirmed or cancelled so a concurrent submission cannot replace it.
+  if (
+    profile.wallet_designation_status === "active" &&
+    profile.pending_wallet_address
+  ) {
+    return jsonResponse(
+      {
+        success: false,
+        error:
+          "A wallet change is already awaiting email confirmation. Confirm or cancel it before submitting another.",
+      },
+      409,
+    );
+  }
   const isChange = profile.wallet_designation_status === "active";
 
   const message = buildDesignationMessage({
@@ -407,8 +423,9 @@ serve(async (req: Request) => {
     // CHANGE flow: wallet_address stays at the current address until cooldown
     // promotes the new one. Persist the new wallet attestation on the
     // pending_wallet_* columns and send a change-confirmation email.
+    let started: boolean;
     try {
-      await startWalletChange({
+      started = await startWalletChange({
         serviceClient,
         supabaseUrl,
         supabaseServiceKey,
@@ -433,6 +450,16 @@ serve(async (req: Request) => {
           error: err instanceof Error ? err.message : "Change submission failed",
         },
         500,
+      );
+    }
+    if (!started) {
+      return jsonResponse(
+        {
+          success: false,
+          error:
+            "A wallet change is already awaiting email confirmation. Confirm or cancel it before submitting another.",
+        },
+        409,
       );
     }
 

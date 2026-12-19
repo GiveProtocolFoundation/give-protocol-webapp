@@ -41,12 +41,40 @@ export interface StartChangeArgs {
 /**
  * Records a verified change request and emails the authorized signer.
  * @param args - Profile, new wallet and signature details
+ * @returns true when the pending change was recorded; false when another
+ *   pending change already occupies the profile's pending_wallet_address slot
  */
-export async function startWalletChange(args: StartChangeArgs): Promise<void> {
+export async function startWalletChange(
+  args: StartChangeArgs,
+): Promise<boolean> {
   if (!args.profile.authorized_signer_email) {
     throw new Error(
       "Cannot send confirmation: charity has no authorized_signer_email",
     );
+  }
+
+  // Claim the single pending-change slot atomically. Concurrent submissions
+  // (or a submission while a change is still awaiting email confirmation)
+  // must not overwrite pending_wallet_address or send a second confirmation.
+  const { data: startedRows, error: updateError } = await args.serviceClient
+    .from("charity_profiles")
+    .update({
+      pending_wallet_address: args.candidateAddress,
+      pending_wallet_kind: args.walletKind,
+      pending_wallet_designation_signature: args.signature,
+      pending_wallet_designation_message: args.message,
+      pending_wallet_designation_chain_id: args.chainId,
+      // status STAYS 'active' until email confirmation kicks off cooldown.
+    })
+    .eq("id", args.profile.id)
+    .eq("wallet_designation_status", "active")
+    .is("pending_wallet_address", null)
+    .select("id");
+  if (updateError) {
+    throw new Error(`Failed to start wallet change: ${updateError.message}`);
+  }
+  if (!startedRows || startedRows.length !== 1) {
+    return false;
   }
 
   await args.serviceClient.from("charity_wallet_designations_history").insert({
@@ -62,18 +90,6 @@ export async function startWalletChange(args: StartChangeArgs): Promise<void> {
     user_agent: args.userAgent,
     action: "change_submitted",
   });
-
-  await args.serviceClient
-    .from("charity_profiles")
-    .update({
-      pending_wallet_address: args.candidateAddress,
-      pending_wallet_kind: args.walletKind,
-      pending_wallet_designation_signature: args.signature,
-      pending_wallet_designation_message: args.message,
-      pending_wallet_designation_chain_id: args.chainId,
-      // status STAYS 'active' until email confirmation kicks off cooldown.
-    })
-    .eq("id", args.profile.id);
 
   await sendChangeConfirmationEmail({
     supabaseUrl: args.supabaseUrl,
@@ -100,4 +116,6 @@ export async function startWalletChange(args: StartChangeArgs): Promise<void> {
     wallet_kind: args.walletKind,
     action: "change_email_sent",
   });
+
+  return true;
 }
