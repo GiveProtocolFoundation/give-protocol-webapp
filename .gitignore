@@ -18,6 +18,7 @@ build
 .env
 .env.*
 !.env.example
+!.env.android.example
 
 # Logs
 logs
@@ -70,3 +71,16 @@ plans/GIV-654-consent-capture-scope.md
 plans/GIV-819-asv-dispute-supabase-ticket.md
 plans/GIV-835-functional-audit-plan.md
 ops/ir-queries/
+
+# Android (Capacitor) build outputs and local files
+android/app/build
+android/build
+android/.gradle
+android/.idea
+android/local.properties
+android/captures
+android/app/release
+*.keystore
+*.jks
+*.apk
+*.aab

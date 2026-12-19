@@ -11,6 +11,7 @@ import {
   SIGNING_NOT_APPROVED_MESSAGE,
   sessionAllowsSigning,
   sessionIsUsable,
+  buildMetadata,
 } from "./WalletConnectProvider";
 import { BrowserProvider } from "ethers";
 import { isWalletConnectionCancelled } from "../errors";
@@ -458,5 +459,35 @@ describe("getWalletConnectChainIds", () => {
     expect(ids[0]).toBe(8453);
     expect(ids).toEqual(expect.arrayContaining([1, 10, 137, 42161, 43114]));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("buildMetadata", () => {
+  it("uses the page origin on the website, with no redirect", () => {
+    const metadata = buildMetadata(false);
+    expect(metadata.url).toBe(window.location.origin);
+    expect(metadata.icons).toEqual([
+      `${window.location.origin}/icons/favicon.ico`,
+    ]);
+    expect(metadata.redirect).toBeUndefined();
+  });
+
+  it("names the public site inside the app shell, not https://localhost", () => {
+    const metadata = buildMetadata(true);
+    expect(metadata.url).toBe("https://giveprotocol.io");
+    expect(metadata.icons).toEqual([
+      "https://giveprotocol.io/icons/favicon.ico",
+    ]);
+  });
+
+  it("tells the wallet how to return to the app", () => {
+    expect(buildMetadata(true).redirect).toEqual({
+      native: "giveprotocol://wc",
+      universal: "https://giveprotocol.io/wc",
+    });
+  });
+
+  it("defaults to the website metadata outside the app shell", () => {
+    expect(buildMetadata().redirect).toBeUndefined();
   });
 });

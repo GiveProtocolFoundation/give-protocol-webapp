@@ -28,3 +28,25 @@ describe("getAppBaseUrl under SSR", () => {
     );
   });
 });
+
+describe("getAppBaseUrl inside the app shell", () => {
+  const shellWindow = {
+    location: { origin: "https://localhost" },
+  } as Pick<Window, "location">;
+
+  it("uses VITE_APP_BASE_URL when it is set", () => {
+    expect(getAppBaseUrl("https://giveprotocol.io/", shellWindow, true)).toBe(
+      "https://giveprotocol.io",
+    );
+  });
+
+  it("never returns the https://localhost shell origin", () => {
+    expect(getAppBaseUrl("", shellWindow, true)).toBe(
+      "https://giveprotocol.io",
+    );
+  });
+
+  it("keeps the current origin on the website", () => {
+    expect(getAppBaseUrl("", shellWindow, false)).toBe("https://localhost");
+  });
+});

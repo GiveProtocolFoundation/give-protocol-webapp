@@ -1,0 +1,125 @@
+name: Android spike APK
+
+# Builds a debug APK of the Capacitor Android spike (foundation-ops#103) so it
+# can be installed on a phone without a local Android toolchain. Spike branch
+# only; never runs on main or on pull requests.
+#
+# Build values: add a repository secret ANDROID_ENV_FILE whose content is the
+# whole .env.android file (see .env.android.example), for example the
+# VITE_SUPABASE_*, VITE_WALLETCONNECT_PROJECT_ID, VITE_SHOW_TESTNETS and
+# testnet contract address lines. Without it the APK builds but cannot reach
+# Supabase or WalletConnect.
+
+on:
+  push:
+    branches: [spike/capacitor-android]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CYPRESS_INSTALL_BINARY: "0"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          # Cache Gradle dependencies: uncached runs re-download AGP's tree
+          # and Maven Central has answered 429 Too Many Requests.
+          cache: gradle
+          cache-dependency-path: |
+            android/*.gradle*
+            android/**/gradle-wrapper.properties
+            android/variables.gradle
+
+      # Same npm as package.json's packageManager; npm 11 (bundled with Node 24)
+      # rejects this lockfile, which CI on Node 22 / npm 10 accepts.
+      - name: Install dependencies
+        run: |
+          npm install -g npm@10.9.11
+          npm ci
+
+      - name: Write .env.android
+        env:
+          ANDROID_ENV_FILE: ${{ secrets.ANDROID_ENV_FILE }}
+        run: |
+          set -euo pipefail
+          if [ -n "${ANDROID_ENV_FILE:-}" ]; then
+            printf '%s\n' "$ANDROID_ENV_FILE" > .env.android
+          else
+            echo "::warning::ANDROID_ENV_FILE secret is not set; building without Supabase/WalletConnect values."
+            : > .env.android
+          fi
+          grep -q '^VITE_APP_BASE_URL=' .env.android || echo 'VITE_APP_BASE_URL=https://giveprotocol.io' >> .env.android
+          grep -q '^VITE_NATIVE_SCHEME=' .env.android || echo 'VITE_NATIVE_SCHEME=giveprotocol' >> .env.android
+          # This APK exists to test on testnets, and the network picker lists no
+          # network at all when VITE_SHOW_TESTNETS is anything but exactly "true".
+          # Show the saved value (it is not a secret), then pin it.
+          echo "VITE_SHOW_TESTNETS as saved (cat -A marks stray characters): [$(grep '^VITE_SHOW_TESTNETS=' .env.android | tail -n1 | cat -A || true)]"
+          { grep -v '^VITE_SHOW_TESTNETS=' .env.android || true; } > .env.android.tmp
+          mv .env.android.tmp .env.android
+          echo 'VITE_SHOW_TESTNETS=true' >> .env.android
+          echo "Variables set (names only):"
+          cut -d= -f1 .env.android | grep -v '^#' | sed '/^$/d'
+
+      # The SDK 37 package id may carry a minor suffix (e.g. android-37.0), so
+      # pick whatever the repository lists rather than hard-coding it.
+      - name: Install Android SDK platform 37
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          # (yes || true): under pipefail, yes exits 141 on SIGPIPE when sdkmanager stops reading.
+          (yes || true) | "$SDKMANAGER" --licenses > /dev/null
+          PKG=$("$SDKMANAGER" --list 2>/dev/null | awk '{print $1}' | grep -E '^platforms;android-37(\.[0-9]+)?$' | sort -u | head -n1 || true)
+          if [ -z "$PKG" ]; then
+            echo "::warning::No platforms;android-37 package listed; leaving it to Gradle to fetch."
+            "$SDKMANAGER" --list 2>/dev/null | grep 'platforms;' | tail -n 10 || true
+            exit 0
+          fi
+          echo "Installing $PKG"
+          (yes || true) | "$SDKMANAGER" "$PKG" > /dev/null
+
+      - name: Build web assets and sync Android
+        run: npm run build:android
+
+      - name: Build debug APK
+        working-directory: android
+        # One retry after a pause, for transient 429s from Maven Central.
+        run: ./gradlew assembleDebug --no-daemon || { sleep 90; ./gradlew assembleDebug --no-daemon; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: give-protocol-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
+      # Read the certificate from the APK itself: AGP may keep its debug
+      # keystore somewhere other than ~/.android on the runner.
+      - name: Signing fingerprint of this build
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)
+          HEX=$("$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk \
+            | awk '/certificate SHA-256 digest/ { print $NF; exit }')
+          FINGERPRINT=$(echo "$HEX" | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
+          echo "Each run signs with a fresh debug key. For App Links and passkeys:"
+          echo "SHA-256 fingerprint (assetlinks.json): $FINGERPRINT"
+          FINGERPRINT="$FINGERPRINT" scripts/android-apk-key-hash.sh
+          {
+            echo "### Debug signing certificate"
+            echo "- SHA-256 fingerprint (assetlinks.json): \`$FINGERPRINT\`"
+            echo "- Passkey origin: \`$(FINGERPRINT="$FINGERPRINT" scripts/android-apk-key-hash.sh | tail -n1)\`"
+          } >> "$GITHUB_STEP_SUMMARY"

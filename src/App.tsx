@@ -9,6 +9,8 @@ import { MultiChainProvider } from "./contexts/MultiChainContext";
 import { SettingsProvider } from "./contexts/SettingsContext";
 import { CurrencyProvider } from "./contexts/CurrencyContext";
 import { AppRoutes } from "./routes";
+import { OutOfMvpRouteGuard } from "./routes/OutOfMvpRouteGuard";
+import { NativeDeepLinkListener } from "./components/native/NativeDeepLinkListener";
 import { Layout } from "./components/layout";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SentryFallback } from "./components/SentryFallback";
@@ -124,9 +126,12 @@ const AppRouter = () => (
   <SafeAutoConnectWrapper>
     <>
       <Layout>
-        <AppRoutes />
+        <OutOfMvpRouteGuard>
+          <AppRoutes />
+        </OutOfMvpRouteGuard>
       </Layout>
       <CookieBanner />
+      <NativeDeepLinkListener />
     </>
   </SafeAutoConnectWrapper>
 );

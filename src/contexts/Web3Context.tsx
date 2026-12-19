@@ -11,6 +11,7 @@ import { Logger } from "@/utils/logger";
 import { type ChainId } from "@/config/contracts";
 import { useChain } from "./ChainContext";
 import { useMultiChainContext } from "./MultiChainContext";
+import { isNativeApp } from "@/lib/platform";
 import {
   isEIP1193Provider,
   hasErrorCode,
@@ -62,6 +63,9 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   const addressRef = React.useRef<string | null>(null);
   // Track whether current connection was synced from MultiChainContext
   const syncedFromMultiChainRef = React.useRef(false);
+  // Chain the synced provider was built for. In the Android app a wallet
+  // network switch must rebuild the ethers provider, which caches its network.
+  const syncedChainIdRef = React.useRef<number | null>(null);
 
   // Keep refs in sync with state
   React.useEffect(() => {
@@ -267,10 +271,14 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
       const evmProvider = multiChain.wallet.providers.evm;
       if (!evmProvider || !isEIP1193Provider(evmProvider)) return;
 
-      // Already synced with this address
+      // Already synced with this address (and, in the app, with this chain)
+      const accountChainId = Number(evmAccount.chainId);
+      const chainUnchanged =
+        !isNativeApp() || syncedChainIdRef.current === accountChainId;
       if (
         addressRef.current === evmAccount.address &&
-        syncedFromMultiChainRef.current
+        syncedFromMultiChainRef.current &&
+        chainUnchanged
       ) {
         return;
       }
@@ -297,12 +305,17 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
             setProvider(ethersProvider);
             setSigner(ethersSigner);
             setAddress(evmAccount.address);
-            setChainId(Number(network.chainId));
+            setChainId(
+              isNativeApp() && Number.isFinite(accountChainId)
+                ? accountChainId
+                : Number(network.chainId),
+            );
             setCurrentWalletProvider(evmProvider);
             setError(null);
           });
 
           syncedFromMultiChainRef.current = true;
+          syncedChainIdRef.current = accountChainId;
           Logger.info("Web3Context synced from MultiChainContext", {
             address: evmAccount.address,
             chainId: Number(network.chainId),
@@ -327,6 +340,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
         setCurrentWalletProvider(null);
       });
       syncedFromMultiChainRef.current = false;
+      syncedChainIdRef.current = null;
       Logger.info("Web3Context cleared after MultiChainContext disconnect");
     }
   }, [multiChain.isConnected, multiChain.wallet, multiChain.accounts]);
