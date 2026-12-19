@@ -1529,6 +1529,8 @@ export default {
     "charity.profile.donate.support": "دعم",
     "charity.profile.donate.walletUnset":
       "لم تقم هذه المنظمة بعد بإعداد محفظة استلام رسمية.",
+    "charity.profile.donate.cryptoUnavailable":
+      "التبرع عبر المحفظة غير متاح لهذه المنظمة بعد. لا يزال بإمكانك التبرع بالبطاقة.",
     "charity.profile.donate.walletPending":
       "هذه المنظمة تُكمل إعداد محفظتها — التبرعات غير متاحة مؤقتاً.",
     "charity.profile.donate.walletLegacy":

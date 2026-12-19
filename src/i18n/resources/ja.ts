@@ -1574,6 +1574,8 @@ export default {
     "charity.profile.donate.support": "支援する",
     "charity.profile.donate.walletUnset":
       "この団体はまだ公式の受取ウォレットを設定していません。",
+    "charity.profile.donate.cryptoUnavailable":
+      "この団体へのウォレットでの寄付はまだご利用いただけません。カードでの寄付は可能です。",
     "charity.profile.donate.walletPending":
       "この団体はウォレットの設定中です — 寄付は一時的に利用できません。",
     "charity.profile.donate.walletLegacy":

@@ -10,6 +10,8 @@ interface PaymentMethodToggleProps {
   onChange: (_method: PaymentMethod) => void;
   /** Whether the toggle is disabled */
   disabled?: boolean;
+  /** Whether the wallet (crypto) option is unavailable, leaving card only */
+  cryptoDisabled?: boolean;
 }
 
 /**
@@ -21,18 +23,20 @@ interface PaymentMethodToggleProps {
  * @param {PaymentMethod} props.value - Currently selected method ('crypto' | 'card')
  * @param {function} props.onChange - Callback when selection changes
  * @param {boolean} [props.disabled] - Whether the toggle is disabled
+ * @param {boolean} [props.cryptoDisabled] - Whether the wallet option is unavailable
  * @returns {React.ReactElement} Payment method toggle component
  */
 export function PaymentMethodToggle({
   value,
   onChange,
   disabled = false,
+  cryptoDisabled = false,
 }: PaymentMethodToggleProps): React.ReactElement {
   const handleCryptoClick = useCallback(() => {
-    if (!disabled) {
+    if (!disabled && !cryptoDisabled) {
       onChange('crypto');
     }
-  }, [disabled, onChange]);
+  }, [disabled, cryptoDisabled, onChange]);
 
   const handleCardClick = useCallback(() => {
     if (!disabled) {
@@ -63,12 +67,13 @@ export function PaymentMethodToggle({
         <button
           type="button"
           onClick={handleCryptoClick}
-          disabled={disabled}
+          disabled={disabled || cryptoDisabled}
           className={cn(
             'relative z-10 flex-1 flex items-center justify-center gap-2',
             'px-4 py-3 rounded-lg',
             'text-sm font-semibold transition-colors duration-200',
             'focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2',
+            cryptoDisabled && 'opacity-40 cursor-not-allowed',
             value === 'crypto'
               ? 'text-white'
               : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'

@@ -1538,6 +1538,8 @@ export default {
     "charity.profile.donate.support": "후원하기",
     "charity.profile.donate.walletUnset":
       "이 단체는 아직 공식 수신 지갑을 설정하지 않았습니다.",
+    "charity.profile.donate.cryptoUnavailable":
+      "이 단체에는 아직 지갑 기부를 이용할 수 없습니다. 카드로는 기부할 수 있습니다.",
     "charity.profile.donate.walletPending":
       "이 단체는 지갑 설정을 완료하는 중입니다 — 기부가 일시적으로 불가합니다.",
     "charity.profile.donate.walletLegacy":

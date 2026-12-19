@@ -1531,6 +1531,8 @@ export default {
     "charity.profile.donate.support": "सहायता करें",
     "charity.profile.donate.walletUnset":
       "इस संगठन ने अभी तक एक आधिकारिक प्राप्ति वॉलेट सेट नहीं किया है।",
+    "charity.profile.donate.cryptoUnavailable":
+      "इस संगठन के लिए वॉलेट दान अभी उपलब्ध नहीं हैं। आप फिर भी कार्ड से दान कर सकते हैं।",
     "charity.profile.donate.walletPending":
       "यह संगठन अपना वॉलेट सेटअप पूरा कर रहा है — दान अस्थायी रूप से अनुपलब्ध है।",
     "charity.profile.donate.walletLegacy":

@@ -1573,6 +1573,8 @@ export default {
     "charity.profile.donate.support": "Ủng hộ",
     "charity.profile.donate.walletUnset":
       "Tổ chức này chưa thiết lập ví nhận chính thức.",
+    "charity.profile.donate.cryptoUnavailable":
+      "Tổ chức này chưa hỗ trợ quyên góp bằng ví. Bạn vẫn có thể quyên góp bằng thẻ.",
     "charity.profile.donate.walletPending":
       "Tổ chức này đang hoàn tất thiết lập ví — quyên góp tạm thời không khả dụng.",
     "charity.profile.donate.walletLegacy":
