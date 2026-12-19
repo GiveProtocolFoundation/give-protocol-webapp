@@ -1101,7 +1101,7 @@ export default {
     "home.footer.resources.blog": "Blog (Sắp ra mắt)",
     "home.footer.resources.community": "Cộng đồng (Sắp ra mắt)",
     "home.footer.connect.title": "Kết nối",
-    "home.footer.connect.contact": "Liên hệ (Sắp ra mắt)",
+    "home.footer.connect.contact": "Liên hệ",
     "home.footer.copyright":
       "Give Protocol. Đa chuỗi theo thiết kế. Được vận hành bởi các tình nguyện viên Give Protocol.",
     "auth.signin.welcomeBack": "Chào mừng trở lại",
@@ -1300,6 +1300,7 @@ export default {
     "footer.resources.title": "Tài nguyên",
     "footer.resources.faq": "Câu hỏi thường gặp",
     "footer.resources.about": "Về chúng tôi",
+    "footer.resources.contact": "Liên hệ",
     "footer.legal.title": "Pháp lý",
     "footer.legal.terms": "Điều khoản dịch vụ",
     "footer.legal.privacy": "Chính sách quyền riêng tư",

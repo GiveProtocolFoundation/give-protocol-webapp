@@ -174,6 +174,15 @@ describe("Home", () => {
       renderHome();
       expect(screen.getByText("Connect")).toBeInTheDocument();
     });
+
+    it("links the footer Contact item to the support page", () => {
+      renderHome();
+      const contact = screen.getByText("Contact").closest("a");
+      expect(contact).toHaveAttribute(
+        "href",
+        "https://docs.giveprotocol.io/docs/support/",
+      );
+    });
   });
 
   describe("Navigation", () => {

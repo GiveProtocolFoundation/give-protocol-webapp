@@ -1132,7 +1132,7 @@ export default {
     "home.footer.resources.blog": "Blog (Próximamente)",
     "home.footer.resources.community": "Comunidad (Próximamente)",
     "home.footer.connect.title": "Conectar",
-    "home.footer.connect.contact": "Contacto (Próximamente)",
+    "home.footer.connect.contact": "Contacto",
     "home.footer.copyright":
       "Give Protocol. Multicadena por diseño. Impulsado por los voluntarios de Give Protocol.",
     "auth.signin.welcomeBack": "Bienvenido de nuevo",
@@ -1345,6 +1345,7 @@ export default {
     "footer.resources.title": "Recursos",
     "footer.resources.faq": "Preguntas Frecuentes",
     "footer.resources.about": "Acerca de Nosotros",
+    "footer.resources.contact": "Contacto",
     "footer.legal.title": "Legal",
     "footer.legal.terms": "Términos de Servicio",
     "footer.legal.privacy": "Política de Privacidad",

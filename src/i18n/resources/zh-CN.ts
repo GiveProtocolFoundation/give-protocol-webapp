@@ -1030,7 +1030,7 @@ export default {
     "home.footer.resources.blog": "博客（即将推出）",
     "home.footer.resources.community": "社区（即将推出）",
     "home.footer.connect.title": "联系我们",
-    "home.footer.connect.contact": "联系方式（即将推出）",
+    "home.footer.connect.contact": "联系我们",
     "home.footer.copyright":
       "Give Protocol。多链设计。由 Give Protocol 志愿者驱动。",
     "auth.signin.welcomeBack": "欢迎回来",
@@ -1220,6 +1220,7 @@ export default {
     "footer.resources.title": "资源",
     "footer.resources.faq": "常见问题",
     "footer.resources.about": "关于我们",
+    "footer.resources.contact": "联系我们",
     "footer.legal.title": "法律信息",
     "footer.legal.terms": "服务条款",
     "footer.legal.privacy": "隐私政策",

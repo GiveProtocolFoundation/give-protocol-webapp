@@ -1054,7 +1054,7 @@ export default {
     "home.footer.resources.blog": "บล็อก (เร็วๆ นี้)",
     "home.footer.resources.community": "ชุมชน (เร็วๆ นี้)",
     "home.footer.connect.title": "เชื่อมต่อ",
-    "home.footer.connect.contact": "ติดต่อ (เร็วๆ นี้)",
+    "home.footer.connect.contact": "ติดต่อเรา",
     "home.footer.copyright":
       "Give Protocol หลายเชนโดยการออกแบบ ขับเคลื่อนโดยอาสาสมัคร Give Protocol",
     "auth.signin.welcomeBack": "ยินดีต้อนรับกลับ",
@@ -1244,6 +1244,7 @@ export default {
     "footer.resources.title": "แหล่งข้อมูล",
     "footer.resources.faq": "คำถามที่พบบ่อย",
     "footer.resources.about": "เกี่ยวกับเรา",
+    "footer.resources.contact": "ติดต่อเรา",
     "footer.legal.title": "กฎหมาย",
     "footer.legal.terms": "ข้อกำหนดการใช้บริการ",
     "footer.legal.privacy": "นโยบายความเป็นส่วนตัว",

@@ -1064,7 +1064,7 @@ export default {
     "home.footer.resources.blog": "المدونة (قريبًا)",
     "home.footer.resources.community": "المجتمع (قريبًا)",
     "home.footer.connect.title": "تواصل",
-    "home.footer.connect.contact": "اتصل بنا (قريبًا)",
+    "home.footer.connect.contact": "اتصل بنا",
     "home.footer.copyright":
       "Give Protocol. متعدد السلاسل بالتصميم. يعمل بجهود متطوعي Give Protocol.",
     "auth.signin.welcomeBack": "مرحبًا بعودتك",
@@ -1263,6 +1263,7 @@ export default {
     "footer.resources.title": "الموارد",
     "footer.resources.faq": "الأسئلة الشائعة",
     "footer.resources.about": "من نحن",
+    "footer.resources.contact": "اتصل بنا",
     "footer.legal.title": "القانونية",
     "footer.legal.terms": "شروط الخدمة",
     "footer.legal.privacy": "سياسة الخصوصية",
