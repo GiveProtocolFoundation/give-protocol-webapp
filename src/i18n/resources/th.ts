@@ -1506,6 +1506,8 @@ export default {
     "charity.profile.donate.support": "สนับสนุน",
     "charity.profile.donate.walletUnset":
       "องค์กรนี้ยังไม่ได้ตั้งค่ากระเป๋าเงินรับอย่างเป็นทางการ",
+    "charity.profile.donate.cryptoUnavailable":
+      "องค์กรนี้ยังไม่รองรับการบริจาคผ่านกระเป๋าเงิน แต่คุณยังบริจาคด้วยบัตรได้",
     "charity.profile.donate.walletPending":
       "องค์กรนี้กำลังตั้งค่ากระเป๋าเงิน — การบริจาคไม่สามารถใช้ได้ชั่วคราว",
     "charity.profile.donate.walletLegacy": "องค์กรนี้ใช้ที่อยู่กระเป๋าเงินรุ่นเก่า",

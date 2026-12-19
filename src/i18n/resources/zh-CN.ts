@@ -1477,6 +1477,8 @@ export default {
     "charity.profile.contact": "联系方式",
     "charity.profile.donate.support": "支持",
     "charity.profile.donate.walletUnset": "该组织尚未设置官方接收钱包。",
+    "charity.profile.donate.cryptoUnavailable":
+      "该组织暂不支持钱包捐款，您仍可使用银行卡捐款。",
     "charity.profile.donate.walletPending":
       "该组织正在完成钱包设置 — 捐款暂时不可用。",
     "charity.profile.donate.walletLegacy": "该组织正在使用旧版钱包地址。",

@@ -1958,6 +1958,8 @@ export default {
     "charity.profile.donate.support": "Support",
     "charity.profile.donate.walletUnset":
       "This charity hasn't set up an official receiving wallet yet.",
+    "charity.profile.donate.cryptoUnavailable":
+      "Wallet donations aren't available for this charity yet. You can still give by card.",
     "charity.profile.donate.walletPending":
       "This charity is finishing wallet setup — donations are temporarily unavailable.",
     "charity.profile.donate.walletLegacy":

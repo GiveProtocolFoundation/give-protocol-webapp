@@ -1622,6 +1622,8 @@ export default {
     "charity.profile.donate.support": "Apoyar",
     "charity.profile.donate.walletUnset":
       "Esta organización aún no ha configurado una billetera oficial.",
+    "charity.profile.donate.cryptoUnavailable":
+      "Las donaciones con billetera aún no están disponibles para esta organización. Aún puedes donar con tarjeta.",
     "charity.profile.donate.walletPending":
       "Esta organización está configurando su billetera — las donaciones no están disponibles temporalmente.",
     "charity.profile.donate.walletLegacy":

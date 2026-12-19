@@ -1645,6 +1645,8 @@ export default {
     "charity.profile.donate.support": "Soutenir",
     "charity.profile.donate.walletUnset":
       "Cette organisation n'a pas encore configuré de portefeuille officiel.",
+    "charity.profile.donate.cryptoUnavailable":
+      "Les dons par portefeuille ne sont pas encore disponibles pour cette organisation. Vous pouvez toujours donner par carte.",
     "charity.profile.donate.walletPending":
       "Cette organisation finalise la configuration de son portefeuille — les dons sont temporairement indisponibles.",
     "charity.profile.donate.walletLegacy":
