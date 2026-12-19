@@ -10,7 +10,9 @@
 --
 -- Fix:
 --   Wrap the 4-branch UNION ALL in a subquery aliased `alerts` and qualify
---   `ORDER BY alerts.created_at ASC`.
+--   `ORDER BY alerts.created_at ASC`. The sanctions branch's DISTINCT ON
+--   subquery also referenced `created_at` unqualified (same 42702), so its
+--   columns are qualified with the `css` alias.
 -- =============================================================================
 
 CREATE OR REPLACE FUNCTION public.admin_collect_alerts()
@@ -144,11 +146,11 @@ BEGIN
       ls.created_at,
       COUNT(*) OVER ()                                     AS count
     FROM (
-      SELECT DISTINCT ON (charity_profile_id)
-        charity_profile_id, status, created_at
-      FROM charity_sanctions_screens
-      WHERE status IN ('flagged', 'unavailable')
-      ORDER BY charity_profile_id, created_at DESC
+      SELECT DISTINCT ON (css.charity_profile_id)
+        css.charity_profile_id, css.status, css.created_at
+      FROM charity_sanctions_screens css
+      WHERE css.status IN ('flagged', 'unavailable')
+      ORDER BY css.charity_profile_id, css.created_at DESC
     ) ls
     JOIN charity_profiles cp ON cp.id = ls.charity_profile_id
     ORDER BY ls.created_at ASC;
