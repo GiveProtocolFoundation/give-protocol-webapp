@@ -125,7 +125,10 @@ async function promoteOne(
   }
 
   const nowIso = new Date().toISOString();
-  const { error: updateError } = await serviceClient
+  // Conditional on the exact pending state we screened: a concurrent cancel
+  // (or a second promotion) changes status/pending_wallet_address, so this
+  // update must match exactly one row before we emit audit rows or email.
+  const { data: promotedRows, error: updateError } = await serviceClient
     .from("charity_profiles")
     .update({
       wallet_address: profile.pending_wallet_address,
@@ -147,12 +150,22 @@ async function promoteOne(
       pending_wallet_reminder_24h_at: null,
       pending_wallet_reminder_48h_at: null,
     })
-    .eq("id", profile.id);
+    .eq("id", profile.id)
+    .eq("wallet_designation_status", "pending_change_cooldown")
+    .eq("pending_wallet_address", profile.pending_wallet_address)
+    .select("id");
   if (updateError) {
     return {
       profileId: profile.id,
       outcome: "skipped",
       reason: `update_failed: ${updateError.message}`,
+    };
+  }
+  if (!promotedRows || promotedRows.length !== 1) {
+    return {
+      profileId: profile.id,
+      outcome: "skipped",
+      reason: "state_changed",
     };
   }
 

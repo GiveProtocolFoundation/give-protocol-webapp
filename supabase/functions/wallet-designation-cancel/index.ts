@@ -33,6 +33,8 @@ interface ProfileRow {
   pending_wallet_address: string | null;
 }
 
+type CancelOutcome = "cancelled" | "state_changed" | "update_failed";
+
 function jsonResponse(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -44,6 +46,22 @@ function readIp(req: Request): string | null {
   const fwd = req.headers.get("x-forwarded-for");
   if (fwd) return fwd.split(",")[0].trim();
   return req.headers.get("x-real-ip");
+}
+
+function cancelOutcomeError(outcome: CancelOutcome): Response | null {
+  if (outcome === "state_changed") {
+    return jsonResponse(
+      { success: false, error: "No pending change to cancel" },
+      409,
+    );
+  }
+  if (outcome === "update_failed") {
+    return jsonResponse(
+      { success: false, error: "Could not cancel pending change" },
+      500,
+    );
+  }
+  return null;
 }
 
 /**
@@ -61,10 +79,14 @@ async function performCancel(args: {
   supabaseServiceKey: string;
   resendApiKey: string;
   resendFromEmail?: string;
-}): Promise<void> {
+}): Promise<CancelOutcome> {
   const cancelledAddress = args.profile.pending_wallet_address;
 
-  await args.serviceClient
+  // Only cancel the exact pending state we loaded. A concurrent promotion
+  // (or another cancel) changes status/pending_wallet_address, so this
+  // update matches zero rows and we skip the token delete, history row and
+  // email below.
+  const updateQuery = args.serviceClient
     .from("charity_profiles")
     .update({
       wallet_designation_status: "active",
@@ -78,7 +100,20 @@ async function performCancel(args: {
       pending_wallet_reminder_24h_at: null,
       pending_wallet_reminder_48h_at: null,
     })
-    .eq("id", args.profile.id);
+    .eq("id", args.profile.id)
+    .eq("wallet_designation_status", "pending_change_cooldown");
+  const pendingAddressQuery = cancelledAddress
+    ? updateQuery.eq("pending_wallet_address", cancelledAddress)
+    : updateQuery.is("pending_wallet_address", null);
+  const { data: cancelledRows, error: updateError } =
+    await pendingAddressQuery.select("id");
+  if (updateError) {
+    console.error("Failed to cancel pending wallet change:", updateError);
+    return "update_failed";
+  }
+  if (!cancelledRows || cancelledRows.length !== 1) {
+    return "state_changed";
+  }
 
   await args.serviceClient
     .from("wallet_designation_cancel_tokens")
@@ -117,6 +152,7 @@ async function performCancel(args: {
       console.error("Cancel audit email failed (cancellation still applied):", err);
     }
   }
+  return "cancelled";
 }
 
 serve(async (req: Request) => {
@@ -196,17 +232,20 @@ serve(async (req: Request) => {
       );
     }
 
-    await performCancel({
-      serviceClient,
-      profile,
-      source: "email_link",
-      ip,
-      publicAppUrl,
-      supabaseUrl,
-      supabaseServiceKey,
-      resendApiKey,
-      resendFromEmail,
-    });
+    const outcomeError = cancelOutcomeError(
+      await performCancel({
+        serviceClient,
+        profile,
+        source: "email_link",
+        ip,
+        publicAppUrl,
+        supabaseUrl,
+        supabaseServiceKey,
+        resendApiKey,
+        resendFromEmail,
+      }),
+    );
+    if (outcomeError) return outcomeError;
 
     return jsonResponse({ success: true, source: "email_link" }, 200);
   }
@@ -259,17 +298,20 @@ serve(async (req: Request) => {
     );
   }
 
-  await performCancel({
-    serviceClient,
-    profile,
-    source: "dashboard",
-    ip,
-    publicAppUrl,
-    supabaseUrl,
-    supabaseServiceKey,
-    resendApiKey,
-    resendFromEmail,
-  });
+  const outcomeError = cancelOutcomeError(
+    await performCancel({
+      serviceClient,
+      profile,
+      source: "dashboard",
+      ip,
+      publicAppUrl,
+      supabaseUrl,
+      supabaseServiceKey,
+      resendApiKey,
+      resendFromEmail,
+    }),
+  );
+  if (outcomeError) return outcomeError;
 
   return jsonResponse({ success: true, source: "dashboard" }, 200);
 });
