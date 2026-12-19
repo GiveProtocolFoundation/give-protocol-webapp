@@ -178,10 +178,7 @@ describe("Home", () => {
     it("links the footer Contact item to the support email", () => {
       renderHome();
       const contact = screen.getByText("Contact").closest("a");
-      expect(contact).toHaveAttribute(
-        "href",
-        "mailto:support@giveprotocol.io",
-      );
+      expect(contact).toHaveAttribute("href", "mailto:support@giveprotocol.io");
     });
   });
 
