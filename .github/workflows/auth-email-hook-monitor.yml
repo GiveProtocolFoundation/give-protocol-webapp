@@ -10,14 +10,14 @@ name: Auth Email Hook Delivery Monitor
 # Supabase Management API (SUPABASE_ACCESS_TOKEN), the same access path the
 # scheduled schema drift check uses.
 
+# Do not add a pull_request trigger: this workflow runs with
+# SUPABASE_ACCESS_TOKEN, and a same-repository PR can modify workflow code and
+# exfiltrate repository secrets. Script/workflow changes should be validated
+# with the unit tests locally; the scheduled run exercises the live query after
+# merge.
 on:
   schedule:
     - cron: "0 6,18 * * *"
-  pull_request:
-    paths:
-      - ".github/workflows/auth-email-hook-monitor.yml"
-      - "scripts/ci/auth-email-hook-log-check.mjs"
-      - "scripts/ci/auth-email-hook-log-check.test.mjs"
   workflow_dispatch:
 
 permissions:
@@ -33,9 +33,6 @@ jobs:
     name: Auth email hook background send failures
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Fork PRs do not receive repository secrets, so skip them rather than fail
-    # at the access-token check. Same-repo PRs validate the query read-only.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
 
     env:
       PROJECT_REF: lhbyfidtlhojnrewpstp
@@ -168,7 +165,7 @@ jobs:
             }
 
       - name: Mark run failed when delivery failures are present
-        if: steps.check.outputs.failure_count != '0' && github.event_name != 'pull_request'
+        if: steps.check.outputs.failure_count != '0'
         env:
           FAILURE_COUNT: ${{ steps.check.outputs.failure_count }}
         run: |
