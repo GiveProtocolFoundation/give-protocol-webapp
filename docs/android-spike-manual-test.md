@@ -154,9 +154,9 @@ From the console during the runs above:
 
 | Round trip                                      | Wallet or browser       | Chain            | Pass / fail | Notes |
 | ----------------------------------------------- | ----------------------- | ---------------- | ----------- | ----- |
-| 1. WalletConnect connect + return               | MetaMask                | Base Sepolia     |             |       |
+| 1. WalletConnect connect + return               | MetaMask                | Base Sepolia     | Pass        | 2026-12-19, Android phone, debug APK e82ee76. Connected, network switched to the picked chain. Return to the app was not timed separately. |
 | 1. WalletConnect sign                           | MetaMask                | Base Sepolia     |             |       |
-| 1. WalletConnect send tx                        | MetaMask                | Base Sepolia     |             |       |
+| 1. WalletConnect send tx                        | MetaMask                | Base Sepolia     | Pass        | 2026-12-19, test self-send of 0.00001 ETH (test-only button, Android build). Status showed Confirmed; no pull-back loop. A donation to a charity was not tested: no seed charity has a real wallet. |
 | 1. WalletConnect connect/sign/send              | MetaMask                | Optimism Sepolia |             |       |
 | 1. WalletConnect connect/sign/send              | Coinbase Wallet         | Base Sepolia     |             |       |
 | 1. WalletConnect connect/sign/send              | Coinbase Wallet         | Optimism Sepolia |             |       |
