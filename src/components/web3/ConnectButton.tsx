@@ -12,8 +12,7 @@ import {
 } from "lucide-react";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useChain } from "@/contexts/ChainContext";
-import { isAndroidBuild, isNativeApp } from "@/lib/platform";
-import { AndroidTestSend } from "@/components/native/AndroidTestSend";
+import { isNativeApp } from "@/lib/platform";
 import { useUnifiedWallets } from "@/hooks/useWallet";
 import { useMultiChainContext } from "@/contexts/MultiChainContext";
 import { Button } from "../ui/Button";
@@ -154,8 +153,6 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({
           </span>
         </div>
       </div>
-
-      {isAndroidBuild() && <AndroidTestSend />}
 
       {/* Actions */}
       <div className="p-2">
