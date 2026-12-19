@@ -50,7 +50,9 @@ test("accepts positional array rows from older logs responses", () => {
 
 test("redacts recipient email addresses from log messages", () => {
   assert.equal(
-    redactEmails("failed to send to donor@example.com and a.b+c@sub.example.org"),
+    redactEmails(
+      "failed to send to donor@example.com and a.b+c@sub.example.org",
+    ),
     "failed to send to <redacted-email> and <redacted-email>",
   );
 
@@ -115,5 +117,8 @@ test("reports a clean window when there are no failures", () => {
 
   assert.equal(summary.failureCount, 0);
   assert.equal(summary.latest, "");
-  assert.match(summary.markdown, /No `send-email-hook: background send failed`/);
+  assert.match(
+    summary.markdown,
+    /No `send-email-hook: background send failed`/,
+  );
 });
