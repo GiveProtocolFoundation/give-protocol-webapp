@@ -65,14 +65,14 @@ test("redacts recipient email addresses from log messages", () => {
       },
     ],
   });
-  assert.match(failures[0].message, /<redacted-email>/);
-  assert.doesNotMatch(failures[0].message, /donor@example\.com/);
+  assert.match(failures[0].message, /<redacted-email>/u);
+  assert.doesNotMatch(failures[0].message, /donor@example\.com/u);
 });
 
 test("rejects a response without a result array", () => {
   assert.throws(
     () => extractFailures({ error: "nope" }),
-    /expected an array or a `result` array/,
+    /expected an array or a `result` array/u,
   );
 });
 
@@ -101,11 +101,11 @@ test("summarizes counts, window, and grouped messages", () => {
   assert.equal(summary.failureCount, 3);
   assert.equal(summary.latest, "2026-12-19T12:00:00.000Z");
   assert.equal(summary.uniqueMessages, 2);
-  assert.match(summary.markdown, /Background send failures: \*\*3\*\*/);
-  assert.match(summary.markdown, /\*\*2×\*\*.*429/);
+  assert.match(summary.markdown, /Background send failures: \*\*3\*\*/u);
+  assert.match(summary.markdown, /\*\*2×\*\*.*429/u);
   assert.match(
     summary.markdown,
-    /Window \(UTC\): 2026-12-19T00:00:00Z → 2026-12-19T12:00:00Z/,
+    /Window \(UTC\): 2026-12-19T00:00:00Z → 2026-12-19T12:00:00Z/u,
   );
 });
 
@@ -119,6 +119,6 @@ test("reports a clean window when there are no failures", () => {
   assert.equal(summary.latest, "");
   assert.match(
     summary.markdown,
-    /No `send-email-hook: background send failed`/,
+    /No `send-email-hook: background send failed`/u,
   );
 });

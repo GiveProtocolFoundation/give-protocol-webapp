@@ -26,7 +26,7 @@ import { readFileSync, writeFileSync, appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 
-const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/gu;
 const MAX_MESSAGE_LENGTH = 300;
 const MAX_UNIQUE_MESSAGES = 10;
 
@@ -82,9 +82,9 @@ export function extractFailures(response) {
 
   return rows
     .map(rowFields)
-    .filter(({ message }) => /background send failed/i.test(message))
+    .filter(({ message }) => /background send failed/iu.test(message))
     .map(({ timestamp, message }) => {
-      const sanitized = redactEmails(message).replace(/\s+/g, " ").trim();
+      const sanitized = redactEmails(message).replace(/\s+/gu, " ").trim();
       return {
         timestamp,
         message:
@@ -170,6 +170,12 @@ function parseArgs(argv) {
   return options;
 }
 
+/**
+ * CLI entry point: reads the logs response, writes the sanitized summary and
+ * GitHub Actions outputs, and echoes the summary.
+ *
+ * @returns {void}
+ */
 function main() {
   const options = parseArgs(process.argv.slice(2));
   const inputPath = options.input ?? "hook-logs.json";
