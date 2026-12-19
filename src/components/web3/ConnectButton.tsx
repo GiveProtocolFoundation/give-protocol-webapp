@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Wallet,
   ChevronDown,
@@ -255,6 +255,24 @@ export function ConnectButton() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [showAccountMenu]);
 
+  // Android app: once connected, ask the wallet to move to the picked network.
+  // This runs after the connection settles, when the wallet is in the context.
+  const alignedKey = useRef<string | null>(null);
+  const activeChainId = activeAccount?.chainId;
+  const activeChainType = activeAccount?.chainType;
+  useEffect(() => {
+    if (!isNativeApp() || !address || activeChainType !== "evm") return;
+    if (Number(activeChainId) === selectedChainId) return;
+    const key = `${address}:${selectedChainId}`;
+    if (alignedKey.current === key) return;
+    alignedKey.current = key;
+    alignWalletWithSelectedChain(
+      activeChainType,
+      selectedChainId,
+      multiChain.switchChain,
+    );
+  }, [address, activeChainId, activeChainType, selectedChainId, multiChain]);
+
   // Handle opening wallet modal
   const handleOpenModal = useCallback(() => {
     setConnectionError(null);
@@ -272,11 +290,6 @@ export function ConnectButton() {
       try {
         setConnectionError(null);
         await multiChain.connect(wallet, chainType);
-        await alignWalletWithSelectedChain(
-          chainType,
-          selectedChainId,
-          multiChain.switchChain,
-        );
         setShowWalletModal(false);
 
         Logger.info("Wallet connected via modal", {
@@ -298,7 +311,7 @@ export function ConnectButton() {
         throw err;
       }
     },
-    [multiChain, selectedChainId],
+    [multiChain],
   );
 
   // Handle disconnect
