@@ -44,7 +44,7 @@ import { WalletTypeBadge } from "@/components/charity/WalletTypeBadge";
 import { calculateFeeOffset } from "./types/donation";
 import { getERC20TokensForChain, type TokenConfig } from "@/config/tokens";
 import { getDisplaySymbol } from "@/utils/donationTokens";
-import { getContractAddress, CHAIN_IDS } from "@/config/contracts";
+import { tryGetContractAddress, CHAIN_IDS } from "@/config/contracts";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/contexts/ToastContext";
@@ -353,9 +353,10 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     availableTokens[0],
   );
 
-  // Get donation contract address for trust signals
+  // Display-only trust signal: a chain without a configured contract must not
+  // crash card gifts.
   const contractAddress = useMemo(() => {
-    return getContractAddress("DONATION", chainId ?? CHAIN_IDS.BASE);
+    return tryGetContractAddress("DONATION", chainId ?? CHAIN_IDS.BASE);
   }, [chainId]);
 
   // Update selected token when chain changes
