@@ -207,12 +207,13 @@ To manually trigger a workflow:
 
 ### 7. Auth Email Hook Delivery Monitor (`auth-email-hook-monitor.yml`)
 
-- **Triggers**: Scheduled (06:00 & 18:00 UTC), Manual trigger
+- **Triggers**: Scheduled (06:00 & 18:00 UTC), PRs touching the monitor workflow/scripts, Manual trigger
 - **Purpose**: Keep background email-delivery failures visible after #733. `send-email-hook` now returns 200 to GoTrue before calling Resend, so a bad `RESEND_API_KEY`, Resend quota limit, or Resend outage no longer fails signup or the HTTP signup smoke test — it only writes `send-email-hook: background send failed` to the edge-function logs.
 - **Features**:
   - Queries the Supabase ClickHouse `logs` table through the Management API for the previous 12 hours of `function_logs`
   - Parses and sanitizes the response with `scripts/ci/auth-email-hook-log-check.mjs` (redacts recipient email addresses before anything reaches a public issue or log)
-  - Creates or comments on a single `[AUTO] Auth email hook background send failures` issue, then fails the run so the outage is visible in Actions
+  - Creates or comments on a single `[AUTO] Auth email hook background send failures` issue, then fails the scheduled run so the outage is visible in Actions
+  - Same-repo PRs touching the monitor files run the read-only query to validate it, but do not open issues or fail on pre-existing delivery failures; fork PRs are skipped because they receive no repository secrets
   - Runs the script's unit tests before querying logs
 - **Required Secrets**:
   - `SUPABASE_ACCESS_TOKEN` — repository secret already required by the schema drift and migration workflows; the token must be authorized to read project logs.
