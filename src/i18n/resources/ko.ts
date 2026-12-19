@@ -1072,7 +1072,7 @@ export default {
     "home.footer.resources.blog": "블로그 (출시 예정)",
     "home.footer.resources.community": "커뮤니티 (출시 예정)",
     "home.footer.connect.title": "연결",
-    "home.footer.connect.contact": "문의 (출시 예정)",
+    "home.footer.connect.contact": "문의",
     "home.footer.copyright":
       "Give Protocol. 멀티체인 설계. Give Protocol 봉사자들이 운영합니다.",
     "auth.signin.welcomeBack": "다시 오신 것을 환영합니다",
@@ -1268,6 +1268,7 @@ export default {
     "footer.resources.title": "자료",
     "footer.resources.faq": "자주 묻는 질문",
     "footer.resources.about": "소개",
+    "footer.resources.contact": "문의",
     "footer.legal.title": "법적 정보",
     "footer.legal.terms": "이용약관",
     "footer.legal.privacy": "개인정보처리방침",

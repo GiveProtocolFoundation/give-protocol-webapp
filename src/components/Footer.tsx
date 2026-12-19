@@ -56,6 +56,14 @@ function FooterResources() {
             {t("footer.resources.about")}
           </Link>
         </li>
+        <li>
+          <a
+            href="mailto:support@giveprotocol.io"
+            className="text-sm text-white/90 hover:text-white focus:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded px-1 -mx-1 transition-colors inline-block"
+          >
+            {t("footer.resources.contact")}
+          </a>
+        </li>
       </ul>
     </div>
   );

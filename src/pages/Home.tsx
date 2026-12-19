@@ -435,7 +435,10 @@ function HomeFooter() {
       href: "https://github.com/giveprotocol",
       isExternal: true,
     },
-    { label: t("home.footer.connect.contact"), isDisabled: true },
+    {
+      label: t("home.footer.connect.contact"),
+      href: "mailto:support@giveprotocol.io",
+    },
   ];
 
   return (
