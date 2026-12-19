@@ -315,3 +315,20 @@ export function getContractAddress(
 
   return address;
 }
+
+/**
+ * Look up a contract address without throwing, for display-only uses.
+ * @param contractName - The contract name (DONATION, VERIFICATION, etc.)
+ * @param chainId - The chain ID
+ * @returns The contract address, or undefined when none is configured
+ */
+export function tryGetContractAddress(
+  contractName: keyof ChainContractAddresses,
+  chainId: ChainId = CHAIN_IDS.BASE,
+): string | undefined {
+  try {
+    return getContractAddress(contractName, chainId);
+  } catch {
+    return undefined;
+  }
+}
