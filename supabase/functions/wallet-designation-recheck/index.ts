@@ -101,6 +101,33 @@ interface ProcessOneResult {
   reason?: string;
 }
 
+/**
+ * Deletes a queued Safe signature that can no longer take effect and records
+ * it as expired, so the cron stops re-checking it.
+ * @param serviceClient - Service-role Supabase client
+ * @param pending - The queued signature row
+ * @param reason - Why it was superseded (returned in the run summary)
+ * @returns The run-summary entry for this row
+ */
+async function dropSupersededSig(
+  serviceClient: SupabaseClient,
+  pending: PendingSigRow,
+  reason: string,
+): Promise<ProcessOneResult> {
+  await serviceClient
+    .from("wallet_designation_pending_contract_sigs")
+    .delete()
+    .eq("id", pending.id);
+  await serviceClient.from("charity_wallet_designations_history").insert({
+    charity_profile_id: pending.charity_profile_id,
+    changed_by: pending.initiated_by,
+    new_address: pending.candidate_address,
+    wallet_kind: "contract",
+    action: "expired",
+  });
+  return { pendingId: pending.id, outcome: "expired", reason };
+}
+
 async function processOne(args: ProcessOneArgs): Promise<ProcessOneResult> {
   const { serviceClient, pending } = args;
 
@@ -215,11 +242,13 @@ async function processOne(args: ProcessOneArgs): Promise<ProcessOneResult> {
     !isChange &&
     profile.wallet_designation_status !== "pending_signature_verification"
   ) {
-    return {
-      pendingId: pending.id,
-      outcome: "skipped",
-      reason: `profile_state_${profile.wallet_designation_status}`,
-    };
+    // Another designation or change moved the profile on; this signature can
+    // never apply, so drop it instead of re-checking it every run.
+    return await dropSupersededSig(
+      serviceClient,
+      pending,
+      `profile_state_${profile.wallet_designation_status}`,
+    );
   }
 
   const common = {
@@ -242,7 +271,16 @@ async function processOne(args: ProcessOneArgs): Promise<ProcessOneResult> {
 
   try {
     if (isChange) {
-      await startWalletChange(common);
+      const started = await startWalletChange(common);
+      if (!started) {
+        // Another change holds a live confirmation link and was submitted
+        // after this Safe signature was queued, so it supersedes this one.
+        return await dropSupersededSig(
+          serviceClient,
+          pending,
+          "change_already_pending",
+        );
+      }
     } else {
       await promoteToPendingEmail(common);
     }
