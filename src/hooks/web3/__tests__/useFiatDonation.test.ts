@@ -166,4 +166,33 @@ describe("useFiatDonation guest checkout", () => {
     expect(sent.donorId).toBeUndefined();
     expect(sent.donorEmail).toBe("guest@example.org");
   });
+  it("refuses a monthly gift for a guest before any card is charged", async () => {
+    const { result } = renderHook(() => useFiatDonation());
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    let caught: unknown;
+    await act(async () => {
+      try {
+        await result.current.processFiatPayment({
+          name: "Guest Donor",
+          email: "guest@example.org",
+          amount: 5,
+          coverFees: false,
+          charityId: "c1",
+          charityName: "Charity",
+          frequency: "monthly",
+          art9Consent: { version: "v1", locale: "en" },
+        });
+      } catch (err) {
+        caught = err;
+      }
+    });
+
+    expect(caught).toBeInstanceOf(Error);
+    expect(fetchHelcimCheckoutToken).not.toHaveBeenCalled();
+    expect(openHelcimCheckout).not.toHaveBeenCalled();
+    expect(validateHelcimPayment).not.toHaveBeenCalled();
+  });
 });

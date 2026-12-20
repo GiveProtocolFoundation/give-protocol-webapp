@@ -165,6 +165,14 @@ export function useFiatDonation(): UseFiatDonationReturn {
         throw new Error("Payment processor not loaded");
       }
 
+      // Monthly gifts need a signed-in donor (the server cannot record a
+      // subscription without one). Stop before any card is charged.
+      if (data.frequency === "monthly" && !data.donorId) {
+        const message = "Please sign in to set up a monthly gift.";
+        setError(message);
+        throw new Error(message);
+      }
+
       setLoading(true);
       setError(null);
 
