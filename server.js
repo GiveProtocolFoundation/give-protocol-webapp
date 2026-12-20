@@ -198,7 +198,9 @@ const COINGECKO_ALLOWED_PATHS = new Set([
 app.get("/api/coingecko/{*path}", async (req, res) => {
   try {
     const rawPath = req.params.path;
-    const path = Array.isArray(rawPath) ? rawPath.join("/") : (rawPath || req.params[0]);
+    const path = Array.isArray(rawPath)
+      ? rawPath.join("/")
+      : rawPath || req.params[0];
     // Validate path: must be non-empty, no traversal, only safe characters
     if (!path || !/^[a-zA-Z0-9/_-]+$/.test(path)) {
       res.status(400).json({ error: "Invalid path" });
@@ -234,7 +236,9 @@ app.get("/api/coingecko/{*path}", async (req, res) => {
 app.get("/api/exchangerate/{*path}", async (req, res) => {
   try {
     const rawPath = req.params.path;
-    const path = Array.isArray(rawPath) ? rawPath.join("/") : (rawPath || req.params[0]);
+    const path = Array.isArray(rawPath)
+      ? rawPath.join("/")
+      : rawPath || req.params[0];
     // Validate path to prevent SSRF - should only be currency codes (3 uppercase letters)
     if (!path || !/^[A-Z]{3}$/.test(path)) {
       res.status(400).json({ error: "Invalid currency code" });
