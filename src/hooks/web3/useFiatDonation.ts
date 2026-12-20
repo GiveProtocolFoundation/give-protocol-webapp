@@ -165,6 +165,14 @@ export function useFiatDonation(): UseFiatDonationReturn {
         throw new Error("Payment processor not loaded");
       }
 
+      // Monthly gifts need a signed-in donor (the server cannot record a
+      // subscription without one). Stop before any card is charged.
+      if (data.frequency === "monthly" && !data.donorId) {
+        const message = "Please sign in to set up a monthly gift.";
+        setError(message);
+        throw new Error(message);
+      }
+
       setLoading(true);
       setError(null);
 
@@ -202,40 +210,30 @@ export function useFiatDonation(): UseFiatDonationReturn {
         const cardLastFour =
           cardNumber.length >= 4 ? cardNumber.slice(-4) : undefined;
 
-        // Step 4: Validate payment server-side and persist donation
-        // Non-blocking: the payment was already processed by Helcim,
-        // so validation failure should not prevent the user from seeing success
-        if (data.donorId) {
-          try {
-            await validateHelcimPayment({
-              checkoutToken,
-              transactionData: txData,
-              hash,
-              charityId: data.charityId,
-              charityName: data.charityName,
-              donorName: data.name,
-              donorEmail: data.email,
-              coverFees: data.coverFees,
-              donorId: data.donorId,
-              donorAddress: data.donorAddress,
-              art9Consent: data.art9Consent,
-            });
-          } catch (validationErr) {
-            Logger.error(
-              "Server-side payment validation failed (non-blocking)",
-              {
-                error: validationErr,
-                transactionId: txData.transactionId,
-              },
-            );
-          }
-        } else {
-          Logger.warn(
-            "Skipping server-side validation: no donorId (guest checkout)",
-            {
-              transactionId: txData.transactionId,
-            },
-          );
+        // Step 4: Validate payment server-side, persist the donation and send
+        // the receipt. Works for guests too (donorId is optional): the donor's
+        // email is enough. Non-blocking: the payment was already processed by
+        // Helcim, so validation failure should not prevent the user from
+        // seeing success.
+        try {
+          await validateHelcimPayment({
+            checkoutToken,
+            transactionData: txData,
+            hash,
+            charityId: data.charityId,
+            charityName: data.charityName,
+            donorName: data.name,
+            donorEmail: data.email,
+            coverFees: data.coverFees,
+            donorId: data.donorId,
+            donorAddress: data.donorAddress,
+            art9Consent: data.art9Consent,
+          });
+        } catch (validationErr) {
+          Logger.error("Server-side payment validation failed (non-blocking)", {
+            error: validationErr,
+            transactionId: txData.transactionId,
+          });
         }
 
         return {

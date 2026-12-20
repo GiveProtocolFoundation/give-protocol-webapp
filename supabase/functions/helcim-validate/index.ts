@@ -59,8 +59,8 @@ interface ValidateRequest {
   donorName: string;
   donorEmail: string;
   coverFees: boolean;
-  /** The authenticated user's profile ID */
-  donorId: string;
+  /** The signed-in user's profile ID; absent for guest checkout */
+  donorId?: string;
   /** Optional connected wallet address for dashboard association */
   donorAddress?: string;
   /** Art. 9(2)(a) explicit consent metadata (GIV-655) — required */
@@ -111,8 +111,9 @@ function validateRequestBody(body: unknown): body is ValidateRequest {
     typeof req.donorName === "string" &&
     typeof req.donorEmail === "string" &&
     req.donorEmail.includes("@") &&
-    typeof req.donorId === "string" &&
-    req.donorId.length > 0 &&
+    (req.donorId === undefined ||
+      req.donorId === null ||
+      (typeof req.donorId === "string" && req.donorId.length > 0)) &&
     typeof req.art9Consent === "object" &&
     req.art9Consent !== null &&
     typeof (req.art9Consent as Record<string, unknown>).version === "string" &&
@@ -234,7 +235,7 @@ async function logFiatPayment(
   const { data, error } = await supabase
     .from("fiat_donations")
     .insert({
-      donor_id: request.donorId,
+      donor_id: request.donorId ?? null,
       charity_id: session.charity_id ?? request.charityId,
       donor_email: request.donorEmail,
       donor_name: request.donorName,
@@ -269,7 +270,9 @@ async function logFiatPayment(
   const { error: consentErr } = await supabase
     .from("donation_consents")
     .insert({
-      user_id: request.donorId,
+      // Guests have no account: the consent is tied to the donor's email.
+      user_id: request.donorId ?? null,
+      donor_email: request.donorId ? null : request.donorEmail,
       charity_id: session.charity_id ?? request.charityId,
       donation_type: "fiat",
       donation_ref: txData.transactionId || "",
@@ -300,6 +303,11 @@ async function logFiatSubscription(
   session: CheckoutSession,
   names: ResolvedDonationNames,
 ): Promise<string> {
+  if (!request.donorId) {
+    // Monthly gifts need an account to manage the subscription.
+    throw new Error("Monthly gifts require a signed-in donor");
+  }
+
   const amountCents = txData.amount
     ? Math.round(Number(txData.amount) * 100)
     : Math.round(session.amount * 100);
@@ -394,7 +402,7 @@ serve(async (req: Request) => {
         JSON.stringify({
           success: false,
           error:
-            "Invalid request. Required: checkoutToken, transactionData, hash, charityId, charityName, donorName, donorEmail, donorId, art9Consent",
+            "Invalid request. Required: checkoutToken, transactionData, hash, charityId, charityName, donorName, donorEmail, art9Consent (donorId optional for guests)",
         }),
         { status: 400, headers: jsonHeaders },
       );
