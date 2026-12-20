@@ -5,7 +5,7 @@ scope until there is an Apple developer account.
 
 The app is the same SPA build as the website, bundled into a Capacitor shell. It loads the bundled
 files (`webDir: dist`), never the live site. Inside the shell the page origin is
-`https://localhost` (`server.androidScheme: "https"`).
+`https://app.giveprotocol.io` (`server.hostname`, `server.androidScheme: "https"`; it was `https://localhost` until 2026-12-20, when Helcim turned out to refuse localhost origins).
 
 ## Decisions (confirmed 2026-12-15)
 

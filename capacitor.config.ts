@@ -13,7 +13,11 @@ const config: CapacitorConfig = {
   // Output of `vite build --mode android` (same directory as `npm run build:spa`).
   webDir: "dist",
   server: {
-    // Page origin inside the shell is https://localhost.
+    // Page origin inside the shell is https://app.giveprotocol.io (the page is
+    // still served from the bundled build, never from the network). HelcimPay.js
+    // refuses to render from https://localhost, so the shell needs a real
+    // hostname (confirmed by Rodrigo on 2026-12-20, foundation-ops#103).
+    hostname: "app.giveprotocol.io",
     androidScheme: "https",
   },
 };
