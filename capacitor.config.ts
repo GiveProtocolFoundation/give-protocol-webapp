@@ -12,6 +12,8 @@ const config: CapacitorConfig = {
   appName: "Give Protocol",
   // Output of `vite build --mode android` (same directory as `npm run build:spa`).
   webDir: "dist",
+  // Google Pay in WebView checks for this token in the user agent.
+  appendUserAgent: "GOOGLE_PAY_SUPPORTED",
   server: {
     // Page origin inside the shell is https://app.giveprotocol.io (the page is
     // still served from the bundled build, never from the network). HelcimPay.js
