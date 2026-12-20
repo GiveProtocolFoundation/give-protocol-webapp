@@ -478,7 +478,8 @@ export interface ValidatePaymentRequest {
   donorName: string;
   donorEmail: string;
   coverFees: boolean;
-  donorId: string;
+  /** Signed-in user's profile ID; omitted for guest checkout */
+  donorId?: string;
   donorAddress?: string;
   /** Art. 9(2)(a) explicit consent metadata (GIV-655) — required */
   art9Consent: { version: string; locale: string };
