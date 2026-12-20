@@ -265,7 +265,11 @@ let vite = null;
 if (!isProduction) {
   const { createServer } = await import("vite");
   vite = await createServer({
-    server: { middlewareMode: true },
+    server: {
+      middlewareMode: true,
+      // Keep the live-reload socket local too, unless DEV_HOST is set.
+      ws: process.env.DEV_HOST ? undefined : { host: "127.0.0.1" },
+    },
     appType: "custom",
     base,
   });
@@ -322,6 +326,9 @@ app.use(async (req, res) => {
 });
 
 // Start http server
-app.listen(port, () => {
+// Development serves Vite middleware, so keep it off the network unless
+// DEV_HOST is set. Production listens on all interfaces.
+const host = isProduction ? undefined : process.env.DEV_HOST || "127.0.0.1";
+app.listen({ port, host }, () => {
   console.log(`Server started at http://localhost:${port}`);
 });

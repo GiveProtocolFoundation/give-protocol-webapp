@@ -142,16 +142,15 @@ export default defineConfig(({ mode }) => {
         buffer: "buffer/",
       },
     },
+    // Local only by default. To test from a phone: npm run dev:spa -- --host
     server: {
       port: 5173,
       strictPort: true,
-      host: true,
       proxy: supabaseProxy,
     },
     preview: {
       port: 4173,
       strictPort: true,
-      host: true,
       proxy: supabaseProxy,
     },
     esbuild: {
