@@ -91,6 +91,39 @@ try {
 
   // Also test that the clean CSP passes
   writeFileSync(indexPath, original, "utf8");
+
+  // Also test drift in the SecurityManager runtime reference
+  const securityPath = resolve(root, "src/utils/security/index.ts");
+  const originalSecurity = readFileSync(securityPath, "utf8");
+  const driftedSecurity = originalSecurity.replace(
+    "https://fonts.reown.com",
+    "https://evil-security.example.com",
+  );
+
+  if (driftedSecurity === originalSecurity) {
+    console.error(
+      "✗ NEGATIVE TEST FAILED: could not inject drift into SecurityManager CSP",
+    );
+    passed = false;
+  } else {
+    try {
+      writeFileSync(securityPath, driftedSecurity, "utf8");
+      try {
+        execSync("node scripts/validate-csp.mjs", { cwd: root, stdio: "pipe" });
+        console.error(
+          "✗ NEGATIVE TEST FAILED: validator did not reject SecurityManager CSP drift",
+        );
+        passed = false;
+      } catch {
+        console.log(
+          "✓ Validator correctly rejects SecurityManager runtime CSP drift",
+        );
+      }
+    } finally {
+      writeFileSync(securityPath, originalSecurity, "utf8");
+    }
+  }
+
   try {
     execSync("node scripts/validate-csp.mjs", { cwd: root, stdio: "pipe" });
     console.log("✓ Validator passes with clean CSP (positive control)");

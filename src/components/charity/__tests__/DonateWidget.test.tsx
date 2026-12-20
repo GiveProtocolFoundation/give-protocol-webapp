@@ -70,10 +70,10 @@ describe("DonateWidget", () => {
   });
 
   describe("Wallet warning", () => {
-    it("shows setup warning when charity has no wallet and no designation status", () => {
+    it("says card is still available when charity has no wallet and no designation status", () => {
       renderWidget({ ...defaultProps, walletAddress: null });
       expect(
-        screen.getByText(/hasn.t set up an official receiving wallet/),
+        screen.getByText(/Wallet donations aren.t available.*by card/),
       ).toBeInTheDocument();
     });
 
@@ -81,17 +81,19 @@ describe("DonateWidget", () => {
       // walletDesignationStatus not provided — treated as legacy: donations allowed, no banner
       renderWidget();
       expect(
-        screen.queryByText(/hasn.t set up an official receiving wallet/),
+        screen.queryByText(/Wallet donations aren.t available/),
       ).not.toBeInTheDocument();
     });
 
-    it("shows pending warning when designation is mid-flight", () => {
+    it("says card is still available when designation is mid-flight", () => {
       renderWidget({
         ...defaultProps,
         walletAddress: null,
         walletDesignationStatus: "pending_email_confirmation",
       });
-      expect(screen.getByText(/finishing wallet setup/)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Wallet donations aren.t available.*by card/),
+      ).toBeInTheDocument();
     });
 
     it("shows legacy banner when wallet present but status is 'unset' (post-migration grandfather)", () => {
@@ -114,17 +116,17 @@ describe("DonateWidget", () => {
       expect(screen.getByText("Donate").closest("button")).not.toBeDisabled();
     });
 
-    it("disables Donate when status is pending", () => {
+    it("keeps Donate enabled for card gifts when status is pending", () => {
       renderWidget({
         ...defaultProps,
         walletDesignationStatus: "pending_email_confirmation",
       });
-      expect(screen.getByText("Donate").closest("button")).toBeDisabled();
+      expect(screen.getByText("Donate").closest("button")).not.toBeDisabled();
     });
 
-    it("disables Donate when no wallet and no status", () => {
+    it("keeps Donate enabled for card gifts when no wallet and no status", () => {
       renderWidget({ ...defaultProps, walletAddress: null });
-      expect(screen.getByText("Donate").closest("button")).toBeDisabled();
+      expect(screen.getByText("Donate").closest("button")).not.toBeDisabled();
     });
   });
 
@@ -201,7 +203,7 @@ describe("DonateWidget", () => {
         country: "CA",
       });
       expect(
-        screen.queryByText(/hasn.t set up an official receiving wallet/),
+        screen.queryByText(/Wallet donations aren.t available/),
       ).not.toBeInTheDocument();
       expect(
         screen.getByText(/Donations to charities outside the United States/),

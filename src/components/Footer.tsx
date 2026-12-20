@@ -56,6 +56,14 @@ function FooterResources() {
             {t("footer.resources.about")}
           </Link>
         </li>
+        <li>
+          <a
+            href={`${DOCS_CONFIG.url}/docs/support/`}
+            className="text-sm text-white/90 hover:text-white focus:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded px-1 -mx-1 transition-colors inline-block"
+          >
+            {t("footer.resources.contact")}
+          </a>
+        </li>
       </ul>
     </div>
   );
@@ -122,14 +130,14 @@ function FooterConnect() {
           <FaBluesky aria-hidden="true" className="h-5 w-5" />
         </a>
         <a
-          href="https://github.com/giveprotocol"
+          href="https://github.com/GiveProtocolFoundation/give-protocol-webapp"
           className="text-white/90 hover:text-white transition-colors focus:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded p-2"
           aria-label="GitHub"
         >
           <FaGithub aria-hidden="true" className="h-5 w-5" />
         </a>
         <a
-          href="https://discord.gg/giveprotocol"
+          href="https://discord.gg/dWv77jF4W"
           className="text-white/90 hover:text-white transition-colors focus:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white rounded p-2"
           aria-label="Discord"
         >

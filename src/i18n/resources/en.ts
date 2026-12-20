@@ -889,6 +889,16 @@ export default {
       "You can close this window. Once enough owners have signed, come back and press Re-check now, and we will email the confirmation link. The request stays open for 7 days.",
     "wallet.designation.safeWaitingBody":
       "Your Safe still needs approvals from its other owners. Each owner signs the Give Protocol message in Safe{Wallet} under Transactions, then Messages. When enough have signed, press Re-check now and we'll email the confirmation link.",
+    "wallet.designation.safePhoneHelp":
+      "Using the Safe{Wallet} phone app? It can't sign messages, so your Safe confirms with a transaction instead: a 0-value transaction to Give Protocol's confirmation address. It moves no funds; whoever executes it pays the network fee. Your Safe's owners approve and execute it like any other Safe transaction.",
+    "wallet.designation.safeTxPendingBody":
+      "Your Safe at {{address}} on {{network}} now has a Give Protocol confirmation transaction (0 value) waiting. Enough owners must approve it in the Safe app under Transactions, then one owner executes it.",
+    "wallet.designation.safeTxPendingBodyNoNetwork":
+      "Your Safe at {{address}} now has a Give Protocol confirmation transaction (0 value) waiting. Enough owners must approve it in the Safe app under Transactions, then one owner executes it.",
+    "wallet.designation.safeTxPendingClose":
+      "You can close this window. Once the transaction is executed, come back and press Re-check now, and we will email the confirmation link. The request stays open for 7 days.",
+    "wallet.designation.safeTxWaitingBody":
+      "Confirming from the Safe phone app? Enough owners approve the Give Protocol transaction (0 value) under Transactions, then one owner executes it.",
     "wallet.safe.subtitle":
       "A Safe requires multiple signers to approve every transaction, providing the highest level of security for your charity's funds.",
     "wallet.safe.createNew": "Create a new Safe",
@@ -1400,7 +1410,7 @@ export default {
     "home.footer.resources.blog": "Blog (Coming Soon)",
     "home.footer.resources.community": "Community (Coming Soon)",
     "home.footer.connect.title": "Connect",
-    "home.footer.connect.contact": "Contact (Coming Soon)",
+    "home.footer.connect.contact": "Contact",
     "home.footer.copyright":
       "Give Protocol. Multichain by design. Powered by Give Protocol volunteers.",
 
@@ -1647,6 +1657,7 @@ export default {
     "footer.resources.title": "Resources",
     "footer.resources.faq": "FAQ",
     "footer.resources.about": "About Us",
+    "footer.resources.contact": "Contact",
     "footer.legal.title": "Legal",
     "footer.legal.terms": "Terms of Service",
     "footer.legal.privacy": "Privacy Policy",
@@ -1947,6 +1958,8 @@ export default {
     "charity.profile.donate.support": "Support",
     "charity.profile.donate.walletUnset":
       "This charity hasn't set up an official receiving wallet yet.",
+    "charity.profile.donate.cryptoUnavailable":
+      "Wallet donations aren't available for this charity yet. You can still give by card.",
     "charity.profile.donate.walletPending":
       "This charity is finishing wallet setup — donations are temporarily unavailable.",
     "charity.profile.donate.walletLegacy":

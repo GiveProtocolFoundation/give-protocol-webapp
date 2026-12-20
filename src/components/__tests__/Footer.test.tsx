@@ -78,8 +78,11 @@ describe("Footer", () => {
   it("displays contact information", () => {
     renderFooter();
 
-    // Footer doesn't have contact info, test About Us link instead
-    expect(screen.getByText(/about us/i)).toBeInTheDocument();
+    const contact = screen.getByRole("link", { name: /contact/i });
+    expect(contact).toHaveAttribute(
+      "href",
+      "https://docs.giveprotocol.io/docs/support/",
+    );
   });
 
   it("renders with proper layout structure", () => {

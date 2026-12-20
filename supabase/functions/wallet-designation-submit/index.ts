@@ -24,6 +24,13 @@
  * wallet-designation-recheck finds the owners' signature later (on-chain
  * approval or Safe{Wallet}'s off-chain message). A change to a parked Safe
  * keeps the current wallet active and still goes through the 72h cooldown.
+ *
+ * Transaction proof (Safe{Wallet} phone app, which cannot sign messages):
+ * the body carries proofMethod "safe_tx" instead of a signature, plus the
+ * safeTxHash the wallet returned when it has one. The Safe proves control by
+ * executing the zero-value proof call from request-nonce; executing needs the
+ * Safe's full owner threshold. Until the execution is found on-chain the
+ * designation is parked like a Safe still collecting signatures.
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -52,6 +59,12 @@ import {
   findValidContractSignature,
   isContractWallet,
 } from "../_shared/contract-signature.ts";
+import {
+  buildSafeTxProofCall,
+  isHash32,
+  safeTxProofSignature,
+} from "../_shared/safe-tx-proof.ts";
+import { verifySafeTxProof } from "../_shared/safe-tx-proof-verify.ts";
 
 const PENDING_CONTRACT_SIG_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const corsHeaders = {
@@ -63,8 +76,10 @@ const corsHeaders = {
 
 interface RequestBody {
   nonce: string;
-  signature: string;
+  signature?: string;
   chainId?: number;
+  proofMethod?: "signature" | "safe_tx";
+  safeTxHash?: string;
 }
 
 interface NonceRow {
@@ -100,7 +115,14 @@ function jsonResponse(body: Record<string, unknown>, status: number): Response {
 function validateBody(body: unknown): body is RequestBody {
   if (typeof body !== "object" || body === null) return false;
   const b = body as Record<string, unknown>;
-  return typeof b.nonce === "string" && typeof b.signature === "string";
+  if (typeof b.nonce !== "string") return false;
+  if (b.proofMethod === "safe_tx") {
+    return b.safeTxHash === undefined || isHash32(b.safeTxHash);
+  }
+  if (b.proofMethod !== undefined && b.proofMethod !== "signature") {
+    return false;
+  }
+  return typeof b.signature === "string";
 }
 
 function readIp(req: Request): string | null {
@@ -197,7 +219,10 @@ serve(async (req: Request) => {
   }
   if (!validateBody(body)) {
     return jsonResponse(
-      { success: false, error: "Required: nonce, signature" },
+      {
+        success: false,
+        error: "Required: nonce, and signature or proofMethod \"safe_tx\"",
+      },
       400,
     );
   }
@@ -210,6 +235,8 @@ serve(async (req: Request) => {
     return jsonResponse({ success: false, error: chain.error }, 400);
   }
   const chainId = chain.chainId;
+  const useTxProof = body.proofMethod === "safe_tx";
+  const submittedSignature = useTxProof ? "0x" : (body.signature ?? "0x");
 
   const userClient = createClient(supabaseUrl, supabaseAnonKey, {
     global: { headers: { Authorization: authHeader } },
@@ -318,16 +345,35 @@ serve(async (req: Request) => {
     );
   }
 
+  if (useTxProof && !isContract) {
+    return jsonResponse(
+      {
+        success: false,
+        error:
+          "A confirmation transaction only works for a Safe. Sign the message with this wallet instead.",
+      },
+      400,
+    );
+  }
+  const proofData = useTxProof
+    ? buildSafeTxProofCall({
+        charityProfileId: profile.id,
+        candidateAddress: nonce.candidate_address,
+        chainId,
+        nonce: nonce.nonce,
+      }).data
+    : null;
+
   let walletKind: "eoa" | "contract";
   let signatureValidNow: boolean | null;
   // The signature recorded for audit. For a Safe this becomes the owners'
   // combined signature once one is found.
-  let acceptedSignature = body.signature;
+  let acceptedSignature = submittedSignature;
 
   if (!isContract) {
     walletKind = "eoa";
     try {
-      const recovered = ethers.verifyMessage(message, body.signature);
+      const recovered = ethers.verifyMessage(message, submittedSignature);
       signatureValidNow =
         recovered.toLowerCase() === nonce.candidate_address.toLowerCase();
     } catch (err) {
@@ -340,6 +386,16 @@ serve(async (req: Request) => {
         401,
       );
     }
+  } else if (proofData) {
+    walletKind = "contract";
+    const provedBy = await verifySafeTxProof({
+      safeAddress: nonce.candidate_address,
+      chainId,
+      expectedData: proofData,
+      safeTxHash: body.safeTxHash ?? null,
+    });
+    signatureValidNow = provedBy !== null;
+    if (provedBy) acceptedSignature = safeTxProofSignature(provedBy);
   } else {
     walletKind = "contract";
     const found = await findValidContractSignature({
@@ -347,7 +403,7 @@ serve(async (req: Request) => {
       chainId,
       message,
       messageHash: ethers.hashMessage(message),
-      candidates: [body.signature],
+      candidates: [submittedSignature],
     });
     signatureValidNow = found !== null;
     if (found) acceptedSignature = found;
@@ -408,11 +464,14 @@ serve(async (req: Request) => {
         charity_profile_id: profile.id,
         candidate_address: nonce.candidate_address,
         message_hash: messageHash,
-        signature: body.signature,
+        signature: submittedSignature,
         message,
         chain_id: chainId,
         initiated_by: user.id,
         expires_at: expiresAt,
+        proof_method: useTxProof ? "safe_tx" : "signature",
+        proof_data: proofData,
+        safe_tx_hash: useTxProof ? (body.safeTxHash ?? null) : null,
       });
 
     if (pendingError) {
@@ -438,7 +497,7 @@ serve(async (req: Request) => {
       previous_address: profile.wallet_address,
       new_address: nonce.candidate_address,
       wallet_kind: "contract",
-      signature: body.signature,
+      signature: submittedSignature,
       message,
       chain_id: chainId,
       ip,
@@ -450,6 +509,7 @@ serve(async (req: Request) => {
       {
         success: true,
         status: "pending_signature_verification",
+        proofMethod: useTxProof ? "safe_tx" : "signature",
         candidateAddress: nonce.candidate_address,
         chainId,
         isChange,

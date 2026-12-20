@@ -41,6 +41,7 @@ export const WalletDesignationModal: React.FC<WalletDesignationModalProps> = ({
     sentToEmail,
     candidateAddress,
     designationChainId,
+    proofMethod,
     start,
     recheck,
     reset,
@@ -85,6 +86,7 @@ export const WalletDesignationModal: React.FC<WalletDesignationModalProps> = ({
   const inFlight =
     phase === "requesting_nonce" ||
     phase === "awaiting_signature" ||
+    phase === "awaiting_transaction" ||
     phase === "submitting";
 
   return (
@@ -102,6 +104,7 @@ export const WalletDesignationModal: React.FC<WalletDesignationModalProps> = ({
         <PendingSafePanel
           candidateAddress={candidateAddress ?? address ?? ""}
           chainName={chainName(designationChainId)}
+          proofMethod={proofMethod}
           onRecheck={handleRecheck}
           onClose={onClose}
         />
@@ -131,7 +134,12 @@ interface DesignationFormProps {
   onAcknowledgeChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
   onSign: () => void;
   onClose: () => void;
-  phase: "idle" | "requesting_nonce" | "awaiting_signature" | "submitting";
+  phase:
+    | "idle"
+    | "requesting_nonce"
+    | "awaiting_signature"
+    | "awaiting_transaction"
+    | "submitting";
 }
 
 /** Step 1: the attestation form, shown until the user clicks Sign. */
@@ -149,11 +157,13 @@ function DesignationForm({
   const inFlight =
     phase === "requesting_nonce" ||
     phase === "awaiting_signature" ||
+    phase === "awaiting_transaction" ||
     phase === "submitting";
   const phaseLabel = {
     idle: "Sign to designate",
     requesting_nonce: "Preparing message…",
     awaiting_signature: "Open your wallet to sign…",
+    awaiting_transaction: "Approve the transaction in your Safe…",
     submitting: "Verifying signature…",
   }[phase];
 
@@ -220,6 +230,12 @@ function DesignationForm({
             {t(
               "wallet.designation.safeOwnersHelp",
               "If your Safe needs more than one owner, each owner approves the message in Safe{Wallet} under Transactions, then Messages. You can close this window and come back to re-check.",
+            )}
+          </p>
+          <p>
+            {t(
+              "wallet.designation.safePhoneHelp",
+              "Using the Safe{Wallet} phone app? It can't sign messages, so your Safe confirms with a transaction instead: a 0-value transaction to Give Protocol's confirmation address. It moves no funds; whoever executes it pays the network fee. Your Safe's owners approve and execute it like any other Safe transaction.",
             )}
           </p>
         </div>

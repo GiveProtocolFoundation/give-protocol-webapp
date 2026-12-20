@@ -1071,7 +1071,7 @@ export default {
     "home.footer.resources.blog": "ब्लॉग (शीघ्र उपलब्ध)",
     "home.footer.resources.community": "समुदाय (शीघ्र उपलब्ध)",
     "home.footer.connect.title": "संपर्क करें",
-    "home.footer.connect.contact": "संपर्क (शीघ्र उपलब्ध)",
+    "home.footer.connect.contact": "संपर्क करें",
     "home.footer.copyright":
       "Give Protocol. डिज़ाइन से मल्टीचेन। Give Protocol स्वयंसेवकों द्वारा संचालित।",
     "auth.signin.welcomeBack": "पुनः स्वागत है",
@@ -1265,6 +1265,7 @@ export default {
     "footer.resources.title": "संसाधन",
     "footer.resources.faq": "अक्सर पूछे जाने वाले प्रश्न",
     "footer.resources.about": "हमारे बारे में",
+    "footer.resources.contact": "संपर्क करें",
     "footer.legal.title": "कानूनी",
     "footer.legal.terms": "सेवा की शर्तें",
     "footer.legal.privacy": "गोपनीयता नीति",
@@ -1530,6 +1531,8 @@ export default {
     "charity.profile.donate.support": "सहायता करें",
     "charity.profile.donate.walletUnset":
       "इस संगठन ने अभी तक एक आधिकारिक प्राप्ति वॉलेट सेट नहीं किया है।",
+    "charity.profile.donate.cryptoUnavailable":
+      "इस संगठन के लिए वॉलेट दान अभी उपलब्ध नहीं हैं। आप फिर भी कार्ड से दान कर सकते हैं।",
     "charity.profile.donate.walletPending":
       "यह संगठन अपना वॉलेट सेटअप पूरा कर रहा है — दान अस्थायी रूप से अनुपलब्ध है।",
     "charity.profile.donate.walletLegacy":
@@ -1762,6 +1765,16 @@ export default {
       "आप यह विंडो बंद कर सकते हैं। पर्याप्त मालिकों के हस्ताक्षर के बाद वापस आकर Re-check now दबाएँ, हम पुष्टि लिंक ईमेल करेंगे। अनुरोध 7 दिनों तक खुला रहता है।",
     "wallet.designation.safeWaitingBody":
       "आपके Safe को अभी भी अन्य मालिकों की मंज़ूरी चाहिए। हर मालिक Safe{Wallet} में Transactions, फिर Messages में Give Protocol संदेश पर हस्ताक्षर करता है। पर्याप्त हस्ताक्षर होने पर Re-check now दबाएँ और हम पुष्टि लिंक ईमेल करेंगे।",
+    "wallet.designation.safePhoneHelp":
+      "Safe{Wallet} फ़ोन ऐप इस्तेमाल कर रहे हैं? यह संदेशों पर हस्ताक्षर नहीं कर सकता, इसलिए आपका Safe इसके बजाय एक लेनदेन से पुष्टि करता है: Give Protocol के पुष्टि पते पर 0 मूल्य का लेनदेन। इससे कोई धनराशि नहीं जाती; जो इसे निष्पादित करता है वह नेटवर्क शुल्क देता है। आपके Safe के मालिक इसे किसी भी अन्य Safe लेनदेन की तरह स्वीकृत और निष्पादित करते हैं।",
+    "wallet.designation.safeTxPendingBody":
+      "{{network}} पर आपके Safe {{address}} के लिए अब Give Protocol का एक पुष्टि लेनदेन (0 मूल्य) प्रतीक्षा में है। पर्याप्त मालिकों को Safe ऐप में लेनदेन के अंतर्गत इसे स्वीकृत करना होगा, फिर एक मालिक इसे निष्पादित करेगा।",
+    "wallet.designation.safeTxPendingBodyNoNetwork":
+      "आपके Safe {{address}} के लिए अब Give Protocol का एक पुष्टि लेनदेन (0 मूल्य) प्रतीक्षा में है। पर्याप्त मालिकों को Safe ऐप में लेनदेन के अंतर्गत इसे स्वीकृत करना होगा, फिर एक मालिक इसे निष्पादित करेगा।",
+    "wallet.designation.safeTxPendingClose":
+      "आप यह विंडो बंद कर सकते हैं। लेनदेन निष्पादित होने के बाद वापस आएँ और अभी दोबारा जाँचें दबाएँ, हम पुष्टि लिंक ईमेल करेंगे। अनुरोध 7 दिनों तक खुला रहता है।",
+    "wallet.designation.safeTxWaitingBody":
+      "Safe फ़ोन ऐप से पुष्टि कर रहे हैं? पर्याप्त मालिक लेनदेन के अंतर्गत Give Protocol लेनदेन (0 मूल्य) स्वीकृत करते हैं, फिर एक मालिक इसे निष्पादित करता है।",
     "wallet.safe.verifyTitle": "Safe स्वामित्व सत्यापित करें",
     "wallet.safe.verifying": "सत्यापित किया जा रहा है...",
     "wallet.setup.addAnother": "एक और जोड़ें",

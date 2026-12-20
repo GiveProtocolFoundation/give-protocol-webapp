@@ -1142,7 +1142,7 @@ export default {
     "home.footer.resources.blog": "Blog (Demnächst)",
     "home.footer.resources.community": "Community (Demnächst)",
     "home.footer.connect.title": "Kontakt",
-    "home.footer.connect.contact": "Kontakt (Demnächst)",
+    "home.footer.connect.contact": "Kontakt",
     "home.footer.copyright":
       "Give Protocol. Multichain by Design. Betrieben von Give Protocol-Freiwilligen.",
     "auth.signin.welcomeBack": "Willkommen zurück",
@@ -1359,6 +1359,7 @@ export default {
     "footer.resources.title": "Ressourcen",
     "footer.resources.faq": "FAQ",
     "footer.resources.about": "Über uns",
+    "footer.resources.contact": "Kontakt",
     "footer.legal.title": "Rechtliches",
     "footer.legal.terms": "Nutzungsbedingungen",
     "footer.legal.privacy": "Datenschutzrichtlinie",
@@ -1639,6 +1640,8 @@ export default {
     "charity.profile.donate.support": "Unterstützen",
     "charity.profile.donate.walletUnset":
       "Diese Organisation hat noch keine offizielle Empfangswallet eingerichtet.",
+    "charity.profile.donate.cryptoUnavailable":
+      "Wallet-Spenden sind für diese Organisation noch nicht verfügbar. Sie können weiterhin per Karte spenden.",
     "charity.profile.donate.walletPending":
       "Diese Organisation richtet gerade ihre Wallet ein — Spenden sind vorübergehend nicht verfügbar.",
     "charity.profile.donate.walletLegacy":
@@ -1898,6 +1901,16 @@ export default {
       "Sie können dieses Fenster schließen. Sobald genügend Eigentümer signiert haben, kommen Sie zurück und klicken auf Re-check now; wir senden dann den Bestätigungslink per E-Mail. Die Anfrage bleibt 7 Tage offen.",
     "wallet.designation.safeWaitingBody":
       "Ihr Safe benötigt noch Bestätigungen seiner anderen Eigentümer. Jeder Eigentümer signiert die Give-Protocol-Nachricht in Safe{Wallet} unter Transactions, dann Messages. Wenn genügend signiert haben, klicken Sie auf Re-check now und wir senden den Bestätigungslink per E-Mail.",
+    "wallet.designation.safePhoneHelp":
+      "Sie nutzen die Safe{Wallet}-App auf dem Smartphone? Sie kann keine Nachrichten signieren, daher bestätigt Ihr Safe stattdessen mit einer Transaktion: einer Transaktion mit Wert 0 an die Bestätigungsadresse von Give Protocol. Es werden keine Mittel bewegt; wer sie ausführt, zahlt die Netzwerkgebühr. Die Eigentümer Ihres Safe bestätigen und führen sie wie jede andere Safe-Transaktion aus.",
+    "wallet.designation.safeTxPendingBody":
+      "Für Ihren Safe {{address}} auf {{network}} wartet jetzt eine Bestätigungstransaktion von Give Protocol (Wert 0). Genügend Eigentümer müssen sie in der Safe-App unter Transaktionen bestätigen, dann führt ein Eigentümer sie aus.",
+    "wallet.designation.safeTxPendingBodyNoNetwork":
+      "Für Ihren Safe {{address}} wartet jetzt eine Bestätigungstransaktion von Give Protocol (Wert 0). Genügend Eigentümer müssen sie in der Safe-App unter Transaktionen bestätigen, dann führt ein Eigentümer sie aus.",
+    "wallet.designation.safeTxPendingClose":
+      "Sie können dieses Fenster schließen. Sobald die Transaktion ausgeführt ist, kommen Sie zurück und klicken Sie auf Jetzt erneut prüfen; wir senden Ihnen dann den Bestätigungslink per E-Mail. Die Anfrage bleibt 7 Tage offen.",
+    "wallet.designation.safeTxWaitingBody":
+      "Bestätigung über die Safe-App auf dem Smartphone? Genügend Eigentümer bestätigen die Give-Protocol-Transaktion (Wert 0) unter Transaktionen, dann führt ein Eigentümer sie aus.",
     "wallet.safe.verifyTitle": "Safe-Eigentum verifizieren",
     "wallet.safe.verifying": "Wird verifiziert...",
 

@@ -13,6 +13,9 @@ import { useFiatDonation } from "../useFiatDonation";
 import {
   loadHelcimScript,
   resetHelcimScriptState,
+  fetchHelcimCheckoutToken,
+  openHelcimCheckout,
+  validateHelcimPayment,
 } from "@/services/helcimService";
 
 const mockedLoadHelcimScript = loadHelcimScript as jest.MockedFunction<
@@ -118,5 +121,78 @@ describe("useFiatDonation script-load watchdog (GIV-984)", () => {
       jest.advanceTimersByTime(1);
     });
     expect(result.current.error).toContain("taking too long");
+  });
+});
+
+describe("useFiatDonation guest checkout", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (loadHelcimScript as jest.Mock).mockReturnValue(Promise.resolve());
+    (fetchHelcimCheckoutToken as jest.Mock).mockResolvedValue({
+      checkoutToken: "tok",
+    });
+    (openHelcimCheckout as jest.Mock).mockResolvedValue({
+      data: { transactionId: "t1", amount: "5.00", cardNumber: "4000000028" },
+      hash: "h",
+    });
+    (validateHelcimPayment as jest.Mock).mockResolvedValue({ success: true });
+  });
+
+  it("still validates and records the payment when there is no donorId", async () => {
+    const { result } = renderHook(() => useFiatDonation());
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(result.current.scriptReady).toBe(true);
+
+    await act(async () => {
+      await result.current.processFiatPayment({
+        name: "Guest Donor",
+        email: "guest@example.org",
+        amount: 5,
+        coverFees: false,
+        charityId: "c1",
+        charityName: "Charity",
+        frequency: "once",
+        art9Consent: { version: "v1", locale: "en" },
+      });
+    });
+
+    expect(validateHelcimPayment).toHaveBeenCalledTimes(1);
+    const sent = (validateHelcimPayment as jest.Mock).mock.calls[0][0] as {
+      donorId?: string;
+      donorEmail: string;
+    };
+    expect(sent.donorId).toBeUndefined();
+    expect(sent.donorEmail).toBe("guest@example.org");
+  });
+  it("refuses a monthly gift for a guest before any card is charged", async () => {
+    const { result } = renderHook(() => useFiatDonation());
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    let caught: unknown;
+    await act(async () => {
+      try {
+        await result.current.processFiatPayment({
+          name: "Guest Donor",
+          email: "guest@example.org",
+          amount: 5,
+          coverFees: false,
+          charityId: "c1",
+          charityName: "Charity",
+          frequency: "monthly",
+          art9Consent: { version: "v1", locale: "en" },
+        });
+      } catch (err) {
+        caught = err;
+      }
+    });
+
+    expect(caught).toBeInstanceOf(Error);
+    expect(fetchHelcimCheckoutToken).not.toHaveBeenCalled();
+    expect(openHelcimCheckout).not.toHaveBeenCalled();
+    expect(validateHelcimPayment).not.toHaveBeenCalled();
   });
 });

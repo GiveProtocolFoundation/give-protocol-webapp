@@ -77,26 +77,27 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
   const isUsCharity =
     country === "US" || country === null || country === undefined;
 
-  // Donation gating decision:
+  // Wallet (crypto) gating decision:
   //   - 'active'                                          → allow
   //   - undefined/null + walletAddress present            → allow (legacy: caller didn't pass status)
   //   - 'unset' + walletAddress present                   → allow + grandfather banner (pre-PR1 charity)
-  //   - 'pending_*'                                       → block (designation in progress)
-  //   - any other (no wallet)                             → block
+  //   - 'pending_*'                                       → no wallet gifts (designation in progress)
+  //   - any other (no wallet)                             → no wallet gifts
+  // Card gifts do not depend on the charity's wallet (the Foundation is donee
+  // of record), so every US charity can be donated to; the wallet option is
+  // simply switched off in the modal when it is not allowed.
   const hasLegacyWallet = Boolean(walletAddress);
-  const isPending =
-    walletDesignationStatus === "pending_signature_verification" ||
-    walletDesignationStatus === "pending_email_confirmation";
   // Show legacy banner only when status is explicitly "unset" (not null/undefined)
   const showLegacyBanner =
     hasLegacyWallet && walletDesignationStatus === "unset";
-  const allowDonate =
+  const allowCrypto =
     isUsCharity &&
     (walletDesignationStatus === "active" ||
       // During a wallet change cooldown the OLD wallet stays active for donations.
       walletDesignationStatus === "pending_change_cooldown" ||
       (walletDesignationStatus == null && hasLegacyWallet) ||
       showLegacyBanner);
+  const allowDonate = isUsCharity;
 
   const body = (
     <div className="space-y-4">
@@ -122,24 +123,13 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
           </p>
         </div>
       )}
-      {isUsCharity && isPending && (
-        <div className="flex items-start gap-2 p-2.5 bg-blue-50 border border-blue-200 rounded-lg">
-          <AlertTriangle className="h-4 w-4 text-blue-500 shrink-0 mt-0.5" />
-          <p className="text-xs text-blue-700">
-            {t(
-              "charity.profile.donate.walletPending",
-              "This charity is finishing wallet setup — donations are temporarily unavailable.",
-            )}
-          </p>
-        </div>
-      )}
-      {isUsCharity && !allowDonate && !isPending && (
+      {isUsCharity && !allowCrypto && (
         <div className="flex items-start gap-2 p-2.5 bg-amber-50 border border-amber-200 rounded-lg">
           <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
           <p className="text-xs text-amber-700">
             {t(
-              "charity.profile.donate.walletUnset",
-              "This charity hasn't set up an official receiving wallet yet.",
+              "charity.profile.donate.cryptoUnavailable",
+              "Wallet donations aren't available for this charity yet. You can still give by card.",
             )}
           </p>
         </div>
@@ -197,6 +187,7 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
           frequency="once"
           onClose={handleCloseDonationModal}
           primaryWallet={primaryWallet}
+          cryptoAvailable={allowCrypto}
         />
       )}
     </>

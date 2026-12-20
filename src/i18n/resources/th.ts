@@ -1054,7 +1054,7 @@ export default {
     "home.footer.resources.blog": "บล็อก (เร็วๆ นี้)",
     "home.footer.resources.community": "ชุมชน (เร็วๆ นี้)",
     "home.footer.connect.title": "เชื่อมต่อ",
-    "home.footer.connect.contact": "ติดต่อ (เร็วๆ นี้)",
+    "home.footer.connect.contact": "ติดต่อเรา",
     "home.footer.copyright":
       "Give Protocol หลายเชนโดยการออกแบบ ขับเคลื่อนโดยอาสาสมัคร Give Protocol",
     "auth.signin.welcomeBack": "ยินดีต้อนรับกลับ",
@@ -1244,6 +1244,7 @@ export default {
     "footer.resources.title": "แหล่งข้อมูล",
     "footer.resources.faq": "คำถามที่พบบ่อย",
     "footer.resources.about": "เกี่ยวกับเรา",
+    "footer.resources.contact": "ติดต่อเรา",
     "footer.legal.title": "กฎหมาย",
     "footer.legal.terms": "ข้อกำหนดการใช้บริการ",
     "footer.legal.privacy": "นโยบายความเป็นส่วนตัว",
@@ -1505,6 +1506,8 @@ export default {
     "charity.profile.donate.support": "สนับสนุน",
     "charity.profile.donate.walletUnset":
       "องค์กรนี้ยังไม่ได้ตั้งค่ากระเป๋าเงินรับอย่างเป็นทางการ",
+    "charity.profile.donate.cryptoUnavailable":
+      "องค์กรนี้ยังไม่รองรับการบริจาคผ่านกระเป๋าเงิน แต่คุณยังบริจาคด้วยบัตรได้",
     "charity.profile.donate.walletPending":
       "องค์กรนี้กำลังตั้งค่ากระเป๋าเงิน — การบริจาคไม่สามารถใช้ได้ชั่วคราว",
     "charity.profile.donate.walletLegacy": "องค์กรนี้ใช้ที่อยู่กระเป๋าเงินรุ่นเก่า",
@@ -1730,6 +1733,16 @@ export default {
       "คุณปิดหน้าต่างนี้ได้ เมื่อเจ้าของลงนามครบแล้ว ให้กลับมากด Re-check now แล้วเราจะส่งลิงก์ยืนยันทางอีเมล คำขอนี้เปิดอยู่ 7 วัน",
     "wallet.designation.safeWaitingBody":
       "Safe ของคุณยังต้องได้รับการอนุมัติจากเจ้าของคนอื่น เจ้าของแต่ละคนลงนามข้อความของ Give Protocol ใน Safe{Wallet} ที่ Transactions แล้ว Messages เมื่อลงนามครบแล้ว กด Re-check now แล้วเราจะส่งลิงก์ยืนยันทางอีเมล",
+    "wallet.designation.safePhoneHelp":
+      "ใช้แอป Safe{Wallet} บนโทรศัพท์อยู่ใช่ไหม แอปนี้ลงนามข้อความไม่ได้ Safe ของคุณจึงยืนยันด้วยธุรกรรมแทน คือธุรกรรมมูลค่า 0 ไปยังที่อยู่ยืนยันของ Give Protocol ไม่มีการโอนเงินใดๆ ผู้ที่ดำเนินการธุรกรรมจะจ่ายค่าธรรมเนียมเครือข่าย เจ้าของ Safe อนุมัติและดำเนินการเหมือนธุรกรรม Safe อื่นๆ",
+    "wallet.designation.safeTxPendingBody":
+      "Safe ของคุณที่ {{address}} บน {{network}} มีธุรกรรมยืนยันของ Give Protocol (มูลค่า 0) รออยู่ เจ้าของจำนวนเพียงพอต้องอนุมัติในแอป Safe ที่เมนูธุรกรรม จากนั้นเจ้าของหนึ่งคนดำเนินการธุรกรรม",
+    "wallet.designation.safeTxPendingBodyNoNetwork":
+      "Safe ของคุณที่ {{address}} มีธุรกรรมยืนยันของ Give Protocol (มูลค่า 0) รออยู่ เจ้าของจำนวนเพียงพอต้องอนุมัติในแอป Safe ที่เมนูธุรกรรม จากนั้นเจ้าของหนึ่งคนดำเนินการธุรกรรม",
+    "wallet.designation.safeTxPendingClose":
+      "คุณปิดหน้าต่างนี้ได้ เมื่อธุรกรรมดำเนินการแล้ว ให้กลับมากด ตรวจสอบอีกครั้งตอนนี้ แล้วเราจะส่งลิงก์ยืนยันทางอีเมล คำขอจะเปิดอยู่ 7 วัน",
+    "wallet.designation.safeTxWaitingBody":
+      "ยืนยันจากแอป Safe บนโทรศัพท์ใช่ไหม เจ้าของจำนวนเพียงพออนุมัติธุรกรรมของ Give Protocol (มูลค่า 0) ที่เมนูธุรกรรม จากนั้นเจ้าของหนึ่งคนดำเนินการธุรกรรม",
     "wallet.safe.verifyTitle": "ยืนยันความเป็นเจ้าของ Safe",
     "wallet.safe.verifying": "กำลังยืนยัน...",
     "wallet.setup.addAnother": "เพิ่มอีกรายการ",

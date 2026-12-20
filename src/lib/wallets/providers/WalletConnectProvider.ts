@@ -63,9 +63,13 @@ export const PAIRING_LINK_TIMEOUT_MS = 15_000;
 export const PAIRING_LINK_TIMEOUT_MESSAGE =
   "Could not reach WalletConnect from this browser window. Open this page in Chrome or Safari and try again.";
 
-/** Shown when the wallet approved a session that does not allow signing. */
+/**
+ * Shown when the wallet approved a session that can neither sign messages nor
+ * send transactions. (The Safe{Wallet} phone app only sends transactions;
+ * that is enough, because a Safe can prove control with a transaction.)
+ */
 export const SIGNING_NOT_APPROVED_MESSAGE =
-  "Your wallet connected without permission to sign messages, so the connection was closed. Connect the wallet again and approve the new connection request.";
+  "Your wallet connected without permission to sign messages or send transactions, so the connection was closed. Connect the wallet again and approve the new connection request.";
 
 /** Session namespace fields read here. */
 interface SessionNamespace {
@@ -96,6 +100,34 @@ export function sessionAllowsSigning(session: unknown): boolean {
   if (typeof namespaces !== "object" || namespaces === null) return true;
   return Object.values(namespaces as Record<string, SessionNamespace>).every(
     namespaceAllowsSigning,
+  );
+}
+
+/**
+ * Whether one session namespace allows eth_sendTransaction for its accounts.
+ * @param ns - Session namespace
+ * @returns True when it has no accounts or lists eth_sendTransaction
+ */
+function namespaceAllowsTransactions(ns: SessionNamespace): boolean {
+  const hasAccounts = Array.isArray(ns.accounts) && ns.accounts.length > 0;
+  if (!hasAccounts) return true;
+  return (
+    Array.isArray(ns.methods) && ns.methods.includes("eth_sendTransaction")
+  );
+}
+
+/**
+ * Whether a WalletConnect session is usable: it can sign messages, or at
+ * least send transactions (the Safe{Wallet} phone app, which refuses every
+ * signing method; its Safe proves control with a transaction instead).
+ * @param session - The provider's current session
+ * @returns False only when it can do neither
+ */
+export function sessionIsUsable(session: unknown): boolean {
+  if (sessionAllowsSigning(session)) return true;
+  const { namespaces } = session as { namespaces?: unknown };
+  return Object.values(namespaces as Record<string, SessionNamespace>).every(
+    namespaceAllowsTransactions,
   );
 }
 
@@ -159,7 +191,9 @@ function buildMetadata() {
 async function dropSession(
   provider: WalletConnectEthereumProvider,
 ): Promise<void> {
-  Logger.warn("WalletConnect session does not allow personal_sign; ending it");
+  Logger.warn(
+    "WalletConnect session allows neither signing nor transactions; ending it",
+  );
   try {
     await provider.disconnect();
   } catch (error) {
@@ -358,14 +392,14 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
     }
     try {
       const provider = await this.ensureProvider();
-      if (provider.session && !sessionAllowsSigning(provider.session)) {
+      if (provider.session && !sessionIsUsable(provider.session)) {
         // An older session that cannot sign: start over with a fresh one.
         await dropSession(provider);
       }
       if (!provider.session) {
         await this.pair(provider);
       }
-      if (!sessionAllowsSigning(provider.session)) {
+      if (!sessionIsUsable(provider.session)) {
         await dropSession(provider);
         throw new Error(SIGNING_NOT_APPROVED_MESSAGE);
       }
@@ -393,7 +427,7 @@ export class WalletConnectProvider implements UnifiedWalletProvider {
       return [];
     }
     const provider = await this.ensureProvider();
-    if (provider.session && !sessionAllowsSigning(provider.session)) {
+    if (provider.session && !sessionIsUsable(provider.session)) {
       await dropSession(provider);
     }
     if (!provider.session) {

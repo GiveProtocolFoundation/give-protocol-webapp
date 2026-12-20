@@ -1101,7 +1101,7 @@ export default {
     "home.footer.resources.blog": "Blog (Sắp ra mắt)",
     "home.footer.resources.community": "Cộng đồng (Sắp ra mắt)",
     "home.footer.connect.title": "Kết nối",
-    "home.footer.connect.contact": "Liên hệ (Sắp ra mắt)",
+    "home.footer.connect.contact": "Liên hệ",
     "home.footer.copyright":
       "Give Protocol. Đa chuỗi theo thiết kế. Được vận hành bởi các tình nguyện viên Give Protocol.",
     "auth.signin.welcomeBack": "Chào mừng trở lại",
@@ -1300,6 +1300,7 @@ export default {
     "footer.resources.title": "Tài nguyên",
     "footer.resources.faq": "Câu hỏi thường gặp",
     "footer.resources.about": "Về chúng tôi",
+    "footer.resources.contact": "Liên hệ",
     "footer.legal.title": "Pháp lý",
     "footer.legal.terms": "Điều khoản dịch vụ",
     "footer.legal.privacy": "Chính sách quyền riêng tư",
@@ -1572,6 +1573,8 @@ export default {
     "charity.profile.donate.support": "Ủng hộ",
     "charity.profile.donate.walletUnset":
       "Tổ chức này chưa thiết lập ví nhận chính thức.",
+    "charity.profile.donate.cryptoUnavailable":
+      "Tổ chức này chưa hỗ trợ quyên góp bằng ví. Bạn vẫn có thể quyên góp bằng thẻ.",
     "charity.profile.donate.walletPending":
       "Tổ chức này đang hoàn tất thiết lập ví — quyên góp tạm thời không khả dụng.",
     "charity.profile.donate.walletLegacy":
@@ -1811,6 +1814,16 @@ export default {
       "Bạn có thể đóng cửa sổ này. Khi đủ chủ sở hữu đã ký, hãy quay lại và nhấn Re-check now, chúng tôi sẽ gửi liên kết xác nhận qua email. Yêu cầu được giữ trong 7 ngày.",
     "wallet.designation.safeWaitingBody":
       "Safe của bạn vẫn cần các chủ sở hữu khác phê duyệt. Mỗi chủ sở hữu ký tin nhắn của Give Protocol trong Safe{Wallet} tại Transactions, rồi Messages. Khi đủ người đã ký, nhấn Re-check now và chúng tôi sẽ gửi liên kết xác nhận qua email.",
+    "wallet.designation.safePhoneHelp":
+      "Bạn dùng ứng dụng Safe{Wallet} trên điện thoại? Ứng dụng này không ký được tin nhắn, nên Safe của bạn xác nhận bằng một giao dịch: giao dịch giá trị 0 tới địa chỉ xác nhận của Give Protocol. Giao dịch không chuyển tiền; người thực thi trả phí mạng. Các chủ sở hữu Safe phê duyệt và thực thi nó như mọi giao dịch Safe khác.",
+    "wallet.designation.safeTxPendingBody":
+      "Safe {{address}} của bạn trên {{network}} hiện có một giao dịch xác nhận Give Protocol (giá trị 0) đang chờ. Đủ số chủ sở hữu cần phê duyệt trong ứng dụng Safe, mục Giao dịch, sau đó một chủ sở hữu thực thi.",
+    "wallet.designation.safeTxPendingBodyNoNetwork":
+      "Safe {{address}} của bạn hiện có một giao dịch xác nhận Give Protocol (giá trị 0) đang chờ. Đủ số chủ sở hữu cần phê duyệt trong ứng dụng Safe, mục Giao dịch, sau đó một chủ sở hữu thực thi.",
+    "wallet.designation.safeTxPendingClose":
+      "Bạn có thể đóng cửa sổ này. Khi giao dịch đã được thực thi, hãy quay lại và nhấn Kiểm tra lại ngay, chúng tôi sẽ gửi liên kết xác nhận qua email. Yêu cầu được giữ trong 7 ngày.",
+    "wallet.designation.safeTxWaitingBody":
+      "Xác nhận từ ứng dụng Safe trên điện thoại? Đủ số chủ sở hữu phê duyệt giao dịch Give Protocol (giá trị 0) trong mục Giao dịch, sau đó một chủ sở hữu thực thi.",
     "wallet.safe.verifyTitle": "Xác minh quyền sở hữu Safe",
     "wallet.safe.verifying": "Đang xác minh...",
     "wallet.setup.addAnother": "Thêm ví khác",

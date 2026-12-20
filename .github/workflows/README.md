@@ -111,6 +111,7 @@ To manually trigger a workflow:
 ## Monitoring
 
 - **GitHub Actions**: Check the Actions tab for workflow runs
+- **Auth email delivery**: `auth-email-hook-monitor.yml` scans Supabase function logs twice daily for `send-email-hook: background send failed` and opens/updates an issue
 - **SonarCloud Dashboard**: https://sonarcloud.io/project/overview?id=GiveProtocol_give-protocol-webapp
 - **Pull Request Checks**: Automated comments and status checks on PRs
 
@@ -203,3 +204,20 @@ To manually trigger a workflow:
 - **Purpose**: Read-only report of production migration history: the raw `supabase migration list --linked` JSON, the preflight classification from `scripts/ci/migration-preflight.sh`, the `supabase db push --dry-run` pending set, and the GIV-959 registry drift columns. Use it to check what a Database Deploy run would do **before** requesting an environment approval.
 - **Required Secrets**:
   - `SUPABASE_ACCESS_TOKEN` — same repository secret as the schema drift check.
+
+### 7. Auth Email Hook Delivery Monitor (`auth-email-hook-monitor.yml`)
+
+- **Triggers**: Scheduled (06:00 & 18:00 UTC), Manual trigger
+- **Purpose**: Keep background email-delivery failures visible after #733. `send-email-hook` now returns 200 to GoTrue before calling Resend, so a bad `RESEND_API_KEY`, Resend quota limit, or Resend outage no longer fails signup or the HTTP signup smoke test — it only writes `send-email-hook: background send failed` to the edge-function logs.
+- **Features**:
+  - Queries the Supabase ClickHouse `logs` table through the Management API for the previous 12 hours of `function_logs`
+  - Parses and sanitizes the response with `scripts/ci/auth-email-hook-log-check.mjs` (redacts recipient email addresses before anything reaches a public issue or log)
+  - Creates or comments on a single `[AUTO] Auth email hook background send failures` issue, then fails the run so the outage is visible in Actions
+  - Does not run on `pull_request`: the workflow uses `SUPABASE_ACCESS_TOKEN`, and executing PR-controlled workflow code with repository secrets would expose the token. Validate script changes locally with the unit tests instead
+  - Runs the script's unit tests before querying logs
+- **Required Secrets**:
+  - `SUPABASE_ACCESS_TOKEN` — repository secret already required by the schema drift and migration workflows; the token must be authorized to read project logs.
+- **Local check**:
+  ```bash
+  node --test scripts/ci/auth-email-hook-log-check.test.mjs
+  ```

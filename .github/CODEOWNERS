@@ -11,6 +11,9 @@
 /scripts/validate-csp-negative.test.mjs @drigobl @civicmastery
 /scripts/check-replay-suppression.mjs @drigobl @civicmastery
 
+# CSP violation reporting collector
+/netlify/functions/csp-report.mjs     @drigobl @civicmastery
+
 # Security utilities
 /src/utils/security/                  @drigobl @civicmastery
 

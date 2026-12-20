@@ -1064,7 +1064,7 @@ export default {
     "home.footer.resources.blog": "المدونة (قريبًا)",
     "home.footer.resources.community": "المجتمع (قريبًا)",
     "home.footer.connect.title": "تواصل",
-    "home.footer.connect.contact": "اتصل بنا (قريبًا)",
+    "home.footer.connect.contact": "اتصل بنا",
     "home.footer.copyright":
       "Give Protocol. متعدد السلاسل بالتصميم. يعمل بجهود متطوعي Give Protocol.",
     "auth.signin.welcomeBack": "مرحبًا بعودتك",
@@ -1263,6 +1263,7 @@ export default {
     "footer.resources.title": "الموارد",
     "footer.resources.faq": "الأسئلة الشائعة",
     "footer.resources.about": "من نحن",
+    "footer.resources.contact": "اتصل بنا",
     "footer.legal.title": "القانونية",
     "footer.legal.terms": "شروط الخدمة",
     "footer.legal.privacy": "سياسة الخصوصية",
@@ -1528,6 +1529,8 @@ export default {
     "charity.profile.donate.support": "دعم",
     "charity.profile.donate.walletUnset":
       "لم تقم هذه المنظمة بعد بإعداد محفظة استلام رسمية.",
+    "charity.profile.donate.cryptoUnavailable":
+      "التبرع عبر المحفظة غير متاح لهذه المنظمة بعد. لا يزال بإمكانك التبرع بالبطاقة.",
     "charity.profile.donate.walletPending":
       "هذه المنظمة تُكمل إعداد محفظتها — التبرعات غير متاحة مؤقتاً.",
     "charity.profile.donate.walletLegacy":
@@ -1758,6 +1761,16 @@ export default {
       "يمكنك إغلاق هذه النافذة. بعد توقيع عدد كافٍ من المالكين، عد واضغط Re-check now، وسنرسل رابط التأكيد بالبريد الإلكتروني. يبقى الطلب مفتوحًا لمدة 7 أيام.",
     "wallet.designation.safeWaitingBody":
       "لا تزال Safe بحاجة إلى موافقة مالكيها الآخرين. يوقّع كل مالك رسالة Give Protocol في Safe{Wallet} ضمن Transactions ثم Messages. عند اكتمال التوقيعات، اضغط Re-check now وسنرسل رابط التأكيد بالبريد الإلكتروني.",
+    "wallet.designation.safePhoneHelp":
+      "هل تستخدم تطبيق Safe{Wallet} على الهاتف؟ لا يمكنه توقيع الرسائل، لذا يؤكد Safe الخاص بك بمعاملة بدلاً من ذلك: معاملة بقيمة 0 إلى عنوان التأكيد الخاص بـ Give Protocol. لا تنقل أي أموال، ويدفع من ينفذها رسوم الشبكة. يوافق مالكو Safe عليها وينفذونها مثل أي معاملة Safe أخرى.",
+    "wallet.designation.safeTxPendingBody":
+      "لدى Safe الخاص بك {{address}} على {{network}} الآن معاملة تأكيد من Give Protocol (بقيمة 0) في الانتظار. يجب أن يوافق عليها عدد كافٍ من المالكين في تطبيق Safe ضمن المعاملات، ثم ينفذها أحد المالكين.",
+    "wallet.designation.safeTxPendingBodyNoNetwork":
+      "لدى Safe الخاص بك {{address}} الآن معاملة تأكيد من Give Protocol (بقيمة 0) في الانتظار. يجب أن يوافق عليها عدد كافٍ من المالكين في تطبيق Safe ضمن المعاملات، ثم ينفذها أحد المالكين.",
+    "wallet.designation.safeTxPendingClose":
+      "يمكنك إغلاق هذه النافذة. بعد تنفيذ المعاملة، عد واضغط على إعادة التحقق الآن، وسنرسل رابط التأكيد بالبريد الإلكتروني. يظل الطلب مفتوحًا لمدة 7 أيام.",
+    "wallet.designation.safeTxWaitingBody":
+      "هل تؤكد من تطبيق Safe على الهاتف؟ يوافق عدد كافٍ من المالكين على معاملة Give Protocol (بقيمة 0) ضمن المعاملات، ثم ينفذها أحد المالكين.",
     "wallet.safe.verifyTitle": "التحقق من ملكية Safe",
     "wallet.safe.verifying": "جارٍ التحقق...",
     "wallet.setup.addAnother": "إضافة محفظة أخرى",
