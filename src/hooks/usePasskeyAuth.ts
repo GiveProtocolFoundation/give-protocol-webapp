@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { Logger } from "@/utils/logger";
+import { isNativeApp } from "@/lib/platform";
 
 interface PasskeyCredential {
   id: string;
@@ -60,6 +61,45 @@ function checkPasskeySupport(): boolean {
 }
 
 /**
+ * Run the registration ceremony: the platform credential manager inside the
+ * app shell, browser WebAuthn on the website.
+ * @param optionsJSON - Options from passkey-register-options
+ * @returns Registration response JSON
+ */
+async function runRegistration(optionsJSON: unknown): Promise<unknown> {
+  if (isNativeApp()) {
+    const { startNativeRegistration } = await import("@/lib/nativePasskeys");
+    return startNativeRegistration(optionsJSON);
+  }
+  // Lazy-load @simplewebauthn/browser to keep bundle size small
+  const { startRegistration } = await import("@simplewebauthn/browser");
+  return startRegistration({
+    optionsJSON: optionsJSON as Parameters<
+      typeof startRegistration
+    >[0]["optionsJSON"],
+  });
+}
+
+/**
+ * Run the authentication ceremony: the platform credential manager inside the
+ * app shell, browser WebAuthn on the website.
+ * @param optionsJSON - Options from passkey-login-options
+ * @returns Authentication response JSON
+ */
+async function runAuthentication(optionsJSON: unknown): Promise<unknown> {
+  if (isNativeApp()) {
+    const { startNativeAuthentication } = await import("@/lib/nativePasskeys");
+    return startNativeAuthentication(optionsJSON);
+  }
+  const { startAuthentication } = await import("@simplewebauthn/browser");
+  return startAuthentication({
+    optionsJSON: optionsJSON as Parameters<
+      typeof startAuthentication
+    >[0]["optionsJSON"],
+  });
+}
+
+/**
  * Hook providing WebAuthn passkey registration and authentication.
  * Wraps the browser WebAuthn APIs and communicates with Supabase edge
  * functions for challenge generation and verification.
@@ -71,11 +111,12 @@ export function usePasskeyAuth(): UsePasskeyAuthReturn {
   const [error, setError] = useState<string | null>(null);
   const [isConditionalSupported, setIsConditionalSupported] = useState(false);
 
-  const isSupported = useMemo(() => checkPasskeySupport(), []);
+  // The app shell uses the platform credential manager instead of WebAuthn.
+  const isSupported = useMemo(() => isNativeApp() || checkPasskeySupport(), []);
 
   // Check conditional mediation support on mount
   useEffect(() => {
-    if (!isSupported) return;
+    if (!isSupported || isNativeApp()) return;
 
     /** Detect WebAuthn conditional-mediation support on this user agent. */
     const checkConditional = async () => {
@@ -106,9 +147,6 @@ export function usePasskeyAuth(): UsePasskeyAuthReturn {
       setError(null);
 
       try {
-        // Lazy-load @simplewebauthn/browser to keep bundle size small
-        const { startRegistration } = await import("@simplewebauthn/browser");
-
         // Step 1: Get registration options from server
         const { data: optionsData, error: optionsError } =
           await supabase.functions.invoke("passkey-register-options", {
@@ -123,10 +161,8 @@ export function usePasskeyAuth(): UsePasskeyAuthReturn {
           );
         }
 
-        // Step 2: Start WebAuthn registration ceremony (browser prompts user)
-        const registrationResponse = await startRegistration({
-          optionsJSON: optionsData.options,
-        });
+        // Step 2: Start the registration ceremony (device prompts user)
+        const registrationResponse = await runRegistration(optionsData.options);
 
         // Step 3: Send response to server for verification
         const { data: verifyData, error: verifyError } =
@@ -179,8 +215,6 @@ export function usePasskeyAuth(): UsePasskeyAuthReturn {
     setError(null);
 
     try {
-      const { startAuthentication } = await import("@simplewebauthn/browser");
-
       // Step 1: Get authentication options from server
       const { data: optionsData, error: optionsError } =
         await supabase.functions.invoke("passkey-login-options", {
@@ -195,10 +229,10 @@ export function usePasskeyAuth(): UsePasskeyAuthReturn {
         );
       }
 
-      // Step 2: Start WebAuthn authentication ceremony (browser prompts user)
-      const authenticationResponse = await startAuthentication({
-        optionsJSON: optionsData.options,
-      });
+      // Step 2: Start the authentication ceremony (device prompts user)
+      const authenticationResponse = await runAuthentication(
+        optionsData.options,
+      );
 
       // Step 3: Send response to server for verification
       const { data: verifyData, error: verifyError } =

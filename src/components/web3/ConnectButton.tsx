@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Wallet,
   ChevronDown,
@@ -11,6 +11,8 @@ import {
   Check,
 } from "lucide-react";
 import { useWeb3 } from "@/contexts/Web3Context";
+import { useChain } from "@/contexts/ChainContext";
+import { isNativeApp } from "@/lib/platform";
 import { useUnifiedWallets } from "@/hooks/useWallet";
 import { useMultiChainContext } from "@/contexts/MultiChainContext";
 import { Button } from "../ui/Button";
@@ -30,6 +32,28 @@ import type {
   UnifiedWalletProvider,
   UnifiedAccount,
 } from "@/types/wallet";
+
+/**
+ * In the Android app, asks the wallet to move to the network picked in the
+ * network list, because a WalletConnect session can report another chain.
+ * Best effort: a refusal is logged and the connection stays.
+ * @param chainType - Chain type of the connected wallet
+ * @param chainId - Network the donor picked
+ * @param switchChain - Wallet chain switch from the multi-chain context
+ * @returns Resolves when the switch was tried or skipped
+ */
+async function alignWalletWithSelectedChain(
+  chainType: ChainType,
+  chainId: number,
+  switchChain: (_chainId: number, _chainType: ChainType) => Promise<void>,
+): Promise<void> {
+  if (!isNativeApp() || chainType !== "evm") return;
+  try {
+    await switchChain(chainId, chainType);
+  } catch (error) {
+    Logger.warn("Wallet did not switch to the selected network", { error });
+  }
+}
 
 /**
  * Account dropdown menu for connected wallet
@@ -194,6 +218,7 @@ export function ConnectButton() {
 
   // Legacy Web3 context for backward compatibility
   const web3 = useWeb3();
+  const { selectedChainId } = useChain();
 
   // Get unified wallet providers
   const { wallets: unifiedWallets } = useUnifiedWallets();
@@ -229,6 +254,24 @@ export function ConnectButton() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [showAccountMenu]);
+
+  // Android app: once connected, ask the wallet to move to the picked network.
+  // This runs after the connection settles, when the wallet is in the context.
+  const alignedKey = useRef<string | null>(null);
+  const activeChainId = activeAccount?.chainId;
+  const activeChainType = activeAccount?.chainType;
+  useEffect(() => {
+    if (!isNativeApp() || !address || activeChainType !== "evm") return;
+    if (Number(activeChainId) === selectedChainId) return;
+    const key = `${address}:${selectedChainId}`;
+    if (alignedKey.current === key) return;
+    alignedKey.current = key;
+    alignWalletWithSelectedChain(
+      activeChainType,
+      selectedChainId,
+      multiChain.switchChain,
+    );
+  }, [address, activeChainId, activeChainType, selectedChainId, multiChain]);
 
   // Handle opening wallet modal
   const handleOpenModal = useCallback(() => {

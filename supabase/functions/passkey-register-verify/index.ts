@@ -8,6 +8,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { resolveExpectedOrigins } from "../_shared/passkey-origins.ts";
 import { verifyRegistrationResponse } from "npm:@simplewebauthn/server@11";
 
 const corsHeaders = {
@@ -62,8 +63,12 @@ serve(async (req: Request) => {
     }
 
     const rpId = Deno.env.get("PASSKEY_RP_ID") ?? "giveprotocol.io";
-    const expectedOrigin =
-      Deno.env.get("PASSKEY_ORIGIN") ?? "https://giveprotocol.io";
+    // PASSKEY_ALLOWED_ORIGINS (comma-separated) adds the Android app's
+    // android:apk-key-hash origin; unset, only PASSKEY_ORIGIN is accepted.
+    const expectedOrigin = resolveExpectedOrigins({
+      allowedOrigins: Deno.env.get("PASSKEY_ALLOWED_ORIGINS"),
+      origin: Deno.env.get("PASSKEY_ORIGIN"),
+    });
 
     // Verify the user's JWT
     const supabaseAuth = createClient(

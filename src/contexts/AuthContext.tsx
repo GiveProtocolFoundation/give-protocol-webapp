@@ -13,7 +13,7 @@ import { useToast } from "./ToastContext";
 import { Logger } from "@/utils/logger";
 import { ENV as _ENV } from "@/config/env";
 import { setSentryUser, clearSentryUser } from "@/lib/sentry";
-import { getAppBaseUrl } from "@/config/appUrl";
+import { getAppBaseUrl, getOAuthRedirectUrl } from "@/config/appUrl";
 
 interface AuthState {
   user: User | null;
@@ -497,7 +497,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${getAppBaseUrl()}/login`,
+          redirectTo: getOAuthRedirectUrl("/login"),
           queryParams: {
             access_type: "offline",
             prompt: "consent",
@@ -537,7 +537,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "apple",
         options: {
-          redirectTo: `${getAppBaseUrl()}/login`,
+          redirectTo: getOAuthRedirectUrl("/login"),
           scopes: "name email",
         },
       });

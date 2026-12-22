@@ -10,6 +10,8 @@ import {
   LogIn,
 } from "lucide-react";
 import { Portal } from "@/components/ui/Portal";
+import { AndroidTestSend } from "@/components/native/AndroidTestSend";
+import { isAndroidBuild } from "@/lib/platform";
 import type { WalletDropdownProps } from "./types";
 import {
   formatAddress,
@@ -258,6 +260,8 @@ export const WalletDropdown: React.FC<WalletDropdownProps> = ({
           </div>
         )}
       </div>
+
+      {isAndroidBuild() && <AndroidTestSend />}
 
       <Divider />
 

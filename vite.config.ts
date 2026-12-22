@@ -82,10 +82,16 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
-      compression({
-        algorithm: "gzip",
-        ext: ".gz",
-      }),
+      // The Android shell serves dist/ from APK assets, where aapt2 treats
+      // foo.js and foo.js.gz as the same asset and fails the merge.
+      ...(mode === "android"
+        ? []
+        : [
+            compression({
+              algorithm: "gzip",
+              ext: ".gz",
+            }),
+          ]),
     ],
     build: {
       target: "es2020",

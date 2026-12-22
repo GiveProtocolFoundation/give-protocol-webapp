@@ -21,6 +21,11 @@ import type {
 } from "@/types/wallet";
 import { EVMAdapter } from "../adapters/EVMAdapter";
 import { WalletConnectionCancelledError } from "../errors";
+import {
+  isNativeApp,
+  getNativeScheme,
+  NATIVE_APP_SITE_URL,
+} from "@/lib/platform";
 
 /** Minimal shape of the WalletConnect EIP-1193 provider used here. */
 export interface WalletConnectEthereumProvider {
@@ -166,11 +171,39 @@ function buildRpcMap(): Record<number, string> {
   return map;
 }
 
+/** Site metadata shown inside the donor's wallet app. */
+export interface WalletConnectMetadata {
+  name: string;
+  description: string;
+  url: string;
+  icons: string[];
+  /** Where the wallet sends the donor back after approving (app shell only). */
+  redirect?: { native: string; universal: string };
+}
+
 /**
- * Site metadata shown inside the donor's wallet app.
+ * Site metadata shown inside the donor's wallet app. Inside the app shell the
+ * page origin is https://localhost, so the app names the public site instead
+ * and tells the wallet how to return to the app.
+ * @param native - Whether the code runs in the app shell (defaults to isNativeApp())
  * @returns WalletConnect metadata
  */
-function buildMetadata() {
+export function buildMetadata(
+  native: boolean = isNativeApp(),
+): WalletConnectMetadata {
+  if (native) {
+    const site = NATIVE_APP_SITE_URL;
+    return {
+      name: "Give Protocol",
+      description: "Verified charitable giving",
+      url: site,
+      icons: [`${site}/icons/favicon.ico`],
+      redirect: {
+        native: `${getNativeScheme()}://wc`,
+        universal: `${site}/wc`,
+      },
+    };
+  }
   const origin =
     typeof window === "undefined"
       ? "https://giveprotocol.io"
