@@ -1,5 +1,5 @@
 import { describe, it, expect } from "@jest/globals";
-import { getAppBaseUrl } from "./appUrl";
+import { getAppBaseUrl, getOAuthRedirectUrl } from "./appUrl";
 
 describe("getAppBaseUrl", () => {
   it("uses the configured base URL, without a trailing slash", () => {
@@ -48,5 +48,19 @@ describe("getAppBaseUrl inside the app shell", () => {
 
   it("keeps the current origin on the website", () => {
     expect(getAppBaseUrl("", shellWindow, false)).toBe("https://localhost");
+  });
+});
+
+describe("getOAuthRedirectUrl", () => {
+  it("returns to the app's own scheme inside the app shell", () => {
+    expect(getOAuthRedirectUrl("/login", true)).toBe(
+      "giveprotocol://auth/callback",
+    );
+  });
+
+  it("keeps the website path on the website", () => {
+    expect(getOAuthRedirectUrl("/login", false)).toBe(
+      `${window.location.origin}/login`,
+    );
   });
 });
