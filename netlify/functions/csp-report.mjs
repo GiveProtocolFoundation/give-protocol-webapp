@@ -122,7 +122,7 @@ function json(statusCode, payload) {
  * @param event - Netlify Function event ({ httpMethod, body }).
  * @returns Netlify response object (405 for non-POST, 204 otherwise).
  */
-export const handler = (event) => {
+function handleReport(event) {
   if (event.httpMethod !== "POST") {
     return json(405, { error: "Method not allowed" });
   }
@@ -173,4 +173,12 @@ export const handler = (event) => {
   }
 
   return { statusCode: 204 };
-};
+}
+
+/**
+ * Netlify entry point. It must return a promise: the runtime ignores a plain
+ * return value and answers 502.
+ * @param event - Netlify Function event ({ httpMethod, body }).
+ * @returns Promise of the Netlify response object.
+ */
+export const handler = (event) => Promise.resolve(handleReport(event));
