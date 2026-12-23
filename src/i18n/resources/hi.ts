@@ -1886,6 +1886,8 @@ export default {
     "admin.error.recentActivity": "हालिया गतिविधि लोड त्रुटि",
     "admin.error.alerts": "अलर्ट लोड त्रुटि",
     "admin.error.donationVolume": "दान मात्रा लोड त्रुटि",
+    "admin.fiatForwarding.unclaimed":
+      "संस्था का कोई सत्यापित खाता नहीं (दान प्रतीक्षा में)",
     "donation.gas.estimating": "नेटवर्क शुल्क का अनुमान लगाया जा रहा है…",
     "donation.gas.label": "अनुमानित नेटवर्क शुल्क",
     "donation.gas.highGasWarning":

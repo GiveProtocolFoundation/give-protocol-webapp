@@ -114,6 +114,7 @@ describe("adminDonationService", () => {
         donorDisplayName: "Test Donor",
         txHash: "0xabc123",
         processorId: null,
+        processor: null,
         status: "confirmed",
         isFlagged: false,
         openFlagCount: 0,

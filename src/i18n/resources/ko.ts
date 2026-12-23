@@ -1894,6 +1894,7 @@ export default {
     "admin.error.recentActivity": "최근 활동 로드 오류",
     "admin.error.alerts": "알림 로드 오류",
     "admin.error.donationVolume": "기부 규모 로드 오류",
+    "admin.fiatForwarding.unclaimed": "인증된 단체 계정 없음 (기부금 보류 중)",
     "donation.gas.estimating": "네트워크 수수료 산정 중…",
     "donation.gas.label": "예상 네트워크 수수료",
     "donation.gas.highGasWarning":

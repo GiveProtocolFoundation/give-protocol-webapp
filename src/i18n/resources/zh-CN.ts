@@ -1819,6 +1819,8 @@ export default {
     "admin.error.recentActivity": "最近活动加载错误",
     "admin.error.alerts": "警报加载错误",
     "admin.error.donationVolume": "捐款总额加载错误",
+    "admin.fiatForwarding.unclaimed":
+      "该慈善机构没有已验证的账户（捐款待处理）",
     "donation.gas.estimating": "正在估算网络费用……",
     "donation.gas.label": "预估网络费用",
     "donation.gas.highGasWarning":

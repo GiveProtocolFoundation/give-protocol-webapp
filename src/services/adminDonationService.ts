@@ -39,6 +39,7 @@ function mapDonationRow(row: AdminDonationListRow): AdminDonationListItem {
     donorDisplayName: row.donor_display_name,
     txHash: row.tx_hash,
     processorId: row.processor_id,
+    processor: row.processor ?? null,
     status: row.status,
     isFlagged: Boolean(row.is_flagged),
     openFlagCount: Number(row.open_flag_count),

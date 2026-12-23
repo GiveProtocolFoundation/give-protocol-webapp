@@ -65,6 +65,36 @@ function StatusPill({ status }: { status: string }) {
   );
 }
 
+/** Whether a charity in the preview can be paid in this run, and if not, why. */
+function PreviewEligibility({ item }: { item: FiatForwardingPreviewItem }) {
+  const { t } = useTranslation();
+
+  if (item.meetsMinimum) {
+    return (
+      <span className="text-emerald-700 font-medium">
+        {t("admin.fiatForwarding.eligible", "Eligible")}
+      </span>
+    );
+  }
+  if (item.fundStatus === "unclaimed") {
+    return (
+      <span className="text-amber-700">
+        {t(
+          "admin.fiatForwarding.unclaimed",
+          "No verified charity account (gifts wait)",
+        )}
+      </span>
+    );
+  }
+  return (
+    <span className="text-amber-700">
+      {t("admin.fiatForwarding.below", "Below {{min}} min (rolls over)", {
+        min: formatUsdCents(item.minGrantCents),
+      })}
+    </span>
+  );
+}
+
 /** Returns default YYYY-MM period label for the previous or current month. */
 function getDefaultPeriodLabel(): string {
   const now = new Date();
@@ -1317,19 +1347,7 @@ export const AdminFiatForwarding: React.FC = () => {
                       />
                     </td>
                     <td className="py-2 px-3 text-xs">
-                      {item.meetsMinimum ? (
-                        <span className="text-emerald-700 font-medium">
-                          {t("admin.fiatForwarding.eligible", "Eligible")}
-                        </span>
-                      ) : (
-                        <span className="text-amber-700">
-                          {t(
-                            "admin.fiatForwarding.below",
-                            "Below {{min}} min (rolls over)",
-                            { min: formatUsdCents(item.minGrantCents) },
-                          )}
-                        </span>
-                      )}
+                      <PreviewEligibility item={item} />
                     </td>
                   </tr>
                 ))}

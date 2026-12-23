@@ -2,6 +2,12 @@ import { supabase } from "@/lib/supabase";
 import { Logger } from "@/utils/logger";
 import { getPrivateUserIds } from "@/services/privacySettingsService";
 import { filterGiversByRegion } from "@/services/giverCountryService";
+import {
+  FIAT_AMOUNT_COLUMNS,
+  fiatChargedAmount,
+  fiatUsdAmount,
+  sumFiatUsd,
+} from "@/utils/fiatAmounts";
 
 /**
  * Contribution source types
@@ -51,7 +57,8 @@ export interface UnifiedContribution {
   activityType?: string;
   description?: string;
   validationStatus?: string;
-  // Fiat donation-specific
+  // Fiat donation-specific: amount is in this currency, amountUsd when settled
+  currency?: string;
   paymentMethod?: string;
   disbursementStatus?: string;
   isFiatDonation?: boolean;
@@ -123,7 +130,7 @@ export async function getUserContributionStats(
         .eq("donor_id", userId),
       supabase
         .from("fiat_donations")
-        .select("amount_cents")
+        .select(FIAT_AMOUNT_COLUMNS)
         .eq("donor_id", userId)
         .eq("status", "completed"),
       supabase
@@ -183,9 +190,7 @@ export async function getUserContributionStats(
     const donationCount = donations?.length || 0;
 
     // Calculate fiat donation stats
-    const totalFiatDonated =
-      fiatDonations?.reduce((sum, d) => sum + (d.amount_cents || 0), 0) / 100 ||
-      0;
+    const totalFiatDonated = sumFiatUsd(fiatDonations);
     const fiatDonationCount = fiatDonations?.length || 0;
 
     // Calculate formal volunteer hours
@@ -310,16 +315,39 @@ async function fetchDonationContributions(
 }
 
 /**
+ * Looks up charity names for fiat gifts, which carry the id of the charity's
+ * public page. There is no foreign key to join on.
+ * @param charityIds - charity_profiles ids, possibly repeated or empty
+ * @returns Names keyed by id; ids that were not found are left out
+ */
+async function fetchCharityPageNames(
+  charityIds: Array<string | null>,
+): Promise<Map<string, string>> {
+  const ids = Array.from(new Set(charityIds)).filter(Boolean);
+  if (ids.length === 0) return new Map();
+
+  const { data, error } = await supabase
+    .from("charity_profiles")
+    .select("id, name")
+    .in("id", ids);
+
+  if (error) {
+    Logger.warn("Error fetching charity names for fiat donations", { error });
+    return new Map();
+  }
+  return new Map((data || []).map((row) => [row.id, row.name]));
+}
+
+/**
  * Fetches fiat donation contributions from the fiat_donations table
  */
 async function fetchFiatDonationContributions(
   filters: ContributionFilters,
 ): Promise<UnifiedContribution[]> {
   let query = supabase.from("fiat_donations").select(`
-    id, amount_cents, currency, payment_method, transaction_id,
+    id, ${FIAT_AMOUNT_COLUMNS}, payment_method, transaction_id,
     card_last_four, donor_name, disbursement_status, status,
-    created_at, donor_id, charity_id,
-    charity:charity_id ( charity_details ( name ) )
+    created_at, donor_id, charity_id
   `);
 
   if (filters.userId) query = query.eq("donor_id", filters.userId);
@@ -335,18 +363,22 @@ async function fetchFiatDonationContributions(
     return [];
   }
 
-  return (data || []).map((d) => {
-    const charityData = d.charity as {
-      charity_details?: { name?: string };
-    } | null;
+  const gifts = data || [];
+  const charityNames = await fetchCharityPageNames(
+    gifts.map((d) => d.charity_id),
+  );
+
+  return gifts.map((d) => {
     return {
       id: d.id,
       type: "fiat_donation" as const,
       userId: d.donor_id,
       date: d.created_at,
       organizationId: d.charity_id,
-      organizationName: charityData?.charity_details?.name || "Unknown Charity",
-      amount: d.amount_cents / 100,
+      organizationName: charityNames.get(d.charity_id) || "Unknown Charity",
+      amount: fiatChargedAmount(d),
+      amountUsd: fiatUsdAmount(d) ?? undefined,
+      currency: d.currency,
       paymentMethod: d.payment_method,
       disbursementStatus: d.disbursement_status,
       isFiatDonation: true,
@@ -648,7 +680,7 @@ export async function getDonorLeaderboard(
       .select("donor_id, amount, charity_id");
     let fiatQuery = supabase
       .from("fiat_donations")
-      .select("donor_id, amount_cents, charity_id");
+      .select(`donor_id, charity_id, ${FIAT_AMOUNT_COLUMNS}`);
     if (since) {
       cryptoQuery = cryptoQuery.gte("created_at", since);
       fiatQuery = fiatQuery.gte("created_at", since);
@@ -699,7 +731,7 @@ export async function getDonorLeaderboard(
         count: 0,
         charities: new Set<string>(),
       };
-      existing.total += (record.amount_cents || 0) / 100;
+      existing.total += fiatUsdAmount(record) ?? 0;
       existing.count += 1;
       if (record.charity_id) {
         existing.charities.add(record.charity_id);
@@ -768,7 +800,9 @@ export async function getGlobalContributionStats(): Promise<{
       privateVolunteerIds,
     ] = await Promise.all([
       supabase.from("donations").select("amount, donor_id"),
-      supabase.from("fiat_donations").select("amount_cents, donor_id"),
+      supabase
+        .from("fiat_donations")
+        .select(`donor_id, ${FIAT_AMOUNT_COLUMNS}`),
       supabase
         .from("volunteer_hours")
         .select("hours, volunteer_id")
@@ -824,9 +858,7 @@ export async function getGlobalContributionStats(): Promise<{
     // Calculate stats from public-only data
     const cryptoDonationAmount =
       publicDonations?.reduce((sum, d) => sum + (d.amount || 0), 0) || 0;
-    const fiatDonationAmount =
-      publicFiatDonations?.reduce((sum, d) => sum + (d.amount_cents || 0), 0) /
-        100 || 0;
+    const fiatDonationAmount = sumFiatUsd(publicFiatDonations);
     const totalDonationAmount = cryptoDonationAmount + fiatDonationAmount;
 
     const uniqueDonors = new Set([

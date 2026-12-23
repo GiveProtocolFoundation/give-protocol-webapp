@@ -87,8 +87,8 @@ function mapContributionToTransaction(c: UnifiedContribution): Transaction {
     return {
       id: c.id,
       amount: c.amount || 0,
-      cryptoType: "USD",
-      fiatValue: c.amount || 0,
+      cryptoType: c.currency || "USD",
+      fiatValue: c.amountUsd ?? 0,
       timestamp: c.date,
       status: c.status === "completed" ? "completed" : "pending",
       purpose: "Fiat Donation",

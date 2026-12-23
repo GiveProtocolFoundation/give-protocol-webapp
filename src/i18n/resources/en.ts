@@ -2162,6 +2162,8 @@ export default {
     "admin.fiatForwarding.feesFor": "Fees for {{charity}}",
     "admin.fiatForwarding.eligible": "Eligible",
     "admin.fiatForwarding.below": "Below {{min}} min (rolls over)",
+    "admin.fiatForwarding.unclaimed":
+      "No verified charity account (gifts wait)",
     "admin.fiatForwarding.refreshPreview": "Refresh Preview",
     "admin.fiatForwarding.creatingRun": "Creating Run...",
     "admin.fiatForwarding.createRunButton": "Create Monthly Run",
