@@ -45,6 +45,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   const { gift } = values;
 
   useEffect(
+    /** Fill in the name and email of a signed-in donor */
     function prefillDonor() {
       findDonor(config).then((found) => {
         if (!found) return;

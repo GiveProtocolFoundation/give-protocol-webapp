@@ -19,9 +19,11 @@ export type Settlement =
  * @returns Resolves after the delay
  */
 function wait(delay: number): Promise<void> {
-  return new Promise(function start(resolve) {
+  /** Resolve after the delay */
+  const start = (resolve: () => void): void => {
     setTimeout(resolve, delay);
-  });
+  };
+  return new Promise(start);
 }
 
 /**

@@ -26,6 +26,7 @@ const GiftPage: React.FC<{ config: CheckoutConfig }> = ({ config }) => {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(
+    /** Look up the name of the charity */
     function loadCharity() {
       if (!gift) return;
       fetchCharityName(config, gift.charityId).then(setCharityName, () =>

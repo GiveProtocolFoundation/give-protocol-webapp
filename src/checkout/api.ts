@@ -39,6 +39,11 @@ export interface CaptureResponse {
 export class ApiError extends Error {
   readonly status: number;
 
+  /**
+   * Create the error
+   * @param status - HTTP status
+   * @param message - What went wrong
+   */
   constructor(status: number, message: string) {
     super(message);
     this.name = "ApiError";

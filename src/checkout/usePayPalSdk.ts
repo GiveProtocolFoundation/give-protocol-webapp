@@ -33,20 +33,24 @@ export function usePayPalSdk(
   const [attempt, setAttempt] = useState(0);
 
   useEffect(
+    /** Load the SDK */
     function loadSdk() {
       let isCurrent = true;
       createPayPalSdk(config, language).then(
         (instance) => isCurrent && setSdk(instance),
         () => isCurrent && setHasFailed(true),
       );
-      return function cancel() {
+      /** Ignore an answer that comes too late */
+      const cancel = (): void => {
         isCurrent = false;
       };
+      return cancel;
     },
     [config, language, attempt],
   );
 
   useEffect(
+    /** Ask which methods PayPal offers for this currency */
     function askEligibility() {
       if (!sdk) return undefined;
       let isCurrent = true;
@@ -54,9 +58,11 @@ export function usePayPalSdk(
         (eligible) => isCurrent && setAnswer({ currency, eligible }),
         () => isCurrent && setHasFailed(true),
       );
-      return function cancel() {
+      /** Ignore an answer that comes too late */
+      const cancel = (): void => {
         isCurrent = false;
       };
+      return cancel;
     },
     [sdk, currency, attempt],
   );

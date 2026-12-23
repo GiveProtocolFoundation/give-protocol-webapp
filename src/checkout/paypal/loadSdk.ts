@@ -26,7 +26,11 @@ let script: Promise<PayPalNamespace> | null = null;
  * @returns The SDK's global object
  */
 function addScript(origin: string): Promise<PayPalNamespace> {
-  return new Promise(function load(resolve, reject) {
+  /** Add the script and wait for it */
+  const load = (
+    resolve: (paypal: PayPalNamespace) => void,
+    reject: (error: Error) => void,
+  ): void => {
     const element = document.createElement("script");
     /** Treat a script that takes too long as failed */
     const giveUp = (): void => {
@@ -50,7 +54,8 @@ function addScript(origin: string): Promise<PayPalNamespace> {
     element.onload = finish;
     element.onerror = fail;
     document.head.appendChild(element);
-  });
+  };
+  return new Promise(load);
 }
 
 /**

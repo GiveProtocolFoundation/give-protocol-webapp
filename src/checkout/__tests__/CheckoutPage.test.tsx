@@ -57,12 +57,12 @@ async function openForm(paypal: FakeSdk): Promise<void> {
   currentSdk = paypal;
   window.paypal = namespace;
   // jsdom loads no scripts: report every added script as loaded.
-  jest
-    .spyOn(document.head, "appendChild")
-    .mockImplementation(function append(node) {
-      setTimeout(() => (node as HTMLScriptElement).onload?.(new Event("load")));
-      return node;
-    });
+  /** Report a script as loaded */
+  const append = <Added extends Node>(node: Added): Added => {
+    setTimeout(() => node.dispatchEvent(new Event("load")));
+    return node;
+  };
+  jest.spyOn(document.head, "appendChild").mockImplementation(append);
   open(`/checkout?charity=${CHARITY_ID}&amount=25&currency=USD&fees=0`);
   await screen.findByText(/one-time payment/);
   await waitFor(() =>

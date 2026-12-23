@@ -45,6 +45,7 @@ describe("checkoutMessages", () => {
 
   it.each(languages)("fills in the same values in %s as in English", (key) => {
     /** Placeholders of every text */
+    /** Lists the placeholders of all texts */
     const placeholders = (messages: Record<string, string>): string[] =>
       Object.entries(messages).map(
         ([name, text]) =>

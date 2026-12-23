@@ -24,6 +24,7 @@ export const WalletButton: React.FC<
   // One session per set of steps; it holds no payment until it is started.
   const latest = useRef({ approve, stop });
   useEffect(
+    /** Let the session call the current steps */
     function keepLatest() {
       latest.current = { approve, stop };
     },
@@ -42,20 +43,24 @@ export const WalletButton: React.FC<
 
   const session = useRef<WalletSession | null>(null);
   useEffect(
+    /** Create PayPal's session for this button */
     function createSession() {
       const current =
         method === "venmo"
           ? sdk.createVenmoOneTimePaymentSession(callbacks)
           : sdk.createPayPalOneTimePaymentSession(callbacks);
       session.current = current;
-      return function destroySession() {
+      /** End the session */
+      const destroySession = (): void => {
         current.destroy();
       };
+      return destroySession;
     },
     [sdk, method, callbacks],
   );
 
   useEffect(
+    /** Start the payment on a click */
     function listen() {
       const element = button.current;
       /** Start at once: browsers allow a pop-up only right after the click */
@@ -73,9 +78,11 @@ export const WalletButton: React.FC<
           .catch(() => latest.current.stop("start"));
       };
       element?.addEventListener("click", handleClick);
-      return function stopListening() {
+      /** Remove the click handler */
+      const stopListening = (): void => {
         element?.removeEventListener("click", handleClick);
       };
+      return stopListening;
     },
     [method, isBusy, canPay, start],
   );

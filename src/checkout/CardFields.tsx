@@ -33,6 +33,7 @@ export const CardFields: React.FC<
   const [isIncomplete, setIsIncomplete] = useState(false);
 
   useEffect(
+    /** Put PayPal's card fields on the page */
     function mountFields() {
       const current = sdk.createCardFieldsOneTimePaymentSession();
       session.current = current;
@@ -42,7 +43,8 @@ export const CardFields: React.FC<
         expiry: t("checkout.card.expiry"),
         cvv: t("checkout.card.cvv"),
       };
-      const fields = FIELD_TYPES.map(function mount(type): CardFieldElement {
+      /** Create one field and put it in its place */
+      const mount = (type: CardFieldType): CardFieldElement => {
         const field = current.createCardFieldsComponent({
           type,
           placeholder: type === "expiry" ? "MM/YY" : "",
@@ -53,18 +55,21 @@ export const CardFields: React.FC<
           ?.querySelector(`[data-field="${type}"]`)
           ?.appendChild(field);
         return field;
-      });
+      };
+      const fields = FIELD_TYPES.map(mount);
       current.on("validitychange", ({ data }) => {
         validity.current = data;
         setIsIncomplete(false);
       });
-      return function unmount() {
+      /** Remove the card fields */
+      const unmount = (): void => {
         for (const field of fields) {
           field.destroy();
           field.remove();
         }
         current.destroy();
       };
+      return unmount;
     },
     [sdk, t],
   );

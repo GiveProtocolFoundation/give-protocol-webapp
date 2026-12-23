@@ -112,6 +112,7 @@ export function fakePayPal(
   const fake: Omit<FakeSdk, "sdk"> = {
     cardResults: [],
     submittedOrders: [],
+    /** Reports every field as complete or not */
     setCardValid(isValid) {
       const field = { isValid };
       report({ data: { number: field, expiry: field, cvv: field } });
@@ -122,9 +123,11 @@ export function fakePayPal(
   const cardSession: CardSession = {
     createCardFieldsComponent: () =>
       Object.assign(document.createElement("div"), { destroy: jest.fn() }),
+    /** Keeps the callback of the page */
     on(_event, callback) {
       report = callback;
     },
+    /** Gives the next result, or success */
     submit(orderId) {
       fake.submittedOrders.push(orderId);
       return Promise.resolve(

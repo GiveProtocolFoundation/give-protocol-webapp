@@ -27,6 +27,7 @@ export const ReturnPage: React.FC<{ config: CheckoutConfig }> = ({
   const [settlement, setSettlement] = useState<Settlement | null>(null);
 
   useEffect(
+    /** Take the payment that the donor approved */
     function settle() {
       if (order && !isCancelled) {
         settlePayment(config, order).then(setSettlement);
