@@ -83,6 +83,7 @@
     "connect-src": {
       "'self'": "Same-origin requests",
       "https://*.supabase.co": "Our payment functions and sign-in",
+      "https://api.giveprotocol.io": "Our payment functions and sign-in on the live site",
       "https://www.paypal.com": "PayPal SDK requests",
       "https://www.paypalobjects.com": "PayPal SDK static files",
       "https://*.venmo.com": "Venmo payments"

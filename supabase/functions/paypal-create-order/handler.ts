@@ -33,7 +33,7 @@ const METHODS = ["card", "paypal", "venmo", "google_pay", "apple_pay"] as const;
 type Method = (typeof METHODS)[number];
 
 const BRAND_NAME = "Give Protocol";
-const DEFAULT_SITE = "https://app.giveprotocol.io";
+const DEFAULT_SITE = "https://giveprotocol.io";
 /** PayPal cuts descriptions here */
 const MAX_DESCRIPTION = 127;
 /** Sessions in these states already took, or may have taken, a payment */

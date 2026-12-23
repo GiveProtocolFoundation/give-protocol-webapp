@@ -1,28 +1,94 @@
-import React from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Logo } from "@/components/Logo";
+import { fetchCharityName } from "./api";
+import { CheckoutForm } from "./CheckoutForm";
+import type { CheckoutConfig } from "./config";
+import { readGift } from "./gift";
+import { Notice } from "./Notice";
+import { PageFrame } from "./PageFrame";
+import { ReturnPage } from "./ReturnPage";
+
+/** Undefined while loading, null when there is no such charity */
+type CharityName = string | null | undefined;
 
 /**
- * The page where donors pay. It takes no payments yet and nothing links to it.
+ * Loads the charity named in the link, then shows the form
+ * @param props - Settings
+ * @returns Page
+ */
+const GiftPage: React.FC<{ config: CheckoutConfig }> = ({ config }) => {
+  const { t } = useTranslation();
+  const gift = useMemo(() => readGift(window.location.search), []);
+  const [charityName, setCharityName] = useState<CharityName>(
+    gift ? undefined : null,
+  );
+  const [hasFailed, setHasFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(
+    function loadCharity() {
+      if (!gift) return;
+      fetchCharityName(config, gift.charityId).then(setCharityName, () =>
+        setHasFailed(true),
+      );
+    },
+    [config, gift, attempt],
+  );
+  const retry = useCallback(() => {
+    setHasFailed(false);
+    setAttempt((count) => count + 1);
+  }, []);
+
+  if (gift && charityName) {
+    return (
+      <CheckoutForm
+        config={config}
+        initialGift={gift}
+        charityName={charityName}
+      />
+    );
+  }
+  return (
+    <PageFrame title={t("checkout.title")}>
+      {hasFailed && (
+        <Notice tone="error">
+          <p>{t("checkout.charity.failed")}</p>
+          <button type="button" onClick={retry} className="mt-2 underline">
+            {t("checkout.tryAgain")}
+          </button>
+        </Notice>
+      )}
+      {!hasFailed && charityName === null && (
+        <Notice tone="error">{t("checkout.charity.missing")}</Notice>
+      )}
+      {!hasFailed && charityName === undefined && (
+        <Notice tone="info">{t("checkout.loading")}</Notice>
+      )}
+    </PageFrame>
+  );
+};
+
+/**
+ * The page where donors pay
+ * @param props - Settings, or null while the page is closed
  * @returns The checkout page
  */
-export const CheckoutPage: React.FC = () => {
+export const CheckoutPage: React.FC<{ config: CheckoutConfig | null }> = ({
+  config,
+}) => {
   const { t } = useTranslation();
-  return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 px-4 py-8 text-center">
-      <Logo className="h-12 w-12" />
-      <h1 className="font-serif text-3xl text-gray-900">
-        {t("checkout.title")}
-      </h1>
-      <p className="text-gray-700">
-        {t("checkout.closed")} {t("checkout.notCharged")}
-      </p>
-      <a
-        href="/"
-        className="rounded-md bg-emerald-700 px-5 py-3 font-medium text-white hover:bg-emerald-800"
-      >
-        {t("checkout.back")}
-      </a>
-    </main>
+  if (!config) {
+    return (
+      <PageFrame title={t("checkout.title")}>
+        <Notice tone="info">
+          {t("checkout.closed")} {t("checkout.notCharged")}
+        </Notice>
+      </PageFrame>
+    );
+  }
+  return window.location.pathname.startsWith("/checkout/return") ? (
+    <ReturnPage config={config} />
+  ) : (
+    <GiftPage config={config} />
   );
 };

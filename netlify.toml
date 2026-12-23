@@ -10,6 +10,16 @@
   # flaky/blocked download from download.cypress.io can't fail the deploy.
   CYPRESS_INSTALL_BINARY = "0"
 
+# Deploy previews let you test /checkout with PayPal's sandbox and a separate
+# test database. All values are public: the page sends them from the browser.
+# Production does not set VITE_PAYPAL_CHECKOUT_ENABLED, so there the page stays
+# closed.
+[context.deploy-preview.environment]
+  VITE_PAYPAL_CHECKOUT_ENABLED = "true"
+  VITE_PAYPAL_CLIENT_ID = "AVpDFPW1OnrIUrI94_pyLB_UlVQJjLV7v3RKqMtldSeu-VVU7-THSeZyrRZcytKReEqGrDd4qOKKwBaB"
+  VITE_CHECKOUT_SUPABASE_URL = "https://hfenpsenkueftcrregvz.supabase.co"
+  VITE_CHECKOUT_SUPABASE_KEY = "sb_publishable_B29lPO6sJQ3rWH1wCtqUMg_4JhVX3un"
+
 [functions]
   directory = "netlify/functions"
 
@@ -37,17 +47,17 @@
 [[headers]]
   for = "/checkout"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.paypal.com https://www.paypalobjects.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.supabase.co https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-src https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.paypal.com https://www.paypalobjects.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.supabase.co https://api.giveprotocol.io https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-src https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;"
 
 [[headers]]
   for = "/checkout/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.paypal.com https://www.paypalobjects.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.supabase.co https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-src https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.paypal.com https://www.paypalobjects.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.supabase.co https://api.giveprotocol.io https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-src https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;"
 
 [[headers]]
   for = "/checkout.html"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.paypal.com https://www.paypalobjects.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.supabase.co https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-src https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.paypal.com https://www.paypalobjects.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.supabase.co https://api.giveprotocol.io https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-src https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;"
 
 # Adds the PayPal sandbox to the checkout policy on previews, never in production.
 [[plugins]]

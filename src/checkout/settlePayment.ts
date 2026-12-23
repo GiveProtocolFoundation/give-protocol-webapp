@@ -1,0 +1,70 @@
+import { ApiError, captureOrder, type CaptureResponse } from "./api";
+import type { CheckoutConfig } from "./config";
+import type { StoredOrder } from "./storedOrders";
+
+/** Waits before each question about a payment that is not settled yet */
+const DELAYS_MS = [0, 2_000, 4_000, 8_000];
+
+/** What became of a payment */
+export type Settlement =
+  | { status: "recorded"; totalMinor: number; currency: string }
+  /** Unknown or still in progress: never tell the donor to pay again */
+  | { status: "pending" }
+  /** The donor was certainly not charged */
+  | { status: "failed"; reason: "declined" | "authentication" | "expired" };
+
+/**
+ * Wait
+ * @param delay - Milliseconds
+ * @returns Resolves after the delay
+ */
+function wait(delay: number): Promise<void> {
+  return new Promise(function start(resolve) {
+    setTimeout(resolve, delay);
+  });
+}
+
+/**
+ * Read a final answer
+ * @param answer - Answer of the capture function
+ * @returns The outcome, or null when it is not final
+ */
+function readAnswer(answer: CaptureResponse): Settlement | null {
+  if (answer.status === "recorded") {
+    const { totalMinor, currency } = answer;
+    return { status: "recorded", totalMinor, currency };
+  }
+  if (answer.status !== "failed") return null;
+  return {
+    status: "failed",
+    reason:
+      answer.reason === "authentication_failed" ? "authentication" : "declined",
+  };
+}
+
+/**
+ * Take the payment of an approved order and wait for the outcome. Asking again
+ * is safe: the server never charges an order twice.
+ * @param config - Settings
+ * @param order - The order
+ * @returns The outcome
+ */
+export async function settlePayment(
+  config: CheckoutConfig,
+  order: StoredOrder,
+): Promise<Settlement> {
+  for (const delay of DELAYS_MS) {
+    await wait(delay);
+    try {
+      const outcome = readAnswer(await captureOrder(config, order));
+      if (outcome) return outcome;
+    } catch (error) {
+      // 410 is the only refusal that proves that nothing was charged. After any
+      // other error, or no answer, the payment may have gone through.
+      if (error instanceof ApiError && error.status === 410) {
+        return { status: "failed", reason: "expired" };
+      }
+    }
+  }
+  return { status: "pending" };
+}

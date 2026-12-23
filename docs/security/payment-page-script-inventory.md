@@ -31,7 +31,7 @@ This section describes the app, which still takes card gifts through Helcim. The
 
 - **Silktide**: removed in GIV-377. `cypress/e2e/consent-ga4.cy.ts` asserts that no `silktide` script or link tags exist.
 - **HelcimPay.js `start.js`**: not loaded. `src/services/helcimService.ts` mounts the hosted `https://secure.helcim.app/helcim-pay/{token}` iframe directly (`frame-src` only; removed from `script-src`).
-- **PayPal JS SDK**: not loaded by the app, and planned for the checkout page only (C2). Today PayPal uses server-side order creation plus a `window.open` approval popup (`usePayPalPayment.ts`).
+- **PayPal JS SDK**: not loaded by the app, only by the checkout page (C2). Today PayPal uses server-side order creation plus a `window.open` approval popup (`usePayPalPayment.ts`).
 - **Google Translate widget**: not loaded; origins removed from CSP (G1 ✅).
 - **Sentry CDN loader**: not used. The SDK is bundled.
 
@@ -84,30 +84,32 @@ This section describes the app, which still takes card gifts through Helcim. The
 
 ## Checkout page
 
-`/checkout` is the payment page of the PayPal integration. It is a separate document (`checkout.html`) from a separate build (`vite.checkout.config.ts`), so it shares no JavaScript with the app. **It takes no payments yet and nothing links to it.** Until it opens, the app sections above describe where donors pay.
+`/checkout` is the payment page of the PayPal integration. It is a separate document (`checkout.html`) from a separate build (`vite.checkout.config.ts`), so it shares no JavaScript with the app. **It is closed on the live site and nothing links to it.** It opens only in a build with `VITE_PAYPAL_CHECKOUT_ENABLED` set to `true`; today only deploy previews have that, with PayPal's sandbox and a test database. Until it opens, the app sections above describe where donors pay.
 
-Card details will be typed into frames served by PayPal, one for each field. Scripts on our page cannot read those frames, but a malicious script could replace or cover them. The controls below reduce that risk.
+Card details are typed into frames served by PayPal, one for each field. Scripts on our page cannot read those frames, but a malicious script could replace or cover them. The controls below reduce that risk.
 
 ### Scripts
 
-| #   | Script              | Origin                                                    | Status                 | Purpose                                 | Integrity control                                                            | Authorized by   |
-| --- | ------------------- | --------------------------------------------------------- | ---------------------- | --------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
-| C1  | Checkout bundle     | `'self'`                                                  | Loaded                 | Page text and layout, later the payment | First-party build from reviewed `main`; hashed filenames; build check in CI  | CTO / PR review |
-| C2  | PayPal JS SDK v6    | `https://www.paypal.com`, `https://www.paypalobjects.com` | Allowed, not loaded    | Card fields, PayPal and Venmo buttons   | No fixed hash possible, because PayPal changes it without notice. Host list. | Pending ISO     |
-| C3  | Google Pay `pay.js` | `https://pay.google.com`                                  | Planned, still blocked | Google Pay button                       | As C2                                                                        | Pending ISO     |
-| C4  | Apple Pay JS SDK    | `https://applepay.cdn-apple.com`                          | Planned, still blocked | Apple Pay button                        | As C2                                                                        | Pending ISO     |
+| #   | Script              | Origin                                                    | Status                 | Purpose                                  | Integrity control                                                            | Authorized by   |
+| --- | ------------------- | --------------------------------------------------------- | ---------------------- | ---------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
+| C1  | Checkout bundle     | `'self'`                                                  | Loaded                 | Page text, form and calls to our backend | First-party build from reviewed `main`; hashed filenames; build check in CI  | CTO / PR review |
+| C2  | PayPal JS SDK v6    | `https://www.paypal.com`, `https://www.paypalobjects.com` | Loaded when open       | Card fields, PayPal and Venmo buttons    | No fixed hash possible, because PayPal changes it without notice. Host list. | Pending ISO     |
+| C3  | Google Pay `pay.js` | `https://pay.google.com`                                  | Planned, still blocked | Google Pay button                        | As C2                                                                        | Pending ISO     |
+| C4  | Apple Pay JS SDK    | `https://applepay.cdn-apple.com`                          | Planned, still blocked | Apple Pay button                         | As C2                                                                        | Pending ISO     |
 
-**Deliberately absent:** Google Analytics and tag managers, Sentry session replay, wallet and RPC code, Supabase realtime, inline scripts, and the PayPal sandbox in production.
+**Deliberately absent:** Google Analytics and tag managers, Sentry session replay, wallet and RPC code, the full Supabase client, inline scripts, and the PayPal sandbox in production.
 
 ### Controls
 
 - **Own policy.** The canonical CSP is the meta tag in `checkout.html`. `netlify.toml`, `vercel.json` and `nginx.conf` send it as a header for `/checkout`, `/checkout/*` and `/checkout.html`. `server.js` sends the same headers, taken from the meta tag. Reasons for each source are in `scripts/csp-inventory.json`.
+- **What PayPal loads.** Checked in a browser with SDK 6.74.0: the page itself loads scripts only from PayPal's main site. The SDK's fraud check (`c.paypal.com`), Venmo's messaging (`www.gstatic.com`) and 3-D Secure run inside PayPal's own frames, so our policy does not need to allow their hosts.
+- **Browser storage.** The page keeps the order id, its token, the charity name and the amount for one hour, so that a donor who comes back from PayPal can finish. It stores no name, email or card data.
 - **Sandbox only in tests.** `netlify/plugins/checkout-csp` adds the PayPal sandbox on previews and fails a production build that contains it.
 - **Build check.** `npm run check:checkout-build` runs in CI. It fails when `checkout.html` loads a script other than its own bundle, or when the bundle contains analytics, session replay, wallet code or the sandbox host.
 
 ### Monitoring (11.6.1)
 
-- **Check:** `npm run check:checkout-headers -- https://app.giveprotocol.io` compares the headers and scripts of the live pages with this repository. Add `--preview` for a deploy preview.
+- **Check:** `npm run check:checkout-headers -- https://giveprotocol.io` compares the headers and scripts of the live pages with this repository. Add `--preview` for a deploy preview.
 - **When:** by hand on the deploy preview of every PR that changes a header or a CSP. It must run daily against the live site before the page takes payments. The daily run is not set up yet.
 - **Alert owner:** ISO. If the check fails and no reviewed change explains it, stop new payments first and investigate second.
 - **Review triggers:** any change to `checkout.html`, `vite.checkout.config.ts`, `src/checkout/`, `src/components/checkout/`, `src/services/paypal/`, `supabase/functions/paypal-*`, `netlify/plugins/` or a CSP location, a notice from PayPal, Google or Apple about their scripts, and the quarterly review.
