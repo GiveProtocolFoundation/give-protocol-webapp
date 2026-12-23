@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/give_logo_gradient.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <!--
+      CANONICAL CHECKOUT CSP. This page is the only one that may load payment
+      scripts, so it has its own, much shorter policy. The checkout rules in
+      netlify.toml, vercel.json and nginx.conf must mirror it, and every source
+      must be listed under "checkout" in scripts/csp-inventory.json. CI checks
+      both with scripts/validate-csp.mjs.
+
+      Never add here: analytics, wallet or RPC hosts, inline scripts, or the
+      PayPal sandbox. Test builds get the sandbox host from
+      scripts/checkout-csp.mjs.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://www.paypal.com https://www.paypalobjects.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.supabase.co https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; frame-src https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <title>Checkout - Give Protocol</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/checkout/main.tsx"></script>
+  </body>
+</html>

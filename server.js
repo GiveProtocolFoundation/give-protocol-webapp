@@ -285,6 +285,19 @@ if (!isProduction) {
   app.use(base, sirv("./dist/client", { extensions: [] }));
 }
 
+// The checkout page is a separate document, rendered in the browser only.
+app.get(
+  ["/checkout", "/checkout.html", "/checkout/{*path}"],
+  async (_req, res) => {
+    const file = isProduction
+      ? "./dist/client/checkout.html"
+      : "./checkout.html";
+    let html = await fs.readFile(file, "utf-8");
+    if (vite) html = await vite.transformIndexHtml("/checkout.html", html);
+    res.status(200).type("html").send(html);
+  },
+);
+
 // Serve HTML
 app.use(async (req, res) => {
   try {

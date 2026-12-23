@@ -10,6 +10,13 @@
 /scripts/csp-inventory.json           @drigobl @civicmastery
 /scripts/validate-csp-negative.test.mjs @drigobl @civicmastery
 /scripts/check-replay-suppression.mjs @drigobl @civicmastery
+/checkout.html                        @drigobl @civicmastery
+/scripts/checkout-csp.mjs             @drigobl @civicmastery
+/scripts/vite-checkout-page.mjs       @drigobl @civicmastery
+/scripts/check-checkout-build.mjs     @drigobl @civicmastery
+/scripts/check-checkout-headers.mjs   @drigobl @civicmastery
+/netlify/plugins/                     @drigobl @civicmastery
+/vite.checkout.config.ts              @drigobl @civicmastery
 
 # CSP violation reporting collector
 /netlify/functions/csp-report.mjs     @drigobl @civicmastery
@@ -24,6 +31,10 @@
 /src/lib/consent/                     @drigobl @civicmastery
 
 # Payment integrations
+/src/checkout/                        @drigobl @civicmastery
+/src/components/checkout/             @drigobl @civicmastery
+/src/services/paypal/                 @drigobl @civicmastery
+/supabase/functions/paypal-*/         @drigobl @civicmastery
 /src/services/helcimService.ts        @drigobl @civicmastery
 /src/services/paypalService.ts        @drigobl @civicmastery
 

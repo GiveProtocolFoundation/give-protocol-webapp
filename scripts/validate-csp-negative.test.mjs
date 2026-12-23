@@ -1,143 +1,111 @@
 /**
- * Negative test for CSP inventory allowlist (G4).
- *
- * Temporarily injects an unlisted source into the canonical CSP and verifies
- * that validate-csp.mjs fails. Run via: node scripts/validate-csp-negative.test.mjs
+ * Negative tests for validate-csp.mjs: each case breaks one file for a moment
+ * and expects the validator to fail. Run via:
+ * node scripts/validate-csp-negative.test.mjs
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
+import { SANDBOX_HOST } from "./checkout-csp.mjs";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const root = resolve(__dirname, "..");
-const indexPath = resolve(root, "index.html");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const CHECKOUT_FRAMES = "frame-src https://www.paypal.com";
 
-// Save original
-const original = readFileSync(indexPath, "utf8");
-let passed = true;
-
-try {
-  // Inject an unlisted script-src source
-  const injected = original.replace(
-    "script-src 'self'",
-    "script-src 'self' https://evil.example.com",
-  );
-  writeFileSync(indexPath, injected, "utf8");
-
-  try {
-    execSync("node scripts/validate-csp.mjs", { cwd: root, stdio: "pipe" });
-    // If the above doesn't throw, the validator incorrectly passed
-    console.error(
-      "✗ NEGATIVE TEST FAILED: validator did not reject unlisted source https://evil.example.com",
-    );
-    passed = false;
-  } catch {
-    // Expected — the validator should fail
-    console.log("✓ Validator correctly rejects an unlisted script-src source");
-  }
-
-  // Also test unlisted frame-src
-  const injected2 = original.replace(
-    "frame-src 'self'",
-    "frame-src 'self' https://evil-frame.example.com",
-  );
-  writeFileSync(indexPath, injected2, "utf8");
-
-  try {
-    execSync("node scripts/validate-csp.mjs", { cwd: root, stdio: "pipe" });
-    console.error(
-      "✗ NEGATIVE TEST FAILED: validator did not reject unlisted frame-src source",
-    );
-    passed = false;
-  } catch {
-    console.log("✓ Validator correctly rejects an unlisted frame-src source");
-  }
-
-  // Also test unlisted connect-src
-  const injected3 = original.replace(
-    "connect-src 'self'",
-    "connect-src 'self' https://evil-connect.example.com",
-  );
-  writeFileSync(indexPath, injected3, "utf8");
-
-  try {
-    execSync("node scripts/validate-csp.mjs", { cwd: root, stdio: "pipe" });
-    console.error(
-      "✗ NEGATIVE TEST FAILED: validator did not reject unlisted connect-src source",
-    );
-    passed = false;
-  } catch {
-    console.log("✓ Validator correctly rejects an unlisted connect-src source");
-  }
-
-  // Also test unlisted font-src
-  const injected4 = original.replace(
-    "font-src 'self'",
-    "font-src 'self' https://evil-font.example.com",
-  );
-  writeFileSync(indexPath, injected4, "utf8");
-
-  try {
-    execSync("node scripts/validate-csp.mjs", { cwd: root, stdio: "pipe" });
-    console.error(
-      "✗ NEGATIVE TEST FAILED: validator did not reject unlisted font-src source",
-    );
-    passed = false;
-  } catch {
-    console.log("✓ Validator correctly rejects an unlisted font-src source");
-  }
-
-  // Also test that the clean CSP passes
-  writeFileSync(indexPath, original, "utf8");
-
-  // Also test drift in the SecurityManager runtime reference
-  const securityPath = resolve(root, "src/utils/security/index.ts");
-  const originalSecurity = readFileSync(securityPath, "utf8");
-  const driftedSecurity = originalSecurity.replace(
+/** Cases: what is wrong, the file, the text to find and its replacement */
+const CASES = [
+  ...["script-src", "style-src", "font-src", "connect-src", "frame-src"].map(
+    (directive) => [
+      `an unlisted ${directive} source in the app`,
+      "index.html",
+      `${directive} 'self'`,
+      `${directive} 'self' https://evil.example.com`,
+    ],
+  ),
+  [
+    "drift in the SecurityManager policy",
+    "src/utils/security/index.ts",
     "https://fonts.reown.com",
     "https://evil-security.example.com",
-  );
+  ],
+  [
+    "an unlisted script source on checkout",
+    "checkout.html",
+    "script-src 'self'",
+    "script-src 'self' https://evil.example.com",
+  ],
+  [
+    "the PayPal sandbox on checkout",
+    "checkout.html",
+    CHECKOUT_FRAMES,
+    `${CHECKOUT_FRAMES} ${SANDBOX_HOST}`,
+  ],
+  [
+    "the PayPal sandbox in a checkout header",
+    "netlify.toml",
+    CHECKOUT_FRAMES,
+    `${CHECKOUT_FRAMES} ${SANDBOX_HOST}`,
+  ],
+  [
+    "Google Tag Manager on checkout",
+    "checkout.html",
+    "script-src 'self'",
+    "script-src 'self' https://www.googletagmanager.com",
+  ],
+  [
+    "a missing checkout rule",
+    "netlify.toml",
+    'for = "/checkout/*"',
+    'for = "/checkout-old/*"',
+  ],
+  [
+    "a checkout rule before the global rule",
+    "netlify.toml",
+    'for = "/*"',
+    'for = "/checkout.html"',
+  ],
+  [
+    "drift in the nginx checkout policy",
+    "nginx.conf",
+    CHECKOUT_FRAMES,
+    "frame-src https://evil.example.com",
+  ],
+];
 
-  if (driftedSecurity === originalSecurity) {
-    console.error(
-      "✗ NEGATIVE TEST FAILED: could not inject drift into SecurityManager CSP",
-    );
-    passed = false;
-  } else {
-    try {
-      writeFileSync(securityPath, driftedSecurity, "utf8");
-      try {
-        execSync("node scripts/validate-csp.mjs", { cwd: root, stdio: "pipe" });
-        console.error(
-          "✗ NEGATIVE TEST FAILED: validator did not reject SecurityManager CSP drift",
-        );
-        passed = false;
-      } catch {
-        console.log(
-          "✓ Validator correctly rejects SecurityManager runtime CSP drift",
-        );
-      }
-    } finally {
-      writeFileSync(securityPath, originalSecurity, "utf8");
-    }
-  }
-
+/** Run the validator and tell whether it passed */
+function validates() {
   try {
     execSync("node scripts/validate-csp.mjs", { cwd: root, stdio: "pipe" });
-    console.log("✓ Validator passes with clean CSP (positive control)");
-  } catch (e) {
-    console.error("✗ NEGATIVE TEST FAILED: validator rejected clean CSP");
-    console.error(e.stdout?.toString() || e.stderr?.toString());
-    passed = false;
+    return true;
+  } catch {
+    return false;
   }
-} finally {
-  // Always restore original
-  writeFileSync(indexPath, original, "utf8");
 }
 
-if (!passed) {
-  throw new Error("CSP negative test FAILED");
+let failures = 0;
+
+/** Print a result and count a failure */
+function report(isOk, message) {
+  console.log(`${isOk ? "✓" : "✗ NEGATIVE TEST FAILED:"} ${message}`);
+  if (!isOk) failures++;
 }
+
+for (const [name, file, find, replacement] of CASES) {
+  const path = resolve(root, file);
+  const original = readFileSync(path, "utf8");
+  if (!original.includes(find)) {
+    report(false, `cannot set up ${name}`);
+    continue;
+  }
+  try {
+    writeFileSync(path, original.replace(find, replacement), "utf8");
+    report(!validates(), `validator rejects ${name}`);
+  } finally {
+    writeFileSync(path, original, "utf8");
+  }
+}
+report(validates(), "validator passes with clean files");
+
+if (failures > 0) throw new Error("CSP negative test FAILED");
 console.log("\nAll negative tests passed.");
