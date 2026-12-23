@@ -57,9 +57,9 @@ Deno.test("email states the receipt is void and escapes the name", () => {
 });
 
 Deno.test("a partial refund is described as part of the contribution", () => {
-  const r = parseRefundReceiptRequest({ ...BASE, partial: true });
-  assert(r !== null);
-  const email = buildRefundEmail(r);
+  const request = parseRefundReceiptRequest({ ...BASE, partial: true });
+  assert(request !== null);
+  const email = buildRefundEmail(request);
   assertStringIncludes(email.text, "refunded part of your contribution");
   assertStringIncludes(email.html, "refunded part of your contribution");
 });
