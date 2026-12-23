@@ -6,19 +6,30 @@
  *
  * Flow:
  *   1. Receive POST with the PayPal orderId
- *   2. Obtain PayPal OAuth2 access token
- *   3. Capture the order via Orders V2 API
- *   4. Verify capture status is COMPLETED
- *   5. Look up checkout session by paypal_order_id
- *   6. Mark session as validated
- *   7. Persist donation into fiat_donations
- *   8. Fire-and-forget attestation call
+ *   2. Look up checkout session by paypal_order_id
+ *   3. Mark the session as capturing, then capture via Orders V2 API
+ *   4. Verify order status is COMPLETED
+ *   5. Mark the session as captured and validated
+ *   6. Persist donation into fiat_donations, with PayPal's settlement
+ *   7. Mark the session as recorded
+ *   8. Fire-and-forget attestation and receipt calls
  *   9. Return transaction details
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  createClient,
+  type SupabaseClient,
+} from "https://esm.sh/@supabase/supabase-js@2";
 import { resolveNames } from "../_shared/receipt-context.ts";
+import {
+  type FundingSource,
+  isCaptureRefused,
+  readFundingSource,
+  readSettlement,
+  type SettlementColumns,
+  toMinorUnits,
+} from "../_shared/paypal-capture.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -48,25 +59,8 @@ interface CheckoutSession {
   paypal_order_id: string | null;
 }
 
-/** Zero-decimal currencies that should not be multiplied by 100 */
-const ZERO_DECIMAL_CURRENCIES = [
-  "BIF",
-  "CLP",
-  "DJF",
-  "GNF",
-  "JPY",
-  "KMF",
-  "KRW",
-  "MGA",
-  "PYG",
-  "RWF",
-  "UGX",
-  "VND",
-  "VUV",
-  "XAF",
-  "XOF",
-  "XPF",
-];
+/** Raised when PayPal refused the capture, so the donor was not charged */
+class CaptureRefusedError extends Error {}
 
 /**
  * Type guard that validates an incoming request body matches CaptureRequest shape
@@ -130,7 +124,7 @@ async function getPayPalAccessToken(): Promise<string> {
  * @param accessToken - PayPal OAuth2 access token
  * @param orderId - The PayPal order ID to capture
  * @returns The capture response object
- * @throws Error if capture fails
+ * @throws CaptureRefusedError if PayPal refused it; Error if the result is unknown
  */
 async function capturePayPalOrder(
   accessToken: string,
@@ -145,6 +139,8 @@ async function capturePayPalOrder(
       headers: {
         Authorization: `Bearer ${accessToken}`,
         "Content-Type": "application/json",
+        // The default response may leave out the settlement breakdown.
+        Prefer: "return=representation",
       },
     },
   );
@@ -152,24 +148,13 @@ async function capturePayPalOrder(
   if (!response.ok) {
     const errorText = await response.text();
     console.error("PayPal capture order error:", errorText);
-    throw new Error("Failed to capture PayPal order");
+    const message = "Failed to capture PayPal order";
+    throw isCaptureRefused(response.status, errorText)
+      ? new CaptureRefusedError(message)
+      : new Error(message);
   }
 
   return await response.json();
-}
-
-/**
- * Convert a PayPal amount string to cents, respecting zero-decimal currencies
- * @param amountStr - The amount string from PayPal (e.g. "25.00")
- * @param currency - The currency code (e.g. "USD")
- * @returns The amount in smallest currency unit (cents for most currencies)
- */
-function toAmountCents(amountStr: string, currency: string): number {
-  const amount = Number.parseFloat(amountStr);
-  if (ZERO_DECIMAL_CURRENCIES.includes(currency.toUpperCase())) {
-    return Math.round(amount);
-  }
-  return Math.round(amount * 100);
 }
 
 /**
@@ -179,7 +164,7 @@ function toAmountCents(amountStr: string, currency: string): number {
  * @returns The charity name, or null if not found
  */
 async function lookupCharityName(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient,
   charityId: string | null,
 ): Promise<string | null> {
   if (!charityId) return null;
@@ -234,7 +219,7 @@ async function parseRequestBody(
 /**
  * Extract payer details and first capture from PayPal response
  * @param captureResponse - The PayPal capture response object
- * @returns Payer email, full name, capture ID, amount, currency, and donor ID
+ * @returns Payer, capture ID, amount, settlement, funding source, and donor ID
  * @throws If capture data is missing from the response
  */
 function extractCaptureDetails(
@@ -247,6 +232,8 @@ function extractCaptureDetails(
   amountCents: number;
   currency: string;
   donorIdFromCustom: string | null;
+  settlement: SettlementColumns;
+  fundingSource: FundingSource | null;
 } {
   const payer = captureResponse.payer as Record<string, unknown> | undefined;
   const payerEmail = (payer?.email_address as string) || "";
@@ -276,7 +263,7 @@ function extractCaptureDetails(
   const currency = (
     captureAmount?.currency_code || sessionCurrency
   ).toUpperCase();
-  const amountCents = toAmountCents(amountValue, currency);
+  const amountCents = toMinorUnits(amountValue, currency);
 
   let donorIdFromCustom: string | null = null;
   const customId = firstUnit?.custom_id as string | undefined;
@@ -296,6 +283,8 @@ function extractCaptureDetails(
     amountCents,
     currency,
     donorIdFromCustom,
+    settlement: readSettlement(firstCapture),
+    fundingSource: readFundingSource(captureResponse),
   };
 }
 
@@ -306,7 +295,7 @@ function extractCaptureDetails(
  * @returns The checkout session, or a Response if invalid
  */
 async function lookupCheckoutSession(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient,
   orderId: string,
 ): Promise<CheckoutSession | Response> {
   const { data: session, error: sessionError } = await supabase
@@ -335,6 +324,56 @@ async function lookupCheckoutSession(
 }
 
 /**
+ * Record that a capture is about to start. The donor must not be charged
+ * unless this succeeds.
+ * @param supabase - Supabase client
+ * @param sessionId - Checkout session ID
+ * @returns Whether the session was still open and is now marked
+ */
+async function markCapturing(
+  supabase: SupabaseClient,
+  sessionId: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("checkout_sessions")
+    .update({ state: "capturing" })
+    .eq("id", sessionId)
+    .eq("validated", false)
+    .select("id");
+
+  if (error) {
+    console.error("Failed to mark session as capturing:", error);
+    throw new Error("Failed to start PayPal capture");
+  }
+  return data.length > 0;
+}
+
+/**
+ * Move a checkout session to its next state after PayPal has answered. A
+ * failure is only logged, because the payment itself is already decided.
+ * @param supabase - Supabase client
+ * @param sessionId - Checkout session ID
+ * @param changes - Columns to update
+ */
+async function updateSession(
+  supabase: SupabaseClient,
+  sessionId: string,
+  changes: { state: "failed" | "captured" | "recorded"; validated?: boolean },
+): Promise<void> {
+  let update = supabase
+    .from("checkout_sessions")
+    .update(changes)
+    .eq("id", sessionId);
+  // A refused duplicate must not overwrite a capture that succeeded meanwhile.
+  if (changes.state === "failed") update = update.eq("validated", false);
+  const { error } = await update;
+
+  if (error) {
+    console.error(`Failed to mark session as ${changes.state}:`, error);
+  }
+}
+
+/**
  * Persist fiat donation record and trigger attestation
  * @param supabase - Supabase client
  * @param params - Donation parameters
@@ -342,7 +381,7 @@ async function lookupCheckoutSession(
  * @throws If the donation insert fails
  */
 async function persistDonation(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient,
   params: {
     donorIdFromCustom: string | null;
     payerEmail: string;
@@ -354,6 +393,9 @@ async function persistDonation(
     captureId: string;
     causeName: string | null;
     fundName: string | null;
+    orderId: string;
+    settlement: SettlementColumns;
+    fundingSource: FundingSource | null;
   },
 ): Promise<string> {
   const { data: donation, error: donationError } = await supabase
@@ -367,6 +409,10 @@ async function persistDonation(
       currency: params.currency,
       payment_method: "paypal",
       processor: "paypal",
+      processor_order_id: params.orderId,
+      checkout_session_id: params.checkoutSession.id,
+      funding_source: params.fundingSource,
+      ...params.settlement,
       transaction_id: params.captureId,
       status: "completed",
       fee_covered: false,
@@ -398,22 +444,7 @@ serve(async (req: Request) => {
     if (bodyOrResponse instanceof Response) return bodyOrResponse;
     const body = bodyOrResponse;
 
-    // Step 1: Capture the PayPal order
-    const accessToken = await getPayPalAccessToken();
-    const captureResponse = await capturePayPalOrder(accessToken, body.orderId);
-
-    if (captureResponse.status !== "COMPLETED") {
-      console.error("PayPal order not completed:", captureResponse.status);
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: `PayPal order status: ${captureResponse.status}`,
-        }),
-        { status: 400, headers: jsonHeaders },
-      );
-    }
-
-    // Step 2: Initialize Supabase and look up checkout session
+    // Step 1: Initialize Supabase and look up checkout session
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
@@ -437,15 +468,45 @@ serve(async (req: Request) => {
     if (sessionOrResponse instanceof Response) return sessionOrResponse;
     const checkoutSession = sessionOrResponse;
 
-    // Step 3: Mark session as validated
-    const { error: updateError } = await supabase
-      .from("checkout_sessions")
-      .update({ validated: true })
-      .eq("id", checkoutSession.id);
-
-    if (updateError) {
-      console.error("Failed to mark session as validated:", updateError);
+    // Step 2: Capture the PayPal order
+    const accessToken = await getPayPalAccessToken();
+    if (!(await markCapturing(supabase, checkoutSession.id))) {
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "Invalid or already processed PayPal order",
+        }),
+        { status: 403, headers: jsonHeaders },
+      );
     }
+
+    let captureResponse: Record<string, unknown>;
+    try {
+      captureResponse = await capturePayPalOrder(accessToken, body.orderId);
+    } catch (error) {
+      // Any other failure stays "capturing": the donor may have been charged.
+      if (error instanceof CaptureRefusedError) {
+        await updateSession(supabase, checkoutSession.id, { state: "failed" });
+      }
+      throw error;
+    }
+
+    if (captureResponse.status !== "COMPLETED") {
+      console.error("PayPal order not completed:", captureResponse.status);
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: `PayPal order status: ${captureResponse.status}`,
+        }),
+        { status: 400, headers: jsonHeaders },
+      );
+    }
+
+    // Step 3: The money has moved; the session can no longer be captured
+    await updateSession(supabase, checkoutSession.id, {
+      state: "captured",
+      validated: true,
+    });
 
     // Step 4: Extract payer and capture details
     const {
@@ -455,6 +516,8 @@ serve(async (req: Request) => {
       amountCents,
       currency,
       donorIdFromCustom,
+      settlement,
+      fundingSource,
     } = extractCaptureDetails(captureResponse, checkoutSession.currency);
 
     // Step 5: Look up charity and cause/fund names
@@ -484,9 +547,16 @@ serve(async (req: Request) => {
       captureId,
       causeName: resolvedNames.causeName ?? null,
       fundName: resolvedNames.fundName ?? null,
+      orderId: body.orderId,
+      settlement,
+      fundingSource,
     });
 
-    // Step 7: Fire-and-forget attestation (non-blocking)
+    // Step 7: The gift now holds the donor details, so the daily purge may
+    // clear them from the session
+    await updateSession(supabase, checkoutSession.id, { state: "recorded" });
+
+    // Step 8: Fire-and-forget attestation (non-blocking)
     fetch(`${supabaseUrl}/functions/v1/attest-fiat-donation`, {
       method: "POST",
       headers: {
@@ -498,7 +568,7 @@ serve(async (req: Request) => {
       console.error("Attestation trigger failed (non-blocking):", err),
     );
 
-    // Step 8: Fire-and-forget donation receipt email (non-blocking)
+    // Step 9: Fire-and-forget donation receipt email (non-blocking)
     fetch(`${supabaseUrl}/functions/v1/donation-receipt`, {
       method: "POST",
       headers: {
@@ -521,7 +591,7 @@ serve(async (req: Request) => {
       console.error("Donation receipt trigger failed (non-blocking):", err),
     );
 
-    // Step 8: Return success
+    // Step 10: Return success
     return new Response(
       JSON.stringify({
         success: true,
