@@ -35,7 +35,10 @@ Deno.test("parses a valid request and upper-cases currency", () => {
 Deno.test("rejects missing or non-positive amounts", () => {
   assertEquals(parseRefundReceiptRequest({ ...BASE, amountCents: 0 }), null);
   assertEquals(parseRefundReceiptRequest({ ...BASE, amountCents: "25" }), null);
-  assertEquals(parseRefundReceiptRequest({ ...BASE, donorEmail: "nope" }), null);
+  assertEquals(
+    parseRefundReceiptRequest({ ...BASE, donorEmail: "nope" }),
+    null,
+  );
 });
 
 Deno.test("formats zero-decimal currencies without dividing", () => {
@@ -51,4 +54,12 @@ Deno.test("email states the receipt is void and escapes the name", () => {
   assertStringIncludes(email.text, "void for the refunded amount");
   assertStringIncludes(email.html, "Ada &lt;script&gt;");
   assert(!email.html.includes("<script>"));
+});
+
+Deno.test("a partial refund is described as part of the contribution", () => {
+  const request = parseRefundReceiptRequest({ ...BASE, partial: true });
+  assert(request !== null);
+  const email = buildRefundEmail(request);
+  assertStringIncludes(email.text, "refunded part of your contribution");
+  assertStringIncludes(email.html, "refunded part of your contribution");
 });

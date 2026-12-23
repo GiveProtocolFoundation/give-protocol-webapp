@@ -17,3 +17,9 @@ verify_jwt = false
 [functions.card-webhook]
 # Alias for helcim-webhook: Helcim rejects delivery URLs containing "helcim".
 verify_jwt = false
+
+[functions.paypal-webhook]
+# Called by PayPal, which sends no Supabase JWT. The function asks PayPal to
+# confirm the signature of every delivery and rejects all of them when
+# PAYPAL_WEBHOOK_ID is unset. MVP-OPS-06.
+verify_jwt = false

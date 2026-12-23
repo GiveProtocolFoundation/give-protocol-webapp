@@ -394,6 +394,11 @@ const ALERT_ROUTES: Record<string, string> = {
   donation_flag: "/admin/donations",
   sanctions_flagged: "/admin/charities",
   sanctions_unavailable: "/admin/charities",
+  dispute_review: "/admin/donations",
+  refund_failed: "/admin/donations",
+  refund_stuck: "/admin/donations",
+  payment_unrecorded: "/admin/donations",
+  paypal_event_failed: "/admin/donations",
 };
 
 /** One priority alert banner for a grouped alert. */

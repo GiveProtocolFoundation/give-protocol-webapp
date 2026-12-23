@@ -7,14 +7,9 @@
  */
 
 import { gpfBrandHeader } from "../_shared/email-brand.ts";
+import { toMajorUnits } from "../_shared/money.ts";
 
 const SUPPORT_EMAIL = "info@giveprotocol.io";
-
-/** Zero-decimal currencies, kept in sync with donation-receipt. */
-const ZERO_DECIMAL_CURRENCIES = [
-  "BIF", "CLP", "DJF", "GNF", "JPY", "KMF", "KRW", "MGA",
-  "PYG", "RWF", "UGX", "VND", "VUV", "XAF", "XOF", "XPF",
-];
 
 export interface RefundReceiptRequest {
   donorEmail: string;
@@ -25,6 +20,8 @@ export interface RefundReceiptRequest {
   refundTransactionId: string | null;
   processor: string;
   refundDate: string;
+  /** True when only part of the contribution was refunded */
+  partial: boolean;
 }
 
 export interface RefundEmail {
@@ -68,6 +65,7 @@ export function parseRefundReceiptRequest(
         : null,
     processor: o.processor,
     refundDate: o.refundDate,
+    partial: o.partial === true,
   };
 }
 
@@ -87,9 +85,7 @@ function escapeHtml(text: string): string {
  * @returns Formatted amount
  */
 export function formatRefundAmount(amountCents: number, currency: string): string {
-  const major = ZERO_DECIMAL_CURRENCIES.includes(currency)
-    ? amountCents
-    : amountCents / 100;
+  const major = toMajorUnits(amountCents, currency);
   try {
     return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(major);
   } catch {
@@ -123,7 +119,7 @@ export function buildRefundEmail(r: RefundReceiptRequest): RefundEmail {
   const amount = formatRefundAmount(r.amountCents, r.currency);
   const date = formatDate(r.refundDate);
   const name = r.donorName ?? "Donor";
-  const method = r.processor === "paypal" ? "PayPal" : "card";
+  const opening = `Give Protocol Foundation has refunded ${r.partial ? "part of " : ""}your contribution.`;
   const subject = `Your refund of ${amount} from Give Protocol Foundation`;
 
   const rows: Array<[string, string]> = [
@@ -137,7 +133,7 @@ export function buildRefundEmail(r: RefundReceiptRequest): RefundEmail {
     "The donation receipt we issued for this contribution is void for the refunded amount. " +
     "Do not use it to claim a tax deduction for that amount.";
   const timing =
-    `The refund has been sent to your original ${method} payment method. ` +
+    "The refund has been sent to your original payment method. " +
     "When it appears on your statement depends on your card issuer or PayPal.";
 
   const html = `<!DOCTYPE html>
@@ -147,7 +143,7 @@ export function buildRefundEmail(r: RefundReceiptRequest): RefundEmail {
   ${gpfBrandHeader()}
   <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
     <p>Dear ${escapeHtml(name)},</p>
-    <p>Give Protocol Foundation has refunded your contribution.</p>
+    <p>${opening}</p>
     <table style="border-collapse:collapse;margin:16px 0;">
       ${rows.map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#6b7280;">${escapeHtml(k)}</td><td style="padding:4px 0;">${escapeHtml(v)}</td></tr>`).join("\n      ")}
     </table>
@@ -162,7 +158,7 @@ export function buildRefundEmail(r: RefundReceiptRequest): RefundEmail {
   const text = [
     `Dear ${name},`,
     "",
-    "Give Protocol Foundation has refunded your contribution.",
+    opening,
     "",
     ...rows.map(([k, v]) => `${k}: ${v}`),
     "",

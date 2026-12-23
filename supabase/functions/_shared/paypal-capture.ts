@@ -188,6 +188,17 @@ function readPurchaseUnit(order: Record<string, unknown>): PurchaseUnit {
 }
 
 /**
+ * Read every payment attempt of an order that PayPal answered with a payment
+ * @param order - PayPal order or capture response
+ * @returns PayPal captures, oldest first
+ */
+export function readCaptures(
+  order: Record<string, unknown>,
+): Array<Record<string, unknown>> {
+  return readPurchaseUnit(order).payments?.captures ?? [];
+}
+
+/**
  * Read the latest payment of an order. A declined attempt can be followed by
  * a successful one, so a completed or pending payment wins.
  * @param order - PayPal order or capture response
@@ -196,13 +207,24 @@ function readPurchaseUnit(order: Record<string, unknown>): PurchaseUnit {
 export function readCapture(
   order: Record<string, unknown>,
 ): OrderCapture | null {
-  const captures = readPurchaseUnit(order).payments?.captures ?? [];
+  const captures = readCaptures(order);
   const capture =
     captures.find((entry) => entry.status === "COMPLETED") ??
     captures.find((entry) => entry.status === "PENDING") ??
     captures.at(-1);
-  const amount = capture?.amount as Money | undefined;
-  if (!capture || !amount) return null;
+  return capture ? describeCapture(capture) : null;
+}
+
+/**
+ * Read one PayPal capture
+ * @param capture - Capture object, from an order or on its own
+ * @returns The payment, or null when it has no amount
+ */
+export function describeCapture(
+  capture: Record<string, unknown>,
+): OrderCapture | null {
+  const amount = capture.amount as Money | undefined;
+  if (!amount) return null;
   return {
     id: String(capture.id),
     status: String(capture.status),
