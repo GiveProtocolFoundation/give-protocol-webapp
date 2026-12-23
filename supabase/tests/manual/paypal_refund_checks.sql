@@ -65,6 +65,9 @@ DECLARE
   r2   jsonb;
   v_n  bigint;
   v_id uuid;
+  v_claim text;
+  v_first boolean;
+  v_again boolean;
 BEGIN
   -- ------------------------------------------------------ webhook events
   PERFORM pg_temp.check_that('new event is claimed',
@@ -72,8 +75,8 @@ BEGIN
   PERFORM pg_temp.check_that('running event is busy',
     public.claim_paypal_event('RF-WH-1', 'T', 'X') = 'busy');
   UPDATE public.paypal_webhook_events SET claimed_at = now() - interval '6 minutes' WHERE event_id = 'RF-WH-1';
-  PERFORM pg_temp.check_that('abandoned event is claimed again',
-    public.claim_paypal_event('RF-WH-1', 'T', 'X') = 'claimed'
+  v_claim := public.claim_paypal_event('RF-WH-1', 'T', 'X');
+  PERFORM pg_temp.check_that('abandoned event is claimed again', v_claim = 'claimed'
     AND (SELECT attempts FROM public.paypal_webhook_events WHERE event_id = 'RF-WH-1') = 2);
   UPDATE public.paypal_webhook_events SET status = 'failed' WHERE event_id = 'RF-WH-1';
   PERFORM pg_temp.check_that('failed event is claimed again',
@@ -181,6 +184,8 @@ BEGIN
   g := pg_temp.add_gift('RF-7');
   PERFORM pg_temp.forward('RF-RUN-4');
   PERFORM public.record_paypal_refund('RF-7', 'RF-R8', 4000, 'USD', 'completed');
+  -- One transaction has one time, so put the refund before the dispute.
+  UPDATE public.fiat_refunds SET created_at = now() - interval '1 day' WHERE donation_id = g;
   PERFORM public.record_processor_dispute('paypal', 'RF-D3', 'RF-7', 10000, 'USD', 'open', 'x', 0, NULL);
   PERFORM pg_temp.check_that('refund then dispute never holds more than the gift',
     pg_temp.owed() = 9950, pg_temp.owed()::text);
@@ -194,9 +199,9 @@ BEGIN
   -- ------------------------------------------------------ yen, unknown gifts, settlement, alerts
   INSERT INTO public.fiat_donations (amount_cents, currency, status, disbursement_status, payment_method, processor, transaction_id)
   VALUES (3000, 'JPY', 'completed', 'pending', 'card', 'paypal', 'RF-8') RETURNING id INTO g;
-  PERFORM pg_temp.check_that('settlement is filled in once',
-    public.set_paypal_settlement('RF-8', '{"settlement_currency":"USD","settled_gross_minor":2000,"processor_fee_minor":90,"net_minor":1910,"exchange_rate":0.0067}')
-    AND NOT public.set_paypal_settlement('RF-8', '{"settlement_currency":"USD","settled_gross_minor":1}')
+  v_first := public.set_paypal_settlement('RF-8', '{"settlement_currency":"USD","settled_gross_minor":2000,"processor_fee_minor":90,"net_minor":1910,"exchange_rate":0.0067}');
+  v_again := public.set_paypal_settlement('RF-8', '{"settlement_currency":"USD","settled_gross_minor":1}');
+  PERFORM pg_temp.check_that('settlement is filled in once', v_first AND NOT v_again
     AND (SELECT settled_gross_minor FROM public.fiat_donations WHERE id = g) = 2000);
   PERFORM public.record_paypal_refund('RF-8', 'RF-R9', 3000, 'JPY', 'completed');
   PERFORM pg_temp.check_that('yen refund counts whole yen',
