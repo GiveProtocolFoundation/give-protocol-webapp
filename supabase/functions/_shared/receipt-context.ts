@@ -37,12 +37,21 @@ export async function resolveNames(
 
   try {
     if (context.charityId) {
-      const { data } = await supabase
-        .from("charity_details")
+      // Card gifts carry the public page id; older callers send the account id.
+      const { data: page } = await supabase
+        .from("charity_profiles")
         .select("name")
-        .eq("profile_id", context.charityId)
-        .single();
-      charityName = data?.name ?? null;
+        .eq("id", context.charityId)
+        .maybeSingle();
+      charityName = page?.name ?? null;
+      if (!charityName) {
+        const { data } = await supabase
+          .from("charity_details")
+          .select("name")
+          .eq("profile_id", context.charityId)
+          .maybeSingle();
+        charityName = data?.name ?? null;
+      }
     }
   } catch (_) { /* non-blocking */ }
 

@@ -19,6 +19,7 @@
 export const DEFAULT_ALLOWED_ORIGINS: readonly string[] = [
   "https://giveprotocol.io",
   "https://www.giveprotocol.io",
+  "https://app.giveprotocol.io",
   "https://staging.giveprotocol.io",
   "http://localhost:5173",
   "http://127.0.0.1:5173",

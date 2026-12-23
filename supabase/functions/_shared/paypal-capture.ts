@@ -1,27 +1,10 @@
 /**
- * Reading amounts, settlement and funding source from a PayPal capture.
+ * Reading what PayPal says about an order: capture, settlement, payment method
+ * and 3D Secure result.
  * @module _shared/paypal-capture
  */
 
-/** Zero-decimal currencies that should not be multiplied by 100 */
-const ZERO_DECIMAL_CURRENCIES = [
-  "BIF",
-  "CLP",
-  "DJF",
-  "GNF",
-  "JPY",
-  "KMF",
-  "KRW",
-  "MGA",
-  "PYG",
-  "RWF",
-  "UGX",
-  "VND",
-  "VUV",
-  "XAF",
-  "XOF",
-  "XPF",
-];
+import { toMinorUnits } from "./money.ts";
 
 /** Values allowed in fiat_donations.funding_source */
 const FUNDING_SOURCES = [
@@ -65,22 +48,6 @@ const NO_SETTLEMENT: Readonly<SettlementColumns> = {
   net_minor: null,
   exchange_rate: null,
 };
-
-/**
- * Convert a PayPal amount to minor units, respecting zero-decimal currencies
- * @param amount - The amount in major units (e.g. "25.00")
- * @param currency - The currency code (e.g. "USD")
- * @returns The amount in the currency's smallest unit
- */
-export function toMinorUnits(
-  amount: string | number,
-  currency: string,
-): number {
-  const major = Number(amount);
-  return ZERO_DECIMAL_CURRENCIES.includes(currency.toUpperCase())
-    ? Math.round(major)
-    : Math.round(major * 100);
-}
 
 /**
  * Convert an optional PayPal money object to minor units
@@ -172,14 +139,123 @@ export function readFundingSource(
   return FUNDING_SOURCES.find((source) => source in paymentSource) ?? null;
 }
 
+/** Card brand and last four digits, when the donor paid with a card */
+export interface CardSummary {
+  brand: string | null;
+  lastFour: string | null;
+}
+
 /**
- * Whether a failed capture response proves that the donor was not charged.
- * Anything else (timeouts, server errors, an order already captured) leaves
- * the payment in doubt.
- * @param status - HTTP status of the capture response
- * @param errorText - Response body
- * @returns True only when PayPal refused the capture
+ * Read the card used, including the card behind Google Pay or Apple Pay
+ * @param order - PayPal order or capture response
+ * @returns Brand and last four digits, null where PayPal did not send them
  */
-export function isCaptureRefused(status: number, errorText: string): boolean {
-  return status === 422 && !errorText.includes("ORDER_ALREADY_CAPTURED");
+export function readCard(order: Record<string, unknown>): CardSummary {
+  const source = (order.payment_source ?? {}) as Record<
+    string,
+    Record<string, unknown> | undefined
+  >;
+  const wallet = source.google_pay ?? source.apple_pay;
+  const card = (source.card ?? wallet?.card) as
+    | { brand?: string; last_digits?: string }
+    | undefined;
+  return { brand: card?.brand ?? null, lastFour: card?.last_digits ?? null };
+}
+
+/** The payment inside an order */
+export interface OrderCapture {
+  id: string;
+  status: string;
+  amountMinor: number;
+  currency: string;
+  settlement: SettlementColumns;
+}
+
+/** The parts of a purchase unit used here */
+interface PurchaseUnit {
+  amount?: Money;
+  custom_id?: string;
+  payments?: { captures?: Array<Record<string, unknown>> };
+}
+
+/**
+ * Read the only purchase unit of an order
+ * @param order - PayPal order
+ * @returns The purchase unit, empty when missing
+ */
+function readPurchaseUnit(order: Record<string, unknown>): PurchaseUnit {
+  return (order.purchase_units as PurchaseUnit[] | undefined)?.[0] ?? {};
+}
+
+/**
+ * Read the latest payment of an order. A declined attempt can be followed by
+ * a successful one, so a completed or pending payment wins.
+ * @param order - PayPal order or capture response
+ * @returns The payment, or null when nothing was captured
+ */
+export function readCapture(
+  order: Record<string, unknown>,
+): OrderCapture | null {
+  const captures = readPurchaseUnit(order).payments?.captures ?? [];
+  const capture =
+    captures.find((entry) => entry.status === "COMPLETED") ??
+    captures.find((entry) => entry.status === "PENDING") ??
+    captures.at(-1);
+  const amount = capture?.amount as Money | undefined;
+  if (!capture || !amount) return null;
+  return {
+    id: String(capture.id),
+    status: String(capture.status),
+    amountMinor: toMinorUnits(amount.value, amount.currency_code),
+    currency: amount.currency_code.toUpperCase(),
+    settlement: readSettlement(capture),
+  };
+}
+
+/**
+ * Whether a PayPal order is the one created for a checkout session
+ * @param order - PayPal order
+ * @param session - Session id, total and currency
+ * @returns True when id, amount and currency all match
+ */
+export function orderMatchesSession(
+  order: Record<string, unknown>,
+  session: { id: string; total_minor: number; currency: string },
+): boolean {
+  const { amount, custom_id: customId } = readPurchaseUnit(order);
+  return (
+    amount !== undefined &&
+    customId === session.id &&
+    amount.currency_code === session.currency &&
+    toMinorUnits(amount.value, amount.currency_code) === session.total_minor
+  );
+}
+
+/** Enrollment results that allow a charge without a liability shift */
+const NOT_ENROLLED = ["N", "U", "B"];
+
+/**
+ * Whether the 3D Secure result allows the charge. Only checked for cards, and
+ * only when PayPal ran 3D Secure.
+ * @param order - PayPal order
+ * @returns False when the donor failed, cancelled or could not finish it
+ */
+export function passes3dSecure(order: Record<string, unknown>): boolean {
+  const source = order.payment_source as
+    | {
+        card?: {
+          authentication_result?: {
+            liability_shift?: string;
+            three_d_secure?: { enrollment_status?: string };
+          };
+        };
+      }
+    | undefined;
+  const result = source?.card?.authentication_result;
+  if (!result) return true;
+  if (result.liability_shift === "POSSIBLE") return true;
+  return (
+    result.liability_shift === "NO" &&
+    NOT_ENROLLED.includes(result.three_d_secure?.enrollment_status ?? "")
+  );
 }
