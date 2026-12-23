@@ -191,6 +191,7 @@ BEGIN
   SELECT * INTO v_row FROM public.admin_donation_summary(now() - interval '41 days', now() - interval '39 days', 'charity') s
   WHERE s.charity_id = page_open;
   PERFORM pg_temp.check_that('report: summary totals USD', v_row.total_amount_usd = 19.50, to_jsonb(v_row)::text);
+  PERFORM count(*) FROM public.admin_list_donors();
   PERFORM public.get_admin_dashboard_stats();
   PERFORM count(*) FROM public.admin_donor_activity_report(now() - interval '60 days', now());
   PERFORM count(*) FROM public.admin_platform_health_summary();

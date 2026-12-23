@@ -366,6 +366,7 @@ async function persistDonation(
       amount_cents: params.amountCents,
       currency: params.currency,
       payment_method: "paypal",
+      processor: "paypal",
       transaction_id: params.captureId,
       status: "completed",
       fee_covered: false,

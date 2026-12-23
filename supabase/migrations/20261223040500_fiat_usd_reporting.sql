@@ -6,7 +6,10 @@
 -- USD amount (fiat_usd_cents). A gift with no USD amount is still listed and
 -- counted, with an empty USD value.
 --
--- admin_list_donations also returns the processor.
+-- admin_list_donations also returns the processor. It and admin_list_donors
+-- failed with "structure of query does not match function result type" as soon as
+-- there was a row to return, because names and emails are varchar; both now cast
+-- to text.
 --
 -- The rest of each function is unchanged from production. admin_donation_summary
 -- had been corrected there without a migration (text casts and default dates);
@@ -107,10 +110,10 @@ BEGIN
       u.amount_usd,
       u.currency,
       u.charity_id,
-      COALESCE(chp.name, chpf.name)          AS charity_name,
+      COALESCE(chp.name::TEXT, chpf.name)    AS charity_name,
       u.donor_user_id,
       au.email::TEXT                          AS donor_email,
-      dp.name                                 AS donor_display_name,
+      dp.name::TEXT                           AS donor_display_name,
       u.tx_hash,
       u.processor_id,
       u.status,
@@ -584,8 +587,8 @@ BEGIN
   WITH donor_profiles AS (
     SELECT
       p.user_id,
-      au.email,
-      p.name                            AS display_name,
+      au.email::TEXT                    AS email,
+      p.name::TEXT                      AS display_name,
       ui.wallet_address,
       COALESCE(ui.primary_auth_method, 'email')::TEXT AS primary_auth_method,
       p.user_status,
