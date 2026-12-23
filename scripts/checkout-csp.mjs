@@ -38,8 +38,7 @@ export function addSandbox(csp) {
   return csp
     .split(";")
     .map((directive) =>
-      SANDBOX_DIRECTIVES.includes(directive.trim().split(/\s+/)[0]) &&
-      !directive.includes(SANDBOX_HOST)
+      SANDBOX_DIRECTIVES.includes(directive.trim().split(/\s+/)[0])
         ? `${directive} ${SANDBOX_HOST}`
         : directive,
     )

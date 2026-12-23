@@ -4,7 +4,8 @@
  * page must run only its own scripts.
  *
  * Usage: node scripts/check-checkout-headers.mjs https://host [--preview]
- * With --preview the checkout policy must also allow the PayPal sandbox.
+ * With --preview the checkout policy must also allow the PayPal sandbox, and
+ * the toolbar that Netlify adds to previews is accepted.
  */
 
 import { readFileSync } from "node:fs";
@@ -20,6 +21,15 @@ const PAGES = [
   { path: "/checkout/return", rule: "/checkout/*", isCheckout: true },
   { path: "/checkout.html", rule: "/checkout.html", isCheckout: true },
 ];
+// Hosts can add scripts only for browsers, so ask as a browser does. Netlify
+// leaves its toolbar out when the Accept header is missing.
+const BROWSER_HEADERS = {
+  accept: "text/html,application/xhtml+xml,*/*;q=0.8",
+  "user-agent":
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+};
+const OWN_SCRIPT = /\bsrc="\/assets\/checkout-[\w.-]+\.js"/;
+const NETLIFY_TOOLBAR = '<script async src="/.netlify/scripts/cdp">';
 const toml = readFileSync(new URL("../netlify.toml", import.meta.url), "utf8");
 
 /** Read the policy that netlify.toml sets for a header rule */
@@ -33,15 +43,19 @@ function readExpected({ rule, isCheckout }) {
 
 /** Find scripts of a checkout document that are not its own bundle */
 function findForeignScripts(body) {
-  return [...body.matchAll(/<script\b[^>]*>/g)]
+  return [...body.matchAll(/<script\b[^>]*>/gi)]
     .map(([tag]) => tag)
-    .filter((tag) => !/\bsrc="\/assets\/checkout-[\w.-]+\.js"/.test(tag));
+    .filter(
+      (tag) =>
+        !OWN_SCRIPT.test(tag) &&
+        !(mode === "--preview" && tag === NETLIFY_TOOLBAR),
+    );
 }
 
 /** Download a page, keeping repeated headers apart */
 function download(url) {
   return new Promise((resolve, reject) => {
-    get(url, (response) => {
+    get(url, { headers: BROWSER_HEADERS }, (response) => {
       let body = "";
       response.setEncoding("utf8");
       response.on("data", (chunk) => {

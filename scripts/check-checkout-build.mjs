@@ -17,14 +17,13 @@ const FORBIDDEN = {
   "Google Analytics": /googletagmanager|google-analytics/,
   "Sentry session replay": /replaysSessionSampleRate|replayIntegration/,
   "wallet code": /walletconnect|eth_requestAccounts/i,
-  "PayPal sandbox": new RegExp(SANDBOX_HOST.replaceAll(".", "\\.")),
 };
 
 const html = readFileSync(resolve(dist, "checkout.html"), "utf8");
 const problems = [];
 const queue = [];
 
-for (const [tag, attributes] of html.matchAll(/<script\b([^>]*)>/g)) {
+for (const [tag, attributes] of html.matchAll(/<script\b([^>]*)>/gi)) {
   const src = attributes.match(/\bsrc="([^"]+)"/)?.[1];
   if (src && OWN_SCRIPT.test(src)) queue.push(src);
   else problems.push(`unlisted script in checkout.html: ${tag}`);
@@ -58,6 +57,9 @@ while (queue.length > 0) {
 for (const [path, text] of Object.entries(texts)) {
   for (const [name, pattern] of Object.entries(FORBIDDEN)) {
     if (pattern.test(text)) problems.push(`${name} found in ${path}`);
+  }
+  if (text.includes(SANDBOX_HOST)) {
+    problems.push(`PayPal sandbox found in ${path}`);
   }
 }
 
