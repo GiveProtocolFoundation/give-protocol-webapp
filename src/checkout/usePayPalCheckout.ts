@@ -34,9 +34,6 @@ export interface ConfirmedGift {
   accessToken?: string;
 }
 
-/** The server's total is not the one the donor saw */
-class TotalMismatchError extends Error {}
-
 /**
  * Explain why an order could not be created
  * @param error - Error
@@ -88,7 +85,7 @@ export function usePayPalCheckout(
           gift.accessToken,
         );
         if (order.totalMinor !== gift.totalMinor) {
-          throw new TotalMismatchError("The total has changed");
+          throw new Error("The total is not the one the donor saw");
         }
         storeOrder({
           orderId: order.orderId,

@@ -43,28 +43,43 @@ function readAnswer(answer: CaptureResponse): Settlement | null {
 }
 
 /**
+ * Ask the server once to take the payment
+ * @param config - Settings
+ * @param order - The order
+ * @returns The outcome, or null when it is not known yet
+ */
+async function askOnce(
+  config: CheckoutConfig,
+  order: StoredOrder,
+): Promise<Settlement | null> {
+  try {
+    return readAnswer(await captureOrder(config, order));
+  } catch (error) {
+    // 410 is the only refusal that proves that nothing was charged. After any
+    // other error, or no answer, the payment may have gone through.
+    return error instanceof ApiError && error.status === 410
+      ? { status: "failed", reason: "expired" }
+      : null;
+  }
+}
+
+/**
  * Take the payment of an approved order and wait for the outcome. Asking again
  * is safe: the server never charges an order twice.
  * @param config - Settings
  * @param order - The order
+ * @param delays - Waits before each question
  * @returns The outcome
  */
 export async function settlePayment(
   config: CheckoutConfig,
   order: StoredOrder,
+  [delay, ...later]: readonly number[] = DELAYS_MS,
 ): Promise<Settlement> {
-  for (const delay of DELAYS_MS) {
-    await wait(delay);
-    try {
-      const outcome = readAnswer(await captureOrder(config, order));
-      if (outcome) return outcome;
-    } catch (error) {
-      // 410 is the only refusal that proves that nothing was charged. After any
-      // other error, or no answer, the payment may have gone through.
-      if (error instanceof ApiError && error.status === 410) {
-        return { status: "failed", reason: "expired" };
-      }
-    }
-  }
-  return { status: "pending" };
+  await wait(delay);
+  const outcome = await askOnce(config, order);
+  if (outcome) return outcome;
+  return later.length > 0
+    ? settlePayment(config, order, later)
+    : { status: "pending" };
 }

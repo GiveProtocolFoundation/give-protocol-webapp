@@ -28,6 +28,11 @@ let script: Promise<PayPalNamespace> | null = null;
 function addScript(origin: string): Promise<PayPalNamespace> {
   return new Promise(function load(resolve, reject) {
     const element = document.createElement("script");
+    /** Treat a script that takes too long as failed */
+    const giveUp = (): void => {
+      element.dispatchEvent(new Event("error"));
+    };
+    const timer = setTimeout(giveUp, TIMEOUT_MS);
     /** Remove the script so that the next attempt starts clean */
     const fail = (): void => {
       clearTimeout(timer);
@@ -40,7 +45,6 @@ function addScript(origin: string): Promise<PayPalNamespace> {
       if (window.paypal) resolve(window.paypal);
       else fail();
     };
-    const timer = setTimeout(fail, TIMEOUT_MS);
     element.src = `${origin}/web-sdk/v6/core`;
     element.async = true;
     element.onload = finish;
