@@ -5,13 +5,16 @@
  */
 export type DonationPaymentMethod = "crypto" | "fiat";
 
+/** Payment processor that took a fiat donation. */
+export type FiatProcessor = "helcim" | "paypal";
+
 /** A single unified donation row from admin_list_donations RPC */
 export interface AdminDonationListItem {
   id: string;
   paymentMethod: DonationPaymentMethod;
-  /** Amount in native token units (crypto) or cents (fiat) */
+  /** Amount in native token units (crypto) or minor units of currency (fiat) */
   amount: number;
-  /** USD equivalent at time of donation */
+  /** USD equivalent at time of donation; null for a fiat gift not yet settled in USD */
   amountUsd: number | null;
   currency: string | null;
   charityId: string;
@@ -23,6 +26,8 @@ export interface AdminDonationListItem {
   txHash: string | null;
   /** Processor-assigned ID for fiat donations */
   processorId: string | null;
+  /** Payment processor for fiat donations */
+  processor: FiatProcessor | null;
   status: string | null;
   isFlagged: boolean;
   openFlagCount: number;
@@ -115,4 +120,6 @@ export interface AdminDonationListRow {
   open_flag_count: number;
   created_at: string;
   total_count: number;
+  /** Missing until the database migration that adds it is applied. */
+  processor?: FiatProcessor | null;
 }

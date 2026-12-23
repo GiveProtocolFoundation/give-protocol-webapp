@@ -21,6 +21,12 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useToast } from "@/contexts/ToastContext";
 import { supabase } from "@/lib/supabase";
 import { Logger } from "@/utils/logger";
+import {
+  FIAT_AMOUNT_COLUMNS,
+  fiatChargedAmount,
+  fiatUsdAmount,
+  sumFiatUsd,
+} from "@/utils/fiatAmounts";
 import { CharityOnboardingChecklist } from "@/components/charity/CharityOnboardingChecklist";
 import { VerificationBanner } from "@/components/charity/VerificationStatusBanner";
 import { CharityFiatDisbursementsCard } from "@/components/charity/CharityFiatDisbursementsCard";
@@ -67,6 +73,9 @@ interface VolunteerData {
 interface FiatDonationData {
   id?: string;
   amount_cents?: number;
+  currency?: string;
+  settled_gross_minor?: number | null;
+  settlement_currency?: string | null;
   created_at?: string;
   donor_id?: string;
   donor_name?: string;
@@ -777,7 +786,7 @@ export const CharityPortal: React.FC = () => {
         try {
           fiatDonationsResult = await supabase
             .from("fiat_donations")
-            .select("id, amount_cents, disbursement_status, status")
+            .select(`id, ${FIAT_AMOUNT_COLUMNS}, disbursement_status, status`)
             .eq("charity_id", charityId)
             .eq("status", "completed");
 
@@ -872,13 +881,7 @@ export const CharityPortal: React.FC = () => {
       return sum + usdAmount;
     }, 0);
 
-    const fiatDonated =
-      data.fiatDonations.reduce((sum, donation) => {
-        const cents = donation?.amount_cents
-          ? Number(donation.amount_cents)
-          : 0;
-        return sum + cents;
-      }, 0) / 100;
+    const fiatDonated = sumFiatUsd(data.fiatDonations);
 
     const formalHours = data.hours.reduce((sum, hour) => {
       const hourCount = hour?.hours ? Number(hour.hours) : 0;
@@ -984,7 +987,7 @@ export const CharityPortal: React.FC = () => {
       const { data: fiatDonations, error: fiatError } = await supabase
         .from("fiat_donations")
         .select(
-          "id, amount_cents, created_at, donor_name, payment_method, disbursement_status, status",
+          `id, ${FIAT_AMOUNT_COLUMNS}, created_at, donor_name, payment_method, disbursement_status, status`,
         )
         .eq("charity_id", charityId)
         .order("created_at", { ascending: false });
@@ -998,9 +1001,9 @@ export const CharityPortal: React.FC = () => {
         const fiatList = Array.isArray(fiatDonations) ? fiatDonations : [];
         fiatTransactions = fiatList.map((fd) => ({
           id: fd.id || "",
-          amount: fd.amount_cents ? fd.amount_cents / 100 : 0,
-          cryptoType: "USD",
-          fiatValue: fd.amount_cents ? fd.amount_cents / 100 : 0,
+          amount: fiatChargedAmount(fd),
+          cryptoType: fd.currency || "USD",
+          fiatValue: fiatUsdAmount(fd) ?? 0,
           timestamp: fd.created_at || new Date().toISOString(),
           status:
             fd.status === "completed"

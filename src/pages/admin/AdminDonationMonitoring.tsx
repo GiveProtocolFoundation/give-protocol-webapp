@@ -21,7 +21,38 @@ import type {
   AdminDonationListItem,
   AdminDonationSummaryRow,
   DonationPaymentMethod,
+  FiatProcessor,
 } from "@/types/adminDonation";
+import {
+  formatCurrencyAmount,
+  getFiatCurrencyByCode,
+} from "@/config/fiatCurrencies";
+import { fiatChargedAmount } from "@/utils/fiatAmounts";
+
+const PROCESSOR_LABELS: Record<FiatProcessor, string> = {
+  helcim: "Helcim",
+  paypal: "PayPal",
+};
+
+/**
+ * Amount a donor was charged in a currency other than USD, e.g. "€50.00".
+ * @param donation - Donation list row
+ * @returns Formatted amount, or null for USD and crypto donations
+ */
+function getOriginalAmountLabel(
+  donation: AdminDonationListItem,
+): string | null {
+  if (donation.paymentMethod !== "fiat" || !donation.currency) return null;
+  if (donation.currency.toUpperCase() === "USD") return null;
+  const charged = fiatChargedAmount({
+    amount_cents: donation.amount,
+    currency: donation.currency,
+  });
+  const currency = getFiatCurrencyByCode(donation.currency);
+  return currency
+    ? formatCurrencyAmount(charged, currency)
+    : `${charged} ${donation.currency}`;
+}
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
@@ -275,14 +306,25 @@ function DonationRow({
 
   const amountUsdLabel =
     donation.amountUsd !== null ? `$${donation.amountUsd.toFixed(2)}` : "—";
+  const originalAmountLabel = getOriginalAmountLabel(donation);
 
   return (
     <tr className="border-t border-gray-100 hover:bg-gray-50">
       <td className="px-4 py-3">
         <PaymentBadge method={donation.paymentMethod} />
+        {donation.processor && (
+          <div className="mt-1 text-xs text-gray-500">
+            {PROCESSOR_LABELS[donation.processor]}
+          </div>
+        )}
       </td>
       <td className="px-4 py-3 text-sm font-medium text-gray-900">
-        {amountUsdLabel}
+        <div>{amountUsdLabel}</div>
+        {originalAmountLabel && (
+          <div className="text-xs font-normal text-gray-500">
+            {originalAmountLabel}
+          </div>
+        )}
       </td>
       <td className="px-4 py-3 text-sm text-gray-700">
         <div>{donorLabel}</div>

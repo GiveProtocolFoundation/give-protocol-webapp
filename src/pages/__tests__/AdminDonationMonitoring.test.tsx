@@ -21,6 +21,7 @@ const mockDonation: AdminDonationListItem = {
   charityId: "ch-1",
   txHash: "0xabcdef1234567890abcdef1234567890",
   processorId: null,
+  processor: null,
   status: "completed",
   createdAt: "2025-03-01T12:00:00Z",
   isFlagged: false,
@@ -97,6 +98,75 @@ describe("AdminDonationMonitoring", () => {
       );
       renderComponent();
       expect(screen.getByTestId("loading-spinner")).toBeInTheDocument();
+    });
+  });
+
+  describe("Fiat donations", () => {
+    const yenDonation: AdminDonationListItem = {
+      ...mockDonation,
+      id: "don-yen",
+      paymentMethod: "fiat" as const,
+      amount: 3000,
+      amountUsd: 19.5,
+      currency: "JPY",
+      txHash: null,
+      processorId: "capture-1",
+      processor: "paypal",
+    };
+
+    it("shows the processor, the USD value and the original amount", () => {
+      mockUseAdminDonations.mockReturnValue(
+        createHookReturn({
+          result: {
+            donations: [
+              yenDonation,
+              {
+                ...yenDonation,
+                id: "don-eur",
+                amount: 7000,
+                amountUsd: null,
+                currency: "EUR",
+              },
+            ],
+            totalCount: 2,
+            page: 1,
+            limit: 50,
+            totalPages: 1,
+          },
+        }),
+      );
+      renderComponent();
+
+      expect(screen.getByText("$19.50")).toBeInTheDocument();
+      expect(screen.getByText("¥3,000")).toBeInTheDocument();
+      expect(screen.getByText("€70.00")).toBeInTheDocument();
+      expect(screen.getAllByText("PayPal")).toHaveLength(2);
+    });
+
+    it("does not repeat the amount for a USD gift", () => {
+      mockUseAdminDonations.mockReturnValue(
+        createHookReturn({
+          result: {
+            donations: [
+              {
+                ...yenDonation,
+                amount: 2500,
+                amountUsd: 25,
+                currency: "USD",
+                processor: "helcim",
+              },
+            ],
+            totalCount: 1,
+            page: 1,
+            limit: 50,
+            totalPages: 1,
+          },
+        }),
+      );
+      renderComponent();
+
+      expect(screen.getAllByText("$25.00")).toHaveLength(1);
+      expect(screen.getByText("Helcim")).toBeInTheDocument();
     });
   });
 

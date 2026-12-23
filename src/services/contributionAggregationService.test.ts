@@ -33,7 +33,7 @@ describe("contributionAggregationService", () => {
         error: null,
       });
       setMockResult("fiat_donations", {
-        data: [{ amount_cents: 5000 }, { amount_cents: 3000 }],
+        data: [{ amount_cents: 5000, currency: "USD" }, { amount_cents: 3000, currency: "USD" }],
         error: null,
       });
       setMockResult("volunteer_hours", {
@@ -252,6 +252,55 @@ describe("contributionAggregationService", () => {
       expect(contributions[0].isFiatDonation).toBe(true);
     });
 
+    it("should show a fiat gift in its own currency with its USD value and charity", async () => {
+      setMockResult("fiat_donations", {
+        data: [{
+          id: "fd-2", amount_cents: 3000, currency: "JPY",
+          settled_gross_minor: 1950, settlement_currency: "USD",
+          payment_method: "card", transaction_id: "tx-2",
+          disbursement_status: "pending", status: "completed",
+          created_at: "2025-01-01T00:00:00Z", donor_id: "u-1", charity_id: "page-1",
+        }],
+        error: null,
+      });
+      setMockResult("charity_profiles", {
+        data: [{ id: "page-1", name: "Clean Water" }],
+        error: null,
+      });
+
+      const contributions = await getUnifiedContributions({
+        userId: "u-1",
+        sources: ["fiat_donation"],
+      });
+
+      expect(contributions[0]).toMatchObject({
+        amount: 3000,
+        currency: "JPY",
+        amountUsd: 19.5,
+        organizationName: "Clean Water",
+      });
+    });
+
+    it("should keep fiat gifts when charity names cannot be loaded", async () => {
+      setMockResult("fiat_donations", {
+        data: [{
+          id: "fd-3", amount_cents: 2500, currency: "EUR", status: "completed",
+          created_at: "2025-01-01T00:00:00Z", donor_id: "u-1", charity_id: "page-1",
+        }],
+        error: null,
+      });
+      setMockResult("charity_profiles", { data: null, error: { message: "DB error" } });
+
+      const contributions = await getUnifiedContributions({
+        userId: "u-1",
+        sources: ["fiat_donation"],
+      });
+
+      expect(contributions[0].organizationName).toBe("Unknown Charity");
+      expect(contributions[0].amount).toBe(25);
+      expect(contributions[0].amountUsd).toBeUndefined();
+    });
+
     it("should map unvalidated self-reported hours correctly", async () => {
       setMockResult("self_reported_hours", {
         data: [{
@@ -357,7 +406,7 @@ describe("contributionAggregationService", () => {
       });
       setMockResult("fiat_donations", {
         data: [
-          { donor_id: "d-2", amount_cents: 100000, charity_id: "c-3" },
+          { donor_id: "d-2", amount_cents: 100000, currency: "USD", charity_id: "c-3" },
         ],
         error: null,
       });
@@ -372,6 +421,29 @@ describe("contributionAggregationService", () => {
       expect(leaderboard[1].userId).toBe("d-1");
       expect(leaderboard[1].totalDonated).toBe(800);
       expect(leaderboard[1].organizationsSupported).toBe(2); // c-1, c-2
+    });
+
+    it("should rank donors by USD value, not by the original amount", async () => {
+      setMockResult("donations", { data: [], error: null });
+      setMockResult("fiat_donations", {
+        data: [
+          {
+            donor_id: "d-yen", amount_cents: 30000, currency: "JPY",
+            settled_gross_minor: 19500, settlement_currency: "USD", charity_id: "c-1",
+          },
+          { donor_id: "d-usd", amount_cents: 25000, currency: "USD", charity_id: "c-1" },
+          { donor_id: "d-unsettled", amount_cents: 90000, currency: "EUR", charity_id: "c-1" },
+        ],
+        error: null,
+      });
+
+      const leaderboard = await getDonorLeaderboard(10);
+
+      expect(leaderboard.map((entry) => [entry.userId, entry.totalDonated])).toEqual([
+        ["d-usd", 250],
+        ["d-yen", 195],
+        ["d-unsettled", 0],
+      ]);
     });
 
     it("should respect limit parameter", async () => {
@@ -411,8 +483,8 @@ describe("contributionAggregationService", () => {
       });
       setMockResult("fiat_donations", {
         data: [
-          { amount_cents: 5000, donor_id: "d-1" },
-          { amount_cents: 3000, donor_id: "d-3" },
+          { amount_cents: 5000, currency: "USD", donor_id: "d-1" },
+          { amount_cents: 3000, currency: "USD", donor_id: "d-3" },
         ],
         error: null,
       });

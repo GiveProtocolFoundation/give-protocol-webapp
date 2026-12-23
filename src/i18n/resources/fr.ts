@@ -2025,6 +2025,8 @@ export default {
     "admin.error.recentActivity": "Erreur de chargement de l'activité récente",
     "admin.error.alerts": "Erreur de chargement des alertes",
     "admin.error.donationVolume": "Erreur de chargement du volume de dons",
+    "admin.fiatForwarding.unclaimed":
+      "Aucun compte vérifié pour l’association (dons en attente)",
     "donation.gas.estimating": "Estimation des frais de réseau…",
     "donation.gas.label": "Frais de réseau est.",
     "donation.gas.highGasWarning":

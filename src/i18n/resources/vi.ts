@@ -1941,6 +1941,8 @@ export default {
     "admin.error.recentActivity": "Lỗi tải hoạt động gần đây",
     "admin.error.alerts": "Lỗi tải cảnh báo",
     "admin.error.donationVolume": "Lỗi tải khối lượng quyên góp",
+    "admin.fiatForwarding.unclaimed":
+      "Tổ chức chưa có tài khoản đã xác minh (khoản quyên góp đang chờ)",
     "donation.gas.estimating": "Đang ước tính phí mạng…",
     "donation.gas.label": "Phí mạng ước tính",
     "donation.gas.highGasWarning":

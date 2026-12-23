@@ -2039,6 +2039,8 @@ export default {
     "admin.error.recentActivity": "Fehler beim Laden der letzten Aktivitäten",
     "admin.error.alerts": "Fehler beim Laden der Benachrichtigungen",
     "admin.error.donationVolume": "Fehler beim Laden des Spendenvolumens",
+    "admin.fiatForwarding.unclaimed":
+      "Kein verifiziertes Konto der Organisation (Spenden warten)",
 
     // Donation - Gas
     "donation.gas.estimating": "Netzwerkgebühr wird geschätzt…",

@@ -86,6 +86,7 @@ BEGIN
     SELECT
       COALESCE(acct.account_id, fd.charity_id) AS payee_id,
       acct.account_id IS NOT NULL AS has_account,
+      fd.charity_id AS gift_charity_id,
       public.fiat_usd_cents(fd.amount_cents, fd.currency, fd.settled_gross_minor, fd.settlement_currency) AS usd_cents
     FROM public.fiat_donations fd
     CROSS JOIN LATERAL (SELECT public.fiat_charity_account_id(fd.charity_id) AS account_id) acct
@@ -110,6 +111,7 @@ BEGIN
     SELECT
       g.payee_id AS charity_id,
       g.has_account,
+      (array_agg(g.gift_charity_id))[1] AS gift_charity_id,
       COUNT(*)::INTEGER AS donation_count,
       SUM(g.usd_cents)::BIGINT AS total_cents
     FROM gifts g
@@ -144,7 +146,7 @@ BEGIN
   LEFT JOIN public.charity_fiat_funds f ON f.charity_id = ed.charity_id AND f.currency = 'USD'
   LEFT JOIN public.profiles p ON p.id = ed.charity_id
   LEFT JOIN public.charity_profiles cp ON cp.id = f.charity_profile_id
-  LEFT JOIN public.charity_profiles cpu ON cpu.id = ed.charity_id
+  LEFT JOIN public.charity_profiles cpu ON cpu.id = ed.gift_charity_id
   ORDER BY net_eligible_cents DESC;
 END;
 $$;

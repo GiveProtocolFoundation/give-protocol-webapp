@@ -1939,6 +1939,8 @@ export default {
     "admin.error.recentActivity": "最近のアクティビティの読み込みエラー",
     "admin.error.alerts": "アラートの読み込みエラー",
     "admin.error.donationVolume": "寄付額の読み込みエラー",
+    "admin.fiatForwarding.unclaimed":
+      "認証済みの団体アカウントがありません（寄付は保留中）",
     "donation.gas.estimating": "ネットワーク手数料を見積もっています…",
     "donation.gas.label": "推定ネットワーク手数料",
     "donation.gas.highGasWarning":

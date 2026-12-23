@@ -1853,6 +1853,8 @@ export default {
     "admin.error.recentActivity": "ข้อผิดพลาดในการโหลดกิจกรรมล่าสุด",
     "admin.error.alerts": "ข้อผิดพลาดในการโหลดการแจ้งเตือน",
     "admin.error.donationVolume": "ข้อผิดพลาดในการโหลดปริมาณการบริจาค",
+    "admin.fiatForwarding.unclaimed":
+      "องค์กรยังไม่มีบัญชีที่ยืนยันแล้ว (เงินบริจาครอดำเนินการ)",
     "donation.gas.estimating": "กำลังประมาณค่าธรรมเนียมเครือข่าย…",
     "donation.gas.label": "ค่าธรรมเนียมเครือข่ายโดยประมาณ",
     "donation.gas.highGasWarning":

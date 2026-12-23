@@ -1823,6 +1823,8 @@ export default {
     "admin.error.recentActivity": "近期活動載入錯誤",
     "admin.error.alerts": "警示載入錯誤",
     "admin.error.donationVolume": "捐款量載入錯誤",
+    "admin.fiatForwarding.unclaimed":
+      "該慈善機構沒有已驗證的帳戶（捐款待處理）",
     "donation.gas.estimating": "正在估算網路手續費…",
     "donation.gas.label": "預估網路手續費",
     "donation.gas.highGasWarning":

@@ -1990,6 +1990,8 @@ export default {
     "admin.error.recentActivity": "Error al Cargar Actividad Reciente",
     "admin.error.alerts": "Error al Cargar Alertas",
     "admin.error.donationVolume": "Error al Cargar el Volumen de Donaciones",
+    "admin.fiatForwarding.unclaimed":
+      "La organización no tiene una cuenta verificada (las donaciones esperan)",
     "donation.gas.estimating": "Estimando tarifa de red…",
     "donation.gas.label": "Tarifa de red est.",
     "donation.gas.highGasWarning":

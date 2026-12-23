@@ -1884,6 +1884,8 @@ export default {
     "admin.error.recentActivity": "خطأ في تحميل الأنشطة الأخيرة",
     "admin.error.alerts": "خطأ في تحميل التنبيهات",
     "admin.error.donationVolume": "خطأ في تحميل حجم التبرعات",
+    "admin.fiatForwarding.unclaimed":
+      "لا يوجد حساب موثّق للمؤسسة الخيرية (التبرعات في الانتظار)",
     "donation.gas.estimating": "جارٍ تقدير رسوم الشبكة…",
     "donation.gas.label": "رسوم الشبكة المقدّرة",
     "donation.gas.highGasWarning":

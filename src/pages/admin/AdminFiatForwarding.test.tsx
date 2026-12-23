@@ -193,6 +193,27 @@ describe("AdminFiatForwarding", () => {
           error: null,
         });
       }
+      if (fnName === "admin_preview_fiat_forwarding_run") {
+        return Promise.resolve({
+          data: [
+            {
+              charity_id: "page-1",
+              charity_name: "Unclaimed Shelter",
+              fund_id: null,
+              fund_status: "unclaimed",
+              currency: "USD",
+              eligible_donation_count: 1,
+              cleared_contributions_cents: 50000,
+              active_dispute_holds_cents: 0,
+              net_eligible_cents: 50000,
+              meets_minimum: false,
+              holding_cutoff_at: "2026-11-16T00:00:00Z",
+              min_grant_cents: 1000,
+            },
+          ],
+          error: null,
+        });
+      }
       return Promise.resolve({ data: [], error: null });
     });
   });
@@ -260,5 +281,20 @@ describe("AdminFiatForwarding", () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Minimum Net Grant/i)).toHaveValue(10);
     expect(screen.getByLabelText(/Minimum Clearing Period/i)).toHaveValue(14);
+  });
+
+  it("lists gifts to a charity without a verified account but cannot grant them", async () => {
+    render(<AdminFiatForwarding />);
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /New Monthly Run/i }),
+    );
+
+    expect(await screen.findByText(/Unclaimed Shelter/)).toBeInTheDocument();
+    expect(screen.getByText("$500.00")).toBeInTheDocument();
+    expect(
+      screen.getByText("No verified charity account (gifts wait)"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/rolls over/)).not.toBeInTheDocument();
   });
 });
