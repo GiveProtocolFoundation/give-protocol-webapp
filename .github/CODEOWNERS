@@ -15,6 +15,8 @@
 /scripts/vite-checkout-page.mjs       @drigobl @civicmastery
 /scripts/check-checkout-build.mjs     @drigobl @civicmastery
 /scripts/check-checkout-headers.mjs   @drigobl @civicmastery
+/scripts/checkout-server.test.mjs     @drigobl @civicmastery
+/server.js                            @drigobl @civicmastery
 /netlify/plugins/                     @drigobl @civicmastery
 /vite.checkout.config.ts              @drigobl @civicmastery
 

@@ -101,7 +101,7 @@ Card details will be typed into frames served by PayPal, one for each field. Scr
 
 ### Controls
 
-- **Own policy.** The canonical CSP is the meta tag in `checkout.html`. `netlify.toml`, `vercel.json` and `nginx.conf` send it as a header for `/checkout`, `/checkout/*` and `/checkout.html`. Reasons for each source are in `scripts/csp-inventory.json`.
+- **Own policy.** The canonical CSP is the meta tag in `checkout.html`. `netlify.toml`, `vercel.json` and `nginx.conf` send it as a header for `/checkout`, `/checkout/*` and `/checkout.html`. `server.js` sends the same headers, taken from the meta tag. Reasons for each source are in `scripts/csp-inventory.json`.
 - **Sandbox only in tests.** `netlify/plugins/checkout-csp` adds the PayPal sandbox on previews and fails a production build that contains it.
 - **Build check.** `npm run check:checkout-build` runs in CI. It fails when `checkout.html` loads a script other than its own bundle, or when the bundle contains analytics, session replay, wallet code or the sandbox host.
 

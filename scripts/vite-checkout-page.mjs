@@ -1,6 +1,9 @@
-import { addSandbox, allowsSandbox, isCheckoutPath } from "./checkout-csp.mjs";
-
-const META_CSP = /(http-equiv="Content-Security-Policy"\s*content=")([^"]+)/;
+import {
+  addSandbox,
+  allowsSandbox,
+  isCheckoutPath,
+  META_CSP,
+} from "./checkout-csp.mjs";
 
 /**
  * Serve checkout.html for every checkout path, as the hosts do

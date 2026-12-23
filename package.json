@@ -37,6 +37,7 @@
     "validate:csp:negative": "node scripts/validate-csp-negative.test.mjs",
     "check:replay-suppression": "node scripts/check-replay-suppression.mjs",
     "check:checkout-build": "node scripts/check-checkout-build.mjs",
+    "test:checkout-server": "node scripts/checkout-server.test.mjs",
     "check:checkout-headers": "node scripts/check-checkout-headers.mjs"
   },
   "dependencies": {
