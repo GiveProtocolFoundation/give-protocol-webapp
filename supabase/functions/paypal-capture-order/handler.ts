@@ -118,33 +118,62 @@ async function moveSession(
 }
 
 /**
- * Make sure an unpaid order may be charged, then claim it
- * @param deps - Dependencies
- * @param session - Checkout session; becomes "capturing"
+ * Decide whether an order may be charged now. Every charge passes through
+ * here, the first request and a repeated one alike.
+ * @param session - Checkout session
  * @param order - The order at PayPal
- * @returns A failed result, or null when the charge may go ahead
+ * @param attempt - Number of the attempt this charge belongs to
+ * @returns Why not: an error, or a failed result; null when it may be charged
  */
-async function claimSession(
-  deps: CaptureDeps,
+function findObstacle(
   session: CheckoutSession,
   order: PayPalObject,
-): Promise<JsonBody | null> {
+  attempt: number,
+): HttpError | JsonBody | null {
   if (new Date(session.expires_at).getTime() <= Date.now()) {
-    throw new HttpError(410, "This checkout has expired. Please start again.");
+    return new HttpError(410, "This checkout has expired. Please start again.");
   }
-  if (session.capture_attempts >= MAX_CAPTURE_ATTEMPTS) {
-    throw new HttpError(429, "Too many attempts. Please start again.");
+  if (attempt > MAX_CAPTURE_ATTEMPTS) {
+    return new HttpError(429, "Too many attempts. Please start again.");
   }
   if (!orderMatchesSession(order, session)) {
     console.error("PayPal order does not match session", session.id);
-    throw new HttpError(409, "This payment does not match the gift");
+    return new HttpError(409, "This payment does not match the gift");
   }
   if (!passes3dSecure(order)) {
     return result(session, "failed", { reason: "authentication_failed" });
   }
+  return null;
+}
+
+/**
+ * Check an order and claim its session before it is charged
+ * @param deps - Dependencies
+ * @param session - Checkout session; becomes "capturing"
+ * @param order - The order at PayPal
+ * @returns The answer when it must not be charged, or null to go ahead
+ */
+async function prepareCharge(
+  deps: CaptureDeps,
+  session: CheckoutSession,
+  order: PayPalObject,
+): Promise<JsonBody | null> {
+  // A session already in "capturing" repeats its last attempt under the same
+  // PayPal request id; any other session starts a new attempt.
+  const isRepeat = session.state === "capturing";
+  const attempt = session.capture_attempts + (isRepeat ? 0 : 1);
+  const obstacle = findObstacle(session, order, attempt);
+  if (obstacle && isRepeat) {
+    // The earlier request may still go through, so do not say it failed.
+    console.error("Repeated capture not sent, session", session.id);
+    return result(session, "pending");
+  }
+  if (obstacle instanceof HttpError) throw obstacle;
+  if (obstacle || isRepeat) return obstacle;
+
   const claimed = await moveSession(deps.context, session, {
     state: "capturing",
-    capture_attempts: session.capture_attempts + 1,
+    capture_attempts: attempt,
   });
   if (!claimed) throw new HttpError(409, "This payment is being processed");
   return null;
@@ -275,7 +304,7 @@ export async function handleCapture(
   let capture = readCapture(order);
   const mayCharge = isUnpaid || session.state === "capturing";
   if (mayCharge && (!capture || DECLINED_STATUSES.includes(capture.status))) {
-    const refused = isUnpaid ? await claimSession(deps, session, order) : null;
+    const refused = await prepareCharge(deps, session, order);
     if (refused) return refused;
     const charged = await charge(deps, session);
     if ("outcome" in charged) return charged.outcome;

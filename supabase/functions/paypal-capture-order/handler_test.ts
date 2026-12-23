@@ -269,3 +269,36 @@ Deno.test(
     }
   },
 );
+
+Deno.test(
+  "a repeated request passes the same checks before charging",
+  async () => {
+    const cases: Row[] = [
+      { expires_at: "2026-01-01T00:00:00.000Z" },
+      { capture_attempts: 6 },
+      { total_minor: 9900 },
+    ];
+    for (const changes of cases) {
+      const db = await setUp({
+        state: "capturing",
+        capture_attempts: 1,
+        ...changes,
+      });
+      const { response, requestIds } = await send(db, order());
+      assertEquals(response.status, "pending");
+      assertEquals(requestIds, []);
+      assertEquals(db.tables.checkout_sessions[0].state, "capturing");
+    }
+  },
+);
+
+Deno.test(
+  "the last allowed attempt can still be repeated",
+  OPTIONS,
+  async () => {
+    const db = await setUp({ state: "capturing", capture_attempts: 5 });
+    const { response, requestIds } = await send(db, order());
+    assertEquals(response.status, "recorded");
+    assertEquals(requestIds, ["session-1-5"]);
+  },
+);
