@@ -184,8 +184,6 @@ BEGIN
   g := pg_temp.add_gift('RF-7');
   PERFORM pg_temp.forward('RF-RUN-4');
   PERFORM public.record_paypal_refund('RF-7', 'RF-R8', 4000, 'USD', 'completed');
-  -- One transaction has one time, so put the refund before the dispute.
-  UPDATE public.fiat_refunds SET created_at = now() - interval '1 day' WHERE donation_id = g;
   PERFORM public.record_processor_dispute('paypal', 'RF-D3', 'RF-7', 10000, 'USD', 'open', 'x', 0, NULL);
   PERFORM pg_temp.check_that('refund then dispute never holds more than the gift',
     pg_temp.owed() = 9950, pg_temp.owed()::text);
@@ -195,6 +193,22 @@ BEGIN
   PERFORM public.resolve_processor_dispute('paypal', 'RF-D3', 'resolved_won');
   PERFORM pg_temp.check_that('dispute won releases only its own hold',
     pg_temp.owed() = 3980, pg_temp.owed()::text);
+
+  UPDATE public.disbursement_holds SET status = 'credited' WHERE charity_id = ':charity_profile_id';
+
+  -- started before the dispute, completed during it
+  g := pg_temp.add_gift('RF-10');
+  PERFORM pg_temp.forward('RF-RUN-5');
+  PERFORM public.record_paypal_refund('RF-10', 'RF-R12', 10000, 'USD', 'processing');
+  UPDATE public.fiat_refunds SET created_at = now() - interval '2 days' WHERE donation_id = g;
+  PERFORM public.record_processor_dispute('paypal', 'RF-D4', 'RF-10', 10000, 'USD', 'open', 'x', 1500, NULL);
+  PERFORM public.record_paypal_refund('RF-10', 'RF-R12', 10000, 'USD', 'completed');
+  PERFORM pg_temp.check_that('refund started before a dispute and completed during it is held once',
+    pg_temp.owed() = 11450, pg_temp.owed()::text);
+  r := public.resolve_processor_dispute('paypal', 'RF-D4', 'resolved_won');
+  PERFORM pg_temp.check_that('that dispute also ends as settled',
+    r->>'status' = 'resolved_settled' AND pg_temp.owed() = 11450, r::text);
+  UPDATE public.disbursement_holds SET status = 'credited' WHERE charity_id = ':charity_profile_id';
 
   -- ------------------------------------------------------ yen, unknown gifts, settlement, alerts
   INSERT INTO public.fiat_donations (amount_cents, currency, status, disbursement_status, payment_method, processor, transaction_id)

@@ -13,7 +13,8 @@
 --     taken back. Only a dispute fee stays. Before this migration a dispute
 --     lost before the grant cost the charity the gift twice.
 --   * Returned while disputed: the dispute hold already covers it, so there is
---     no second hold, and the dispute can only end as settled.
+--     no second hold, and the dispute can only end as settled. What counts is
+--     when the refund was completed, not when it was started.
 -- =============================================================================
 
 ALTER TABLE public.fiat_donations
@@ -35,7 +36,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_fiat_refunds_processor_refund
 
 ALTER TABLE public.fiat_disputes
   ADD COLUMN IF NOT EXISTS dispute_fee_cents BIGINT NOT NULL DEFAULT 0,
-  ADD COLUMN IF NOT EXISTS review_note TEXT;
+  ADD COLUMN IF NOT EXISTS review_note TEXT,
+  ADD COLUMN IF NOT EXISTS hold_opened_at TIMESTAMPTZ;
+
+COMMENT ON COLUMN public.fiat_disputes.hold_opened_at IS
+  'When open_fiat_dispute_hold fixed the hold. Refunds finalized later are covered by it.';
 
 COMMENT ON COLUMN public.fiat_disputes.review_note IS
   'Set when the processor''s outcome needs a person to decide. Cleared when the dispute is resolved.';
@@ -241,7 +246,7 @@ BEGIN
   WHERE fd.id = v_refund.donation_id
   FOR UPDATE;
 
-  SELECT fr.id, fr.donation_id, fr.amount_cents, fr.status, fr.created_at, fr.finalized_at
+  SELECT fr.id, fr.donation_id, fr.amount_cents, fr.status, fr.finalized_at
   INTO v_refund
   FROM public.fiat_refunds fr
   WHERE fr.id = p_refund_id
@@ -263,24 +268,25 @@ BEGIN
   END IF;
 
   -- The part of this refund that an open dispute hold already covers.
-  SELECT MIN(d.created_at), COALESCE(SUM(d.amount_cents), 0)
+  SELECT MIN(d.hold_opened_at), COALESCE(SUM(d.amount_cents), 0)
   INTO v_since, v_disputed
   FROM public.fiat_disputes d
   WHERE d.donation_id = v_refund.donation_id
     AND d.status IN ('open', 'under_review', 'resolved_settled')
-    AND d.created_at <= v_refund.created_at;
+    AND d.hold_opened_at IS NOT NULL;
 
   SELECT COALESCE(SUM(fr.amount_cents), 0) INTO v_used
   FROM public.fiat_refunds fr
   WHERE fr.donation_id = v_refund.donation_id
     AND fr.finalized_at IS NOT NULL
-    AND fr.created_at >= v_since;
+    AND fr.finalized_at >= v_since;
 
   v_uncovered := GREATEST(0, v_refund.amount_cents - GREATEST(0, v_disputed - v_used));
 
   -- Attestations are OUT of MVP (spec section 2): nothing to reverse on-chain.
+  -- clock_timestamp, because now() can be from before the wait for the lock.
   UPDATE public.fiat_refunds
-  SET attestation_reversal_status = 'skipped', finalized_at = now()
+  SET attestation_reversal_status = 'skipped', finalized_at = clock_timestamp()
   WHERE id = p_refund_id;
 
   v_full := public.apply_fiat_gift_reversals(v_refund.donation_id);
@@ -526,6 +532,12 @@ DECLARE
   v_amount  BIGINT;
   v_extra   BIGINT;
 BEGIN
+  -- Take turns with refunds of the same gift.
+  PERFORM 1
+  FROM public.fiat_donations fd
+  WHERE fd.id = (SELECT d.donation_id FROM public.fiat_disputes d WHERE d.id = p_dispute_id)
+  FOR UPDATE;
+
   SELECT d.id, d.donation_id, d.amount_cents, d.dispute_fee_cents,
          fd.charity_id, fd.amount_cents AS gift_amount, fd.refunded_minor
   INTO v_dispute
@@ -541,7 +553,8 @@ BEGIN
   v_extra := GREATEST(0, COALESCE(p_dispute_fee_cents, 0) - v_dispute.dispute_fee_cents);
 
   UPDATE public.fiat_disputes
-  SET dispute_fee_cents = dispute_fee_cents + v_extra
+  SET dispute_fee_cents = dispute_fee_cents + v_extra,
+      hold_opened_at = COALESCE(hold_opened_at, clock_timestamp())
   WHERE id = p_dispute_id;
 
   IF v_dispute.charity_id IS NULL THEN
@@ -675,19 +688,19 @@ DECLARE
   v_status  TEXT := p_status;
   v_result  JSONB;
 BEGIN
-  SELECT d.donation_id, d.created_at INTO v_dispute
+  SELECT d.donation_id, d.hold_opened_at INTO v_dispute
   FROM public.fiat_disputes d
   WHERE d.id = p_dispute_id;
 
   PERFORM 1 FROM public.fiat_donations fd WHERE fd.id = v_dispute.donation_id FOR UPDATE;
 
-  -- A refund made during the dispute has no hold of its own, so the dispute's
+  -- A refund completed during the dispute has no hold of its own, so the dispute's
   -- hold must stand whatever the outcome is called.
   IF p_status IN ('resolved_won', 'resolved_lost') AND EXISTS (
     SELECT 1 FROM public.fiat_refunds fr
     WHERE fr.donation_id = v_dispute.donation_id
       AND fr.status = 'completed'
-      AND fr.created_at >= v_dispute.created_at
+      AND fr.finalized_at >= v_dispute.hold_opened_at
   ) THEN
     v_status := 'resolved_settled';
   END IF;
