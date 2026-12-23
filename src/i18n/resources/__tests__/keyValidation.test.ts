@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "fs";
 import { join, resolve, relative, dirname } from "path";
 import { fileURLToPath } from "url";
 import en from "../en";
+import { checkoutMessages } from "../../../checkout/messages";
 
 // ESM equivalent of CommonJS __dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -57,6 +58,7 @@ function extractTranslationKeys(
 }
 
 describe("Translation key validation", () => {
+  const checkoutKeys = new Set(Object.keys(checkoutMessages.en));
   const srcDir = resolve(__dirname, "../../..");
   let registeredKeys: Set<string>;
   let tsxFiles: string[];
@@ -83,9 +85,13 @@ describe("Translation key validation", () => {
       const content = readFileSync(filePath, "utf-8");
       const keys = extractTranslationKeys(content);
       const relPath = relative(srcDir, filePath);
+      // The checkout page loads only its own messages.
+      const known = relPath.startsWith("checkout")
+        ? checkoutKeys
+        : registeredKeys;
 
       for (const { key, line } of keys) {
-        if (!registeredKeys.has(key)) {
+        if (!known.has(key)) {
           missing.push({ key, file: relPath, line });
         }
       }

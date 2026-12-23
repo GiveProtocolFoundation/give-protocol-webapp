@@ -5,13 +5,15 @@
 | **Owner**           | Information Security Officer (ISO)                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | **Scope**           | Every page that can render the donation flow: `DonateWidget`, `DonationModal`, `ScheduledDonationModal`, and `FiatDonationForm`. That covers charity profiles and `/portfolio-funds`. The SPA ships one bundle and one CSP, so this inventory covers the whole site.                                                                                                                                                                                                                                          |
 | **Supports**        | PCI DSS v4.0.1 req. 6.4.3 (payment-page script inventory, authorization, integrity) and 11.6.1 (change/tamper detection), SAQ A-EP pack (GIV-311)                                                                                                                                                                                                                                                                                                                                                             |
-| **Source of truth** | CSP: `index.html` meta tag (canonical), mirrored in `netlify.toml` (production), `vercel.json`, `nginx.conf`, and `src/utils/security/index.ts`. Sentry config: `src/lib/sentry.ts`. Reporting collector: `netlify/functions/csp-report.mjs`.                                                                                                                                                                                                                                                                 |
+| **Source of truth** | App CSP: `index.html` meta tag (canonical), mirrored in `netlify.toml` (production), `vercel.json`, `nginx.conf`, and `src/utils/security/index.ts`. Sentry config: `src/lib/sentry.ts`. Reporting collector: `netlify/functions/csp-report.mjs`.                                                                                                                                                                                                                                                             |
 | **Last verified**   | 2026-12-12 against `698-mvp-sec-06-payment-page-script-controls-v2` (issue #698 / MVP-SEC-06)                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | **Review cadence**  | On any PR that changes a CSP location, `index.html`, `src/utils/security/index.ts`, `netlify/functions/csp-report.mjs`, `src/lib/sentry.ts`, `src/lib/consent/*`, `src/lib/wallets/providers/WalletConnectProvider.ts`, `package.json`, `package-lock.json`, `.github/CODEOWNERS`, `.github/workflows/code-quality.yml`, `src/services/helcimService.ts`, `src/services/paypalService.ts`, `src/components/web3/donation/*`, or `src/components/charity/DonateWidget.tsx`, plus a quarterly review by the ISO |
 
 ## (a) Script inventory
 
-Every script that runs in the browser on a payment page. Card data is entered **only** inside the Helcim-hosted iframe (`secure.helcim.app`), and PayPal approval happens in a PayPal-hosted popup. No script on our origin can read PAN.
+Every script that runs in the browser on a payment page. Card data is entered **only** inside the Helcim-hosted iframe (`secure.helcim.app`), and PayPal approval happens in a PayPal-hosted popup. The browser keeps scripts on our origin from reading what is typed inside those frames. It does not stop a malicious script on our page from replacing or covering a frame with a fake one, which is why the scripts below are controlled.
+
+This section describes the app, which still takes card gifts through Helcim. The new checkout page has its own section, [Checkout page](#checkout-page).
 
 | #   | Script                                                                                                         | Origin                                                            | How loaded                                              | When                                         | Purpose / justification                                                       | Integrity control                                                                                                                                                                                                                                                        | Authorized by      |
 | --- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
@@ -29,7 +31,7 @@ Every script that runs in the browser on a payment page. Card data is entered **
 
 - **Silktide**: removed in GIV-377. `cypress/e2e/consent-ga4.cy.ts` asserts that no `silktide` script or link tags exist.
 - **HelcimPay.js `start.js`**: not loaded. `src/services/helcimService.ts` mounts the hosted `https://secure.helcim.app/helcim-pay/{token}` iframe directly (`frame-src` only; removed from `script-src`).
-- **PayPal JS SDK**: not loaded. PayPal uses server-side order creation plus a `window.open` approval popup (`usePayPalPayment.ts`).
+- **PayPal JS SDK**: not loaded by the app, and planned for the checkout page only (C2). Today PayPal uses server-side order creation plus a `window.open` approval popup (`usePayPalPayment.ts`).
 - **Google Translate widget**: not loaded; origins removed from CSP (G1 ✅).
 - **Sentry CDN loader**: not used. The SDK is bundled.
 
@@ -58,8 +60,8 @@ Every script that runs in the browser on a payment page. Card data is entered **
 **Enforced today:**
 
 - `npm run validate:csp` (`scripts/validate-csp.mjs`, GIV-553) runs in CI (`.github/workflows/code-quality.yml`).
-- It fails the build when any CSP location diverges from `index.html`, or when `script-src` contains `'unsafe-inline'` or `'unsafe-eval'`. The checked locations include `src/utils/security/index.ts` (the `SecurityManager` runtime reference).
-- It also validates that every `script-src`, `frame-src`, `connect-src`, and `font-src` source is listed in `scripts/csp-inventory.json` (G4 ✅).
+- It checks the app (`index.html`) and the checkout page (`checkout.html`) separately. It fails the build when any CSP location diverges from the meta tag of its page, when the checkout policy contains an analytics host or the PayPal sandbox, or when `script-src` contains `'unsafe-inline'` or `'unsafe-eval'`. The checked locations include `src/utils/security/index.ts` (the `SecurityManager` runtime reference).
+- It also validates that every `script-src`, `style-src`, `img-src`, `font-src`, `connect-src`, `frame-src`, and `form-action` source is listed for its page in `scripts/csp-inventory.json` (G4 ✅).
 - A negative test (`scripts/validate-csp-negative.test.mjs`) confirms the validator rejects unlisted sources (G4 ✅).
 
 **Violation reporting:** `report-uri /api/csp-report` and `report-to csp-endpoint` are set in all HTTP-header CSP locations. The `csp-endpoint` group is defined by a `Report-To` header in `vercel.json`, `nginx.conf`, and `netlify.toml`. On Netlify (production) the endpoint is a Netlify Function (`netlify/functions/csp-report.mjs`) routed by a rewrite placed ahead of the SPA catch-all so POST bodies are preserved (G5 ✅).
@@ -79,6 +81,36 @@ Every script that runs in the browser on a payment page. Card data is entered **
 
 - **Today:** every change goes through a PR to `main`, with Claude code review and SonarCloud. CSP drift is blocked by `validate:csp`. `.github/CODEOWNERS` requires @drigobl and @civicmastery review on all payment-page and CSP paths (G6 ✅).
 - **Required end state:** ISO or CTO approval is required for the files listed under "Review cadence" above. ✅ Enforced via CODEOWNERS.
+
+## Checkout page
+
+`/checkout` is the payment page of the PayPal integration. It is a separate document (`checkout.html`) from a separate build (`vite.checkout.config.ts`), so it shares no JavaScript with the app. **It takes no payments yet and nothing links to it.** Until it opens, the app sections above describe where donors pay.
+
+Card details will be typed into frames served by PayPal, one for each field. Scripts on our page cannot read those frames, but a malicious script could replace or cover them. The controls below reduce that risk.
+
+### Scripts
+
+| #   | Script              | Origin                                                    | Status                 | Purpose                                 | Integrity control                                                            | Authorized by   |
+| --- | ------------------- | --------------------------------------------------------- | ---------------------- | --------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
+| C1  | Checkout bundle     | `'self'`                                                  | Loaded                 | Page text and layout, later the payment | First-party build from reviewed `main`; hashed filenames; build check in CI  | CTO / PR review |
+| C2  | PayPal JS SDK v6    | `https://www.paypal.com`, `https://www.paypalobjects.com` | Allowed, not loaded    | Card fields, PayPal and Venmo buttons   | No fixed hash possible, because PayPal changes it without notice. Host list. | Pending ISO     |
+| C3  | Google Pay `pay.js` | `https://pay.google.com`                                  | Planned, still blocked | Google Pay button                       | As C2                                                                        | Pending ISO     |
+| C4  | Apple Pay JS SDK    | `https://applepay.cdn-apple.com`                          | Planned, still blocked | Apple Pay button                        | As C2                                                                        | Pending ISO     |
+
+**Deliberately absent:** Google Analytics and tag managers, Sentry session replay, wallet and RPC code, Supabase realtime, inline scripts, and the PayPal sandbox in production.
+
+### Controls
+
+- **Own policy.** The canonical CSP is the meta tag in `checkout.html`. `netlify.toml`, `vercel.json` and `nginx.conf` send it as a header for `/checkout`, `/checkout/*` and `/checkout.html`. `server.js` sends the same headers, taken from the meta tag. Reasons for each source are in `scripts/csp-inventory.json`.
+- **Sandbox only in tests.** `netlify/plugins/checkout-csp` adds the PayPal sandbox on previews and fails a production build that contains it.
+- **Build check.** `npm run check:checkout-build` runs in CI. It fails when `checkout.html` loads a script other than its own bundle, or when the bundle contains analytics, session replay, wallet code or the sandbox host.
+
+### Monitoring (11.6.1)
+
+- **Check:** `npm run check:checkout-headers -- https://app.giveprotocol.io` compares the headers and scripts of the live pages with this repository. Add `--preview` for a deploy preview.
+- **When:** by hand on the deploy preview of every PR that changes a header or a CSP. It must run daily against the live site before the page takes payments. The daily run is not set up yet.
+- **Alert owner:** ISO. If the check fails and no reviewed change explains it, stop new payments first and investigate second.
+- **Review triggers:** any change to `checkout.html`, `vite.checkout.config.ts`, `src/checkout/`, `src/components/checkout/`, `src/services/paypal/`, `supabase/functions/paypal-*`, `netlify/plugins/` or a CSP location, a notice from PayPal, Google or Apple about their scripts, and the quarterly review.
 
 ## Sentry session replay controls (GIV-357)
 

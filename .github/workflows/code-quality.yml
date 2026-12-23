@@ -74,6 +74,12 @@ jobs:
           VITE_SENTRY_DSN: https://00000000000000000000000000000000@o0.ingest.sentry.io/0
         run: npm run build:spa && npm run check:replay-suppression
 
+      - name: Checkout page build check
+        run: npm run check:checkout-build
+
+      - name: Checkout page server headers test
+        run: npm run test:checkout-server
+
       - name: Run TypeScript compiler check
         run: npx tsc --noEmit
 

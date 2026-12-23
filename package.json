@@ -19,8 +19,9 @@
     "dev": "node server",
     "dev:spa": "vite",
     "build": "npm run build:client && npm run build:server",
-    "build:spa": "vite build",
-    "build:client": "vite build --outDir dist/client --ssrManifest",
+    "build:spa": "vite build && npm run build:checkout",
+    "build:checkout": "vite build --config vite.checkout.config.ts",
+    "build:client": "vite build --outDir dist/client --ssrManifest && npm run build:checkout -- --outDir dist/client",
     "build:server": "vite build --ssr src/entry-server.tsx --outDir dist/server",
     "build:app": "tsc && vite build --mode app",
     "preview": "cross-env NODE_ENV=production node server",
@@ -34,7 +35,10 @@
     "sonar": "sonar-scanner",
     "validate:csp": "node scripts/validate-csp.mjs",
     "validate:csp:negative": "node scripts/validate-csp-negative.test.mjs",
-    "check:replay-suppression": "node scripts/check-replay-suppression.mjs"
+    "check:replay-suppression": "node scripts/check-replay-suppression.mjs",
+    "check:checkout-build": "node scripts/check-checkout-build.mjs",
+    "test:checkout-server": "node scripts/checkout-server.test.mjs",
+    "check:checkout-headers": "node scripts/check-checkout-headers.mjs"
   },
   "dependencies": {
     "@ledgerhq/device-management-kit": "^1.0.1",
