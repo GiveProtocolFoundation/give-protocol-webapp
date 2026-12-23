@@ -12,27 +12,9 @@ import {
   assertEquals,
   assertMatch,
 } from "https://deno.land/std@0.168.0/testing/asserts.ts";
+import { ZERO_DECIMAL_CURRENCIES } from "../_shared/money.ts";
 
-// ── Mirrors the production constants and function from index.ts ──
-
-const ZERO_DECIMAL_CURRENCIES = [
-  "BIF",
-  "CLP",
-  "DJF",
-  "GNF",
-  "JPY",
-  "KMF",
-  "KRW",
-  "MGA",
-  "PYG",
-  "RWF",
-  "UGX",
-  "VND",
-  "VUV",
-  "XAF",
-  "XOF",
-  "XPF",
-];
+// ── Mirrors the production function from index.ts ──
 
 /**
  * Formats an amount in cents into a localized currency string.

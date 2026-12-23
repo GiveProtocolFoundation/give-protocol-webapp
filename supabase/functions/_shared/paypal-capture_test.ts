@@ -3,10 +3,12 @@
  */
 import { assertEquals } from "https://deno.land/std@0.168.0/testing/asserts.ts";
 import {
-  isCaptureRefused,
+  orderMatchesSession,
+  passes3dSecure,
+  readCapture,
+  readCard,
   readFundingSource,
   readSettlement,
-  toMinorUnits,
 } from "./paypal-capture.ts";
 
 const UNSETTLED = {
@@ -16,11 +18,6 @@ const UNSETTLED = {
   net_minor: null,
   exchange_rate: null,
 };
-
-Deno.test("amounts use the currency's minor units", () => {
-  assertEquals(toMinorUnits("25.10", "usd"), 2510);
-  assertEquals(toMinorUnits("800", "JPY"), 800);
-});
 
 Deno.test("a USD gift settles at the charged amount", () => {
   assertEquals(
@@ -101,11 +98,94 @@ Deno.test("the funding source is read only when it is a known one", () => {
   assertEquals(readFundingSource({}), null);
 });
 
-Deno.test("only a refusal proves the donor was not charged", () => {
-  assertEquals(isCaptureRefused(422, '{"issue":"INSTRUMENT_DECLINED"}'), true);
+Deno.test("the card behind a wallet is read", () => {
+  const card = { brand: "VISA", last_digits: "1111" };
+  const expected = { brand: "VISA", lastFour: "1111" };
+  assertEquals(readCard({ payment_source: { card } }), expected);
   assertEquals(
-    isCaptureRefused(422, '{"issue":"ORDER_ALREADY_CAPTURED"}'),
+    readCard({ payment_source: { google_pay: { card } } }),
+    expected,
+  );
+  assertEquals(readCard({ payment_source: { paypal: {} } }), {
+    brand: null,
+    lastFour: null,
+  });
+});
+
+/**
+ * Build an order holding captures with the given statuses
+ * @param statuses - Capture statuses, oldest first
+ * @returns PayPal order
+ */
+function orderWith(...statuses: string[]): Record<string, unknown> {
+  return {
+    purchase_units: [
+      {
+        payments: {
+          captures: statuses.map((status) => ({
+            id: `capture-${status}`,
+            status,
+            amount: { currency_code: "USD", value: "25.00" },
+          })),
+        },
+      },
+    ],
+  };
+}
+
+Deno.test("a completed payment wins over an earlier decline", () => {
+  assertEquals(
+    readCapture(orderWith("DECLINED", "COMPLETED"))?.id,
+    "capture-COMPLETED",
+  );
+  assertEquals(readCapture(orderWith("DECLINED"))?.status, "DECLINED");
+  assertEquals(readCapture(orderWith()), null);
+  assertEquals(readCapture({}), null);
+});
+
+Deno.test("an order must match the session's id, amount and currency", () => {
+  const order = {
+    purchase_units: [
+      { custom_id: "s1", amount: { currency_code: "JPY", value: "3000" } },
+    ],
+  };
+  const session = { id: "s1", total_minor: 3000, currency: "JPY" };
+  assertEquals(orderMatchesSession(order, session), true);
+  assertEquals(orderMatchesSession(order, { ...session, id: "s2" }), false);
+  assertEquals(
+    orderMatchesSession(order, { ...session, total_minor: 1 }),
     false,
   );
-  assertEquals(isCaptureRefused(500, ""), false);
+  assertEquals(
+    orderMatchesSession(order, { ...session, currency: "USD" }),
+    false,
+  );
+});
+
+/**
+ * Build an order with a 3D Secure result
+ * @param shift - Liability shift
+ * @param enrollment - Enrollment status
+ * @returns PayPal order
+ */
+function secured(shift: string, enrollment: string): Record<string, unknown> {
+  return {
+    payment_source: {
+      card: {
+        authentication_result: {
+          liability_shift: shift,
+          three_d_secure: { enrollment_status: enrollment },
+        },
+      },
+    },
+  };
+}
+
+Deno.test("3D Secure blocks a failed or unfinished check only", () => {
+  assertEquals(passes3dSecure({ payment_source: { card: {} } }), true);
+  assertEquals(passes3dSecure(secured("POSSIBLE", "Y")), true);
+  assertEquals(passes3dSecure(secured("NO", "N")), true);
+  assertEquals(passes3dSecure(secured("NO", "Y")), false);
+  assertEquals(passes3dSecure(secured("UNKNOWN", "Y")), false);
+  assertEquals(passes3dSecure(secured("UNKNOWN", "U")), false);
 });

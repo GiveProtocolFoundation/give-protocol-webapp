@@ -6,7 +6,9 @@
  * the donor's charitable contribution and may be used for tax purposes.
  * Called fire-and-forget from helcim-validate (primary live path),
  * helcim-payment (legacy direct API), and paypal-capture-order after the
- * donation is persisted.
+ * donation is persisted. They send the service-role key; any other caller is
+ * rejected, so the function cannot be used to send Give Protocol mail to
+ * arbitrary addresses.
  * @version 3 — GIV-639: locale-aware copy via shared email-i18n module.
  *   Pass optional `locale` (BCP 47) in request payload; defaults to "en".
  *   US 501(c)(3)/IRS legal text stays verbatim English (IRS Pub. 1771).
@@ -21,13 +23,7 @@ import {
   resolveLocale,
 } from "../_shared/email-i18n.ts";
 import { gpfBrandHeader } from "../_shared/email-brand.ts";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+import { ZERO_DECIMAL_CURRENCIES } from "../_shared/money.ts";
 
 const FROM_ADDRESS = "Give Protocol <notifications@giveprotocol.io>";
 const REPLY_TO = "info@giveprotocol.io";
@@ -66,6 +62,8 @@ interface DonationReceiptRequest {
   cardLast4?: string | null;
   /** PayPal: donor's PayPal email. Present for PayPal receipts. */
   paypalEmail?: string | null;
+  /** Who processed the payment. Helcim callers leave it out. */
+  processor?: string | null;
   /** URL for the donor to view this donation in their account. */
   donationDetailUrl?: string | null;
   /** BCP 47 locale of the donor. Defaults to "en". */
@@ -76,29 +74,6 @@ interface DonationReceiptRequest {
 function escapeHtml(text: string): string {
   return text.replace(/[<>]/g, (char) => (char === "<" ? "&lt;" : "&gt;"));
 }
-
-/**
- * Zero-decimal currencies where amountCents already represents major units.
- * Must stay in sync with paypal-capture-order/index.ts.
- */
-const ZERO_DECIMAL_CURRENCIES = [
-  "BIF",
-  "CLP",
-  "DJF",
-  "GNF",
-  "JPY",
-  "KMF",
-  "KRW",
-  "MGA",
-  "PYG",
-  "RWF",
-  "UGX",
-  "VND",
-  "VUV",
-  "XAF",
-  "XOF",
-  "XPF",
-];
 
 /** Format cents as a localised currency string e.g. "$50.00" */
 function formatAmount(cents: number, currency: string, locale = "en"): string {
@@ -206,10 +181,10 @@ function buildReceiptEmail(
     const safeBrand = escapeHtml(req.cardBrand);
     const safeLast4 = escapeHtml(req.cardLast4);
     paymentMethodDisplay = `${safeBrand} ending in ${safeLast4}`;
-    processorLabel = "Helcim";
+    processorLabel = req.processor ?? "Helcim";
   } else {
     paymentMethodDisplay = escapeHtml(req.paymentMethod);
-    processorLabel = "Helcim";
+    processorLabel = req.processor ?? "Helcim";
   }
 
   const subject = fill(dr.subject, { charityName, amount: formattedAmount });
@@ -286,21 +261,25 @@ function buildReceiptEmail(
   };
 }
 
-/** Build a JSON response with CORS headers */
+/** Build a JSON response */
 function jsonResponse(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
   });
 }
 
 serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
-
   if (req.method !== "POST") {
     return jsonResponse({ success: false, error: "Method not allowed" }, 405);
+  }
+
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (
+    !serviceKey ||
+    req.headers.get("Authorization") !== `Bearer ${serviceKey}`
+  ) {
+    return jsonResponse({ success: false, error: "Unauthorized" }, 401);
   }
 
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
@@ -311,12 +290,6 @@ serve(async (req: Request) => {
       { success: true, skipped: true, reason: "resend_not_configured" },
       200,
     );
-  }
-
-  // Verify the caller is authenticated (service role only — not public)
-  const authHeader = req.headers.get("Authorization");
-  if (!authHeader) {
-    return jsonResponse({ success: false, error: "Unauthorized" }, 401);
   }
 
   let body: unknown;
@@ -379,6 +352,7 @@ serve(async (req: Request) => {
     cardLast4: typeof reqObj.cardLast4 === "string" ? reqObj.cardLast4 : null,
     paypalEmail:
       typeof reqObj.paypalEmail === "string" ? reqObj.paypalEmail : null,
+    processor: typeof reqObj.processor === "string" ? reqObj.processor : null,
     donationDetailUrl:
       typeof reqObj.donationDetailUrl === "string"
         ? reqObj.donationDetailUrl
