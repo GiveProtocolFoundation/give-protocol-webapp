@@ -98,7 +98,10 @@ describe("contributionAggregationService", () => {
         error: null,
       });
       setMockResult("fiat_donations", {
-        data: [{ amount_cents: 5000, currency: "USD" }, { amount_cents: 2500, currency: "USD" }],
+        data: [
+          { amount_cents: 5000, currency: "USD" },
+          { amount_cents: 2500, currency: "USD" },
+        ],
         error: null,
       });
       setMockResult("volunteer_hours", { data: [], error: null });

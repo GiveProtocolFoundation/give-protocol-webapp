@@ -13,10 +13,7 @@ import {
  * Contribution source types
  */
 export type ContributionSource =
-  | "donation"
-  | "fiat_donation"
-  | "formal_volunteer"
-  | "self_reported";
+  "donation" | "fiat_donation" | "formal_volunteer" | "self_reported";
 
 /**
  * Aggregated contribution stats for a user
@@ -386,8 +383,7 @@ async function fetchFiatDonationContributions(
       disbursementStatus: d.disbursement_status,
       isFiatDonation: true,
       status: (d.status === "completed" ? "completed" : "pending") as
-        | "completed"
-        | "pending",
+        "completed" | "pending",
       createdAt: d.created_at,
     };
   });
@@ -431,8 +427,7 @@ async function fetchFormalVolunteerContributions(
       hours: h.hours,
       description: h.description,
       status: (h.status === "approved" ? "completed" : "pending") as
-        | "completed"
-        | "pending",
+        "completed" | "pending",
       createdAt: h.created_at,
     };
   });
