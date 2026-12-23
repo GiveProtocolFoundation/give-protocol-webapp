@@ -74,6 +74,17 @@ describe("fiatCurrencies", () => {
       const enabled = getEnabledCurrencies();
       expect(enabled.some((c) => c.code === "USD")).toBe(true);
     });
+
+    it("should leave out currencies PayPal does not support", () => {
+      const codes = getEnabledCurrencies().map((currency) => currency.code);
+      expect(codes).toEqual(["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "CHF"]);
+    });
+
+    it("should still resolve disabled currencies by code", () => {
+      expect(getFiatCurrencyByCode("INR")?.enabled).toBe(false);
+      expect(getFiatCurrencyByCode("KRW")?.enabled).toBe(false);
+      expect(getFiatCurrencyByCode("NGN")?.enabled).toBe(false);
+    });
   });
 
   describe("isZeroDecimalCurrency", () => {

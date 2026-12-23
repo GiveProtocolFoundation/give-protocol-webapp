@@ -249,11 +249,25 @@ interface DonationModalProps {
   cryptoAvailable?: boolean;
 }
 
-/** Creates the initial reducer state for the donation modal based on the selected frequency. */
-function createInitialState(frequency: DonationFrequency): DonationModalState {
+/** Entry options that decide which payment method the modal opens on. */
+interface InitialSelection {
+  frequency: DonationFrequency;
+  cryptoAvailable: boolean;
+}
+
+/**
+ * Creates the initial reducer state for the donation modal. Monthly gifts are
+ * wallet-only for now, so a monthly entry opens on the wallet, or falls back to
+ * a one-time card gift when the charity has no usable wallet.
+ */
+function createInitialState({
+  frequency,
+  cryptoAvailable,
+}: InitialSelection): DonationModalState {
+  const isWalletMonthly = frequency === "monthly" && cryptoAvailable;
   return {
-    paymentMethod: "card",
-    frequency,
+    paymentMethod: isWalletMonthly ? "crypto" : "card",
+    frequency: isWalletMonthly ? "monthly" : "once",
     step: "input",
     amount: 0,
     fiatCurrencyCode: "USD",
@@ -270,7 +284,13 @@ function donationReducer(
 ): DonationModalState {
   switch (action.type) {
     case "SET_PAYMENT_METHOD":
-      return { ...state, paymentMethod: action.payload, error: null };
+      // Card gifts are one-time only, so leaving the wallet drops monthly
+      return {
+        ...state,
+        paymentMethod: action.payload,
+        frequency: action.payload === "card" ? "once" : state.frequency,
+        error: null,
+      };
     case "SET_FREQUENCY":
       return { ...state, frequency: action.payload, error: null };
     case "SET_AMOUNT":
@@ -293,9 +313,12 @@ function donationReducer(
       return { ...state, step: "error", error: action.payload };
     case "RESET":
       return {
-        ...createInitialState(state.frequency),
-        paymentMethod: state.paymentMethod,
-        fiatCurrencyCode: state.fiatCurrencyCode,
+        ...state,
+        step: "input",
+        amount: 0,
+        coverFees: false,
+        error: null,
+        result: null,
       };
     default:
       return state;
@@ -307,7 +330,8 @@ function donationReducer(
  * @component DonationModal
  * @description Full-featured donation gateway with payment method (card/crypto)
  * and frequency (once/monthly) toggles. The `frequency` prop seeds the initial
- * selection; the user can switch inside the modal.
+ * selection; the user can switch inside the modal. Monthly is offered for
+ * wallet gifts only.
  * @param {Object} props - Component props
  * @param {string} props.charityName - Display name of the charity
  * @param {string} props.charityAddress - Blockchain address
@@ -340,7 +364,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   const { showToast } = useToast();
   const [state, dispatch] = useReducer(
     donationReducer,
-    frequency,
+    { frequency, cryptoAvailable },
     createInitialState,
   );
 
@@ -556,15 +580,6 @@ export const DonationModal: React.FC<DonationModalProps> = ({
           </div>
         </div>
 
-        {/* Frequency Toggle (one-time vs monthly) */}
-        <div className="mb-4">
-          <DonationFrequencyToggle
-            value={state.frequency}
-            onChange={handleFrequencyChange}
-            disabled={state.step === "processing"}
-          />
-        </div>
-
         {/* Payment Method Toggle */}
         <div className="mb-6">
           <PaymentMethodToggle
@@ -574,6 +589,17 @@ export const DonationModal: React.FC<DonationModalProps> = ({
             cryptoDisabled={!cryptoAvailable}
           />
         </div>
+
+        {/* Frequency toggle: monthly gifts are wallet-only for now */}
+        {state.paymentMethod === "crypto" && (
+          <div className="mb-6">
+            <DonationFrequencyToggle
+              value={state.frequency}
+              onChange={handleFrequencyChange}
+              disabled={state.step === "processing"}
+            />
+          </div>
+        )}
 
         {/* Content based on payment method */}
         <div

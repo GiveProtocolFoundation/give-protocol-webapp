@@ -15,6 +15,11 @@ export interface FiatCurrencyConfig {
    * of small gifts and sits above typical card-testing amounts.
    */
   minimum: number;
+  /**
+   * Whether donors can pick this currency. INR, KRW and NGN are off because
+   * PayPal does not support them; their entries stay so that any amount
+   * recorded in them still formats correctly.
+   */
   enabled: boolean;
 }
 
@@ -90,7 +95,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     processor: "paypal",
     presets: [500, 1000, 2500, 5000],
     minimum: 450,
-    enabled: true,
+    enabled: false,
   },
   {
     code: "KRW",
@@ -99,7 +104,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     processor: "paypal",
     presets: [10000, 30000, 50000, 100000],
     minimum: 7000,
-    enabled: true,
+    enabled: false,
   },
   {
     code: "NGN",
@@ -108,7 +113,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     processor: "paypal",
     presets: [10000, 25000, 50000, 100000],
     minimum: 8000,
-    enabled: true,
+    enabled: false,
   },
 ];
 
