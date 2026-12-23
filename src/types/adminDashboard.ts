@@ -56,7 +56,12 @@ export type AdminAlertType =
   | "removal_request"
   | "donation_flag"
   | "sanctions_flagged"
-  | "sanctions_unavailable";
+  | "sanctions_unavailable"
+  | "dispute_review"
+  | "refund_failed"
+  | "refund_stuck"
+  | "payment_unrecorded"
+  | "paypal_event_failed";
 
 /** A single pending admin alert */
 export interface AdminAlert {

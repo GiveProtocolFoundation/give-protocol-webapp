@@ -2,11 +2,12 @@
  * Records a captured PayPal payment and sends its receipt once.
  * @module _shared/record-fiat-donation
  *
- * Used by paypal-capture-order now and by the PayPal webhook later, so both
- * write the same gift the same way.
+ * Used by paypal-capture-order and paypal-webhook, so both write the same gift
+ * the same way.
  */
 
 import type { FunctionContext } from "./function-context.ts";
+import { callFunction } from "./internal-functions.ts";
 import {
   type CardSummary,
   type FundingSource,
@@ -83,7 +84,7 @@ export async function recordPayPalGift(
   order: Record<string, unknown>,
   capture: OrderCapture,
 ): Promise<RecordedGift> {
-  const { supabase, supabaseUrl, serviceKey } = context;
+  const { supabase } = context;
   const names = await resolveNames(supabase, {
     charityId: session.charity_id ?? undefined,
     causeId: session.cause_id ?? undefined,
@@ -114,33 +115,11 @@ export async function recordPayPalGift(
     created: boolean;
   };
 
-  /**
-   * Call one of our own functions. The gift is safe either way, so a failure
-   * is only logged.
-   * @param name - Function name
-   * @param body - JSON body
-   */
-  async function callFunction(name: string, body: unknown): Promise<void> {
-    try {
-      const response = await fetch(`${supabaseUrl}/functions/v1/${name}`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${serviceKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
-      });
-      if (!response.ok) console.error(`${name} answered ${response.status}`);
-    } catch (callError) {
-      console.error(`${name} failed:`, callError);
-    }
-  }
-
   /** Send the receipt and request the optional attestation */
   async function notify(): Promise<void> {
     if (!created) return;
     await Promise.all([
-      callFunction("donation-receipt", {
+      callFunction(context, "donation-receipt", {
         donorEmail: session.donor_email,
         donorName: session.donor_name,
         charityName: names.charityName,
@@ -154,7 +133,7 @@ export async function recordPayPalGift(
         donationDate: new Date().toISOString(),
         locale: session.consent_locale,
       }),
-      callFunction("attest-fiat-donation", { donationId }),
+      callFunction(context, "attest-fiat-donation", { donationId }),
     ]);
   }
 

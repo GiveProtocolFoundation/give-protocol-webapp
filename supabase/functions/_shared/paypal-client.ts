@@ -6,6 +6,21 @@
 /** Any PayPal response body */
 export type PayPalObject = Record<string, unknown>;
 
+/** Refusals that mean the money had already moved */
+const ALREADY_DONE_ISSUES = [
+  "ORDER_ALREADY_CAPTURED",
+  "CAPTURE_FULLY_REFUNDED",
+];
+
+/** Headers PayPal signs a webhook with */
+export interface WebhookSignature {
+  auth_algo: string;
+  cert_url: string;
+  transmission_id: string;
+  transmission_sig: string;
+  transmission_time: string;
+}
+
 /** A PayPal request that did not succeed */
 export class PayPalError extends Error {
   /** HTTP status, or null when no answer arrived */
@@ -19,9 +34,11 @@ export class PayPalError extends Error {
     this.issue = issue;
   }
 
-  /** True only when PayPal refused a capture, so the donor was not charged */
+  /** True only when PayPal refused a capture or a refund, so no money moved */
   get isRefusal(): boolean {
-    return this.status === 422 && this.issue !== "ORDER_ALREADY_CAPTURED";
+    return (
+      this.status === 422 && !ALREADY_DONE_ISSUES.includes(this.issue ?? "")
+    );
   }
 }
 
@@ -29,6 +46,22 @@ export interface PayPalClient {
   createOrder(order: PayPalObject, requestId: string): Promise<PayPalObject>;
   getOrder(orderId: string): Promise<PayPalObject>;
   captureOrder(orderId: string, requestId: string): Promise<PayPalObject>;
+  getCapture(captureId: string): Promise<PayPalObject>;
+  refundCapture(
+    captureId: string,
+    requestId: string,
+    refund: PayPalObject,
+  ): Promise<PayPalObject>;
+  getRefund(refundId: string): Promise<PayPalObject>;
+  getDispute(disputeId: string): Promise<PayPalObject>;
+  /** Ids of the disputes about a payment */
+  listDisputeIds(captureId: string): Promise<string[]>;
+  /** Whether PayPal sent a webhook; rawEvent must be valid JSON text */
+  isWebhookGenuine(
+    signature: WebhookSignature,
+    webhookId: string,
+    rawEvent: string,
+  ): Promise<boolean>;
 }
 
 export interface PayPalConfig {
@@ -135,14 +168,14 @@ export function createPayPalClient(
    * @param path - API path
    * @param requestId - PayPal-Request-Id: a repeat with the same id has no
    * second effect
-   * @param body - JSON body
+   * @param body - JSON body, or JSON text to send unchanged
    * @returns Parsed answer
    */
   async function call(
     method: string,
     path: string,
-    requestId?: string,
-    body?: PayPalObject,
+    requestId: string | null = null,
+    body: PayPalObject | string | null = null,
   ): Promise<PayPalObject> {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${await getToken()}`,
@@ -154,8 +187,47 @@ export function createPayPalClient(
     return send(path, {
       method,
       headers,
-      ...(body ? { body: JSON.stringify(body) } : {}),
+      ...(body
+        ? { body: typeof body === "string" ? body : JSON.stringify(body) }
+        : {}),
     });
+  }
+
+  /**
+   * List the disputes about a payment
+   * @param captureId - PayPal capture id
+   * @returns Dispute ids
+   */
+  async function listDisputeIds(captureId: string): Promise<string[]> {
+    const answer = await call(
+      "GET",
+      `/v1/customer/disputes?disputed_transaction_id=${encodeURIComponent(captureId)}`,
+    );
+    const items = (answer.items ?? []) as Array<{ dispute_id?: string }>;
+    return items.flatMap((item) => item.dispute_id ?? []);
+  }
+
+  /**
+   * Ask PayPal whether it sent a webhook
+   * @param signature - Signature headers of the delivery
+   * @param webhookId - Id of our webhook at PayPal
+   * @param rawEvent - Body exactly as received. It is placed in the request
+   * unchanged, because parsing and writing it again can break the signature.
+   * @returns True when PayPal confirms the signature
+   */
+  async function isWebhookGenuine(
+    signature: WebhookSignature,
+    webhookId: string,
+    rawEvent: string,
+  ): Promise<boolean> {
+    const fields = JSON.stringify({ ...signature, webhook_id: webhookId });
+    const answer = await call(
+      "POST",
+      "/v1/notifications/verify-webhook-signature",
+      null,
+      `${fields.slice(0, -1)},"webhook_event":${rawEvent}}`,
+    );
+    return answer.verification_status === "SUCCESS";
   }
 
   return {
@@ -169,5 +241,20 @@ export function createPayPalClient(
         `/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`,
         requestId,
       ),
+    getCapture: (captureId) =>
+      call("GET", `/v2/payments/captures/${encodeURIComponent(captureId)}`),
+    refundCapture: (captureId, requestId, refund) =>
+      call(
+        "POST",
+        `/v2/payments/captures/${encodeURIComponent(captureId)}/refund`,
+        requestId,
+        refund,
+      ),
+    getRefund: (refundId) =>
+      call("GET", `/v2/payments/refunds/${encodeURIComponent(refundId)}`),
+    getDispute: (disputeId) =>
+      call("GET", `/v1/customer/disputes/${encodeURIComponent(disputeId)}`),
+    listDisputeIds,
+    isWebhookGenuine,
   };
 }

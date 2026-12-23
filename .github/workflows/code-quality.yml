@@ -138,6 +138,9 @@ jobs:
           supabase/functions/paypal-capture-order/index.ts
           supabase/functions/checkout-handoff/index.ts
           supabase/functions/donation-receipt/index.ts
+          supabase/functions/paypal-webhook/index.ts
+          supabase/functions/process-refund/index.ts
+          supabase/functions/refund-receipt/index.ts
 
       - name: Run tests
         run: >
