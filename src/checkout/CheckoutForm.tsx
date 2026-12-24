@@ -204,6 +204,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
       <PaymentMethods
         config={config}
         currency={gift.currency}
+        totalMinor={totalMinor}
         checkout={checkout}
         donorName={name}
         canPay={canPay}

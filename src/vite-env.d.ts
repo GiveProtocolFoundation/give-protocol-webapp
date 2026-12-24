@@ -88,6 +88,9 @@ interface ImportMetaEnv {
   readonly VITE_PAYPAL_CHECKOUT_ENABLED?: string;
   /** Public PayPal client id */
   readonly VITE_PAYPAL_CLIENT_ID?: string;
+  /** "true" shows Google Pay and Apple Pay on the checkout page */
+  readonly VITE_GOOGLE_PAY_ENABLED?: string;
+  readonly VITE_APPLE_PAY_ENABLED?: string;
   /** PayPal's live or sandbox site, set by scripts/vite-checkout-page.mjs */
   readonly VITE_PAYPAL_ORIGIN?: string;
   /** Supabase project of the checkout page in test builds */

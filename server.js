@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import express from "express";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
-import { checkoutHeaders } from "./scripts/checkout-csp.mjs";
+import { APPLE_PAY_PATH, checkoutHeaders } from "./scripts/checkout-csp.mjs";
 
 // Constants
 const isProduction = process.env.NODE_ENV === "production";
@@ -292,6 +292,7 @@ if (!isProduction) {
       extensions: [],
       /** sirv answers /checkout.html before the checkout route below. */
       setHeaders(res, path) {
+        if (path === APPLE_PAY_PATH) res.type("application/octet-stream");
         if (path !== "/checkout.html") return;
         for (const [name, value] of Object.entries(headers)) {
           res.setHeader(name, value);

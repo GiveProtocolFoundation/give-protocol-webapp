@@ -1,7 +1,7 @@
 /**
  * Checks a deployed site (PCI DSS 11.6.1): each page must come with exactly one
  * Content-Security-Policy header, the one in netlify.toml, and the checkout
- * page must run only its own scripts.
+ * page must run only its own scripts. Apple's domain file must arrive unchanged.
  *
  * Usage: node scripts/check-checkout-headers.mjs https://host [--preview]
  * With --preview the checkout policy must also allow the PayPal sandbox, and
@@ -10,7 +10,11 @@
 
 import { readFileSync } from "node:fs";
 import { get } from "node:https";
-import { addSandbox } from "./checkout-csp.mjs";
+import {
+  addSandbox,
+  APPLE_PAY_PATH,
+  readApplePayFile,
+} from "./checkout-csp.mjs";
 
 const [origin, mode] = process.argv.slice(2);
 if (!origin) throw new Error("Give the site to check, e.g. https://host");
@@ -86,6 +90,14 @@ for (const page of PAGES) {
   if (problem) problems.push(`${page.path}: ${problem}`);
   else console.log(`✓ ${page.path}`);
 }
+
+// Apple refuses a redirect, and a missing file would come back as the app.
+const file = await download(origin + APPLE_PAY_PATH);
+const isExpectedFile =
+  file.statusCode === 200 &&
+  file.body === readApplePayFile(mode === "--preview").toString();
+if (isExpectedFile) console.log(`✓ ${APPLE_PAY_PATH}`);
+else problems.push(`${APPLE_PAY_PATH}: wrong file (${file.statusCode})`);
 
 if (problems.length > 0) {
   throw new Error(`Header check FAILED:\n- ${problems.join("\n- ")}`);

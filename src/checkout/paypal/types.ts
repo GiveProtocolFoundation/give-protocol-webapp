@@ -3,10 +3,65 @@
  * from the type definitions in @paypal/paypal-js 12.0.0.
  */
 
-export type FundingSource = "paypal" | "venmo" | "advanced_cards";
+export type FundingSource =
+  "paypal" | "venmo" | "advanced_cards" | "googlepay" | "applepay";
+
+/** Google Pay settings, passed from PayPal to Google unchanged */
+export interface GooglePayConfig {
+  apiVersion: number;
+  apiVersionMinor: number;
+  countryCode: string;
+  allowedPaymentMethods: unknown;
+  merchantInfo: unknown;
+}
+
+/** Apple Pay settings from PayPal */
+export interface ApplePayConfig {
+  merchantCapabilities: string[];
+  supportedNetworks: string[];
+  merchantCountry?: string;
+}
+
+/** Settings as PayPal sends them, before the session formats them */
+interface MethodConfigs {
+  googlepay: unknown;
+  applepay: unknown;
+}
 
 export interface EligibleMethods {
   isEligible: (source: FundingSource) => boolean;
+  /** Settings of an eligible method */
+  getDetails: <Method extends keyof MethodConfigs>(
+    source: Method,
+  ) => { config: MethodConfigs[Method] };
+}
+
+/** The card a donor chose in Google's sheet, encrypted for PayPal */
+export interface GooglePaymentMethodData {
+  tokenizationData: { type: string; token: string };
+}
+
+export interface GooglePaySession {
+  formatConfigForPaymentRequest: (config: unknown) => GooglePayConfig;
+  confirmOrder: (options: {
+    orderId: string;
+    paymentMethodData: GooglePaymentMethodData;
+  }) => Promise<{ status: string }>;
+  /** Runs 3D Secure; rejects when the donor closes it or fails */
+  initiatePayerAction: (options: { orderId: string }) => Promise<unknown>;
+}
+
+export interface ApplePaySession {
+  formatConfigForPaymentRequest: (config: unknown) => ApplePayConfig;
+  validateMerchant: (options: {
+    validationUrl: string;
+    displayName: string;
+  }) => Promise<{ merchantSession: unknown }>;
+  confirmOrder: (options: {
+    orderId: string;
+    token: unknown;
+    billingContact: unknown;
+  }) => Promise<unknown>;
 }
 
 export type CardFieldType = "number" | "expiry" | "cvv";
@@ -46,7 +101,7 @@ export interface CardSession {
 }
 
 export interface WalletCallbacks {
-  onApprove: (data: { orderId: string }) => Promise<void>;
+  onApprove: (data: { orderId: string }) => Promise<unknown>;
   onCancel: () => void;
   onError: (error: Error) => void;
 }
@@ -73,6 +128,8 @@ export interface PayPalSdk {
   createVenmoOneTimePaymentSession: (
     callbacks: WalletCallbacks,
   ) => WalletSession;
+  createGooglePayOneTimePaymentSession: () => GooglePaySession;
+  createApplePayOneTimePaymentSession: () => ApplePaySession;
 }
 
 export interface PayPalNamespace {

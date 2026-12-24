@@ -216,8 +216,8 @@ function readWallet(body: JsonBody): string | null {
 }
 
 /**
- * Tell PayPal how the donor will pay. Google Pay and Apple Pay add their own
- * details in the browser.
+ * Tell PayPal how the donor will pay. Google Pay adds its card in the browser;
+ * Apple Pay sends everything from there.
  * @param method - Payment method
  * @param site - Origin of the checkout page
  * @returns payment_source, or nothing
@@ -250,6 +250,15 @@ function buildPaymentSource(method: Method, site: string): PayPalObject {
       };
     case "venmo":
       return { payment_source: { venmo: { experience_context: wallet } } };
+    case "google_pay":
+      return {
+        payment_source: {
+          google_pay: {
+            attributes: { verification: { method: "SCA_WHEN_REQUIRED" } },
+            experience_context: urls,
+          },
+        },
+      };
     default:
       return {};
   }

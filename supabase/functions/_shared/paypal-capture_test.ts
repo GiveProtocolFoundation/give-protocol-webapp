@@ -181,6 +181,16 @@ function secured(shift: string, enrollment: string): Record<string, unknown> {
   };
 }
 
+Deno.test("3D Secure is checked for the card in Google Pay too", () => {
+  const { payment_source: card } = secured("NO", "Y");
+  assertEquals(passes3dSecure({ payment_source: { google_pay: card } }), false);
+  const { payment_source: unlisted } = secured("NO", "N");
+  assertEquals(
+    passes3dSecure({ payment_source: { google_pay: unlisted } }),
+    true,
+  );
+});
+
 Deno.test("3D Secure blocks a failed or unfinished check only", () => {
   assertEquals(passes3dSecure({ payment_source: { card: {} } }), true);
   assertEquals(passes3dSecure(secured("POSSIBLE", "Y")), true);

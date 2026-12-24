@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ApiError,
   createOrder,
@@ -34,6 +34,8 @@ export interface ConfirmedGift {
   accessToken?: string;
 }
 
+const SUPERSEDED = "The donor started another payment";
+
 /**
  * Explain why an order could not be created
  * @param error - Error
@@ -45,13 +47,32 @@ function readProblem(error: unknown): Problem {
   return "start";
 }
 
+/** Whether an attempt is still the one the donor started last */
+export type AttemptCheck = () => boolean;
+
 /** Steps of a payment, called by the payment methods */
 export interface Checkout {
   state: CheckoutState;
-  /** Create an order; a new one for every attempt */
-  start: (method: PaymentMethod) => Promise<{ orderId: string }>;
-  /** Take the payment after the donor approved it */
-  approve: (method: PaymentMethod, orderId: string) => Promise<void>;
+  /**
+   * Note that a payment sheet outside our page opens, before there is an order.
+   * The form stays usable, because the sheet may close without telling us.
+   * Returns a check that is false once the donor has started another payment.
+   */
+  begin: () => AttemptCheck;
+  /**
+   * Create an order; a new one for every attempt. Pass the check of `begin` to
+   * go on with that attempt. Rejects once the donor started another payment.
+   */
+  start: (
+    method: PaymentMethod,
+    isLatest?: AttemptCheck,
+  ) => Promise<{ orderId: string }>;
+  /**
+   * Take the payment after the donor approved it. Resolves to false only when
+   * the donor was certainly not charged. An order of an earlier attempt is
+   * never charged.
+   */
+  approve: (method: PaymentMethod, orderId: string) => Promise<boolean>;
   /** Stop without a payment */
   stop: (problem: Problem) => void;
 }
@@ -73,10 +94,31 @@ export function usePayPalCheckout(
   // The reason an order failed, because PayPal reports only that it failed.
   const orderProblem = useRef<Problem | null>(null);
 
+  // Counts what the donor started, so that a forgotten sheet cannot pay too.
+  const attempts = useRef(0);
+  // The only order that may be charged: the one of the latest attempt.
+  const currentOrder = useRef<string | null>(null);
+
+  const newAttempt = useCallback((): AttemptCheck => {
+    attempts.current += 1;
+    const attempt = attempts.current;
+    orderProblem.current = null;
+    currentOrder.current = null;
+    /** Whether nothing else was started since */
+    const isLatest = (): boolean => attempts.current === attempt;
+    return isLatest;
+  }, []);
+
+  const begin = useCallback(() => {
+    const isLatest = newAttempt();
+    setState({ phase: "idle", problem: null });
+    return isLatest;
+  }, [newAttempt]);
+
   const start = useCallback(
-    async (method: PaymentMethod) => {
+    async (method: PaymentMethod, isLatest: AttemptCheck = newAttempt()) => {
       if (!gift) throw new Error("The gift is not complete");
-      orderProblem.current = null;
+      if (!isLatest()) throw new Error(SUPERSEDED);
       setState({ phase: "creating", method });
       try {
         const order = await createOrder(
@@ -84,6 +126,7 @@ export function usePayPalCheckout(
           { ...gift.request, method },
           gift.accessToken,
         );
+        if (!isLatest()) throw new Error(SUPERSEDED);
         if (order.totalMinor !== gift.totalMinor) {
           throw new Error("The total is not the one the donor saw");
         }
@@ -94,19 +137,24 @@ export function usePayPalCheckout(
           charityName: gift.charityName,
           formUrl: gift.formUrl,
         });
+        currentOrder.current = order.orderId;
         setState({ phase: "approving", method });
         return { orderId: order.orderId };
       } catch (error) {
-        orderProblem.current = readProblem(error);
-        setState({ phase: "idle", problem: orderProblem.current });
+        // A payment that started later keeps its own state.
+        if (isLatest()) {
+          orderProblem.current = readProblem(error);
+          setState({ phase: "idle", problem: orderProblem.current });
+        }
         throw error;
       }
     },
-    [config, gift],
+    [config, gift, newAttempt],
   );
 
   const approve = useCallback(
     async (method: PaymentMethod, orderId: string) => {
+      if (currentOrder.current !== orderId) return false;
       setState({ phase: "capturing", method });
       const order = findOrder(orderId);
       const settlement: Settlement = order
@@ -114,7 +162,7 @@ export function usePayPalCheckout(
         : { status: "failed", reason: "expired" };
       if (settlement.status === "failed") {
         setState({ phase: "idle", problem: settlement.reason });
-        return;
+        return false;
       }
       // Reloading this address asks for the outcome again.
       window.history.replaceState(
@@ -123,6 +171,7 @@ export function usePayPalCheckout(
         `/checkout/return?token=${encodeURIComponent(orderId)}`,
       );
       setState({ phase: "done", orderId, settlement });
+      return true;
     },
     [config],
   );
@@ -136,5 +185,8 @@ export function usePayPalCheckout(
     );
   }, []);
 
-  return { state, start, approve, stop };
+  return useMemo(
+    () => ({ state, begin, start, approve, stop }),
+    [state, begin, start, approve, stop],
+  );
 }

@@ -253,27 +253,30 @@ export function orderMatchesSession(
   );
 }
 
+/** A card with its 3D Secure result */
+interface SecuredCard {
+  authentication_result?: {
+    liability_shift?: string;
+    three_d_secure?: { enrollment_status?: string };
+  };
+}
+
 /** Enrollment results that allow a charge without a liability shift */
 const NOT_ENROLLED = ["N", "U", "B"];
 
 /**
- * Whether the 3D Secure result allows the charge. Only checked for cards, and
- * only when PayPal ran 3D Secure.
+ * Whether the 3D Secure result allows the charge. Only checked for cards,
+ * including those in Google Pay, and only when PayPal ran 3D Secure. Apple Pay
+ * confirms the donor on the device instead.
  * @param order - PayPal order
  * @returns False when the donor failed, cancelled or could not finish it
  */
 export function passes3dSecure(order: Record<string, unknown>): boolean {
   const source = order.payment_source as
-    | {
-        card?: {
-          authentication_result?: {
-            liability_shift?: string;
-            three_d_secure?: { enrollment_status?: string };
-          };
-        };
-      }
+    | { card?: SecuredCard; google_pay?: { card?: SecuredCard } }
     | undefined;
-  const result = source?.card?.authentication_result;
+  const result = (source?.card ?? source?.google_pay?.card)
+    ?.authentication_result;
   if (!result) return true;
   if (result.liability_shift === "POSSIBLE") return true;
   return (

@@ -6,101 +6,30 @@ import {
   it,
   jest,
 } from "@jest/globals";
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { CheckoutPage } from "../CheckoutPage";
 import { initCheckoutI18n } from "../i18n";
-import type { PayPalNamespace } from "../paypal/types";
 import { findOrder, storeOrder } from "../storedOrders";
 import {
   CHARITY_ID,
-  config,
   fakeBackend,
-  type FakeRequest,
   fakePayPal,
-  type FakeSdk,
   orderReply,
   storedOrder,
 } from "../testing/fakes";
-
-const RECORDED = {
-  body: { status: "recorded", totalMinor: 2500, currency: "USD" },
-};
-const DECLINED = { body: { status: "failed", reason: "declined" } };
-const CHARITY = { body: [{ name: "Green Earth" }] };
-
-/** The SDK is loaded once per page, so all tests share this object */
-let currentSdk: FakeSdk;
-const namespace: PayPalNamespace = {
-  createInstance: () => Promise.resolve(currentSdk.sdk),
-};
-
-/**
- * Open the page at an address
- * @param path - Path and query
- */
-function open(path: string): void {
-  window.history.replaceState(null, "", path);
-  render(<CheckoutPage config={config} />);
-}
-
-/**
- * Open the form for a $25 gift with a fake PayPal SDK
- * @param paypal - The fake
- * @param path - Path and query of the gift
- */
-async function openForm(
-  paypal: FakeSdk,
-  path = `/checkout?charity=${CHARITY_ID}&amount=25&currency=USD&fees=0`,
-): Promise<void> {
-  currentSdk = paypal;
-  window.paypal = namespace;
-  // jsdom loads no scripts: report every added script as loaded.
-  /** Report a script as loaded */
-  const append = <Added extends Node>(node: Added): Added => {
-    setTimeout(() => node.dispatchEvent(new Event("load")));
-    return node;
-  };
-  jest.spyOn(document.head, "appendChild").mockImplementation(append);
-  open(path);
-  await screen.findByText(/one-time payment/);
-  await waitFor(() =>
-    expect(screen.queryByText("Loading the payment options…")).toBeNull(),
-  );
-}
-
-/** Fill in everything except the card */
-function fillForm(): void {
-  fireEvent.change(screen.getByLabelText("Full name"), {
-    target: { value: "Ana Donor" },
-  });
-  fireEvent.change(screen.getByLabelText("Email for your receipt"), {
-    target: { value: "ana@example.com" },
-  });
-  fireEvent.click(screen.getByLabelText(/16 years/));
-  fireEvent.click(
-    screen.getByLabelText(/links me to (Green Earth|Give Protocol)/),
-  );
-}
+import {
+  CHARITY,
+  DECLINED,
+  fillForm,
+  open,
+  openForm,
+  RECORDED,
+  sentTo,
+} from "../testing/page";
 
 /** Press the card button */
 function payByCard(): void {
   fireEvent.click(screen.getByRole("button", { name: /by card/ }));
-}
-
-/**
- * Requests to one function
- * @param requests - All requests
- * @param path - Name of the function
- * @returns Matching requests
- */
-function sentTo(requests: FakeRequest[], path: string): FakeRequest[] {
-  return requests.filter((request) => request.path === path);
 }
 
 describe("CheckoutPage", () => {

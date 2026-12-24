@@ -87,12 +87,12 @@ Card details are typed into frames served by PayPal, one for each field. Scripts
 
 ### Scripts
 
-| #   | Script              | Origin                                                    | Status                 | Purpose                                  | Integrity control                                                            | Authorized by   |
-| --- | ------------------- | --------------------------------------------------------- | ---------------------- | ---------------------------------------- | ---------------------------------------------------------------------------- | --------------- |
-| C1  | Checkout bundle     | `'self'`                                                  | Loaded                 | Page text, form and calls to our backend | First-party build from reviewed `main`; hashed filenames; build check in CI  | CTO / PR review |
-| C2  | PayPal JS SDK v6    | `https://www.paypal.com`, `https://www.paypalobjects.com` | Loaded when open       | Card fields, PayPal and Venmo buttons    | No fixed hash possible, because PayPal changes it without notice. Host list. | Pending ISO     |
-| C3  | Google Pay `pay.js` | `https://pay.google.com`                                  | Planned, still blocked | Google Pay button                        | As C2                                                                        | Pending ISO     |
-| C4  | Apple Pay JS SDK    | `https://applepay.cdn-apple.com`                          | Planned, still blocked | Apple Pay button                         | As C2                                                                        | Pending ISO     |
+| #   | Script                 | Origin                                                    | Status                  | Purpose                                  | Integrity control                                                                                                                  | Authorized by   |
+| --- | ---------------------- | --------------------------------------------------------- | ----------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| C1  | Checkout bundle        | `'self'`                                                  | Loaded                  | Page text, form and calls to our backend | First-party build from reviewed `main`; hashed filenames; build check in CI                                                        | CTO / PR review |
+| C2  | PayPal JS SDK v6       | `https://www.paypal.com`, `https://www.paypalobjects.com` | Loaded when open        | Card fields, PayPal and Venmo buttons    | No fixed hash possible, because PayPal changes it without notice. Host list.                                                       | Pending ISO     |
+| C3  | Google Pay `pay.js`    | `https://pay.google.com`                                  | Loaded when switched on | Google Pay button and sheet              | As C2                                                                                                                              | Pending ISO     |
+| C4  | Apple Pay JS SDK 1.3.8 | `https://applepay.cdn-apple.com`                          | Loaded when switched on | Apple Pay button and sheet               | Fixed version with an integrity hash from Apple. The script adds `apple-pay-button.js` of the same version itself, without a hash. | Pending ISO     |
 
 **Deliberately absent:** Google Analytics and tag managers, Sentry session replay, wallet and RPC code, the full Supabase client, inline scripts, and the PayPal sandbox in production.
 
@@ -100,6 +100,8 @@ Card details are typed into frames served by PayPal, one for each field. Scripts
 
 - **Own policy.** The canonical CSP is the meta tag in `checkout.html`. `netlify.toml`, `vercel.json` and `nginx.conf` send it as a header for `/checkout`, `/checkout/*` and `/checkout.html`. `server.js` sends the same headers, taken from the meta tag. Reasons for each source are in `scripts/csp-inventory.json`.
 - **What PayPal loads.** Checked in a browser with SDK 6.74.0: the page itself loads scripts only from PayPal's main site. The SDK's fraud check (`c.paypal.com`), Venmo's messaging (`www.gstatic.com`) and 3-D Secure run inside PayPal's own frames, so our policy does not need to allow their hosts.
+- **Google Pay and Apple Pay.** Their scripts load only when `VITE_GOOGLE_PAY_ENABLED` or `VITE_APPLE_PAY_ENABLED` is `true` and PayPal offers the method. Apple Pay needs a manual update to get a newer version: change the version and the hash together in `src/checkout/paypal/applePay.ts`.
+- **Apple's domain file.** The build writes `/.well-known/apple-developer-merchantid-domain-association` from `scripts/apple-pay`, the sandbox file on previews and the live file elsewhere. Both files come from PayPal, are public by design and must not be edited.
 - **Browser storage.** The page keeps the order id, its token, the charity name and the amount for one hour, so that a donor who comes back from PayPal can finish. It stores no name, email or card data.
 - **Sandbox only in tests.** `netlify/plugins/checkout-csp` adds the PayPal sandbox on previews and fails a production build that contains it.
 - **Build check.** `npm run check:checkout-build` runs in CI. It fails when `checkout.html` loads a script other than its own bundle, or when the bundle contains analytics, session replay, wallet code or the sandbox host.

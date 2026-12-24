@@ -60,7 +60,9 @@
     "script-src": {
       "'self'": "Checkout bundle (first-party code)",
       "https://www.paypal.com": "PayPal JS SDK v6 (inventory C2)",
-      "https://www.paypalobjects.com": "Scripts the PayPal SDK loads from PayPal's static host (inventory C2)"
+      "https://www.paypalobjects.com": "Scripts the PayPal SDK loads from PayPal's static host (inventory C2)",
+      "https://pay.google.com": "Google Pay pay.js (inventory C3)",
+      "https://applepay.cdn-apple.com": "Apple Pay JS SDK, fixed version with integrity hash (inventory C4)"
     },
     "style-src": {
       "'self'": "First-party stylesheets",
@@ -72,7 +74,8 @@
       "https:": "Charity logos and PayPal button images"
     },
     "font-src": {
-      "'self'": "Self-hosted web fonts"
+      "'self'": "Self-hosted web fonts",
+      "https://applepay.cdn-apple.com": "Text of the Apple Pay button in browsers other than Safari"
     },
     "connect-src": {
       "'self'": "Same-origin requests",
@@ -80,12 +83,16 @@
       "https://api.giveprotocol.io": "Our payment functions and sign-in on the live site",
       "https://www.paypal.com": "PayPal SDK requests",
       "https://www.paypalobjects.com": "PayPal SDK static files",
-      "https://*.venmo.com": "Venmo payments"
+      "https://*.venmo.com": "Venmo payments",
+      "https://pay.google.com": "Google Pay requests",
+      "https://google.com/pay": "Google Pay payment method, looked up by the browser's payment sheet"
     },
     "frame-src": {
       "https://www.paypal.com": "PayPal card fields, buttons and 3-D Secure",
       "https://www.paypalobjects.com": "PayPal SDK helper frames",
-      "https://*.venmo.com": "Venmo payments"
+      "https://*.venmo.com": "Venmo payments",
+      "https://pay.google.com": "Google Pay sheet and button",
+      "https://applepay.cdn-apple.com": "Apple Pay sheet in browsers other than Safari"
     },
     "form-action": {
       "'self'": "Same-origin form posts"
