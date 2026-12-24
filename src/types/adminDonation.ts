@@ -6,7 +6,7 @@
 export type DonationPaymentMethod = "crypto" | "fiat";
 
 /** Payment processor that took a fiat donation. */
-export type FiatProcessor = "helcim" | "paypal";
+export type FiatProcessor = "paypal";
 
 /** A single unified donation row from admin_list_donations RPC */
 export interface AdminDonationListItem {

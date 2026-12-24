@@ -50,13 +50,9 @@ export interface DonationReceiptRequest {
   transactionId: string;
   paymentMethod: string;
   donationDate: string; // ISO 8601
-  /** Helcim: card brand (e.g. "Visa"). Present for Helcim receipts. */
-  cardBrand?: string | null;
-  /** Helcim: last 4 digits of card. Present for Helcim receipts. */
-  cardLast4?: string | null;
   /** PayPal: donor's PayPal email. Present for PayPal receipts. */
   paypalEmail?: string | null;
-  /** Who processed the payment. Helcim callers leave it out. */
+  /** Who processed the payment. PayPal when left out. */
   processor?: string | null;
   /** URL for the donor to view this donation in their account. */
   donationDetailUrl?: string | null;
@@ -196,23 +192,11 @@ export function buildReceiptEmail(req: DonationReceiptRequest): {
   const safeDonationUrl = escapeHtml(donationDetailUrl);
 
   // Determine payment method description and processor label
-  const isPayPal = Boolean(req.paypalEmail);
-  let paymentMethodDisplay: string;
-  let processorLabel: string;
-
-  if (isPayPal) {
-    const safePaypalEmail = escapeHtml(req.paypalEmail ?? "");
-    paymentMethodDisplay = `PayPal (${safePaypalEmail})`;
-    processorLabel = "PayPal";
-  } else if (req.cardBrand && req.cardLast4) {
-    const safeBrand = escapeHtml(req.cardBrand);
-    const safeLast4 = escapeHtml(req.cardLast4);
-    paymentMethodDisplay = `${safeBrand} ending in ${safeLast4}`;
-    processorLabel = req.processor ?? "Helcim";
-  } else {
-    paymentMethodDisplay = escapeHtml(req.paymentMethod);
-    processorLabel = req.processor ?? "Helcim";
-  }
+  const paymentMethodText = req.paypalEmail
+    ? `PayPal (${req.paypalEmail})`
+    : req.paymentMethod;
+  const paymentMethodDisplay = escapeHtml(paymentMethodText);
+  const processorLabel = req.processor ?? "PayPal";
 
   const recommendation = req.fundName ?? req.recommendedCharity ?? null;
   const recommendationLabel = req.fundName
@@ -318,7 +302,7 @@ export function buildReceiptEmail(req: DonationReceiptRequest): {
     : "";
   const titleText = recommendation ? `${dr.foundationTitle}\n\n` : "";
   const keepReceiptText = recommendation ? `${dr.keepReceipt}\n\n` : "";
-  const bodyText = `${titleText}${fill(t.greeting, { name: donorName })}\n\n${openingText}\n\n${dr.receiptHeader}\n\n${dr.fieldDonor}: ${donorName}\n${recipientLabel}: ${charityName}${einLine}${recommendationLine}\n${dr.fieldDate}: ${formattedDate}\n${dr.fieldAmount}: ${formattedAmount}\n${dr.fieldPaymentMethod}: ${isPayPal ? `PayPal (${req.paypalEmail ?? ""})` : req.cardBrand && req.cardLast4 ? `${req.cardBrand} ending in ${req.cardLast4}` : req.paymentMethod}\n${dr.fieldTransactionId}: ${req.transactionId}\n${dr.fieldProcessor}: ${processorLabel}\n\n${taxParagraphText}\n\n${keepReceiptText}${dr.ctaText}: ${donationDetailUrl}\n\n${dr.signoff}\n${t.signoff}`;
+  const bodyText = `${titleText}${fill(t.greeting, { name: donorName })}\n\n${openingText}\n\n${dr.receiptHeader}\n\n${dr.fieldDonor}: ${donorName}\n${recipientLabel}: ${charityName}${einLine}${recommendationLine}\n${dr.fieldDate}: ${formattedDate}\n${dr.fieldAmount}: ${formattedAmount}\n${dr.fieldPaymentMethod}: ${paymentMethodText}\n${dr.fieldTransactionId}: ${req.transactionId}\n${dr.fieldProcessor}: ${processorLabel}\n\n${taxParagraphText}\n\n${keepReceiptText}${dr.ctaText}: ${donationDetailUrl}\n\n${dr.signoff}\n${t.signoff}`;
 
   return {
     subject,

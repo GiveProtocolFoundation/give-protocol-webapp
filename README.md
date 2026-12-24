@@ -90,8 +90,8 @@ VITE_BASE_SEPOLIA_TOKEN_ADDRESS=0x...
 # VITE_BASE_RPC_URL=https://base-mainnet.g.alchemy.com/v2/YOUR_KEY
 # VITE_OPTIMISM_RPC_URL=https://opt-mainnet.g.alchemy.com/v2/YOUR_KEY
 
-# --- Helcim Fiat Payments (frontend flag only) ---
-VITE_HELCIM_TEST_MODE=true
+# --- PayPal card gifts (public client ID only) ---
+VITE_PAYPAL_CLIENT_ID=
 # API credentials are server-side secrets set in Supabase Dashboard,
 # not in this file. See .env.example for details.
 
@@ -249,10 +249,11 @@ src/
 └── i18n/                 # Internationalization
 supabase/
 └── functions/            # Supabase Edge Functions (Deno)
-    ├── helcim-pay/       # HelcimPay.js checkout initialization
-    ├── helcim-payment/   # Payment processing
-    ├── helcim-subscription/ # Recurring fiat donations
-    └── helcim-validate/  # Payment validation
+    ├── paypal-create-order/  # Prices a card gift and creates the PayPal order
+    ├── paypal-capture-order/ # Takes the payment and records the gift
+    ├── paypal-webhook/       # Late payments, refunds and disputes
+    ├── process-refund/       # Refunds requested by an admin
+    └── donation-receipt/     # Receipt email
 ```
 
 ## Deployment

@@ -60,11 +60,16 @@ BEGIN
     public.fiat_charity_account_id(page_open) IS NULL);
 
   -- ------------------------------------------------------------------ gifts
-  -- As the deployed helcim-validate writes it: no processor named.
-  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, payment_method, transaction_id, created_at)
-  VALUES (page, 10000, 'USD', 'completed', 'card', 'pp-usd', now() - interval '40 days') RETURNING id INTO d_usd;
-  PERFORM pg_temp.check_that('processor defaults to helcim',
-    (SELECT processor FROM public.fiat_donations WHERE id = d_usd) = 'helcim');
+  -- The processor must be named: there is no default.
+  BEGIN
+    INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, payment_method, transaction_id)
+    VALUES (page, 10000, 'USD', 'completed', 'card', 'pp-none');
+    PERFORM pg_temp.check_that('a gift without a processor is refused', false);
+  EXCEPTION WHEN not_null_violation THEN
+    PERFORM pg_temp.check_that('a gift without a processor is refused', true);
+  END;
+  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, payment_method, transaction_id, created_at, processor)
+  VALUES (page, 10000, 'USD', 'completed', 'card', 'pp-usd', now() - interval '40 days', 'paypal') RETURNING id INTO d_usd;
 
   -- A PayPal card gift: payment_method is card, processor is paypal.
   INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, payment_method, transaction_id, created_at,

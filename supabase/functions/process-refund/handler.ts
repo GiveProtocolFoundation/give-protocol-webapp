@@ -13,7 +13,6 @@
  */
 
 import type { FunctionContext } from "../_shared/function-context.ts";
-import { callFunction } from "../_shared/internal-functions.ts";
 import { HttpError, type JsonBody } from "../_shared/json-endpoint.ts";
 import { toPayPalValue } from "../_shared/money.ts";
 import {
@@ -22,14 +21,12 @@ import {
   type PayPalObject,
 } from "../_shared/paypal-client.ts";
 import { recordPayPalRefund } from "../_shared/record-refund.ts";
-import type { refundViaHelcim } from "./helcim-refund.ts";
 import { parseRefundRequest } from "./refund-request.ts";
 
 /** What the handler needs besides the request */
 export interface RefundDeps {
   context: FunctionContext;
   getPayPal: () => PayPalClient;
-  refundViaHelcim: typeof refundViaHelcim;
   /** Runs work after the response is sent */
   background: (task: Promise<unknown>) => void;
 }
@@ -114,76 +111,23 @@ async function refundPayPalGift(
 }
 
 /**
- * Refund through Helcim and record the result
+ * Refuse a refund that PayPal did not take the payment for
  * @param deps - Dependencies
  * @param refund - Approved refund
- * @returns Status and Helcim's refund id
+ * @throws HttpError 422, always
  */
-async function refundHelcimGift(
+async function refuseUnknownProcessor(
   deps: RefundDeps,
   refund: ApprovedRefund,
-): Promise<JsonBody> {
-  const { context, background } = deps;
-  let answer: Awaited<ReturnType<typeof refundViaHelcim>>;
-  try {
-    answer = await deps.refundViaHelcim(
-      refund.transaction_id,
-      refund.amount_cents,
-    );
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Refund failed";
-    console.error("Helcim refund failed:", refund.refund_id, message);
-    await updateRefund(context, refund.refund_id, {
-      status: "failed",
-      processor_response: { error: message },
-    });
-    throw new HttpError(502, message);
-  }
-
-  const refundedAt = new Date().toISOString();
-  await updateRefund(context, refund.refund_id, {
-    status: "completed",
-    processor_refund_id: answer.refundTransactionId,
-    processor_response: answer.rawResponse,
-    refunded_at: refundedAt,
+): Promise<never> {
+  await updateRefund(deps.context, refund.refund_id, {
+    status: "failed",
+    processor_response: { error: "unsupported_processor" },
   });
-  const { data: finalized, error } = await context.supabase.rpc(
-    "finalize_fiat_refund",
-    { p_refund_id: refund.refund_id },
+  throw new HttpError(
+    422,
+    `This gift was paid through ${refund.processor}, which can no longer be refunded here. Refund it in that processor's own account.`,
   );
-  if (error) {
-    // Helcim has refunded; the admin alerts show it until this is run again.
-    console.error("finalize_fiat_refund failed:", refund.refund_id, error);
-    throw new HttpError(
-      500,
-      `Refund ${refund.refund_id} completed at the processor but bookkeeping failed; re-run finalize_fiat_refund`,
-    );
-  }
-
-  const { data: donation } = await context.supabase
-    .from("fiat_donations")
-    .select("donor_email, donor_name")
-    .eq("id", refund.donation_id)
-    .maybeSingle();
-  if (donation?.donor_email) {
-    background(
-      callFunction(context, "refund-receipt", {
-        donorEmail: donation.donor_email,
-        donorName: donation.donor_name,
-        amountCents: refund.amount_cents,
-        currency: refund.currency,
-        originalTransactionId: refund.transaction_id,
-        refundTransactionId: answer.refundTransactionId,
-        processor: "helcim",
-        refundDate: refundedAt,
-        partial: finalized?.partial === true,
-      }),
-    );
-  }
-  return {
-    status: "completed",
-    processorRefundId: answer.refundTransactionId,
-  };
 }
 
 /**
@@ -226,10 +170,10 @@ export async function handleRefund(
     throw new HttpError(409, "Refund is already being processed");
   }
 
-  const outcome =
-    refund.processor === "paypal"
-      ? await refundPayPalGift(deps, refund)
-      : await refundHelcimGift(deps, refund);
+  if (refund.processor !== "paypal") {
+    return refuseUnknownProcessor(deps, refund);
+  }
+  const outcome = await refundPayPalGift(deps, refund);
   return {
     refundId: refund.refund_id,
     donationId: refund.donation_id,

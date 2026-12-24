@@ -423,11 +423,7 @@ describe("adminFiatForwardingService (GIV-1053 + GIV-1054)", () => {
       );
     });
 
-    it("verifies Helcim and PayPal gifts are written with normalized disbursement_status 'pending'", () => {
-      const helcim = readFileSync(
-        resolve(process.cwd(), "supabase/functions/helcim-validate/index.ts"),
-        "utf8",
-      );
+    it("verifies PayPal gifts are written with normalized disbursement_status 'pending'", () => {
       // PayPal gifts are written by the record_paypal_gift database function.
       const paypal = readFileSync(
         resolve(
@@ -436,8 +432,6 @@ describe("adminFiatForwardingService (GIV-1053 + GIV-1054)", () => {
         ),
         "utf8",
       );
-      expect(helcim).toContain('disbursement_status: "pending"');
-      expect(helcim).not.toContain('disbursement_status: "received"');
       expect(paypal).toMatch(
         /INSERT INTO public\.fiat_donations \([^;]*status, disbursement_status\s*\) VALUES \([^;]*'completed', 'pending'\s*\)/,
       );

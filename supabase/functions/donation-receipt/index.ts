@@ -2,11 +2,10 @@
  * Supabase Edge Function: donation-receipt
  * @module donation-receipt
  * @description Sends a donation receipt email to the donor after a successful
- * payment via Helcim or PayPal. This letter serves as an official record for
- * the donor's charitable contribution and may be used for tax purposes.
- * Called fire-and-forget from helcim-validate (primary live path),
- * helcim-payment (legacy direct API), and paypal-capture-order after the
- * donation is persisted. They send the service-role key; any other caller is
+ * PayPal payment. This letter serves as an official record for the donor's
+ * charitable contribution and may be used for tax purposes.
+ * Called fire-and-forget from paypal-capture-order and paypal-webhook after
+ * the donation is persisted. They send the service-role key; any other caller is
  * rejected, so the function cannot be used to send Give Protocol mail to
  * arbitrary addresses.
  * @version 3 — GIV-639: locale-aware copy via shared email-i18n module.
@@ -111,8 +110,6 @@ serve(async (req: Request) => {
     transactionId: reqObj.transactionId,
     paymentMethod: reqObj.paymentMethod,
     donationDate: reqObj.donationDate,
-    cardBrand: typeof reqObj.cardBrand === "string" ? reqObj.cardBrand : null,
-    cardLast4: typeof reqObj.cardLast4 === "string" ? reqObj.cardLast4 : null,
     paypalEmail:
       typeof reqObj.paypalEmail === "string" ? reqObj.paypalEmail : null,
     processor: typeof reqObj.processor === "string" ? reqObj.processor : null,

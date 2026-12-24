@@ -153,7 +153,7 @@ describe("AdminDonationMonitoring", () => {
                 amount: 2500,
                 amountUsd: 25,
                 currency: "USD",
-                processor: "helcim",
+                processor: "paypal",
               },
             ],
             totalCount: 1,
@@ -166,7 +166,7 @@ describe("AdminDonationMonitoring", () => {
       renderComponent();
 
       expect(screen.getAllByText("$25.00")).toHaveLength(1);
-      expect(screen.getByText("Helcim")).toBeInTheDocument();
+      expect(screen.getByText("PayPal")).toBeInTheDocument();
     });
   });
 

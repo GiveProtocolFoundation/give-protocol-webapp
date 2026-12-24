@@ -17,8 +17,8 @@ WITH ins AS (
   INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status,
                                      payment_method, processor, transaction_id, donor_email, donor_name)
   VALUES
-    (':charity_profile_id', 10000, 'USD', 'completed', 'pending', 'card', 'helcim', 'ops06-pre',  'ops06@example.invalid', 'OPS06 Check'),
-    (':charity_profile_id', 10000, 'USD', 'completed', 'settled', 'card', 'helcim', 'ops06-post', 'ops06@example.invalid', 'OPS06 Check'),
+    (':charity_profile_id', 10000, 'USD', 'completed', 'pending', 'card', 'paypal', 'ops06-pre',  'ops06@example.invalid', 'OPS06 Check'),
+    (':charity_profile_id', 10000, 'USD', 'completed', 'settled', 'card', 'paypal', 'ops06-post', 'ops06@example.invalid', 'OPS06 Check'),
     (':charity_profile_id', 10000, 'USD', 'completed', 'settled', 'card', 'paypal', 'ops06-dup', 'ops06@example.invalid', 'OPS06 Check')
   RETURNING id, transaction_id
 )

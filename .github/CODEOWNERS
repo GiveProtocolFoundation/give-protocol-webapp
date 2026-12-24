@@ -37,7 +37,6 @@
 /src/components/checkout/             @drigobl @civicmastery
 /src/services/paypal/                 @drigobl @civicmastery
 /supabase/functions/paypal-*/         @drigobl @civicmastery
-/src/services/helcimService.ts        @drigobl @civicmastery
 /src/config/cardCheckout.ts           @drigobl @civicmastery
 
 # Donation UI components

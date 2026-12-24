@@ -27,8 +27,8 @@ DECLARE
   v_disp2  uuid;
 BEGIN
   -- Run 1: a $100 gift is granted and settled.
-  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, transaction_id, created_at)
-  VALUES (c, 10000, 'USD', 'completed', 'pending', 'card', 'net-d1', now() - interval '40 days') RETURNING id INTO d1;
+  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, processor, transaction_id, created_at)
+  VALUES (c, 10000, 'USD', 'completed', 'pending', 'card', 'paypal', 'net-d1', now() - interval '40 days') RETURNING id INTO d1;
 
   r := public.admin_create_fiat_forwarding_run('T1', now() - interval '60 days', now(), ARRAY[c], jsonb_build_object(c::text, 300));
   SELECT id INTO g1 FROM public.fiat_forwarding_grants WHERE run_id = (r->>'run_id')::uuid;
@@ -44,8 +44,8 @@ BEGIN
   v_hold := (r->>'hold_id')::uuid;
 
   -- Run 2: a $150 gift; the hold is netted once.
-  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, transaction_id, created_at)
-  VALUES (c, 15000, 'USD', 'completed', 'pending', 'card', 'net-d2', now() - interval '30 days') RETURNING id INTO d2;
+  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, processor, transaction_id, created_at)
+  VALUES (c, 15000, 'USD', 'completed', 'pending', 'card', 'paypal', 'net-d2', now() - interval '30 days') RETURNING id INTO d2;
   r := public.admin_create_fiat_forwarding_run('T2', now() - interval '60 days', now(), ARRAY[c], jsonb_build_object(c::text, 300));
   SELECT id INTO g2 FROM public.fiat_forwarding_grants WHERE run_id = (r->>'run_id')::uuid;
 
@@ -56,8 +56,8 @@ BEGIN
          THEN 'PASS' ELSE 'FAIL' END);
 
   -- Run 3 while run 2 is in flight: the same hold is not netted again.
-  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, transaction_id, created_at)
-  VALUES (c, 20000, 'USD', 'completed', 'pending', 'card', 'net-d3', now() - interval '20 days') RETURNING id INTO d3;
+  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, processor, transaction_id, created_at)
+  VALUES (c, 20000, 'USD', 'completed', 'pending', 'card', 'paypal', 'net-d3', now() - interval '20 days') RETURNING id INTO d3;
   r := public.admin_create_fiat_forwarding_run('T3', now() - interval '60 days', now(), ARRAY[c], '{}'::jsonb);
   SELECT id INTO g3 FROM public.fiat_forwarding_grants WHERE run_id = (r->>'run_id')::uuid;
 
@@ -74,8 +74,8 @@ BEGIN
          THEN 'PASS' ELSE 'FAIL' END);
 
   -- Too little to cover the hold: no grant, the money stays held.
-  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, transaction_id, created_at)
-  VALUES (c, 5000, 'USD', 'completed', 'pending', 'card', 'net-d4', now() - interval '20 days') RETURNING id INTO d4;
+  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, processor, transaction_id, created_at)
+  VALUES (c, 5000, 'USD', 'completed', 'pending', 'card', 'paypal', 'net-d4', now() - interval '20 days') RETURNING id INTO d4;
   BEGIN
     r := public.admin_create_fiat_forwarding_run('T4a', now() - interval '60 days', now(), ARRAY[c], '{}'::jsonb);
     INSERT INTO _net_results VALUES ('no grant while the hold exceeds the funds', 'FAIL: run created');
@@ -85,8 +85,8 @@ BEGIN
   END;
 
   -- Enough to cover it: netted and, on settlement, posted to the ledger.
-  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, transaction_id, created_at)
-  VALUES (c, 10000, 'USD', 'completed', 'pending', 'card', 'net-d5', now() - interval '20 days') RETURNING id INTO d5;
+  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, processor, transaction_id, created_at)
+  VALUES (c, 10000, 'USD', 'completed', 'pending', 'card', 'paypal', 'net-d5', now() - interval '20 days') RETURNING id INTO d5;
   r := public.admin_create_fiat_forwarding_run('T4', now() - interval '60 days', now(), ARRAY[c], '{}'::jsonb);
   SELECT id INTO g4 FROM public.fiat_forwarding_grants WHERE run_id = (r->>'run_id')::uuid;
   PERFORM public.admin_transition_fiat_forwarding_grant(g4, 'approved');
@@ -104,7 +104,7 @@ BEGIN
   PERFORM public.admin_transition_fiat_forwarding_grant(g3, 'sent', 'ach', 'ACH-3');
   PERFORM public.admin_transition_fiat_forwarding_grant(g3, 'settled');
   INSERT INTO public.fiat_disputes (donation_id, amount_cents, currency, processor, processor_dispute_id, status)
-  VALUES (d3, 5000, 'USD', 'helcim', 'net-disp-1', 'open') RETURNING id INTO v_disp;
+  VALUES (d3, 5000, 'USD', 'paypal', 'net-disp-1', 'open') RETURNING id INTO v_disp;
   r := public.open_fiat_dispute_hold(v_disp, 1500);
   INSERT INTO _net_results VALUES ('dispute hold = amount + fee - platform fee',
     CASE WHEN (r->>'hold_cents')::bigint = 6475 THEN 'PASS' ELSE 'FAIL: ' || r::text END);
@@ -121,11 +121,11 @@ BEGIN
 
   -- Second dispute: netted, then won, then credited back in the next grant.
   INSERT INTO public.fiat_disputes (donation_id, amount_cents, currency, processor, processor_dispute_id, status)
-  VALUES (d5, 2000, 'USD', 'helcim', 'net-disp-2', 'open') RETURNING id INTO v_disp2;
+  VALUES (d5, 2000, 'USD', 'paypal', 'net-disp-2', 'open') RETURNING id INTO v_disp2;
   PERFORM public.open_fiat_dispute_hold(v_disp2, 1500);   -- 2000 + 1500 - 10 = 3490
 
-  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, transaction_id, created_at)
-  VALUES (c, 20000, 'USD', 'completed', 'pending', 'card', 'net-d6', now() - interval '20 days') RETURNING id INTO d6;
+  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, processor, transaction_id, created_at)
+  VALUES (c, 20000, 'USD', 'completed', 'pending', 'card', 'paypal', 'net-d6', now() - interval '20 days') RETURNING id INTO d6;
   r := public.admin_create_fiat_forwarding_run('T5', now() - interval '60 days', now(), ARRAY[c], '{}'::jsonb);
   SELECT id INTO g5 FROM public.fiat_forwarding_grants WHERE run_id = (r->>'run_id')::uuid;
   INSERT INTO _net_results VALUES ('both dispute holds netted: 20000 - 6475 - 3490',
@@ -138,8 +138,8 @@ BEGIN
   INSERT INTO _net_results VALUES ('won after netting becomes a credit',
     CASE WHEN r->>'hold_status' = 'credit_due' THEN 'PASS' ELSE 'FAIL: ' || r::text END);
 
-  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, transaction_id, created_at)
-  VALUES (c, 1000, 'USD', 'completed', 'pending', 'card', 'net-d7', now() - interval '20 days') RETURNING id INTO d7;
+  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, processor, transaction_id, created_at)
+  VALUES (c, 1000, 'USD', 'completed', 'pending', 'card', 'paypal', 'net-d7', now() - interval '20 days') RETURNING id INTO d7;
   r := public.admin_create_fiat_forwarding_run('T6', now() - interval '60 days', now(), ARRAY[c], '{}'::jsonb);
   SELECT id INTO g1 FROM public.fiat_forwarding_grants WHERE run_id = (r->>'run_id')::uuid;
   PERFORM public.admin_transition_fiat_forwarding_grant(g1, 'approved');
@@ -156,7 +156,7 @@ BEGIN
   -- Won before netting: released, nothing netted. (v_disp's hold is still active from 'lost',
   -- so use a fresh dispute.)
   INSERT INTO public.fiat_disputes (donation_id, amount_cents, currency, processor, processor_dispute_id, status)
-  VALUES (d6, 1000, 'USD', 'helcim', 'net-disp-3', 'open') RETURNING id INTO v_disp;
+  VALUES (d6, 1000, 'USD', 'paypal', 'net-disp-3', 'open') RETURNING id INTO v_disp;
   PERFORM public.open_fiat_dispute_hold(v_disp, 0);
   r := public.resolve_fiat_dispute_hold(v_disp, 'resolved_won');
   INSERT INTO _net_results VALUES ('won before netting releases the hold',
