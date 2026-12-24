@@ -8,6 +8,7 @@ import {
 } from "@jest/globals";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { initCheckoutI18n } from "../i18n";
+import type { GooglePaymentsClient } from "../paypal/googlePay";
 import type { FakeApple, FakeRequest } from "../testing/fakes";
 import {
   fakeApple,
@@ -24,6 +25,8 @@ import {
   RECORDED,
   sentTo,
 } from "../testing/page";
+
+type GoogleCard = Awaited<ReturnType<GooglePaymentsClient["loadPaymentData"]>>;
 
 const PAYMENT = { token: "apple-card", billingContact: { postalCode: "1" } };
 
@@ -130,6 +133,31 @@ describe("Google Pay and Apple Pay", () => {
       await payWithGoogle();
       expect(await screen.findByText(/was cancelled/)).toBeTruthy();
       expect(sentTo(requests, "paypal-create-order")).toHaveLength(0);
+    });
+
+    it("ignores a sheet that is still open once the donor pays by card", async () => {
+      const requests = backend();
+      let finishGoogle: (card: GoogleCard) => void = jest.fn();
+      /** Keep Google's sheet open */
+      const keepOpen = (resolve: (card: GoogleCard) => void): void => {
+        finishGoogle = resolve;
+      };
+      fakeGoogle().loadPaymentData.mockReturnValue(new Promise(keepOpen));
+      const paypal = fakePayPal(eligible);
+      await openForm(paypal);
+      fillForm();
+      await payWithGoogle();
+      act(() => paypal.setCardValid(true));
+      fireEvent.click(screen.getByRole("button", { name: /by card/ }));
+      expect(await screen.findByText(/payment of \$25\.00/)).toBeTruthy();
+      await act(() => {
+        finishGoogle({
+          paymentMethodData: { tokenizationData: { type: "T", token: "card" } },
+        });
+        return Promise.resolve();
+      });
+      expect(sentTo(requests, "paypal-create-order")).toHaveLength(1);
+      expect(paypal.googlePay.confirmOrder).not.toHaveBeenCalled();
     });
 
     it("runs the bank's check and takes no payment when it fails", async () => {

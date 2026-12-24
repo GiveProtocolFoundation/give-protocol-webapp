@@ -48,8 +48,12 @@ function readProblem(error: unknown): Problem {
 /** Steps of a payment, called by the payment methods */
 export interface Checkout {
   state: CheckoutState;
-  /** Lock the form while a sheet outside our page is open, before the order */
-  begin: (method: PaymentMethod) => void;
+  /**
+   * Note that a payment sheet outside our page opens, before there is an order.
+   * The form stays usable, because the sheet may close without telling us.
+   * Returns a check that is false once the donor has started another payment.
+   */
+  begin: () => () => boolean;
   /** Create an order; a new one for every attempt */
   start: (method: PaymentMethod) => Promise<{ orderId: string }>;
   /**
@@ -78,14 +82,23 @@ export function usePayPalCheckout(
   // The reason an order failed, because PayPal reports only that it failed.
   const orderProblem = useRef<Problem | null>(null);
 
-  const begin = useCallback((method: PaymentMethod) => {
+  // Counts what the donor started, so that a forgotten sheet cannot pay too.
+  const attempts = useRef(0);
+
+  const begin = useCallback(() => {
+    attempts.current += 1;
+    const attempt = attempts.current;
     orderProblem.current = null;
-    setState({ phase: "creating", method });
+    setState({ phase: "idle", problem: null });
+    /** Whether nothing else was started since */
+    const isLatest = (): boolean => attempts.current === attempt;
+    return isLatest;
   }, []);
 
   const start = useCallback(
     async (method: PaymentMethod) => {
       if (!gift) throw new Error("The gift is not complete");
+      attempts.current += 1;
       orderProblem.current = null;
       setState({ phase: "creating", method });
       try {

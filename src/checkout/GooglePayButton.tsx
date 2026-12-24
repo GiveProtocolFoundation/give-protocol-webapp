@@ -109,7 +109,23 @@ export const GooglePayButton: React.FC<
       pay.current = (): void => {
         if (!ready || isBusy || !canPay() || totalMinor === null) return;
         const { client, session, config } = ready;
-        checkout.begin("google_pay");
+        const isLatest = checkout.begin();
+        /** Pay with the chosen card, unless the donor went on without it */
+        const handleCard = ({
+          paymentMethodData,
+        }: {
+          paymentMethodData: GooglePaymentMethodData;
+        }): void => {
+          if (!isLatest()) return;
+          payWithGoogle(session, checkout, paymentMethodData).catch(() =>
+            checkout.stop("declined"),
+          );
+        };
+        /** Say why there is no payment */
+        const handleClosed = (error: unknown): void => {
+          if (!isLatest()) return;
+          checkout.stop(isCancelled(error) ? "cancelled" : "start");
+        };
         client
           .loadPaymentData(
             googlePayRequest(config, {
@@ -118,14 +134,7 @@ export const GooglePayButton: React.FC<
               label: t("checkout.total"),
             }),
           )
-          .then(
-            ({ paymentMethodData }) =>
-              payWithGoogle(session, checkout, paymentMethodData).catch(() =>
-                checkout.stop("declined"),
-              ),
-            (error) =>
-              checkout.stop(isCancelled(error) ? "cancelled" : "start"),
-          );
+          .then(handleCard, handleClosed);
       };
     },
     [ready, isBusy, canPay, totalMinor, currency, checkout, t],

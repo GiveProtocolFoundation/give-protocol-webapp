@@ -33,9 +33,10 @@ const BUTTON_STYLE = {
 function openSheet(
   Sheet: ApplePayNamespace,
   session: ApplePaySession,
-  { start, approve, stop }: Checkout,
+  { begin, start, approve, stop }: Checkout,
   request: ApplePayRequest,
 ): void {
+  const isLatest = begin();
   const sheet = new Sheet(APPLE_PAY_VERSION, request);
   let isClosed = false;
 
@@ -82,11 +83,15 @@ function openSheet(
       .catch(() => {
         if (isClosed) return;
         isClosed = true;
-        stop("start");
+        if (isLatest()) stop("start");
         sheet.abort();
       });
   };
   sheet.onpaymentauthorized = ({ payment }) => {
+    if (!isLatest()) {
+      finish(false);
+      return;
+    }
     confirm(payment)
       .then((orderId) => approve("apple_pay", orderId))
       .then(finish)
@@ -98,7 +103,7 @@ function openSheet(
   sheet.oncancel = () => {
     if (isClosed) return;
     isClosed = true;
-    stop("cancelled");
+    if (isLatest()) stop("cancelled");
   };
   sheet.begin();
 }
@@ -146,7 +151,6 @@ export const ApplePayButton: React.FC<DeviceWalletProps> = ({
       /** Open the sheet at once: Apple allows it only right after the click */
       const handleClick = (): void => {
         if (!ready || isBusy || !canPay() || totalMinor === null) return;
-        checkout.begin("apple_pay");
         try {
           const session = sdk.createApplePayOneTimePaymentSession();
           const { merchantCapabilities, supportedNetworks, merchantCountry } =
