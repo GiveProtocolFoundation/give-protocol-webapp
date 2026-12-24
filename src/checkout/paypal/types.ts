@@ -4,11 +4,7 @@
  */
 
 export type FundingSource =
-  | "paypal"
-  | "venmo"
-  | "advanced_cards"
-  | "googlepay"
-  | "applepay";
+  "paypal" | "venmo" | "advanced_cards" | "googlepay" | "applepay";
 
 /** Google Pay settings, passed from PayPal to Google unchanged */
 export interface GooglePayConfig {

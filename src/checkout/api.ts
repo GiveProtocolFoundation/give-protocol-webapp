@@ -9,11 +9,7 @@ import type { GiftCurrency, GiftRecipient } from "./gift";
 const TIMEOUT_MS = 30_000;
 
 export type PaymentMethod =
-  | "card"
-  | "paypal"
-  | "venmo"
-  | "google_pay"
-  | "apple_pay";
+  "card" | "paypal" | "venmo" | "google_pay" | "apple_pay";
 
 /** Who receives the gift, as paypal-create-order names them */
 export type OrderRecipient =
