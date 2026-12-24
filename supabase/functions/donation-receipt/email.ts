@@ -151,6 +151,18 @@ function buildTaxParagraphText(
 }
 
 /**
+ * Tax text of a gift to Give Protocol Foundation. English in every language,
+ * like the other US tax text.
+ * @param foundationName - Legal name
+ * @param ein - Its EIN
+ * @returns Text of the paragraph
+ */
+function foundationTaxText(foundationName: string, ein?: string | null) {
+  const nameAndEin = ein ? `${foundationName} (EIN ${ein})` : foundationName;
+  return `This contribution is an irrevocable charitable donation made to ${nameAndEin}, a 501(c)(3) tax-exempt organization. ${foundationName} exercises full variance and discretion in distributing funds in accordance with our grant delivery policies. In accordance with IRS regulations, no goods or services were provided in exchange for this donation.`;
+}
+
+/**
  * Build the donation receipt. A gift through Give Protocol Foundation names the
  * Foundation as the recipient and lists the donor's chosen charity or fund on
  * its own line, as other foundations that grant onward do.
@@ -209,13 +221,9 @@ export function buildReceiptEmail(req: DonationReceiptRequest): {
   const recipientLabel = recommendation ? dr.fieldRecipient : dr.fieldCharity;
   // "Charity Tax ID" could be read as the recommended charity's number.
   const taxIdLabel = recommendation ? "EIN" : dr.fieldTaxId;
-  const openingText = fill(recommendation ? dr.foundationOpening : dr.opening, {
-    charityName,
-  });
-  const grantNote = recommendation
-    ? fill(dr.grantNote, { charityName, recommendation })
-    : null;
-
+  const openingText = recommendation
+    ? fill(dr.foundationOpening, { amount: formattedAmount, recommendation })
+    : fill(dr.opening, { charityName });
   const subject = fill(dr.subject, { charityName, amount: formattedAmount });
 
   // Receipt table rows (IRS Pub. 1771 fields)
@@ -268,31 +276,36 @@ export function buildReceiptEmail(req: DonationReceiptRequest): {
     </table>
   `;
 
-  const taxParagraphHtml = buildTaxParagraphHtml(
-    safeCharity,
-    isUS,
-    escapeHtml(charityCountry),
-    locale,
-  );
-  const taxParagraphText = buildTaxParagraphText(
-    charityName,
-    isUS,
-    charityCountry,
-    locale,
-  );
+  const taxParagraphHtml = recommendation
+    ? `<div style="background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:16px;margin:16px 0;">
+      <p style="margin:0;font-size:13px;color:#166534;"><strong>Tax information:</strong> ${escapeHtml(foundationTaxText(charityName, req.charityEin))}</p>
+    </div>`
+    : buildTaxParagraphHtml(
+        safeCharity,
+        isUS,
+        escapeHtml(charityCountry),
+        locale,
+      );
+  const taxParagraphText = recommendation
+    ? `Tax information: ${foundationTaxText(charityName, req.charityEin)}`
+    : buildTaxParagraphText(charityName, isUS, charityCountry, locale);
 
   const greeting = escapeHtml(fill(t.greeting, { name: donorName }));
   const opening = escapeHtml(openingText);
   const ctaText = escapeHtml(dr.ctaText);
 
+  const titleHtml = recommendation
+    ? `<h1 style="color:#111827;font-size:20px;">${escapeHtml(dr.foundationTitle)}</h1>`
+    : "";
+
   const bodyHtml = `
+    ${titleHtml}
     <p>${greeting}</p>
     <p>${opening}</p>
     <h2 style="color:#111827;font-size:16px;margin-top:24px;">${escapeHtml(dr.receiptHeader)}</h2>
     ${receiptTableHtml}
-    ${grantNote ? `<p>${escapeHtml(grantNote)}</p>` : ""}
     ${taxParagraphHtml}
-    <p>${escapeHtml(dr.closing)}</p>
+    ${recommendation ? `<p>${escapeHtml(dr.keepReceipt)}</p>` : ""}
     <p>
       <a href="${safeDonationUrl}" style="background:#10b981;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">${ctaText}</a>
     </p>
@@ -303,8 +316,9 @@ export function buildReceiptEmail(req: DonationReceiptRequest): {
   const recommendationLine = recommendation
     ? `\n${recommendationLabel}: ${recommendation}`
     : "";
-  const grantNoteText = grantNote ? `${grantNote}\n\n` : "";
-  const bodyText = `${fill(t.greeting, { name: donorName })}\n\n${openingText}\n\n${dr.receiptHeader}\n\n${dr.fieldDonor}: ${donorName}\n${recipientLabel}: ${charityName}${einLine}${recommendationLine}\n${dr.fieldDate}: ${formattedDate}\n${dr.fieldAmount}: ${formattedAmount}\n${dr.fieldPaymentMethod}: ${isPayPal ? `PayPal (${req.paypalEmail ?? ""})` : req.cardBrand && req.cardLast4 ? `${req.cardBrand} ending in ${req.cardLast4}` : req.paymentMethod}\n${dr.fieldTransactionId}: ${req.transactionId}\n${dr.fieldProcessor}: ${processorLabel}\n\n${grantNoteText}${taxParagraphText}\n\n${dr.closing}\n\n${dr.ctaText}: ${donationDetailUrl}\n\n${dr.signoff}\n${t.signoff}`;
+  const titleText = recommendation ? `${dr.foundationTitle}\n\n` : "";
+  const keepReceiptText = recommendation ? `${dr.keepReceipt}\n\n` : "";
+  const bodyText = `${titleText}${fill(t.greeting, { name: donorName })}\n\n${openingText}\n\n${dr.receiptHeader}\n\n${dr.fieldDonor}: ${donorName}\n${recipientLabel}: ${charityName}${einLine}${recommendationLine}\n${dr.fieldDate}: ${formattedDate}\n${dr.fieldAmount}: ${formattedAmount}\n${dr.fieldPaymentMethod}: ${isPayPal ? `PayPal (${req.paypalEmail ?? ""})` : req.cardBrand && req.cardLast4 ? `${req.cardBrand} ending in ${req.cardLast4}` : req.paymentMethod}\n${dr.fieldTransactionId}: ${req.transactionId}\n${dr.fieldProcessor}: ${processorLabel}\n\n${taxParagraphText}\n\n${keepReceiptText}${dr.ctaText}: ${donationDetailUrl}\n\n${dr.signoff}\n${t.signoff}`;
 
   return {
     subject,

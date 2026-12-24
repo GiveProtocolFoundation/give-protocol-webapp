@@ -42,18 +42,21 @@ Deno.test("the Foundation is the recipient, not the charity", () => {
     "Your donation receipt from Give Protocol Foundation — $50.00",
   );
   for (const line of [
-    "Give Protocol Foundation has received your donation.",
+    "Thank you for your donation\n",
+    "We've received your gift of $50.00 and your recommendation to support Test Charity.",
     "Recipient: Give Protocol Foundation\nEIN: 12-3456789\n",
     "Recommended charity: Test Charity\n",
-    "You recommended that it support Test Charity.",
-    "Give Protocol Foundation is a registered 501(c)(3)",
-    "No goods or services were provided",
+    "irrevocable charitable donation made to Give Protocol Foundation (EIN 12-3456789), a 501(c)(3)",
+    "exercises full variance and discretion",
+    "no goods or services were provided",
+    "Keep this email as the receipt",
   ]) {
     assertStringIncludes(text, line);
   }
   assertStringIncludes(html, ">Recommended charity</td>");
   assertStringIncludes(html, ">Test Charity</td>");
   assertEquals(text.includes("delivered to"), false);
+  assertEquals(text.includes("Every dollar"), false);
 });
 
 Deno.test("a fund is named as the fund", () => {
@@ -70,8 +73,8 @@ Deno.test("other languages name both the Foundation and the charity", () => {
   for (const locale of TRANSLATIONS) {
     const { text } = buildReceiptEmail({ ...GIFT, locale });
     assertEquals(text.includes("{{"), false, locale);
-    assertEquals(text.includes("has received your donation"), false, locale);
-    // Once in the table and once in the note.
+    assertEquals(text.includes("received your gift"), false, locale);
+    // Once in the opening and once in the table.
     assertEquals(text.split("Test Charity").length, 3, locale);
   }
 });
