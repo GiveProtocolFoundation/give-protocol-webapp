@@ -13,7 +13,7 @@ import type {
   GooglePaymentMethodData,
   GooglePaySession,
 } from "./paypal/types";
-import type { Checkout } from "./usePayPalCheckout";
+import type { AttemptCheck, Checkout } from "./usePayPalCheckout";
 
 /** Google Pay once it can be used */
 interface ReadyGooglePay {
@@ -37,21 +37,26 @@ function isCancelled(error: unknown): boolean {
  * @param session - PayPal's session
  * @param checkout - Checkout steps
  * @param paymentMethodData - Answer of Google
+ * @param isLatest - False once the donor started another payment
  */
 async function payWithGoogle(
   session: GooglePaySession,
   { start, approve, stop }: Checkout,
   paymentMethodData: GooglePaymentMethodData,
+  isLatest: AttemptCheck,
 ): Promise<void> {
-  const { orderId } = await start("google_pay");
+  // Rejects when another payment started before the order was ready.
+  const { orderId } = await start("google_pay", isLatest);
   const { status } = await session.confirmOrder({ orderId, paymentMethodData });
+  if (!isLatest()) return;
   if (status === "PAYER_ACTION_REQUIRED") {
     try {
       await session.initiatePayerAction({ orderId });
     } catch {
-      stop("authentication");
+      if (isLatest()) stop("authentication");
       return;
     }
+    if (!isLatest()) return;
   }
   // The server checks the bank's answer again before it takes the payment.
   await approve("google_pay", orderId);
@@ -117,8 +122,8 @@ export const GooglePayButton: React.FC<
           paymentMethodData: GooglePaymentMethodData;
         }): void => {
           if (!isLatest()) return;
-          payWithGoogle(session, checkout, paymentMethodData).catch(() =>
-            checkout.stop("declined"),
+          payWithGoogle(session, checkout, paymentMethodData, isLatest).catch(
+            () => isLatest() && checkout.stop("declined"),
           );
         };
         /** Say why there is no payment */

@@ -28,6 +28,16 @@ export function open(path: string): void {
   render(<CheckoutPage config={config} />);
 }
 
+/** Report every added script as loaded, because jsdom loads none */
+export function fakeScripts(): void {
+  /** Report a script as loaded */
+  const append = <Added extends Node>(node: Added): Added => {
+    setTimeout(() => node.dispatchEvent(new Event("load")));
+    return node;
+  };
+  jest.spyOn(document.head, "appendChild").mockImplementation(append);
+}
+
 /**
  * Open the form for a $25 gift with a fake PayPal SDK
  * @param paypal - The fake
@@ -39,13 +49,7 @@ export async function openForm(
 ): Promise<void> {
   currentSdk = paypal;
   window.paypal = namespace;
-  // jsdom loads no scripts: report every added script as loaded.
-  /** Report a script as loaded */
-  const append = <Added extends Node>(node: Added): Added => {
-    setTimeout(() => node.dispatchEvent(new Event("load")));
-    return node;
-  };
-  jest.spyOn(document.head, "appendChild").mockImplementation(append);
+  fakeScripts();
   open(path);
   await screen.findByText(/one-time payment/);
   await waitFor(() =>
