@@ -10,6 +10,7 @@
 export const META_CSP =
   /(http-equiv="Content-Security-Policy"\s*content=")([^"]+)/;
 
+export const LIVE_HOST = "https://www.paypal.com";
 export const SANDBOX_HOST = "https://www.sandbox.paypal.com";
 
 const SANDBOX_DIRECTIVES = ["script-src", "connect-src", "frame-src"];

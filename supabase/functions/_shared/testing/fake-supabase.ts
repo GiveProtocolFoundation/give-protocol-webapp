@@ -186,7 +186,7 @@ export function fakeRequest(token = fakeToken("anon")): Request {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
-      Origin: "https://app.giveprotocol.io",
+      Origin: "https://giveprotocol.io",
       "x-forwarded-for": "192.0.2.1",
     },
   });
