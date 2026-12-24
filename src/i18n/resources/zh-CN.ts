@@ -533,8 +533,8 @@ export default {
     "donation.card.continue": "继续安全付款",
     "donation.card.nextStep": "在下一页填写您的信息并选择付款方式。",
     "donation.card.unavailable": "银行卡捐款暂时不可用。请稍后再试。",
-    "donation.card.noCharity":
-      "银行卡捐款仅面向具体的慈善机构，因此此处不可用。请打开某个慈善机构的页面，使用银行卡捐款。",
+    "donation.card.noRecipient":
+      "此页面不支持银行卡捐款。请打开慈善机构或基金的页面，使用银行卡捐款。",
     "donation.card.securedBy": "付款由 PayPal 处理",
 
     // Modal - scheduled donation

@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import {
   ApiError,
   createOrder,
-  type OrderRequest,
+  type GiftRequest,
   type PaymentMethod,
 } from "./api";
 import type { CheckoutConfig } from "./config";
@@ -26,7 +26,7 @@ export type CheckoutState =
 
 /** The gift as confirmed by the donor */
 export interface ConfirmedGift {
-  request: Omit<OrderRequest, "method">;
+  request: GiftRequest;
   /** Total shown to the donor */
   totalMinor: number;
   charityName: string;

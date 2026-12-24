@@ -18,6 +18,8 @@ import {
 import { handleCreateOrder } from "./handler.ts";
 
 const CHARITY = "11111111-1111-4111-8111-111111111111";
+const FUND = "33333333-3333-4333-8333-333333333333";
+const CLOSED_FUND = "44444444-4444-4444-8444-444444444444";
 const DONOR = "22222222-2222-4222-8222-222222222222";
 const USER_TOKEN = fakeToken("authenticated");
 const APP_TOKEN = "a".repeat(64);
@@ -32,8 +34,15 @@ const GUEST_GIFT: JsonBody = {
   art9Consent: { version: "v1", locale: "en" },
 };
 
+const FUND_GIFT: JsonBody = {
+  ...GUEST_GIFT,
+  givingType: "cef",
+  charityId: undefined,
+  fundId: FUND,
+};
+
 /**
- * Build a database with one charity and one donor account
+ * Build a database with one charity, two funds and one donor account
  * @param handoffs - Rows of checkout_handoffs
  * @param waitSeconds - Answer of the attempt limiter
  * @returns Fake database
@@ -42,6 +51,10 @@ function setUp(handoffs: Row[] = [], waitSeconds = 0): FakeDatabase {
   return createFakeDatabase({
     tables: {
       charity_profiles: [{ id: CHARITY, name: "Test Charity" }],
+      portfolio_funds: [
+        { id: FUND, name: "Test Fund", status: "active" },
+        { id: CLOSED_FUND, name: "Closed Fund", status: "paused" },
+      ],
       profiles: [{ id: DONOR, user_id: "user-1", name: "Signed In" }],
       checkout_handoffs: handoffs,
     },
@@ -119,6 +132,27 @@ Deno.test("a guest gift is stored first and priced on the server", async () => {
   assertEquals(unit.custom_id, session.id);
   assertEquals(unit.description, "Donation to Test Charity");
   assertEquals(unit.amount, { currency_code: "USD", value: "102.75" });
+});
+
+Deno.test(
+  "a gift to a fund names the Foundation and keeps the fund",
+  async () => {
+    const db = setUp();
+    const { orders } = await send(db, FUND_GIFT);
+    const [session] = db.tables.checkout_sessions;
+    assertEquals(session.fund_id, FUND);
+    assertEquals(session.charity_id, null);
+    const [unit] = orders[0].purchase_units as PayPalObject[];
+    assertEquals(
+      unit.description,
+      "Donation to Give Protocol Foundation (Test Fund)",
+    );
+  },
+);
+
+Deno.test("a gift to an unknown or closed fund is refused", async () => {
+  await assertRefused(400, { ...FUND_GIFT, fundId: DONOR });
+  await assertRefused(400, { ...FUND_GIFT, fundId: CLOSED_FUND });
 });
 
 Deno.test("yen are sent without decimals", async () => {

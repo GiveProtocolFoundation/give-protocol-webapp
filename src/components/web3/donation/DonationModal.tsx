@@ -34,7 +34,7 @@ import { WalletTypeBadge } from "@/components/charity/WalletTypeBadge";
 import { getERC20TokensForChain, type TokenConfig } from "@/config/tokens";
 import { getDisplaySymbol } from "@/utils/donationTokens";
 import { tryGetContractAddress, CHAIN_IDS } from "@/config/contracts";
-import { isCharityId } from "@/checkout/gift";
+import { findRecipient } from "@/checkout/gift";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useRegisterDonationActive } from "@/lib/consent/DonationActiveContext";
 import {
@@ -139,8 +139,10 @@ interface DonationModalProps {
   charityName: string;
   /** Blockchain address of the charity */
   charityAddress: string;
-  /** Charity page id; without it the modal takes no card gifts */
+  /** Charity page id; card gifts need this or a fund id */
   charityId?: string;
+  /** Portfolio fund id; the gift then goes to Give Protocol Foundation */
+  fundId?: string;
   /** Donation frequency - determines modal mode */
   frequency: DonationFrequency;
   /** Callback when modal is closed */
@@ -163,8 +165,8 @@ interface InitialSelection {
 /**
  * Creates the initial reducer state for the donation modal. Monthly gifts are
  * wallet-only for now, so a monthly entry opens on the wallet, or falls back to
- * a one-time card gift when the charity has no usable wallet. Pages without a
- * charity, such as funds, can't take card gifts and open on the wallet too.
+ * a one-time card gift when the charity has no usable wallet. Sample pages
+ * have no charity or fund for a card gift and open on the wallet too.
  */
 function createInitialState({
   frequency,
@@ -228,7 +230,8 @@ function donationReducer(
  * @param {Object} props - Component props
  * @param {string} props.charityName - Display name of the charity
  * @param {string} props.charityAddress - Blockchain address
- * @param {string} [props.charityId] - Charity page id, needed for card gifts
+ * @param {string} [props.charityId] - Charity page id for card gifts
+ * @param {string} [props.fundId] - Portfolio fund id for card gifts
  * @param {DonationFrequency} props.frequency - Initial frequency ('once' or 'monthly'); the user can toggle inside the modal.
  * @param {function} props.onClose - Close callback
  * @param {function} [props.onSuccess] - Success callback
@@ -239,6 +242,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   charityName,
   charityAddress,
   charityId,
+  fundId,
   frequency,
   onClose,
   onSuccess,
@@ -252,10 +256,14 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     setIsMounted(true);
   }, []);
 
+  const recipient = useMemo(
+    () => findRecipient({ charityId, fundId }),
+    [charityId, fundId],
+  );
   const { chainId } = useWeb3();
   const [state, dispatch] = useReducer(
     donationReducer,
-    { frequency, cryptoAvailable, cardAvailable: isCharityId(charityId) },
+    { frequency, cryptoAvailable, cardAvailable: recipient !== null },
     createInitialState,
   );
 
@@ -447,7 +455,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
           )}
           {state.paymentMethod !== "crypto" && isMounted && (
             <CardGift
-              charityId={charityId}
+              recipient={recipient}
               amount={state.amount}
               onAmountChange={handleAmountChange}
               currency={selectedFiatCurrency}

@@ -15,7 +15,7 @@ describe("readGift", () => {
       `?charity=${CHARITY}&amount=25.50&currency=eur&fees=1`,
     );
     expect(gift).toEqual({
-      charityId: CHARITY,
+      recipient: { type: "charity", id: CHARITY },
       amount: "25.50",
       currency: "EUR",
       coverFees: true,
@@ -26,8 +26,18 @@ describe("readGift", () => {
     );
   });
 
-  it("needs a charity id and falls back to USD", () => {
+  it("reads a gift to a portfolio fund", () => {
+    const gift = readGift(`?fund=${CHARITY}&amount=25`);
+    expect(gift?.recipient).toEqual({ type: "fund", id: CHARITY });
+    if (!gift) throw new Error("No gift");
+    expect(giftUrl(gift)).toBe(
+      `/checkout?fund=${CHARITY}&amount=25&currency=USD&fees=0`,
+    );
+  });
+
+  it("needs a charity or fund id and falls back to USD", () => {
     expect(readGift("?charity=12-3456789&amount=25")).toBeNull();
+    expect(readGift("?fund=1&amount=25")).toBeNull();
     expect(readGift(`?charity=${CHARITY}&currency=INR`)?.currency).toBe("USD");
   });
 });

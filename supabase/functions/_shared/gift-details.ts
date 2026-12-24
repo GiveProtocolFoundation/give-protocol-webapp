@@ -104,7 +104,7 @@ async function charityExists(
 }
 
 /**
- * Check that the named charity and cause exist
+ * Check that the named charity, cause and fund exist
  * @param supabase - Service-role client
  * @param recipient - Recipient from the request
  */
@@ -127,6 +127,16 @@ export async function assertRecipientExists(
       .maybeSingle();
     if (error) throw error;
     if (!data) throw new HttpError(400, "Cause not found");
+  }
+  if (recipient.fundId) {
+    const { data, error } = await supabase
+      .from("portfolio_funds")
+      .select("id")
+      .eq("id", recipient.fundId)
+      .eq("status", "active")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new HttpError(400, "Fund not found");
   }
 }
 

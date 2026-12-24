@@ -52,8 +52,12 @@ function open(path: string): void {
 /**
  * Open the form for a $25 gift with a fake PayPal SDK
  * @param paypal - The fake
+ * @param path - Path and query of the gift
  */
-async function openForm(paypal: FakeSdk): Promise<void> {
+async function openForm(
+  paypal: FakeSdk,
+  path = `/checkout?charity=${CHARITY_ID}&amount=25&currency=USD&fees=0`,
+): Promise<void> {
   currentSdk = paypal;
   window.paypal = namespace;
   // jsdom loads no scripts: report every added script as loaded.
@@ -63,7 +67,7 @@ async function openForm(paypal: FakeSdk): Promise<void> {
     return node;
   };
   jest.spyOn(document.head, "appendChild").mockImplementation(append);
-  open(`/checkout?charity=${CHARITY_ID}&amount=25&currency=USD&fees=0`);
+  open(path);
   await screen.findByText(/one-time payment/);
   await waitFor(() =>
     expect(screen.queryByText("Loading the payment options…")).toBeNull(),
@@ -79,7 +83,7 @@ function fillForm(): void {
     target: { value: "ana@example.com" },
   });
   fireEvent.click(screen.getByLabelText(/16 years/));
-  fireEvent.click(screen.getByLabelText(/links me to Green Earth/));
+  fireEvent.click(screen.getByLabelText(/links me to (Green Earth|Give Protocol)/));
 }
 
 /** Press the card button */
@@ -160,6 +164,29 @@ describe("CheckoutPage", () => {
       art9Consent: { version: "art9-donation-v1", locale: "en" },
     });
     expect(window.location.search).toBe("?token=B");
+  });
+
+  it("sends a fund gift with the Foundation as the recipient", async () => {
+    const requests = fakeBackend({
+      portfolio_funds: [{ body: [{ name: "Green Fund" }] }],
+      "paypal-create-order": [orderReply("A")],
+      "paypal-capture-order": [RECORDED],
+    });
+    const paypal = fakePayPal();
+    await openForm(
+      paypal,
+      `/checkout?fund=${CHARITY_ID}&amount=25&currency=USD&fees=0`,
+    );
+    expect(
+      screen.getAllByText(/Give Protocol Foundation \(Green Fund\)/).length,
+    ).toBeGreaterThan(0);
+    fillForm();
+    act(() => paypal.setCardValid(true));
+    payByCard();
+    expect(await screen.findByText(/payment of \$25\.00/)).toBeTruthy();
+    const [{ body }] = sentTo(requests, "paypal-create-order");
+    expect(body).toMatchObject({ givingType: "cef", fundId: CHARITY_ID });
+    expect(body).not.toHaveProperty("charityId");
   });
 
   it("takes no payment when the bank check fails or is closed", async () => {

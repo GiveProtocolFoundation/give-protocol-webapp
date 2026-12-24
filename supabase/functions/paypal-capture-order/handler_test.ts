@@ -74,6 +74,7 @@ async function setUp(
   return createFakeDatabase({
     tables: {
       checkout_sessions: [session],
+      portfolio_funds: [{ id: "fund-1", name: "Test Fund" }],
       fiat_donations: [
         { checkout_session_id: "session-1", transaction_id: "CAPTURE-1" },
       ],
@@ -300,5 +301,37 @@ Deno.test(
     const { response, requestIds } = await send(db, order());
     assertEquals(response.status, "recorded");
     assertEquals(requestIds, ["session-1-5"]);
+  },
+);
+
+Deno.test(
+  "a fund gift gets a receipt from the Foundation",
+  OPTIONS,
+  async () => {
+    const db = await setUp({ charity_id: null, fund_id: "fund-1" });
+    const receipts: JsonBody[] = [];
+    const originalFetch = globalThis.fetch;
+    /** Keep the receipt instead of sending it */
+    const keepReceipt = (url: unknown, init?: RequestInit) => {
+      if (String(url).endsWith("/donation-receipt")) {
+        receipts.push(JSON.parse(String(init?.body)));
+      }
+      return Promise.resolve(new Response("{}"));
+    };
+    globalThis.fetch = keepReceipt as typeof fetch;
+    try {
+      await send(db, order());
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+    const args = db.rpcCalls.find(
+      ({ name }) => name === "record_paypal_gift",
+    )?.args;
+    assertEquals(args?.p_fund_name, "Test Fund");
+    assertEquals(receipts.length, 1);
+    assertEquals(receipts[0].charityName, "Give Protocol Foundation");
+    assertEquals(receipts[0].charityCountryCode, "US");
+    assertEquals(receipts[0].fundName, "Test Fund");
   },
 );

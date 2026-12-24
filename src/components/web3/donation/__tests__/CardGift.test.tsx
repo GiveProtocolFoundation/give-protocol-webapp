@@ -5,6 +5,7 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { useCallback, useState } from "react";
+import type { GiftRecipient } from "@/checkout/gift";
 import { getFiatCurrencyByCode } from "@/config/fiatCurrencies";
 import type { FiatCurrencyConfig } from "@/config/fiatCurrencies";
 import { getERC20TokensForChain } from "@/config/tokens";
@@ -16,12 +17,14 @@ jest.unstable_mockModule("@/config/cardCheckout", () => ({
 
 const { CardGift } = await import("../CardGift");
 
-const CHARITY = "5f34f923-b0d4-4c53-ae2b-b34df5131ac2";
+const ID = "5f34f923-b0d4-4c53-ae2b-b34df5131ac2";
+const CHARITY: GiftRecipient = { type: "charity", id: ID };
+const FUND: GiftRecipient = { type: "fund", id: ID };
 const TOKEN = getERC20TokensForChain(8453)[0];
 const USD = getFiatCurrencyByCode("USD") as FiatCurrencyConfig;
 
 /** Keeps the amount and currency, as the donation modal does. */
-function Harness({ charityId }: { charityId?: string }) {
+function Harness({ recipient }: { recipient: GiftRecipient | null }) {
   const [amount, setAmount] = useState(0);
   const [currency, setCurrency] = useState(USD);
   const handleCurrencyChange = useCallback((next: FiatCurrencyConfig) => {
@@ -30,7 +33,7 @@ function Harness({ charityId }: { charityId?: string }) {
   }, []);
   return (
     <CardGift
-      charityId={charityId}
+      recipient={recipient}
       amount={amount}
       onAmountChange={setAmount}
       currency={currency}
@@ -58,16 +61,16 @@ describe("CardGift", () => {
   });
 
   it("links to the checkout page with the chosen gift", () => {
-    render(<Harness charityId={CHARITY} />);
+    render(<Harness recipient={CHARITY} />);
     expect(continueLink()).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "$50" }));
     expect(continueLink()?.getAttribute("href")).toBe(
-      `/checkout?charity=${CHARITY}&amount=50&currency=USD&fees=0`,
+      `/checkout?charity=${ID}&amount=50&currency=USD&fees=0`,
     );
   });
 
   it("sends other currencies to the same page", () => {
-    render(<Harness charityId={CHARITY} />);
+    render(<Harness recipient={CHARITY} />);
     typeAmount("40");
     fireEvent.change(screen.getByLabelText("Currency"), {
       target: { value: "EUR" },
@@ -75,14 +78,14 @@ describe("CardGift", () => {
     expect(continueLink()).toBeNull();
     typeAmount("12.5");
     expect(continueLink()?.getAttribute("href")).toBe(
-      `/checkout?charity=${CHARITY}&amount=12.5&currency=EUR&fees=0`,
+      `/checkout?charity=${ID}&amount=12.5&currency=EUR&fees=0`,
     );
   });
 
   it.each(["0", "-5", "4.99", "1000001"])(
     "does not continue with %s",
     (value) => {
-      render(<Harness charityId={CHARITY} />);
+      render(<Harness recipient={CHARITY} />);
       typeAmount(value);
       expect(continueLink()).toBeNull();
       expect(
@@ -95,20 +98,25 @@ describe("CardGift", () => {
 
   it("says card gifts are unavailable while the checkout page is closed", () => {
     isCardCheckoutOpen.mockReturnValue(false);
-    render(<Harness charityId={CHARITY} />);
+    render(<Harness recipient={CHARITY} />);
     expect(screen.getByRole("status").textContent).toContain(
       "temporarily unavailable",
     );
     expect(screen.queryByPlaceholderText("Custom amount")).toBeNull();
   });
 
-  it.each([undefined, "1", "0x1234567890123456789012345678901234567890"])(
-    "takes no card gift without a charity page id (%s)",
-    (charityId) => {
-      render(<Harness charityId={charityId} />);
-      expect(screen.getByRole("status").textContent).toContain(
-        "individual charities",
-      );
-    },
-  );
+  it("links a gift to a portfolio fund", () => {
+    render(<Harness recipient={FUND} />);
+    fireEvent.click(screen.getByRole("button", { name: "$50" }));
+    expect(continueLink()?.getAttribute("href")).toBe(
+      `/checkout?fund=${ID}&amount=50&currency=USD&fees=0`,
+    );
+  });
+
+  it("takes no card gift on a page without a charity or fund", () => {
+    render(<Harness recipient={null} />);
+    expect(screen.getByRole("status").textContent).toContain(
+      "aren't available on this page",
+    );
+  });
 });

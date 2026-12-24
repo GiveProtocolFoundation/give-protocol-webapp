@@ -608,8 +608,8 @@ export default {
       "Sur la page suivante, vous saisissez vos coordonnées et choisissez votre mode de paiement.",
     "donation.card.unavailable":
       "Les dons par carte sont temporairement indisponibles. Veuillez réessayer plus tard.",
-    "donation.card.noCharity":
-      "Les dons par carte sont destinés à des associations précises et ne sont donc pas disponibles ici. Ouvrez la page d'une association pour donner par carte.",
+    "donation.card.noRecipient":
+      "Les dons par carte ne sont pas disponibles sur cette page. Ouvrez la page d'une association ou d'un fonds pour donner par carte.",
     "donation.card.securedBy": "Paiements traités par PayPal",
 
     // Modal - scheduled donation

@@ -591,8 +591,8 @@ export default {
       "On the next page you enter your details and choose how to pay.",
     "donation.card.unavailable":
       "Card gifts are temporarily unavailable. Please try again later.",
-    "donation.card.noCharity":
-      "Card gifts go to individual charities, so they aren't available here. Open a charity's page to give by card.",
+    "donation.card.noRecipient":
+      "Card gifts aren't available on this page. Open the page of a charity or fund to give by card.",
     "donation.card.securedBy": "Payments processed by PayPal",
 
     // Modal - scheduled donation

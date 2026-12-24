@@ -68,16 +68,12 @@ export async function resolveNames(
 
   try {
     if (context.fundId) {
-      // CEF table does not exist yet — stub returns null gracefully.
-      // When the charitable_equity_funds (or equivalent) table is created,
-      // uncomment the lookup below and update the table name.
-      // const { data } = await supabase
-      //   .from("charitable_equity_funds")
-      //   .select("name")
-      //   .eq("id", context.fundId)
-      //   .single();
-      // fundName = data?.name ?? null;
-      fundName = null;
+      const { data } = await supabase
+        .from("portfolio_funds")
+        .select("name")
+        .eq("id", context.fundId)
+        .maybeSingle();
+      fundName = data?.name ?? null;
     }
   } catch (_) { /* non-blocking */ }
 

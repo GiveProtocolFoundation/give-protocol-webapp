@@ -20,9 +20,18 @@ export {
 const MAXIMUM = 1_000_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * Page the gift is for. Gifts to a portfolio fund go to Give Protocol
+ * Foundation, which sub-awards them to the charities in the fund.
+ */
+export interface GiftRecipient {
+  type: "charity" | "fund";
+  id: string;
+}
+
 /** The gift as the donor edits it */
 export interface GiftDraft {
-  charityId: string;
+  recipient: GiftRecipient;
   /** Amount as typed, in major units */
   amount: string;
   currency: GiftCurrency;
@@ -30,28 +39,40 @@ export interface GiftDraft {
 }
 
 /**
- * Whether a value is the id of a charity page. Card gifts need one; a wallet
- * address or a fund id does not work.
- * @param value - Value to check
- * @returns True for a charity page id
+ * Find who a card gift is for. Sample pages have no real id and take none.
+ * @param ids - Id of the charity page, or of the portfolio fund
+ * @returns The recipient, or null when there is no valid id
  */
-export function isCharityId(value: string | undefined): value is string {
-  return value !== undefined && UUID.test(value);
+export function findRecipient({
+  charityId,
+  fundId,
+}: {
+  charityId?: string | null;
+  fundId?: string | null;
+}): GiftRecipient | null {
+  if (charityId && UUID.test(charityId)) {
+    return { type: "charity", id: charityId };
+  }
+  if (fundId && UUID.test(fundId)) return { type: "fund", id: fundId };
+  return null;
 }
 
 /**
  * Read the gift from the page address, for example
- * /checkout?charity=<id>&amount=25&currency=USD&fees=1
+ * /checkout?charity=<id>&amount=25&currency=USD&fees=1, or fund=<id>
  * @param search - Query string
- * @returns The gift, or null when no charity is named
+ * @returns The gift, or null when no charity or fund is named
  */
 export function readGift(search: string): GiftDraft | null {
   const params = new URLSearchParams(search);
-  const charityId = params.get("charity") ?? "";
-  if (!isCharityId(charityId)) return null;
+  const recipient = findRecipient({
+    charityId: params.get("charity"),
+    fundId: params.get("fund"),
+  });
+  if (!recipient) return null;
   const currency = (params.get("currency") ?? "USD").toUpperCase();
   return {
-    charityId,
+    recipient,
     amount: params.get("amount") ?? "",
     currency: isGiftCurrency(currency) ? currency : "USD",
     coverFees: params.get("fees") === "1",
@@ -65,7 +86,7 @@ export function readGift(search: string): GiftDraft | null {
  */
 export function giftUrl(gift: GiftDraft): string {
   const params = new URLSearchParams({
-    charity: gift.charityId,
+    [gift.recipient.type]: gift.recipient.id,
     amount: gift.amount,
     currency: gift.currency,
     fees: gift.coverFees ? "1" : "0",

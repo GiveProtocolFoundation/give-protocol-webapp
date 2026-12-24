@@ -572,8 +572,8 @@ export default {
       "Ở trang tiếp theo, bạn nhập thông tin và chọn cách thanh toán.",
     "donation.card.unavailable":
       "Quyên góp bằng thẻ tạm thời không khả dụng. Vui lòng thử lại sau.",
-    "donation.card.noCharity":
-      "Quyên góp bằng thẻ dành cho từng tổ chức từ thiện nên không khả dụng ở đây. Hãy mở trang của một tổ chức từ thiện để quyên góp bằng thẻ.",
+    "donation.card.noRecipient":
+      "Trang này không hỗ trợ quyên góp bằng thẻ. Hãy mở trang của một tổ chức từ thiện hoặc quỹ để quyên góp bằng thẻ.",
     "donation.card.securedBy": "Thanh toán được xử lý bởi PayPal",
 
     // Modal - scheduled donation

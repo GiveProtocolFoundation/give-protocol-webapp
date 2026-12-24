@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fetchCharityName } from "./api";
+import { fetchRecipientName } from "./api";
 import { CheckoutForm } from "./CheckoutForm";
 import type { CheckoutConfig } from "./config";
 import { readGift } from "./gift";
@@ -8,28 +8,28 @@ import { Notice } from "./Notice";
 import { PageFrame } from "./PageFrame";
 import { ReturnPage } from "./ReturnPage";
 
-/** Undefined while loading, null when there is no such charity */
-type CharityName = string | null | undefined;
+/** Undefined while loading, null when there is no such charity or fund */
+type RecipientName = string | null | undefined;
 
 /**
- * Loads the charity named in the link, then shows the form
+ * Loads the charity or fund named in the link, then shows the form
  * @param props - Settings
  * @returns Page
  */
 const GiftPage: React.FC<{ config: CheckoutConfig }> = ({ config }) => {
   const { t } = useTranslation();
   const gift = useMemo(() => readGift(window.location.search), []);
-  const [charityName, setCharityName] = useState<CharityName>(
+  const [recipientName, setRecipientName] = useState<RecipientName>(
     gift ? undefined : null,
   );
   const [hasFailed, setHasFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(
-    /** Look up the name of the charity */
-    function loadCharity() {
+    /** Look up the name of the charity or fund */
+    function loadRecipient() {
       if (!gift) return;
-      fetchCharityName(config, gift.charityId).then(setCharityName, () =>
+      fetchRecipientName(config, gift.recipient).then(setRecipientName, () =>
         setHasFailed(true),
       );
     },
@@ -40,12 +40,12 @@ const GiftPage: React.FC<{ config: CheckoutConfig }> = ({ config }) => {
     setAttempt((count) => count + 1);
   }, []);
 
-  if (gift && charityName) {
+  if (gift && recipientName) {
     return (
       <CheckoutForm
         config={config}
         initialGift={gift}
-        charityName={charityName}
+        charityName={recipientName}
       />
     );
   }
@@ -59,10 +59,10 @@ const GiftPage: React.FC<{ config: CheckoutConfig }> = ({ config }) => {
           </button>
         </Notice>
       )}
-      {!hasFailed && charityName === null && (
+      {!hasFailed && recipientName === null && (
         <Notice tone="error">{t("checkout.charity.missing")}</Notice>
       )}
-      {!hasFailed && charityName === undefined && (
+      {!hasFailed && recipientName === undefined && (
         <Notice tone="info">{t("checkout.loading")}</Notice>
       )}
     </PageFrame>

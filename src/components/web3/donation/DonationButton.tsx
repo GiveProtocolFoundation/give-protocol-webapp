@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/Button";
 interface DonationButtonProps {
   charityName: string;
   charityAddress: string;
-  /** Charity page id; without it the modal takes no card gifts */
+  /** Charity page id; card gifts need this or a fund id */
   charityId?: string;
+  /** Portfolio fund id; the gift then goes to Give Protocol Foundation */
+  fundId?: string;
   buttonText?: string;
   /** Custom render function for the trigger element. Receives an onClick handler. */
   renderTrigger?: (_props: { onClick: () => void }) => React.ReactNode;
@@ -24,6 +26,7 @@ export const DonationButton: React.FC<DonationButtonProps> = ({
   charityName,
   charityAddress,
   charityId,
+  fundId,
   buttonText = "Give Once",
   renderTrigger,
   onSuccess,
@@ -57,6 +60,7 @@ export const DonationButton: React.FC<DonationButtonProps> = ({
           charityName={charityName}
           charityAddress={charityAddress}
           charityId={charityId}
+          fundId={fundId}
           frequency="once"
           onClose={handleCloseModal}
           onSuccess={onSuccess}

@@ -2,7 +2,7 @@ import React from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { isGiftCurrency } from "../../../../supabase/functions/_shared/money.ts";
-import { giftUrl, isCharityId, parseAmount } from "@/checkout/gift";
+import { type GiftRecipient, giftUrl, parseAmount } from "@/checkout/gift";
 import { isCardCheckoutOpen } from "@/config/cardCheckout";
 import {
   type FiatCurrencyConfig,
@@ -16,8 +16,8 @@ import { FiatCurrencySelector } from "./FiatCurrencySelector";
 import { FiatPresets } from "./FiatPresets";
 
 interface CardGiftProps {
-  /** Charity page id; card gifts need one */
-  charityId?: string;
+  /** Charity or fund that the gift is for, or null when the page has none */
+  recipient: GiftRecipient | null;
   /** Chosen amount in major units, 0 when none is chosen */
   amount: number;
   onAmountChange: (_amount: number) => void;
@@ -30,13 +30,13 @@ interface CardGiftProps {
 /**
  * Address of the checkout page with this gift filled in. It holds no personal
  * data: the donor enters name, email and consent on the checkout page.
- * @param charityId - Charity page id
+ * @param recipient - Charity or fund
  * @param amount - Amount in major units
  * @param currencyCode - Currency
  * @returns Path, or null when the amount is not allowed
  */
 function checkoutPath(
-  charityId: string,
+  recipient: GiftRecipient,
   amount: number,
   currencyCode: string,
 ): string | null {
@@ -44,7 +44,7 @@ function checkoutPath(
   const typed = String(amount);
   if (parseAmount(typed, currencyCode) === null) return null;
   return giftUrl({
-    charityId,
+    recipient,
     amount: typed,
     currency: currencyCode,
     coverFees: false,
@@ -58,7 +58,7 @@ function checkoutPath(
  * @returns Card gift step
  */
 export const CardGift: React.FC<CardGiftProps> = ({
-  charityId,
+  recipient,
   amount,
   onAmountChange,
   currency,
@@ -67,20 +67,20 @@ export const CardGift: React.FC<CardGiftProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  if (!isCharityId(charityId) || !isCardCheckoutOpen()) {
+  if (!recipient || !isCardCheckoutOpen()) {
     return (
       <p
         role="status"
         className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800"
       >
-        {isCharityId(charityId)
+        {recipient
           ? t("donation.card.unavailable")
-          : t("donation.card.noCharity")}
+          : t("donation.card.noRecipient")}
       </p>
     );
   }
 
-  const path = checkoutPath(charityId, amount, currency.code);
+  const path = checkoutPath(recipient, amount, currency.code);
   return (
     <div className="space-y-6">
       <FiatCurrencySelector value={currency.code} onChange={onCurrencyChange} />

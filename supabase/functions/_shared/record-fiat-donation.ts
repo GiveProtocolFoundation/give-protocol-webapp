@@ -15,6 +15,7 @@ import {
   readCard,
   readFundingSource,
 } from "./paypal-capture.ts";
+import { FOUNDATION_COUNTRY, FOUNDATION_NAME } from "./foundation.ts";
 import { resolveNames } from "./receipt-context.ts";
 
 /** Row of checkout_sessions, as far as PayPal gifts use it */
@@ -92,6 +93,8 @@ export async function recordPayPalGift(
     amountUsd: 0,
     donationType: "one-time",
   });
+  // The Foundation itself receives a gift to a fund.
+  const isFoundationGift = !session.charity_id && session.fund_id !== null;
   const fundingSource = readFundingSource(order);
   const card = readCard(order);
 
@@ -122,7 +125,12 @@ export async function recordPayPalGift(
       callFunction(context, "donation-receipt", {
         donorEmail: session.donor_email,
         donorName: session.donor_name,
-        charityName: names.charityName,
+        ...(isFoundationGift
+          ? {
+              charityName: FOUNDATION_NAME,
+              charityCountryCode: FOUNDATION_COUNTRY,
+            }
+          : { charityName: names.charityName }),
         causeName: names.causeName,
         fundName: names.fundName,
         amountCents: capture.amountMinor,

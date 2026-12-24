@@ -571,8 +571,8 @@ export default {
       "次のページで情報を入力し、お支払い方法を選択します。",
     "donation.card.unavailable":
       "現在、カードでの寄付は一時的にご利用いただけません。しばらくしてからもう一度お試しください。",
-    "donation.card.noCharity":
-      "カードでの寄付は個別の団体が対象のため、ここではご利用いただけません。カードで寄付するには、団体のページを開いてください。",
+    "donation.card.noRecipient":
+      "このページではカードでの寄付をご利用いただけません。カードで寄付するには、団体またはファンドのページを開いてください。",
     "donation.card.securedBy": "決済処理：PayPal",
 
     // Modal - scheduled donation

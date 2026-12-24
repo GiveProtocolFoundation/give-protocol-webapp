@@ -596,8 +596,8 @@ export default {
       "En la página siguiente introduces tus datos y eliges cómo pagar.",
     "donation.card.unavailable":
       "Las donaciones con tarjeta no están disponibles por el momento. Inténtalo más tarde.",
-    "donation.card.noCharity":
-      "Las donaciones con tarjeta son para organizaciones concretas, por lo que no están disponibles aquí. Abre la página de una organización para donar con tarjeta.",
+    "donation.card.noRecipient":
+      "Las donaciones con tarjeta no están disponibles en esta página. Abre la página de una organización o de un fondo para donar con tarjeta.",
     "donation.card.securedBy": "Pagos procesados por PayPal",
 
     // Modal - scheduled donation

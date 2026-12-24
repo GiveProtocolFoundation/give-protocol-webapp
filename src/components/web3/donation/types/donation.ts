@@ -70,8 +70,10 @@ export interface DonationModalProps {
   charityName: string;
   /** Blockchain address of the charity */
   charityAddress: string;
-  /** Charity page id; without it the modal takes no card gifts */
+  /** Charity page id; card gifts need this or a fund id */
   charityId?: string;
+  /** Portfolio fund id; the gift then goes to Give Protocol Foundation */
+  fundId?: string;
   /** Donation frequency - determines modal mode (locked on open) */
   frequency: DonationFrequency;
   /** Callback when modal is closed */

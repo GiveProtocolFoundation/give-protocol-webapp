@@ -23,6 +23,7 @@ import {
   resolveLocale,
 } from "../_shared/email-i18n.ts";
 import { gpfBrandHeader } from "../_shared/email-brand.ts";
+import { withFundName } from "../_shared/foundation.ts";
 import { ZERO_DECIMAL_CURRENCIES } from "../_shared/money.ts";
 
 const FROM_ADDRESS = "Give Protocol <notifications@giveprotocol.io>";
@@ -163,6 +164,7 @@ function buildReceiptEmail(
   const safeDonorName = escapeHtml(donorName);
   const safeCharity = escapeHtml(charityName);
   const safeAmount = escapeHtml(formattedAmount);
+  const recipient = withFundName(charityName, req.fundName);
   const safeDate = escapeHtml(formattedDate);
   const safeTxId = escapeHtml(req.transactionId);
   const safeEin = req.charityEin ? escapeHtml(req.charityEin) : null;
@@ -205,7 +207,7 @@ function buildReceiptEmail(
       </tr>
       <tr>
         <td style="padding:10px 12px;font-weight:600;color:#374151;">${escapeHtml(dr.fieldCharity)}</td>
-        <td style="padding:10px 12px;color:#111827;">${safeCharity}</td>
+        <td style="padding:10px 12px;color:#111827;">${escapeHtml(recipient)}</td>
       </tr>
       ${einRow}
       <tr>
@@ -252,7 +254,7 @@ function buildReceiptEmail(
   `;
 
   const einLine = req.charityEin ? `\n${dr.fieldTaxId}: ${req.charityEin}` : "";
-  const bodyText = `${fill(t.greeting, { name: donorName })}\n\n${fill(dr.opening, { charityName })}\n\n${dr.receiptHeader}\n\n${dr.fieldDonor}: ${donorName}\n${dr.fieldCharity}: ${charityName}${einLine}\n${dr.fieldDate}: ${formattedDate}\n${dr.fieldAmount}: ${formattedAmount}\n${dr.fieldPaymentMethod}: ${isPayPal ? `PayPal (${req.paypalEmail ?? ""})` : (req.cardBrand && req.cardLast4 ? `${req.cardBrand} ending in ${req.cardLast4}` : req.paymentMethod)}\n${dr.fieldTransactionId}: ${req.transactionId}\n${dr.fieldProcessor}: ${processorLabel}\n\n${taxParagraphText}\n\n${dr.closing}\n\n${dr.ctaText}: ${donationDetailUrl}\n\n${dr.signoff}\n${t.signoff}`;
+  const bodyText = `${fill(t.greeting, { name: donorName })}\n\n${fill(dr.opening, { charityName })}\n\n${dr.receiptHeader}\n\n${dr.fieldDonor}: ${donorName}\n${dr.fieldCharity}: ${recipient}${einLine}\n${dr.fieldDate}: ${formattedDate}\n${dr.fieldAmount}: ${formattedAmount}\n${dr.fieldPaymentMethod}: ${isPayPal ? `PayPal (${req.paypalEmail ?? ""})` : (req.cardBrand && req.cardLast4 ? `${req.cardBrand} ending in ${req.cardLast4}` : req.paymentMethod)}\n${dr.fieldTransactionId}: ${req.transactionId}\n${dr.fieldProcessor}: ${processorLabel}\n\n${taxParagraphText}\n\n${dr.closing}\n\n${dr.ctaText}: ${donationDetailUrl}\n\n${dr.signoff}\n${t.signoff}`;
 
   return {
     subject,

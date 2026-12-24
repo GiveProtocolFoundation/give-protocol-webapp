@@ -20,8 +20,10 @@ interface GivingOptionsCardProps {
   charityName: string;
   /** Wallet address or ID for receiving donations */
   charityAddress: string;
-  /** Charity page id; without it only wallet gifts are possible */
+  /** Charity page id; card gifts need this or a fund id */
   charityId?: string;
+  /** Portfolio fund id; the gift then goes to Give Protocol Foundation */
+  fundId?: string;
   /** Card heading (defaults to "Giving Options") */
   heading?: string;
 }
@@ -36,6 +38,7 @@ export function GivingOptionsCard({
   charityName,
   charityAddress,
   charityId,
+  fundId,
   heading = "Giving Options",
 }: GivingOptionsCardProps): React.ReactElement {
   const renderGiveOnce = useCallback(
@@ -80,12 +83,14 @@ export function GivingOptionsCard({
           charityName={charityName}
           charityAddress={charityAddress}
           charityId={charityId}
+          fundId={fundId}
           renderTrigger={renderGiveMonthly}
         />
         <DonationButton
           charityName={charityName}
           charityAddress={charityAddress}
           charityId={charityId}
+          fundId={fundId}
           renderTrigger={renderGiveOnce}
         />
         <a

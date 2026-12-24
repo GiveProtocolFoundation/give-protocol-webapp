@@ -559,8 +559,8 @@ export default {
       "다음 페이지에서 정보를 입력하고 결제 방법을 선택합니다.",
     "donation.card.unavailable":
       "카드 기부를 일시적으로 이용할 수 없습니다. 나중에 다시 시도해 주세요.",
-    "donation.card.noCharity":
-      "카드 기부는 개별 자선단체에만 할 수 있어 여기에서는 이용할 수 없습니다. 카드로 기부하려면 자선단체 페이지를 여세요.",
+    "donation.card.noRecipient":
+      "이 페이지에서는 카드 기부를 이용할 수 없습니다. 카드로 기부하려면 자선단체나 기금 페이지를 여세요.",
     "donation.card.securedBy": "PayPal에서 결제 처리",
 
     // Modal - scheduled donation

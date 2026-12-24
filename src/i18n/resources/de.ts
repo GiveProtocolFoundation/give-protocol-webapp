@@ -606,8 +606,8 @@ export default {
       "Auf der nächsten Seite geben Sie Ihre Daten ein und wählen die Zahlungsart.",
     "donation.card.unavailable":
       "Kartenspenden sind vorübergehend nicht möglich. Bitte versuchen Sie es später erneut.",
-    "donation.card.noCharity":
-      "Kartenspenden gehen an einzelne Organisationen und sind hier nicht möglich. Öffnen Sie die Seite einer Organisation, um per Karte zu spenden.",
+    "donation.card.noRecipient":
+      "Auf dieser Seite sind keine Kartenspenden möglich. Öffnen Sie die Seite einer Organisation oder eines Fonds, um per Karte zu spenden.",
     "donation.card.securedBy": "Zahlungsabwicklung durch PayPal",
 
     // Modal - scheduled donation
