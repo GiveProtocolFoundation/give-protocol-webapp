@@ -602,6 +602,16 @@ export default {
     "modal.donation.supportMonthly": "Soutenir {{charityName}} Mensuellement",
     "modal.donation.donateToCharity": "Donner à {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "Continuer vers le paiement sécurisé",
+    "donation.card.nextStep":
+      "Sur la page suivante, vous saisissez vos coordonnées et choisissez votre mode de paiement.",
+    "donation.card.unavailable":
+      "Les dons par carte sont temporairement indisponibles. Veuillez réessayer plus tard.",
+    "donation.card.noCharity":
+      "Les dons par carte sont destinés à des associations précises et ne sont donc pas disponibles ici. Ouvrez la page d'une association pour donner par carte.",
+    "donation.card.securedBy": "Paiements traités par PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title":
       "Programmer des Dons Mensuels à {{charityName}}",

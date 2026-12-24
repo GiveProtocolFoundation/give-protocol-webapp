@@ -547,6 +547,16 @@ export default {
     "modal.donation.supportMonthly": "ادعم {{charityName}} شهريًا",
     "modal.donation.donateToCharity": "تبرع لـ {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "المتابعة إلى الدفع الآمن",
+    "donation.card.nextStep":
+      "في الصفحة التالية تُدخل بياناتك وتختار طريقة الدفع.",
+    "donation.card.unavailable":
+      "التبرع بالبطاقة غير متاح مؤقتًا. يرجى المحاولة لاحقًا.",
+    "donation.card.noCharity":
+      "التبرعات بالبطاقة مخصصة لجمعيات خيرية محددة، لذلك فهي غير متاحة هنا. افتح صفحة إحدى الجمعيات الخيرية للتبرع بالبطاقة.",
+    "donation.card.securedBy": "تتم معالجة المدفوعات بواسطة PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "جدولة تبرعات شهرية لـ {{charityName}}",
 
@@ -1102,7 +1112,8 @@ export default {
     "auth.login.signInOrConnect": "تسجيل الدخول أو الاتصال",
     "auth.login.skipToContent": "تخطي إلى محتوى تسجيل الدخول",
     "auth.login.donorTitle": "تسجيل دخول المتبرع",
-    "auth.login.donorSubtitle": "سجّل الدخول للوصول إلى لوحة التبرعات الخاصة بك",
+    "auth.login.donorSubtitle":
+      "سجّل الدخول للوصول إلى لوحة التبرعات الخاصة بك",
     "auth.login.charityTitle": "بوابة المنظمات غير الربحية",
     "auth.login.charitySubtitle": "إدارة ملف منظمتك والتبرعات",
     "auth.login.back": "← رجوع",
@@ -1495,7 +1506,8 @@ export default {
     "charity.profile.verified501c3Tooltip":
       "منظمة 501(c)(3) مسجّلة — قد تكون التبرعات قابلة للخصم الضريبي في الولايات المتحدة",
     "charity.profile.statusClaimed": "مُطالَب بها",
-    "charity.profile.statusUnclaimed": "غير مُطالَب بها — بيانات السجل العام فقط",
+    "charity.profile.statusUnclaimed":
+      "غير مُطالَب بها — بيانات السجل العام فقط",
     "charity.profile.statusIrsVerified":
       "مؤسسة غير ربحية معتمدة من مصلحة الضرائب (IRS)",
     "charity.profile.requestWidget.unclaimedBody":

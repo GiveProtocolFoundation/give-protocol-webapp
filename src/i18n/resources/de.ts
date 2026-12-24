@@ -600,6 +600,16 @@ export default {
     "modal.donation.supportMonthly": "{{charityName}} monatlich unterstützen",
     "modal.donation.donateToCharity": "An {{charityName}} spenden",
 
+    // Card side of the donation modal
+    "donation.card.continue": "Weiter zur sicheren Zahlung",
+    "donation.card.nextStep":
+      "Auf der nächsten Seite geben Sie Ihre Daten ein und wählen die Zahlungsart.",
+    "donation.card.unavailable":
+      "Kartenspenden sind vorübergehend nicht möglich. Bitte versuchen Sie es später erneut.",
+    "donation.card.noCharity":
+      "Kartenspenden gehen an einzelne Organisationen und sind hier nicht möglich. Öffnen Sie die Seite einer Organisation, um per Karte zu spenden.",
+    "donation.card.securedBy": "Zahlungsabwicklung durch PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title":
       "Monatliche Spenden an {{charityName}} planen",

@@ -585,6 +585,16 @@ export default {
     "modal.donation.supportMonthly": "Support {{charityName}} Monthly",
     "modal.donation.donateToCharity": "Donate to {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "Continue to secure payment",
+    "donation.card.nextStep":
+      "On the next page you enter your details and choose how to pay.",
+    "donation.card.unavailable":
+      "Card gifts are temporarily unavailable. Please try again later.",
+    "donation.card.noCharity":
+      "Card gifts go to individual charities, so they aren't available here. Open a charity's page to give by card.",
+    "donation.card.securedBy": "Payments processed by PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title":
       "Schedule Monthly Donations to {{charityName}}",

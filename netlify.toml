@@ -12,8 +12,8 @@
 
 # Deploy previews let you test /checkout with PayPal's sandbox and a separate
 # test database. All values are public: the page sends them from the browser.
-# Production does not set VITE_PAYPAL_CHECKOUT_ENABLED, so there the page stays
-# closed.
+# Production needs VITE_PAYPAL_CHECKOUT_ENABLED in the Netlify settings. Without
+# it, /checkout stays closed and the donation form takes no card gifts.
 [context.deploy-preview.environment]
   VITE_PAYPAL_CHECKOUT_ENABLED = "true"
   VITE_PAYPAL_CLIENT_ID = "AVpDFPW1OnrIUrI94_pyLB_UlVQJjLV7v3RKqMtldSeu-VVU7-THSeZyrRZcytKReEqGrDd4qOKKwBaB"

@@ -590,6 +590,16 @@ export default {
     "modal.donation.supportMonthly": "Apoyar a {{charityName}} Mensualmente",
     "modal.donation.donateToCharity": "Donar a {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "Continuar al pago seguro",
+    "donation.card.nextStep":
+      "En la página siguiente introduces tus datos y eliges cómo pagar.",
+    "donation.card.unavailable":
+      "Las donaciones con tarjeta no están disponibles por el momento. Inténtalo más tarde.",
+    "donation.card.noCharity":
+      "Las donaciones con tarjeta son para organizaciones concretas, por lo que no están disponibles aquí. Abre la página de una organización para donar con tarjeta.",
+    "donation.card.securedBy": "Pagos procesados por PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title":
       "Programar Donaciones Mensuales a {{charityName}}",

@@ -1,12 +1,12 @@
-import React, { useState, useCallback } from 'react';
-import { Heart } from 'lucide-react';
-import { DonationModal } from './DonationModal';
-import { Button } from '@/components/ui/Button';
+import React, { useState, useCallback } from "react";
+import { Heart } from "lucide-react";
+import { DonationModal } from "./DonationModal";
+import { Button } from "@/components/ui/Button";
 
 interface DonationButtonProps {
   charityName: string;
   charityAddress: string;
-  /** Optional charity ID for payment metadata (defaults to charityAddress) */
+  /** Charity page id; without it the modal takes no card gifts */
   charityId?: string;
   buttonText?: string;
   /** Custom render function for the trigger element. Receives an onClick handler. */
@@ -26,7 +26,7 @@ export const DonationButton: React.FC<DonationButtonProps> = ({
   charityId,
   buttonText = "Give Once",
   renderTrigger,
-  onSuccess
+  onSuccess,
 }) => {
   const [showModal, setShowModal] = useState(false);
 
@@ -56,7 +56,7 @@ export const DonationButton: React.FC<DonationButtonProps> = ({
         <DonationModal
           charityName={charityName}
           charityAddress={charityAddress}
-          charityId={charityId || charityAddress}
+          charityId={charityId}
           frequency="once"
           onClose={handleCloseModal}
           onSuccess={onSuccess}

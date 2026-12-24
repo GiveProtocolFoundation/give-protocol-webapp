@@ -30,6 +30,16 @@ export interface GiftDraft {
 }
 
 /**
+ * Whether a value is the id of a charity page. Card gifts need one; a wallet
+ * address or a fund id does not work.
+ * @param value - Value to check
+ * @returns True for a charity page id
+ */
+export function isCharityId(value: string | undefined): value is string {
+  return value !== undefined && UUID.test(value);
+}
+
+/**
  * Read the gift from the page address, for example
  * /checkout?charity=<id>&amount=25&currency=USD&fees=1
  * @param search - Query string
@@ -38,7 +48,7 @@ export interface GiftDraft {
 export function readGift(search: string): GiftDraft | null {
   const params = new URLSearchParams(search);
   const charityId = params.get("charity") ?? "";
-  if (!UUID.test(charityId)) return null;
+  if (!isCharityId(charityId)) return null;
   const currency = (params.get("currency") ?? "USD").toUpperCase();
   return {
     charityId,

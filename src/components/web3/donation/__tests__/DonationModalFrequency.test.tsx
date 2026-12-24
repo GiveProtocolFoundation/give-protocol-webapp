@@ -13,23 +13,9 @@ jest.unstable_mockModule("../ScheduledDonationForm", () => ({
   /** Stand-in for the monthly wallet form. */
   ScheduledDonationForm: () => <div data-testid="wallet-monthly-form" />,
 }));
-jest.unstable_mockModule("../FiatDonationForm", () => ({
-  /** Stand-in for the card form that exposes the frequency it was given. */
-  FiatDonationForm: ({
-    frequency,
-    onError,
-  }: {
-    frequency: string;
-    onError: (_error: Error) => void;
-  }) => {
-    /** Reports a failed payment to the modal. */
-    const handleFail = () => onError(new Error("declined"));
-    return (
-      <button type="button" data-testid="card-form" onClick={handleFail}>
-        {frequency}
-      </button>
-    );
-  },
+jest.unstable_mockModule("../CardGift", () => ({
+  /** Stand-in for the card step. */
+  CardGift: () => <div data-testid="card-gift" />,
 }));
 jest.unstable_mockModule("../TrustSignals", () => ({
   /** Stand-in for the trust signals footer. */
@@ -38,13 +24,17 @@ jest.unstable_mockModule("../TrustSignals", () => ({
 
 const { DonationModal } = await import("../DonationModal");
 
-/** Renders the modal with the given entry frequency and wallet availability. */
-function renderModal(frequency: DonationFrequency, cryptoAvailable = true) {
+/** Renders the modal with the given entry options. */
+function renderModal(
+  frequency: DonationFrequency,
+  cryptoAvailable = true,
+  charityId = "5f34f923-b0d4-4c53-ae2b-b34df5131ac2",
+) {
   return render(
     <DonationModal
       charityName="Test Charity"
       charityAddress="0x0000000000000000000000000000000000000001"
-      charityId="charity-1"
+      charityId={charityId}
       frequency={frequency}
       onClose={jest.fn()}
       cryptoAvailable={cryptoAvailable}
@@ -55,19 +45,19 @@ function renderModal(frequency: DonationFrequency, cryptoAvailable = true) {
 describe("DonationModal frequency", () => {
   it("opens a one-time gift on card without a monthly option", () => {
     renderModal("once");
-    expect(screen.getByTestId("card-form").textContent).toBe("once");
+    expect(screen.getByTestId("card-gift")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Monthly" })).toBeNull();
   });
 
   it("opens a monthly gift on the wallet", () => {
     renderModal("monthly");
     expect(screen.getByTestId("wallet-monthly-form")).toBeTruthy();
-    expect(screen.queryByTestId("card-form")).toBeNull();
+    expect(screen.queryByTestId("card-gift")).toBeNull();
   });
 
   it("falls back to a one-time card gift when no wallet is available", () => {
     renderModal("monthly", false);
-    expect(screen.getByTestId("card-form").textContent).toBe("once");
+    expect(screen.getByTestId("card-gift")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Monthly" })).toBeNull();
   });
 
@@ -82,16 +72,14 @@ describe("DonationModal frequency", () => {
   it("drops monthly when switching from the wallet to card", () => {
     renderModal("monthly");
     fireEvent.click(screen.getByRole("button", { name: "Card" }));
-    expect(screen.getByTestId("card-form").textContent).toBe("once");
+    expect(screen.getByTestId("card-gift")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Monthly" })).toBeNull();
   });
 
-  it("returns to a one-time card gift after a failed payment", () => {
-    renderModal("once");
-    fireEvent.click(screen.getByTestId("card-form"));
-    expect(screen.queryByTestId("card-form")).toBeNull();
-    fireEvent.click(
-      screen.getByRole("button", { name: /tryAgain|try again/i }),
-    );
-    expect(screen.getByTestId("card-form").textContent).toBe("once");
+  it("opens on the wallet when the page has no charity for a card gift", () => {
+    renderModal("once", true, "1");
+    expect(screen.getByTestId("wallet-once-form")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Card" }));
+    expect(screen.getByTestId("card-gift")).toBeTruthy();
   });
 });

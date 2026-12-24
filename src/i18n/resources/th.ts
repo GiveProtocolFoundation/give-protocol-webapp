@@ -542,6 +542,15 @@ export default {
     "modal.donation.supportMonthly": "สนับสนุน {{charityName}} รายเดือน",
     "modal.donation.donateToCharity": "บริจาคให้ {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "ไปยังการชำระเงินที่ปลอดภัย",
+    "donation.card.nextStep": "ในหน้าถัดไป คุณจะกรอกข้อมูลและเลือกวิธีชำระเงิน",
+    "donation.card.unavailable":
+      "ขณะนี้ไม่สามารถบริจาคด้วยบัตรได้ชั่วคราว โปรดลองอีกครั้งในภายหลัง",
+    "donation.card.noCharity":
+      "การบริจาคด้วยบัตรเป็นการบริจาคให้องค์กรการกุศลแต่ละแห่ง จึงใช้ที่นี่ไม่ได้ โปรดเปิดหน้าขององค์กรการกุศลเพื่อบริจาคด้วยบัตร",
+    "donation.card.securedBy": "ชำระเงินผ่าน PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "ตั้งเวลาบริจาครายเดือนให้ {{charityName}}",
 

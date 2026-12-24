@@ -7,14 +7,7 @@ import React, {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { createPortal } from "react-dom";
-import {
-  X,
-  CheckCircle2,
-  AlertCircle,
-  ArrowLeft,
-  Calendar,
-  Zap,
-} from "lucide-react";
+import { X, CheckCircle2, Calendar, Zap } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/utils/cn";
@@ -23,11 +16,9 @@ import { cn } from "@/utils/cn";
 import { PostDonationShare } from "@/components/social/PostDonationShare";
 import { DonationForm } from "./DonationForm";
 import { ScheduledDonationForm } from "./ScheduledDonationForm";
-import { FiatDonationForm } from "./FiatDonationForm";
+import { CardGift } from "./CardGift";
 import { PaymentMethodToggle } from "./PaymentMethodToggle";
 import { DonationFrequencyToggle } from "./DonationFrequencyToggle";
-import { FiatPresets } from "./FiatPresets";
-import { FiatCurrencySelector } from "./FiatCurrencySelector";
 import { TrustSignals } from "./TrustSignals";
 
 // Types
@@ -37,24 +28,18 @@ import type {
   DonationResult,
   DonationModalState,
   DonationModalAction,
-  HelcimPaymentResult,
 } from "./types/donation";
 import type { CharityWallet } from "@/types/charityWallet";
 import { WalletTypeBadge } from "@/components/charity/WalletTypeBadge";
-import { calculateFeeOffset } from "./types/donation";
 import { getERC20TokensForChain, type TokenConfig } from "@/config/tokens";
 import { getDisplaySymbol } from "@/utils/donationTokens";
 import { tryGetContractAddress, CHAIN_IDS } from "@/config/contracts";
+import { isCharityId } from "@/checkout/gift";
 import { useWeb3 } from "@/contexts/Web3Context";
-import { useAuth } from "@/contexts/AuthContext";
-import { useToast } from "@/contexts/ToastContext";
 import { useRegisterDonationActive } from "@/lib/consent/DonationActiveContext";
 import {
   type FiatCurrencyConfig,
   getFiatCurrencyByCode,
-  formatCurrencyAmount,
-  getFiatMinimum,
-  isZeroDecimalCurrency,
 } from "@/config/fiatCurrencies";
 
 /** Shared modal overlay + card shell with close button */
@@ -94,18 +79,6 @@ function ModalShell({
   return content;
 }
 
-/** Format the donation amount for display in the success message */
-function formatSuccessAmount(result: DonationResult): string {
-  if (result.paymentMethod === "card") {
-    const currencyConfig = getFiatCurrencyByCode(result.currency);
-    if (currencyConfig) {
-      return formatCurrencyAmount(result.amount, currencyConfig);
-    }
-    return `$${result.amount.toFixed(2)}`;
-  }
-  return `${result.amount} ${result.currency}`;
-}
-
 /** Success confirmation content */
 function SuccessContent({
   result,
@@ -130,11 +103,11 @@ function SuccessContent({
       <p className="text-gray-600 dark:text-gray-400 mb-4">
         {result.isRecurring
           ? t("modal.donation.donationProcessedRecurring", {
-              amount: formatSuccessAmount(result),
+              amount: `${result.amount} ${result.currency}`,
               charityName,
             })
           : t("modal.donation.donationProcessedOneTime", {
-              amount: formatSuccessAmount(result),
+              amount: `${result.amount} ${result.currency}`,
               charityName,
             })}
       </p>
@@ -153,79 +126,10 @@ function SuccessContent({
           {t("modal.donation.recurringNote")}
         </p>
       )}
-      {result.paymentMethod === "card" && (
-        <p className="text-sm text-gray-500 dark:text-gray-500">
-          {t("modal.donation.receiptNote")}
-        </p>
-      )}
       <PostDonationShare charityName={charityName} />
       <Button onClick={onClose} className="mt-6" fullWidth>
         {t("modal.donation.done")}
       </Button>
-    </div>
-  );
-}
-
-/** Amount display shown when an amount is selected in card mode */
-function AmountDisplay({
-  amount,
-  isMonthly,
-  formattedAmount,
-}: {
-  amount: number;
-  isMonthly: boolean;
-  formattedAmount: string;
-}): React.ReactElement | null {
-  const { t } = useTranslation();
-  if (amount <= 0) return null;
-  return (
-    <div className="text-center p-4 bg-gray-50 dark:bg-slate-800 rounded-xl">
-      <p className="text-sm text-gray-500 dark:text-gray-400">
-        {t("modal.donation.amountLabel")}
-      </p>
-      <p className="text-3xl font-bold text-gray-900 dark:text-white">
-        {formattedAmount}
-      </p>
-      {isMonthly && (
-        <p className="text-sm text-emerald-600 dark:text-emerald-400 mt-1">
-          {t("modal.donation.perMonth")}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** Error state content */
-function ErrorContent({
-  error,
-  onReset,
-  onClose,
-}: {
-  error: string | null;
-  onReset: () => void;
-  onClose: () => void;
-}): React.ReactElement {
-  const { t } = useTranslation();
-  return (
-    <div className="p-5 sm:p-8 text-center">
-      <div className="w-16 h-16 mx-auto mb-4 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
-        <AlertCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
-      </div>
-      <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">
-        {t("modal.donation.errorTitle")}
-      </h2>
-      <p className="text-gray-600 dark:text-gray-400 mb-4">
-        {error || t("modal.donation.errorDefault")}
-      </p>
-      <div className="flex gap-3">
-        <Button onClick={onReset} variant="secondary" fullWidth>
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          {t("modal.donation.tryAgain")}
-        </Button>
-        <Button onClick={onClose} fullWidth>
-          {t("modal.donation.close")}
-        </Button>
-      </div>
     </div>
   );
 }
@@ -235,8 +139,8 @@ interface DonationModalProps {
   charityName: string;
   /** Blockchain address of the charity */
   charityAddress: string;
-  /** Unique ID for the charity (for Helcim metadata) */
-  charityId: string;
+  /** Charity page id; without it the modal takes no card gifts */
+  charityId?: string;
   /** Donation frequency - determines modal mode */
   frequency: DonationFrequency;
   /** Callback when modal is closed */
@@ -253,26 +157,30 @@ interface DonationModalProps {
 interface InitialSelection {
   frequency: DonationFrequency;
   cryptoAvailable: boolean;
+  cardAvailable: boolean;
 }
 
 /**
  * Creates the initial reducer state for the donation modal. Monthly gifts are
  * wallet-only for now, so a monthly entry opens on the wallet, or falls back to
- * a one-time card gift when the charity has no usable wallet.
+ * a one-time card gift when the charity has no usable wallet. Pages without a
+ * charity, such as funds, can't take card gifts and open on the wallet too.
  */
 function createInitialState({
   frequency,
   cryptoAvailable,
+  cardAvailable,
 }: InitialSelection): DonationModalState {
   const isWalletMonthly = frequency === "monthly" && cryptoAvailable;
   return {
-    paymentMethod: isWalletMonthly ? "crypto" : "card",
+    paymentMethod:
+      isWalletMonthly || (cryptoAvailable && !cardAvailable)
+        ? "crypto"
+        : "card",
     frequency: isWalletMonthly ? "monthly" : "once",
     step: "input",
     amount: 0,
     fiatCurrencyCode: "USD",
-    coverFees: false,
-    error: null,
     result: null,
   };
 }
@@ -289,37 +197,22 @@ function donationReducer(
         ...state,
         paymentMethod: action.payload,
         frequency: action.payload === "card" ? "once" : state.frequency,
-        error: null,
       };
     case "SET_FREQUENCY":
-      return { ...state, frequency: action.payload, error: null };
+      return { ...state, frequency: action.payload };
     case "SET_AMOUNT":
-      return { ...state, amount: action.payload, error: null };
+      return { ...state, amount: action.payload };
     case "SET_FIAT_CURRENCY":
       // Reset amount when currency changes (presets differ)
       return {
         ...state,
         fiatCurrencyCode: action.payload,
         amount: 0,
-        error: null,
       };
-    case "SET_COVER_FEES":
-      return { ...state, coverFees: action.payload };
     case "START_PROCESSING":
-      return { ...state, step: "processing", error: null };
+      return { ...state, step: "processing" };
     case "SET_SUCCESS":
-      return { ...state, step: "success", result: action.payload, error: null };
-    case "SET_ERROR":
-      return { ...state, step: "error", error: action.payload };
-    case "RESET":
-      return {
-        ...state,
-        step: "input",
-        amount: 0,
-        coverFees: false,
-        error: null,
-        result: null,
-      };
+      return { ...state, step: "success", result: action.payload };
     default:
       return state;
   }
@@ -335,7 +228,7 @@ function donationReducer(
  * @param {Object} props - Component props
  * @param {string} props.charityName - Display name of the charity
  * @param {string} props.charityAddress - Blockchain address
- * @param {string} props.charityId - Unique identifier for fiat payments
+ * @param {string} [props.charityId] - Charity page id, needed for card gifts
  * @param {DonationFrequency} props.frequency - Initial frequency ('once' or 'monthly'); the user can toggle inside the modal.
  * @param {function} props.onClose - Close callback
  * @param {function} [props.onSuccess] - Success callback
@@ -359,12 +252,10 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     setIsMounted(true);
   }, []);
 
-  const { chainId, isConnected: _isConnected, address } = useWeb3();
-  const { user } = useAuth();
-  const { showToast } = useToast();
+  const { chainId } = useWeb3();
   const [state, dispatch] = useReducer(
     donationReducer,
-    { frequency, cryptoAvailable },
+    { frequency, cryptoAvailable, cardAvailable: isCharityId(charityId) },
     createInitialState,
   );
 
@@ -400,19 +291,13 @@ export const DonationModal: React.FC<DonationModalProps> = ({
         code: "USD",
         name: "US Dollar",
         symbol: "$",
-        processor: "helcim" as const,
+        processor: "paypal" as const,
         presets: [25, 50, 100, 250],
         minimum: 5,
         enabled: true,
       }
     );
   }, [state.fiatCurrencyCode]);
-
-  /** Format an amount in the selected fiat currency */
-  const fmtFiat = useCallback(
-    (value: number) => formatCurrencyAmount(value, selectedFiatCurrency),
-    [selectedFiatCurrency],
-  );
 
   // Action handlers
   const handlePaymentMethodChange = useCallback((method: PaymentMethod) => {
@@ -425,10 +310,6 @@ export const DonationModal: React.FC<DonationModalProps> = ({
 
   const handleAmountChange = useCallback((amount: number) => {
     dispatch({ type: "SET_AMOUNT", payload: amount });
-  }, []);
-
-  const handleCoverFeesChange = useCallback((cover: boolean) => {
-    dispatch({ type: "SET_COVER_FEES", payload: cover });
   }, []);
 
   const handleCurrencyChange = useCallback((currency: FiatCurrencyConfig) => {
@@ -449,64 +330,10 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     onSuccess?.(result);
   }, [state.amount, state.frequency, selectedToken, onSuccess]);
 
-  const handleFiatSuccess = useCallback(
-    (paymentResult: HelcimPaymentResult) => {
-      const { total } = calculateFeeOffset(state.coverFees ? state.amount : 0);
-      const chargeAmount = state.coverFees ? total : state.amount;
-
-      const result: DonationResult = {
-        transactionId: paymentResult.transactionId,
-        amount: chargeAmount,
-        currency: state.fiatCurrencyCode,
-        paymentMethod: "card",
-        isRecurring: state.frequency === "monthly",
-        timestamp: new Date(),
-      };
-      dispatch({ type: "SET_SUCCESS", payload: result });
-      showToast({
-        type: "success",
-        title: t("donation.toast.received", "Donation received"),
-        message: t(
-          "donation.toast.receivedMessage",
-          "Thank you \u2014 your tax receipt is on the way.",
-        ),
-      });
-      onSuccess?.(result);
-    },
-    [
-      state.amount,
-      state.coverFees,
-      state.fiatCurrencyCode,
-      state.frequency,
-      onSuccess,
-      showToast,
-      t,
-    ],
-  );
-
-  const handleFiatError = useCallback(
-    (error: Error) => {
-      dispatch({ type: "SET_ERROR", payload: error.message });
-      showToast({
-        type: "error",
-        title: t("donation.toast.failed", "Donation failed"),
-        message: error.message,
-      });
-    },
-    [showToast, t],
-  );
-
-  const handleReset = useCallback(() => {
-    dispatch({ type: "RESET" });
-  }, []);
-
   // Modal title based on state and frequency
   const modalTitle = useMemo(() => {
     if (state.step === "success") {
       return t("modal.donation.successTitle");
-    }
-    if (state.step === "error") {
-      return t("modal.donation.errorTitle");
     }
     return state.frequency === "monthly"
       ? t("modal.donation.supportMonthly", { charityName })
@@ -540,19 +367,6 @@ export const DonationModal: React.FC<DonationModalProps> = ({
           charityName={charityName}
           onClose={onClose}
           primaryWallet={primaryWallet}
-        />
-      </ModalShell>
-    );
-  }
-
-  // Render error state
-  if (state.step === "error") {
-    return (
-      <ModalShell onClose={onClose}>
-        <ErrorContent
-          error={state.error}
-          onReset={handleReset}
-          onClose={onClose}
         />
       </ModalShell>
     );
@@ -632,43 +446,14 @@ export const DonationModal: React.FC<DonationModalProps> = ({
             </div>
           )}
           {state.paymentMethod !== "crypto" && isMounted && (
-            <div className="space-y-6">
-              <FiatCurrencySelector
-                value={state.fiatCurrencyCode}
-                onChange={handleCurrencyChange}
-                disabled={state.step === "processing"}
-              />
-
-              <FiatPresets
-                selectedToken={selectedToken}
-                onAmountSelect={handleAmountChange}
-                directFiat
-                presets={selectedFiatCurrency.presets}
-                minimum={getFiatMinimum(selectedFiatCurrency)}
-                currencySymbol={selectedFiatCurrency.symbol}
-                zeroDecimal={isZeroDecimalCurrency(selectedFiatCurrency.code)}
-              />
-
-              <AmountDisplay
-                amount={state.amount}
-                isMonthly={state.frequency === "monthly"}
-                formattedAmount={fmtFiat(state.amount)}
-              />
-
-              <FiatDonationForm
-                charityId={charityId}
-                charityName={charityName}
-                amount={state.amount}
-                frequency={state.frequency}
-                coverFees={state.coverFees}
-                onCoverFeesChange={handleCoverFeesChange}
-                onSuccess={handleFiatSuccess}
-                onError={handleFiatError}
-                donorId={user?.id}
-                donorAddress={address ?? undefined}
-                currency={selectedFiatCurrency}
-              />
-            </div>
+            <CardGift
+              charityId={charityId}
+              amount={state.amount}
+              onAmountChange={handleAmountChange}
+              currency={selectedFiatCurrency}
+              onCurrencyChange={handleCurrencyChange}
+              selectedToken={selectedToken}
+            />
           )}
         </div>
 

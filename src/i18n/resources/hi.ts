@@ -553,6 +553,16 @@ export default {
     "modal.donation.supportMonthly": "{{charityName}} को मासिक सहायता दें",
     "modal.donation.donateToCharity": "{{charityName}} को दान करें",
 
+    // Card side of the donation modal
+    "donation.card.continue": "सुरक्षित भुगतान पर जाएँ",
+    "donation.card.nextStep":
+      "अगले पेज पर आप अपनी जानकारी भरेंगे और भुगतान का तरीका चुनेंगे।",
+    "donation.card.unavailable":
+      "कार्ड से दान अभी अस्थायी रूप से उपलब्ध नहीं है। कृपया बाद में फिर कोशिश करें।",
+    "donation.card.noCharity":
+      "कार्ड से दान अलग-अलग चैरिटी के लिए होता है, इसलिए यह यहाँ उपलब्ध नहीं है। कार्ड से दान करने के लिए किसी चैरिटी का पेज खोलें।",
+    "donation.card.securedBy": "भुगतान PayPal द्वारा संसाधित",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "{{charityName}} के लिए मासिक दान शेड्यूल करें",
 

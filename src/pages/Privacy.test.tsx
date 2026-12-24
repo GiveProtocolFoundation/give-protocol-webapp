@@ -32,4 +32,10 @@ describe("Privacy", () => {
       "As a technical measure under GDPR Article 32",
     );
   });
+
+  it("names PayPal as the card processor", () => {
+    const { container } = render(<Privacy />);
+    expect(container.textContent).toContain("Payment processing (PayPal)");
+    expect(container.textContent).not.toContain("Helcim");
+  });
 });

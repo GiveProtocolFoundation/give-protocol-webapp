@@ -1,12 +1,12 @@
-import React, { useState, useCallback } from 'react';
-import { Calendar } from 'lucide-react';
-import { DonationModal } from './DonationModal';
-import { Button } from '@/components/ui/Button';
+import React, { useState, useCallback } from "react";
+import { Calendar } from "lucide-react";
+import { DonationModal } from "./DonationModal";
+import { Button } from "@/components/ui/Button";
 
 interface ScheduledDonationButtonProps {
   charityName: string;
   charityAddress: string;
-  /** Optional charity ID for payment metadata (defaults to charityAddress) */
+  /** Charity page id; without it the modal takes no card gifts */
   charityId?: string;
   buttonText?: string;
   /** Custom render function for the trigger element. Receives an onClick handler. */
@@ -15,13 +15,15 @@ interface ScheduledDonationButtonProps {
 }
 
 /** Button that opens a monthly/scheduled donation modal for a given charity. */
-export const ScheduledDonationButton: React.FC<ScheduledDonationButtonProps> = ({
+export const ScheduledDonationButton: React.FC<
+  ScheduledDonationButtonProps
+> = ({
   charityName,
   charityAddress,
   charityId,
   buttonText = "Give Monthly",
   renderTrigger,
-  onSuccess
+  onSuccess,
 }) => {
   const [showModal, setShowModal] = useState(false);
 
@@ -51,7 +53,7 @@ export const ScheduledDonationButton: React.FC<ScheduledDonationButtonProps> = (
         <DonationModal
           charityName={charityName}
           charityAddress={charityAddress}
-          charityId={charityId || charityAddress}
+          charityId={charityId}
           frequency="monthly"
           onClose={handleCloseModal}
           onSuccess={onSuccess}

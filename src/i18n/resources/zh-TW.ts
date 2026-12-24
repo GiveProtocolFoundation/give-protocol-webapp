@@ -529,6 +529,14 @@ export default {
     "modal.donation.supportMonthly": "每月支持 {{charityName}}",
     "modal.donation.donateToCharity": "捐款給 {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "繼續安全付款",
+    "donation.card.nextStep": "在下一頁填寫您的資料並選擇付款方式。",
+    "donation.card.unavailable": "信用卡捐款暫時無法使用。請稍後再試。",
+    "donation.card.noCharity":
+      "信用卡捐款僅適用於個別慈善機構，因此無法在此使用。請開啟慈善機構的頁面，以信用卡捐款。",
+    "donation.card.securedBy": "付款由 PayPal 處理",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "設定每月向 {{charityName}} 的定期捐款",
 
