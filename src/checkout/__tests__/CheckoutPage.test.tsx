@@ -83,7 +83,9 @@ function fillForm(): void {
     target: { value: "ana@example.com" },
   });
   fireEvent.click(screen.getByLabelText(/16 years/));
-  fireEvent.click(screen.getByLabelText(/links me to (Green Earth|Give Protocol)/));
+  fireEvent.click(
+    screen.getByLabelText(/links me to (Green Earth|Give Protocol)/),
+  );
 }
 
 /** Press the card button */
