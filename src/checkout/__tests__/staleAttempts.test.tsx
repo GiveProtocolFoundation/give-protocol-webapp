@@ -70,6 +70,7 @@ const Wallets: React.FC<{ paypal: FakeSdk }> = ({ paypal }) => {
     checkout,
     donorName: "Ana Donor",
     canPay: () => true,
+    isMonthly: false,
     isBusy: checkout.state.phase !== "idle",
   };
   return (
