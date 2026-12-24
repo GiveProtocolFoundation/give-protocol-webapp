@@ -1,10 +1,12 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { ApplePayButton } from "./ApplePayButton";
 import { CardFields } from "./CardFields";
-import type { CheckoutConfig } from "./config";
+import { type CheckoutConfig, googlePayEnvironment } from "./config";
 import type { GiftCurrency } from "./gift";
+import { GooglePayButton } from "./GooglePayButton";
 import { Notice } from "./Notice";
-import type { PayPalSdk } from "./paypal/types";
+import type { EligibleMethods, PayPalSdk } from "./paypal/types";
 import type { Checkout } from "./usePayPalCheckout";
 import { usePayPalSdk } from "./usePayPalSdk";
 import { WalletButton } from "./WalletButton";
@@ -19,9 +21,18 @@ export interface PaymentMethodProps {
   isBusy: boolean;
 }
 
+/** What Google Pay and Apple Pay need: their sheets show the total */
+export interface DeviceWalletProps extends PaymentMethodProps {
+  eligible: EligibleMethods;
+  currency: GiftCurrency;
+  /** Null while the amount is not valid */
+  totalMinor: number | null;
+}
+
 interface PaymentMethodsProps extends Omit<PaymentMethodProps, "sdk"> {
   config: CheckoutConfig;
   currency: GiftCurrency;
+  totalMinor: number | null;
   payLabel: string;
 }
 
@@ -33,6 +44,7 @@ interface PaymentMethodsProps extends Omit<PaymentMethodProps, "sdk"> {
 export const PaymentMethods: React.FC<PaymentMethodsProps> = ({
   config,
   currency,
+  totalMinor,
   payLabel,
   ...method
 }) => {
@@ -67,8 +79,18 @@ export const PaymentMethods: React.FC<PaymentMethodsProps> = ({
   if (!hasPayPal && !hasVenmo && !hasCard) {
     return <Notice tone="error">{t("checkout.methods.none")}</Notice>;
   }
+  const deviceWallet = { sdk, eligible, currency, totalMinor, ...method };
   return (
     <div className="space-y-3">
+      {config.hasApplePay && eligible.isEligible("applepay") && (
+        <ApplePayButton {...deviceWallet} />
+      )}
+      {config.hasGooglePay && eligible.isEligible("googlepay") && (
+        <GooglePayButton
+          environment={googlePayEnvironment(config)}
+          {...deviceWallet}
+        />
+      )}
       {hasPayPal && <WalletButton method="paypal" sdk={sdk} {...method} />}
       {hasVenmo && <WalletButton method="venmo" sdk={sdk} {...method} />}
       {hasCard && (

@@ -6,6 +6,8 @@
  * never does, and netlify/plugins/checkout-csp fails one that contains it.
  */
 
+import { readFileSync } from "node:fs";
+
 /** Finds the policy in the meta tag of a document */
 export const META_CSP =
   /(http-equiv="Content-Security-Policy"\s*content=")([^"]+)/;
@@ -15,6 +17,23 @@ export const SANDBOX_HOST = "https://www.sandbox.paypal.com";
 
 const SANDBOX_DIRECTIVES = ["script-src", "connect-src", "frame-src"];
 const CHECKOUT_PATH = /^\/checkout(?:\.html$|\/|$)/;
+
+/** Where Apple looks for the file that proves we own the domain */
+export const APPLE_PAY_PATH =
+  "/.well-known/apple-developer-merchantid-domain-association";
+
+/**
+ * Read that file. PayPal issues one for its sandbox and one for live payments,
+ * and the contents must not be edited.
+ * @param {boolean} isSandbox - Whether the build uses the PayPal sandbox
+ * @returns {Buffer} The file
+ */
+export function readApplePayFile(isSandbox) {
+  const name = isSandbox ? "sandbox" : "live";
+  return readFileSync(
+    new URL(`./apple-pay/domain-association.${name}`, import.meta.url),
+  );
+}
 
 /**
  * Whether a build may use the PayPal sandbox

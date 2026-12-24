@@ -1,3 +1,5 @@
+const LIVE_PAYPAL = "https://www.paypal.com";
+
 /** Settings the checkout page needs to take a payment */
 export interface CheckoutConfig {
   /** Public PayPal client id, made to be used in browsers */
@@ -7,6 +9,20 @@ export interface CheckoutConfig {
   supabaseUrl: string;
   /** Public Supabase key, made to be used in browsers */
   supabaseKey: string;
+  /** Google and Apple must approve the live site before these are switched on */
+  hasGooglePay: boolean;
+  hasApplePay: boolean;
+}
+
+/**
+ * Google's environment that goes with PayPal's. TEST never charges a card.
+ * @param config - Settings
+ * @returns Name of the environment
+ */
+export function googlePayEnvironment({
+  payPalOrigin,
+}: CheckoutConfig): "TEST" | "PRODUCTION" {
+  return payPalOrigin === LIVE_PAYPAL ? "PRODUCTION" : "TEST";
 }
 
 /**
@@ -25,7 +41,14 @@ export function decideConfig(
   if (!payPalClientId || !payPalOrigin || !supabaseUrl || !supabaseKey) {
     return null;
   }
-  return { payPalClientId, payPalOrigin, supabaseUrl, supabaseKey };
+  return {
+    payPalClientId,
+    payPalOrigin,
+    supabaseUrl,
+    supabaseKey,
+    hasGooglePay: settings.hasGooglePay === true,
+    hasApplePay: settings.hasApplePay === true,
+  };
 }
 
 /**
@@ -46,5 +69,7 @@ export function readCheckoutConfig(): CheckoutConfig | null {
       import.meta.env.VITE_CHECKOUT_SUPABASE_KEY ||
       import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
       import.meta.env.VITE_SUPABASE_ANON_KEY,
+    hasGooglePay: import.meta.env.VITE_GOOGLE_PAY_ENABLED === "true",
+    hasApplePay: import.meta.env.VITE_APPLE_PAY_ENABLED === "true",
   });
 }

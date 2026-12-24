@@ -1,7 +1,7 @@
 /**
  * Checks the built checkout page (PCI DSS 6.4.3): it may run only its own
  * scripts, and none of them may contain analytics, session replay, wallet code
- * or the PayPal sandbox.
+ * or the PayPal sandbox. Apple's domain file must be the live one.
  *
  * Run after `npm run build:spa`: node scripts/check-checkout-build.mjs
  */
@@ -9,7 +9,11 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SANDBOX_HOST } from "./checkout-csp.mjs";
+import {
+  APPLE_PAY_PATH,
+  readApplePayFile,
+  SANDBOX_HOST,
+} from "./checkout-csp.mjs";
 
 const dist = resolve(dirname(fileURLToPath(import.meta.url)), "../dist");
 const OWN_SCRIPT = /^\/assets\/checkout-[\w.-]+\.js$/;
@@ -61,6 +65,14 @@ for (const [path, text] of Object.entries(texts)) {
   if (text.includes(SANDBOX_HOST)) {
     problems.push(`PayPal sandbox found in ${path}`);
   }
+}
+
+if (
+  !readFileSync(resolve(dist, `.${APPLE_PAY_PATH}`)).equals(
+    readApplePayFile(false),
+  )
+) {
+  problems.push("Apple's domain file is not the live one");
 }
 
 if (problems.length > 0) {

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ApiError,
   createOrder,
@@ -48,10 +48,15 @@ function readProblem(error: unknown): Problem {
 /** Steps of a payment, called by the payment methods */
 export interface Checkout {
   state: CheckoutState;
+  /** Lock the form while a sheet outside our page is open, before the order */
+  begin: (method: PaymentMethod) => void;
   /** Create an order; a new one for every attempt */
   start: (method: PaymentMethod) => Promise<{ orderId: string }>;
-  /** Take the payment after the donor approved it */
-  approve: (method: PaymentMethod, orderId: string) => Promise<void>;
+  /**
+   * Take the payment after the donor approved it. Resolves to false only when
+   * the donor was certainly not charged.
+   */
+  approve: (method: PaymentMethod, orderId: string) => Promise<boolean>;
   /** Stop without a payment */
   stop: (problem: Problem) => void;
 }
@@ -72,6 +77,11 @@ export function usePayPalCheckout(
   });
   // The reason an order failed, because PayPal reports only that it failed.
   const orderProblem = useRef<Problem | null>(null);
+
+  const begin = useCallback((method: PaymentMethod) => {
+    orderProblem.current = null;
+    setState({ phase: "creating", method });
+  }, []);
 
   const start = useCallback(
     async (method: PaymentMethod) => {
@@ -114,7 +124,7 @@ export function usePayPalCheckout(
         : { status: "failed", reason: "expired" };
       if (settlement.status === "failed") {
         setState({ phase: "idle", problem: settlement.reason });
-        return;
+        return false;
       }
       // Reloading this address asks for the outcome again.
       window.history.replaceState(
@@ -123,6 +133,7 @@ export function usePayPalCheckout(
         `/checkout/return?token=${encodeURIComponent(orderId)}`,
       );
       setState({ phase: "done", orderId, settlement });
+      return true;
     },
     [config],
   );
@@ -136,5 +147,8 @@ export function usePayPalCheckout(
     );
   }, []);
 
-  return { state, start, approve, stop };
+  return useMemo(
+    () => ({ state, begin, start, approve, stop }),
+    [state, begin, start, approve, stop],
+  );
 }
