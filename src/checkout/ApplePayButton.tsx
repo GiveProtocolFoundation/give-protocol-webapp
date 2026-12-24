@@ -54,20 +54,26 @@ function openSheet(
     }
   };
 
+  /** Never charge a donor who closed the sheet or started another payment */
+  const checkOpen = (): void => {
+    if (isClosed || !isLatest()) throw new Error("The sheet is closed");
+  };
+
   /**
    * Create the order and hand Apple's card to PayPal
    * @param payment - Answer of Apple
    * @returns Order id
    */
   const confirm = async (payment: ApplePayPayment): Promise<string> => {
-    const { orderId } = await start("apple_pay");
+    // Rejects when another payment started before the order was ready.
+    const { orderId } = await start("apple_pay", isLatest);
+    checkOpen();
     await session.confirmOrder({
       orderId,
       token: payment.token,
       billingContact: payment.billingContact,
     });
-    // Never charge a donor whose sheet closed without a result.
-    if (isClosed) throw new Error("The sheet is closed");
+    checkOpen();
     return orderId;
   };
 
@@ -96,7 +102,7 @@ function openSheet(
       .then((orderId) => approve("apple_pay", orderId))
       .then(finish)
       .catch(() => {
-        stop(isClosed ? "cancelled" : "declined");
+        if (isLatest()) stop(isClosed ? "cancelled" : "declined");
         finish(false);
       });
   };

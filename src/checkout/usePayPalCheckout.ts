@@ -34,6 +34,8 @@ export interface ConfirmedGift {
   accessToken?: string;
 }
 
+const SUPERSEDED = "The donor started another payment";
+
 /**
  * Explain why an order could not be created
  * @param error - Error
@@ -45,6 +47,9 @@ function readProblem(error: unknown): Problem {
   return "start";
 }
 
+/** Whether an attempt is still the one the donor started last */
+export type AttemptCheck = () => boolean;
+
 /** Steps of a payment, called by the payment methods */
 export interface Checkout {
   state: CheckoutState;
@@ -53,12 +58,19 @@ export interface Checkout {
    * The form stays usable, because the sheet may close without telling us.
    * Returns a check that is false once the donor has started another payment.
    */
-  begin: () => () => boolean;
-  /** Create an order; a new one for every attempt */
-  start: (method: PaymentMethod) => Promise<{ orderId: string }>;
+  begin: () => AttemptCheck;
+  /**
+   * Create an order; a new one for every attempt. Pass the check of `begin` to
+   * go on with that attempt. Rejects once the donor started another payment.
+   */
+  start: (
+    method: PaymentMethod,
+    isLatest?: AttemptCheck,
+  ) => Promise<{ orderId: string }>;
   /**
    * Take the payment after the donor approved it. Resolves to false only when
-   * the donor was certainly not charged.
+   * the donor was certainly not charged. An order of an earlier attempt is
+   * never charged.
    */
   approve: (method: PaymentMethod, orderId: string) => Promise<boolean>;
   /** Stop without a payment */
@@ -84,22 +96,29 @@ export function usePayPalCheckout(
 
   // Counts what the donor started, so that a forgotten sheet cannot pay too.
   const attempts = useRef(0);
+  // The only order that may be charged: the one of the latest attempt.
+  const currentOrder = useRef<string | null>(null);
 
-  const begin = useCallback(() => {
+  const newAttempt = useCallback((): AttemptCheck => {
     attempts.current += 1;
     const attempt = attempts.current;
     orderProblem.current = null;
-    setState({ phase: "idle", problem: null });
+    currentOrder.current = null;
     /** Whether nothing else was started since */
     const isLatest = (): boolean => attempts.current === attempt;
     return isLatest;
   }, []);
 
+  const begin = useCallback(() => {
+    const isLatest = newAttempt();
+    setState({ phase: "idle", problem: null });
+    return isLatest;
+  }, [newAttempt]);
+
   const start = useCallback(
-    async (method: PaymentMethod) => {
+    async (method: PaymentMethod, isLatest: AttemptCheck = newAttempt()) => {
       if (!gift) throw new Error("The gift is not complete");
-      attempts.current += 1;
-      orderProblem.current = null;
+      if (!isLatest()) throw new Error(SUPERSEDED);
       setState({ phase: "creating", method });
       try {
         const order = await createOrder(
@@ -107,6 +126,7 @@ export function usePayPalCheckout(
           { ...gift.request, method },
           gift.accessToken,
         );
+        if (!isLatest()) throw new Error(SUPERSEDED);
         if (order.totalMinor !== gift.totalMinor) {
           throw new Error("The total is not the one the donor saw");
         }
@@ -117,19 +137,24 @@ export function usePayPalCheckout(
           charityName: gift.charityName,
           formUrl: gift.formUrl,
         });
+        currentOrder.current = order.orderId;
         setState({ phase: "approving", method });
         return { orderId: order.orderId };
       } catch (error) {
-        orderProblem.current = readProblem(error);
-        setState({ phase: "idle", problem: orderProblem.current });
+        // A payment that started later keeps its own state.
+        if (isLatest()) {
+          orderProblem.current = readProblem(error);
+          setState({ phase: "idle", problem: orderProblem.current });
+        }
         throw error;
       }
     },
-    [config, gift],
+    [config, gift, newAttempt],
   );
 
   const approve = useCallback(
     async (method: PaymentMethod, orderId: string) => {
+      if (currentOrder.current !== orderId) return false;
       setState({ phase: "capturing", method });
       const order = findOrder(orderId);
       const settlement: Settlement = order
