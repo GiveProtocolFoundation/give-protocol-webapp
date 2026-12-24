@@ -20,6 +20,7 @@ import {
   giftUrl,
 } from "./gift";
 import { GiftFields } from "./GiftFields";
+import { MonthlyAgreement } from "./MonthlyAgreement";
 import { Notice } from "./Notice";
 import { PageFrame } from "./PageFrame";
 import { PaymentMethods } from "./PaymentMethods";
@@ -28,6 +29,9 @@ import { findOrder } from "./storedOrders";
 import { TextField } from "./TextField";
 import { useGiftForm } from "./useGiftForm";
 import { usePayPalCheckout } from "./usePayPalCheckout";
+
+/** Change this when the text of checkout.monthly.agree changes */
+const MONTHLY_TERMS_VERSION = "monthly-v1";
 
 interface CheckoutFormProps {
   config: CheckoutConfig;
@@ -60,7 +64,9 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   const { t, i18n } = useTranslation();
   const [donor, setDonor] = useState<Donor | null>(null);
   const { values, change, errors, giftMinor, isComplete, showErrors } =
-    useGiftForm(initialGift);
+    useGiftForm(
+      config.hasMonthly ? initialGift : { ...initialGift, isMonthly: false },
+    );
   const { gift } = values;
 
   useEffect(
@@ -81,6 +87,10 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
   const totalMinor =
     giftMinor === null ? null : giftTotals(giftMinor, gift).totalMinor;
+  const totalText =
+    totalMinor === null
+      ? null
+      : formatMoney(totalMinor, gift.currency, i18n.language);
   const name = values.name.trim();
   const email = values.email.trim();
   const confirmed = useMemo(
@@ -97,6 +107,13 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
                 version: ART9_DONATION_CONSENT.version,
                 locale: i18n.language,
               },
+              ...(gift.isMonthly && {
+                donationType: "subscription" as const,
+                monthlyTerms: {
+                  version: MONTHLY_TERMS_VERSION,
+                  locale: i18n.language,
+                },
+              }),
             },
             totalMinor,
             charityName,
@@ -169,6 +186,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
           values={values}
           change={change}
           error={errors?.amount ?? null}
+          hasMonthly={config.hasMonthly}
           giftMinor={giftMinor}
         />
         <TextField
@@ -194,6 +212,14 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
           error={errors?.consent ?? null}
           charityName={charityName}
         />
+        {gift.isMonthly && totalText && (
+          <MonthlyAgreement
+            hasAgreed={values.hasAgreedMonthly}
+            change={change}
+            error={errors?.monthly ?? null}
+            totalText={totalText}
+          />
+        )}
       </fieldset>
       {problem && (
         <Notice tone="error">
@@ -209,16 +235,20 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
         donorName={name}
         canPay={canPay}
         isBusy={isBusy}
+        isMonthly={gift.isMonthly}
         payLabel={
-          totalMinor === null
-            ? t("checkout.payCard")
-            : t("checkout.payCardAmount", {
-                amount: formatMoney(totalMinor, gift.currency, i18n.language),
-              })
+          totalText
+            ? t(
+                gift.isMonthly
+                  ? "checkout.payCardMonthly"
+                  : "checkout.payCardAmount",
+                { amount: totalText },
+              )
+            : t("checkout.payCard")
         }
       />
       <p className="text-center text-xs text-gray-600">
-        {t("checkout.oneTime")}{" "}
+        {t(gift.isMonthly ? "checkout.monthly.saved" : "checkout.oneTime")}{" "}
         <a href="/privacy" target="_blank" rel="noopener" className="underline">
           {t("checkout.privacy")}
         </a>

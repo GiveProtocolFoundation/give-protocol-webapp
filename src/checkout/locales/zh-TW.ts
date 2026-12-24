@@ -6,6 +6,9 @@ export const zhTW: CheckoutMessages = {
   "checkout.notCharged": "您未被扣款。",
   "checkout.back": "返回 Give Protocol",
   "checkout.giftTo": "您對 {{charity}} 的捐款",
+  "checkout.frequency": "捐款頻率",
+  "checkout.frequency.once": "一次性",
+  "checkout.frequency.monthly": "每月",
   "checkout.amount": "捐款金額",
   "checkout.currency": "貨幣",
   "checkout.coverFees": "增加 {{amount}} 以協助支付處理費用",
@@ -17,6 +20,10 @@ export const zhTW: CheckoutMessages = {
     "我瞭解我的捐款記錄將我與{{charity}}連結。若此舉可能顯示宗教、政治或哲學方面的歸屬關係，我明確同意Give Protocol處理此記錄以完成及管理我的捐款。",
   "checkout.privacy": "隱私權政策",
   "checkout.oneTime": "這是一次性付款。您的卡片資料不會被儲存。",
+  "checkout.monthly.agree":
+    "我同意 Give Protocol 今天扣款 {{amount}}，之後每月在同一日扣款，直到我取消為止。如果當月沒有這一天，則在月底扣款。",
+  "checkout.monthly.saved":
+    "PayPal 會儲存您的付款方式以用於每月付款。Give Protocol 不會看到您的卡號。",
   "checkout.card.number": "卡號",
   "checkout.card.expiry": "有效期限",
   "checkout.card.cvv": "安全碼",
@@ -24,6 +31,7 @@ export const zhTW: CheckoutMessages = {
   "checkout.card.incomplete": "請檢查卡號、有效期限和安全碼。",
   "checkout.payCard": "以信用卡捐款",
   "checkout.payCardAmount": "以信用卡捐款 {{amount}}",
+  "checkout.payCardMonthly": "每月以信用卡捐款 {{amount}}",
   "checkout.methods.loading": "正在載入付款方式…",
   "checkout.methods.failed":
     "無法載入付款方式。請檢查您的網路連線和廣告封鎖程式。",
@@ -37,6 +45,7 @@ export const zhTW: CheckoutMessages = {
   "checkout.error.name": "請輸入您的全名。",
   "checkout.error.email": "請輸入有效的電子郵件地址。",
   "checkout.error.consent": "請勾選兩個方塊以繼續。",
+  "checkout.error.monthly": "請同意每月付款以繼續。",
   "checkout.problem.cancelled": "付款已取消。",
   "checkout.problem.declined": "付款遭拒。請再試一次或使用其他付款方式。",
   "checkout.problem.authentication":
@@ -48,6 +57,9 @@ export const zhTW: CheckoutMessages = {
   "checkout.done.title": "感謝您的捐款",
   "checkout.done.received": "我們已收到您為 {{charity}} 支付的 {{amount}}。",
   "checkout.done.receipt": "我們會以電子郵件寄送收據。",
+  "checkout.done.monthly": "您的每月捐款已設定完成。下次付款日期為 {{date}}。",
+  "checkout.done.monthlyPending":
+    "我們仍在設定您的每月捐款。您不需要進行任何操作。",
   "checkout.failed.title": "您的捐款未完成",
   "checkout.pending.title": "我們正在確認您的付款",
   "checkout.pending.text":

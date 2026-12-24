@@ -23,7 +23,14 @@ export type GiftRequest = OrderRecipient & {
   coverFees: boolean;
   donor: { name: string; email: string };
   art9Consent: { version: string; locale: string };
-};
+} & Partial<MonthlyRequest>;
+
+/** What a monthly gift adds to the request */
+export interface MonthlyRequest {
+  donationType: "subscription";
+  /** The donor's agreement to be charged every month */
+  monthlyTerms: { version: string; locale: string };
+}
 
 /** Body of paypal-create-order */
 export type OrderRequest = GiftRequest & { method: PaymentMethod };
@@ -36,6 +43,13 @@ export interface OrderResponse {
   totalMinor: number;
 }
 
+/** The monthly gift that a first payment started */
+export interface MonthlyGift {
+  /** "active" once PayPal has saved the payment method */
+  status: string;
+  nextChargeAt: string;
+}
+
 /** Answer of paypal-capture-order */
 export interface CaptureResponse {
   status: "recorded" | "pending" | "failed";
@@ -43,6 +57,7 @@ export interface CaptureResponse {
   transactionId?: string | null;
   totalMinor: number;
   currency: string;
+  monthly?: MonthlyGift | null;
 }
 
 /** An answer from our backend that is not a success */

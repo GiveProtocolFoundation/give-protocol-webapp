@@ -40,6 +40,7 @@ describe("settlePayment", () => {
       status: "recorded",
       totalMinor: 2606,
       currency: "USD",
+      monthly: null,
     });
     expect(requests.map((request) => request.body)).toEqual([
       { orderId: "ORDER-1", checkoutToken: "token-1" },

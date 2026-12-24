@@ -37,6 +37,7 @@ export interface GiftDraft {
   amount: string;
   currency: GiftCurrency;
   coverFees: boolean;
+  isMonthly: boolean;
 }
 
 /**
@@ -60,7 +61,8 @@ export function findRecipient({
 
 /**
  * Read the gift from the page address, for example
- * /checkout?charity=<id>&amount=25&currency=USD&fees=1, or fund=<id>
+ * /checkout?charity=<id>&amount=25&currency=USD&fees=1, or fund=<id>;
+ * a monthly gift has frequency=monthly
  * @param search - Query string
  * @returns The gift, or null when no charity or fund is named
  */
@@ -77,6 +79,7 @@ export function readGift(search: string): GiftDraft | null {
     amount: params.get("amount") ?? "",
     currency: isGiftCurrency(currency) ? currency : "USD",
     coverFees: params.get("fees") === "1",
+    isMonthly: params.get("frequency") === "monthly",
   };
 }
 
@@ -91,6 +94,7 @@ export function giftUrl(gift: GiftDraft): string {
     amount: gift.amount,
     currency: gift.currency,
     fees: gift.coverFees ? "1" : "0",
+    ...(gift.isMonthly && { frequency: "monthly" }),
   });
   return `/checkout?${params}`;
 }

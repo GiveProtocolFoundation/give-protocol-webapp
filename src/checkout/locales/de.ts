@@ -6,6 +6,9 @@ export const de: CheckoutMessages = {
   "checkout.notCharged": "Es wurde nichts abgebucht.",
   "checkout.back": "Zurück zu Give Protocol",
   "checkout.giftTo": "Ihre Spende an {{charity}}",
+  "checkout.frequency": "Häufigkeit",
+  "checkout.frequency.once": "Einmalig",
+  "checkout.frequency.monthly": "Monatlich",
   "checkout.amount": "Spendenbetrag",
   "checkout.currency": "Währung",
   "checkout.coverFees":
@@ -19,6 +22,10 @@ export const de: CheckoutMessages = {
   "checkout.privacy": "Datenschutzrichtlinie",
   "checkout.oneTime":
     "Dies ist eine einmalige Zahlung. Ihre Karte wird nicht gespeichert.",
+  "checkout.monthly.agree":
+    "Ich bin damit einverstanden, dass Give Protocol heute und danach jeden Monat an diesem Tag {{amount}} abbucht, bis ich kündige. In kürzeren Monaten wird am letzten Tag abgebucht.",
+  "checkout.monthly.saved":
+    "PayPal speichert Ihre Zahlungsart für die monatlichen Zahlungen. Give Protocol sieht Ihre Kartennummer nie.",
   "checkout.card.number": "Kartennummer",
   "checkout.card.expiry": "Ablaufdatum",
   "checkout.card.cvv": "Sicherheitscode",
@@ -27,6 +34,7 @@ export const de: CheckoutMessages = {
     "Prüfen Sie Kartennummer, Ablaufdatum und Sicherheitscode.",
   "checkout.payCard": "Mit Karte spenden",
   "checkout.payCardAmount": "{{amount}} mit Karte spenden",
+  "checkout.payCardMonthly": "{{amount}} monatlich mit Karte spenden",
   "checkout.methods.loading": "Zahlungsarten werden geladen …",
   "checkout.methods.failed":
     "Die Zahlungsarten konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und Ihren Werbeblocker.",
@@ -42,6 +50,8 @@ export const de: CheckoutMessages = {
   "checkout.error.name": "Geben Sie Ihren vollständigen Namen ein.",
   "checkout.error.email": "Geben Sie eine gültige E-Mail-Adresse ein.",
   "checkout.error.consent": "Bitte setzen Sie beide Häkchen, um fortzufahren.",
+  "checkout.error.monthly":
+    "Bitte stimmen Sie den monatlichen Zahlungen zu, um fortzufahren.",
   "checkout.problem.cancelled": "Die Zahlung wurde abgebrochen.",
   "checkout.problem.declined":
     "Die Zahlung wurde abgelehnt. Versuchen Sie es erneut oder nutzen Sie eine andere Zahlungsart.",
@@ -59,6 +69,10 @@ export const de: CheckoutMessages = {
   "checkout.done.received":
     "Wir haben Ihre Zahlung über {{amount}} für {{charity}} erhalten.",
   "checkout.done.receipt": "Ihre Quittung erhalten Sie per E-Mail.",
+  "checkout.done.monthly":
+    "Ihre monatliche Spende ist eingerichtet. Die nächste Zahlung erfolgt am {{date}}.",
+  "checkout.done.monthlyPending":
+    "Wir richten Ihre monatliche Spende noch ein. Sie müssen nichts tun.",
   "checkout.failed.title": "Ihre Spende wurde nicht abgeschlossen",
   "checkout.pending.title": "Ihre Zahlung wird bestätigt",
   "checkout.pending.text":

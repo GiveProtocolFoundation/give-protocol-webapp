@@ -1,4 +1,9 @@
-import { ApiError, captureOrder, type CaptureResponse } from "./api";
+import {
+  ApiError,
+  captureOrder,
+  type CaptureResponse,
+  type MonthlyGift,
+} from "./api";
 import type { CheckoutConfig } from "./config";
 import type { StoredOrder } from "./storedOrders";
 
@@ -7,7 +12,13 @@ const DELAYS_MS = [0, 2_000, 4_000, 8_000];
 
 /** What became of a payment */
 export type Settlement =
-  | { status: "recorded"; totalMinor: number; currency: string }
+  | {
+      status: "recorded";
+      totalMinor: number;
+      currency: string;
+      /** Null for a one-time gift */
+      monthly: MonthlyGift | null;
+    }
   /** Unknown or still in progress: never tell the donor to pay again */
   | { status: "pending" }
   /** The donor was certainly not charged */
@@ -33,8 +44,8 @@ function wait(delay: number): Promise<void> {
  */
 function readAnswer(answer: CaptureResponse): Settlement | null {
   if (answer.status === "recorded") {
-    const { totalMinor, currency } = answer;
-    return { status: "recorded", totalMinor, currency };
+    const { totalMinor, currency, monthly = null } = answer;
+    return { status: "recorded", totalMinor, currency, monthly };
   }
   if (answer.status !== "failed") return null;
   return {

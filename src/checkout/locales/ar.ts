@@ -6,6 +6,9 @@ export const ar: CheckoutMessages = {
   "checkout.notCharged": "لم يتم خصم أي مبلغ منك.",
   "checkout.back": "العودة إلى Give Protocol",
   "checkout.giftTo": "تبرعك إلى {{charity}}",
+  "checkout.frequency": "عدد مرات التبرع",
+  "checkout.frequency.once": "مرة واحدة",
+  "checkout.frequency.monthly": "شهريًا",
   "checkout.amount": "مبلغ التبرع",
   "checkout.currency": "العملة",
   "checkout.coverFees": "إضافة {{amount}} للمساعدة في تغطية تكاليف المعالجة",
@@ -17,6 +20,10 @@ export const ar: CheckoutMessages = {
     "أفهم أن سجل تبرعي يربطني بـ {{charity}}. حيث قد يشير ذلك إلى انتماء ديني أو سياسي أو فلسفي، فإنني أوافق صراحةً على معالجة Give Protocol لهذا السجل لإتمام تبرعي وإدارته.",
   "checkout.privacy": "سياسة الخصوصية",
   "checkout.oneTime": "هذه دفعة لمرة واحدة. لا يتم حفظ بطاقتك.",
+  "checkout.monthly.agree":
+    "أوافق على أن تخصم Give Protocol مبلغ {{amount}} اليوم ثم كل شهر في هذا اليوم إلى أن ألغي ذلك. في الأشهر الأقصر يتم الخصم في اليوم الأخير.",
+  "checkout.monthly.saved":
+    "يحفظ PayPal طريقة الدفع الخاصة بك للدفعات الشهرية. لا ترى Give Protocol رقم بطاقتك أبدًا.",
   "checkout.card.number": "رقم البطاقة",
   "checkout.card.expiry": "تاريخ الانتهاء",
   "checkout.card.cvv": "رمز الأمان",
@@ -25,6 +32,7 @@ export const ar: CheckoutMessages = {
     "تحقق من رقم البطاقة وتاريخ الانتهاء ورمز الأمان.",
   "checkout.payCard": "تبرع بالبطاقة",
   "checkout.payCardAmount": "تبرع بمبلغ {{amount}} بالبطاقة",
+  "checkout.payCardMonthly": "تبرع بمبلغ {{amount}} شهريًا بالبطاقة",
   "checkout.methods.loading": "جارٍ تحميل طرق الدفع…",
   "checkout.methods.failed":
     "تعذر تحميل طرق الدفع. تحقق من اتصالك ومن مانع الإعلانات.",
@@ -38,6 +46,7 @@ export const ar: CheckoutMessages = {
   "checkout.error.name": "أدخل اسمك الكامل.",
   "checkout.error.email": "أدخل بريدًا إلكترونيًا صالحًا.",
   "checkout.error.consent": "يرجى تحديد المربعين للمتابعة.",
+  "checkout.error.monthly": "يرجى الموافقة على الدفعات الشهرية للمتابعة.",
   "checkout.problem.cancelled": "تم إلغاء الدفع.",
   "checkout.problem.declined":
     "تم رفض الدفع. حاول مرة أخرى أو استخدم طريقة دفع أخرى.",
@@ -53,6 +62,10 @@ export const ar: CheckoutMessages = {
   "checkout.done.title": "شكرًا لك على تبرعك",
   "checkout.done.received": "استلمنا دفعتك بمبلغ {{amount}} لصالح {{charity}}.",
   "checkout.done.receipt": "سنرسل إليك الإيصال عبر البريد الإلكتروني.",
+  "checkout.done.monthly":
+    "تم إعداد تبرعك الشهري. موعد الدفعة التالية هو {{date}}.",
+  "checkout.done.monthlyPending":
+    "ما زلنا نعمل على إعداد تبرعك الشهري. لا يلزمك فعل أي شيء.",
   "checkout.failed.title": "لم يكتمل تبرعك",
   "checkout.pending.title": "نؤكد دفعتك الآن",
   "checkout.pending.text":

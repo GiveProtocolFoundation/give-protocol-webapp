@@ -19,6 +19,8 @@ export interface PaymentMethodProps {
   /** Checks the form and shows what is missing */
   canPay: () => boolean;
   isBusy: boolean;
+  /** Monthly gifts are paid by card or PayPal only, which can be saved */
+  isMonthly: boolean;
 }
 
 /** What Google Pay and Apple Pay need: their sheets show the total */
@@ -53,6 +55,7 @@ export const PaymentMethods: React.FC<PaymentMethodsProps> = ({
     config,
     i18n.language,
     currency,
+    method.isMonthly,
   );
 
   if (hasFailed) {
@@ -74,7 +77,8 @@ export const PaymentMethods: React.FC<PaymentMethodsProps> = ({
   }
 
   const hasPayPal = eligible.isEligible("paypal");
-  const hasVenmo = eligible.isEligible("venmo");
+  const { isMonthly } = method;
+  const hasVenmo = !isMonthly && eligible.isEligible("venmo");
   const hasCard = eligible.isEligible("advanced_cards");
   if (!hasPayPal && !hasVenmo && !hasCard) {
     return <Notice tone="error">{t("checkout.methods.none")}</Notice>;
@@ -82,15 +86,17 @@ export const PaymentMethods: React.FC<PaymentMethodsProps> = ({
   const deviceWallet = { sdk, eligible, currency, totalMinor, ...method };
   return (
     <div className="space-y-3">
-      {config.hasApplePay && eligible.isEligible("applepay") && (
+      {!isMonthly && config.hasApplePay && eligible.isEligible("applepay") && (
         <ApplePayButton {...deviceWallet} />
       )}
-      {config.hasGooglePay && eligible.isEligible("googlepay") && (
-        <GooglePayButton
-          environment={googlePayEnvironment(config)}
-          {...deviceWallet}
-        />
-      )}
+      {!isMonthly &&
+        config.hasGooglePay &&
+        eligible.isEligible("googlepay") && (
+          <GooglePayButton
+            environment={googlePayEnvironment(config)}
+            {...deviceWallet}
+          />
+        )}
       {hasPayPal && <WalletButton method="paypal" sdk={sdk} {...method} />}
       {hasVenmo && <WalletButton method="venmo" sdk={sdk} {...method} />}
       {hasCard && (

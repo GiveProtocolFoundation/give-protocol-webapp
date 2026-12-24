@@ -48,6 +48,7 @@ function checkoutPath(
     amount: typed,
     currency: currencyCode,
     coverFees: false,
+    isMonthly: false,
   });
 }
 

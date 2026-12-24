@@ -7,6 +7,7 @@ import {
   type GiftDraft,
   giftTotals,
 } from "./gift";
+import { FrequencyFields } from "./FrequencyFields";
 import { TextField } from "./TextField";
 import type { ChangeForm, FormValues } from "./useGiftForm";
 
@@ -14,6 +15,7 @@ interface GiftFieldsProps {
   values: FormValues;
   change: ChangeForm;
   error: string | null;
+  hasMonthly: boolean;
   giftMinor: number | null;
 }
 
@@ -26,6 +28,7 @@ export const GiftFields: React.FC<GiftFieldsProps> = ({
   values,
   change,
   error,
+  hasMonthly,
   giftMinor,
 }) => {
   const { t, i18n } = useTranslation();
@@ -37,6 +40,8 @@ export const GiftFields: React.FC<GiftFieldsProps> = ({
       change((current) => ({
         ...current,
         gift: { ...current.gift, ...update },
+        // The agreement was for the earlier amount.
+        hasAgreedMonthly: false,
       })),
     [change],
   );
@@ -59,6 +64,9 @@ export const GiftFields: React.FC<GiftFieldsProps> = ({
   const totals = giftMinor === null ? null : giftTotals(giftMinor, gift);
   return (
     <>
+      {hasMonthly && (
+        <FrequencyFields isMonthly={gift.isMonthly} onChange={changeGift} />
+      )}
       <div className="grid grid-cols-[1fr_auto] gap-4">
         <TextField
           label={t("checkout.amount")}

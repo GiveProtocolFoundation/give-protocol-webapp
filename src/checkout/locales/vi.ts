@@ -6,6 +6,9 @@ export const vi: CheckoutMessages = {
   "checkout.notCharged": "Bạn chưa bị trừ tiền.",
   "checkout.back": "Quay lại Give Protocol",
   "checkout.giftTo": "Khoản quyên góp của bạn cho {{charity}}",
+  "checkout.frequency": "Tần suất",
+  "checkout.frequency.once": "Một lần",
+  "checkout.frequency.monthly": "Hàng tháng",
   "checkout.amount": "Số tiền quyên góp",
   "checkout.currency": "Loại tiền tệ",
   "checkout.coverFees": "Thêm {{amount}} để giúp trang trải chi phí xử lý",
@@ -18,6 +21,10 @@ export const vi: CheckoutMessages = {
   "checkout.privacy": "Chính sách quyền riêng tư",
   "checkout.oneTime":
     "Đây là khoản thanh toán một lần. Thẻ của bạn không được lưu.",
+  "checkout.monthly.agree":
+    "Tôi đồng ý để Give Protocol thu {{amount}} hôm nay và sau đó thu vào ngày này mỗi tháng cho đến khi tôi hủy. Ở những tháng ngắn hơn, khoản tiền được thu vào ngày cuối tháng.",
+  "checkout.monthly.saved":
+    "PayPal lưu phương thức thanh toán của bạn cho các khoản thanh toán hàng tháng. Give Protocol không bao giờ thấy số thẻ của bạn.",
   "checkout.card.number": "Số thẻ",
   "checkout.card.expiry": "Ngày hết hạn",
   "checkout.card.cvv": "Mã bảo mật",
@@ -26,6 +33,7 @@ export const vi: CheckoutMessages = {
     "Hãy kiểm tra số thẻ, ngày hết hạn và mã bảo mật.",
   "checkout.payCard": "Quyên góp bằng thẻ",
   "checkout.payCardAmount": "Quyên góp {{amount}} bằng thẻ",
+  "checkout.payCardMonthly": "Quyên góp {{amount}} hàng tháng bằng thẻ",
   "checkout.methods.loading": "Đang tải các phương thức thanh toán…",
   "checkout.methods.failed":
     "Không thể tải các phương thức thanh toán. Hãy kiểm tra kết nối và trình chặn quảng cáo của bạn.",
@@ -41,6 +49,8 @@ export const vi: CheckoutMessages = {
   "checkout.error.name": "Nhập họ và tên của bạn.",
   "checkout.error.email": "Nhập địa chỉ email hợp lệ.",
   "checkout.error.consent": "Vui lòng đánh dấu cả hai ô để tiếp tục.",
+  "checkout.error.monthly":
+    "Vui lòng đồng ý với các khoản thanh toán hàng tháng để tiếp tục.",
   "checkout.problem.cancelled": "Khoản thanh toán đã bị hủy.",
   "checkout.problem.declined":
     "Khoản thanh toán bị từ chối. Vui lòng thử lại hoặc dùng phương thức thanh toán khác.",
@@ -57,6 +67,10 @@ export const vi: CheckoutMessages = {
   "checkout.done.received":
     "Chúng tôi đã nhận được khoản thanh toán {{amount}} của bạn cho {{charity}}.",
   "checkout.done.receipt": "Chúng tôi sẽ gửi biên nhận cho bạn qua email.",
+  "checkout.done.monthly":
+    "Khoản quyên góp hàng tháng của bạn đã được thiết lập. Lần thanh toán tiếp theo là {{date}}.",
+  "checkout.done.monthlyPending":
+    "Chúng tôi vẫn đang thiết lập khoản quyên góp hàng tháng của bạn. Bạn không cần làm gì.",
   "checkout.failed.title": "Khoản quyên góp của bạn chưa hoàn tất",
   "checkout.pending.title": "Chúng tôi đang xác nhận khoản thanh toán của bạn",
   "checkout.pending.text":
