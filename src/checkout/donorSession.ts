@@ -84,8 +84,8 @@ async function getSession(config: CheckoutConfig): Promise<Session | null> {
   /** Runs while no other tab renews the session */
   const renew = (): Promise<Session | null> => renewSession(config, key);
   return navigator.locks
-    ? navigator.locks.request(`lock:${key}`, renew)
-    : renew();
+    ? await navigator.locks.request(`lock:${key}`, renew)
+    : await renew();
 }
 
 /**
