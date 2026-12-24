@@ -1162,7 +1162,7 @@ export default {
     "auth.signin.privacy": "Privacidad",
     "auth.panel.headline": "Donaciones inteligentes, impacto transparente.",
     "auth.panel.subheadline":
-      "Una cuenta. Done con tarjeta o cripto. Rastree cada dólar on-chain.",
+      "Done con tarjeta o cripto y siga sus donaciones en un solo lugar.",
     "auth.panel.statusLabel": "Estado del Protocolo · Fase Génesis",
     "auth.panel.statusDesc":
       "Construyendo los cimientos de la donación transparente",

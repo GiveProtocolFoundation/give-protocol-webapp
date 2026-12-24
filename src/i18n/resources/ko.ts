@@ -1102,7 +1102,7 @@ export default {
     "auth.signin.privacy": "개인정보 보호",
     "auth.panel.headline": "스마트한 기부, 투명한 임팩트.",
     "auth.panel.subheadline":
-      "하나의 계정. 카드 또는 암호화폐로 기부. 모든 금액을 온체인에서 추적.",
+      "카드 또는 암호화폐로 기부하고, 기부 내역을 한곳에서 확인하세요.",
     "auth.panel.statusLabel": "프로토콜 상태 · 제네시스 단계",
     "auth.panel.statusDesc": "투명한 기부의 기반을 구축하고 있습니다",
     "auth.panel.runsOn": "기반 기술",

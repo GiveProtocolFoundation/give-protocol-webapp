@@ -1172,7 +1172,7 @@ export default {
     "auth.signin.privacy": "Datenschutz",
     "auth.panel.headline": "Intelligentes Spenden, transparente Wirkung.",
     "auth.panel.subheadline":
-      "Ein Konto. Spenden per Karte oder Krypto. Jeden Betrag on-chain nachverfolgen.",
+      "Spenden Sie per Karte oder Krypto und behalten Sie Ihre Spenden an einem Ort im Blick.",
     "auth.panel.statusLabel": "Protokollstatus · Genesis-Phase",
     "auth.panel.statusDesc": "Die Grundlage für transparentes Spenden schaffen",
     "auth.panel.runsOn": "Läuft auf",

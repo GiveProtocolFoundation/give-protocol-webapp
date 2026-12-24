@@ -1058,7 +1058,7 @@ export default {
     "auth.signin.privacy": "隱私權",
     "auth.panel.headline": "智慧捐贈，透明成效。",
     "auth.panel.subheadline":
-      "一個帳戶。信用卡或加密貨幣捐贈。每一分錢鏈上可追蹤。",
+      "透過信用卡或加密貨幣捐贈，並在一處查看您的捐贈記錄。",
     "auth.panel.statusLabel": "協議狀態 · 創始階段",
     "auth.panel.statusDesc": "建構透明捐贈的基礎",
     "auth.panel.runsOn": "運行於",

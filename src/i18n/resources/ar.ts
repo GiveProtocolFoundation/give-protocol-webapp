@@ -1094,7 +1094,7 @@ export default {
     "auth.signin.privacy": "الخصوصية",
     "auth.panel.headline": "عطاء ذكي، أثر شفاف.",
     "auth.panel.subheadline":
-      "حساب واحد. تبرع بالبطاقة أو العملات الرقمية. تتبع كل دولار على السلسلة.",
+      "تبرع بالبطاقة أو العملات الرقمية وتتبع تبرعاتك في مكان واحد.",
     "auth.panel.statusLabel": "حالة البروتوكول · مرحلة التأسيس",
     "auth.panel.statusDesc": "بناء أسس العطاء الشفاف",
     "auth.panel.runsOn": "يعمل على",

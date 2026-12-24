@@ -1128,7 +1128,7 @@ export default {
     "auth.signin.privacy": "プライバシー",
     "auth.panel.headline": "スマートな寄付、透明なインパクト。",
     "auth.panel.subheadline":
-      "ひとつのアカウントで。カードでも暗号資産でも寄付。すべてをオンチェーンで追跡。",
+      "カードでも暗号資産でも寄付でき、寄付の記録を一か所で確認できます。",
     "auth.panel.statusLabel": "プロトコル状況 · ジェネシスフェーズ",
     "auth.panel.statusDesc": "透明な寄付の基盤を構築中",
     "auth.panel.runsOn": "基盤技術",

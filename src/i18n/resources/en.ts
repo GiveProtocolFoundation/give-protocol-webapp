@@ -1444,7 +1444,7 @@ export default {
     // Auth - Left panel
     "auth.panel.headline": "Smart giving, transparent impact.",
     "auth.panel.subheadline":
-      "One account. Donate by card or crypto. Track every dollar on-chain.",
+      "Donate by card or crypto, and track your giving in one place.",
     "auth.panel.statusLabel": "Protocol Status \u00b7 Genesis Phase",
     "auth.panel.statusDesc": "Building the foundation of transparent giving",
     "auth.panel.runsOn": "Runs on",

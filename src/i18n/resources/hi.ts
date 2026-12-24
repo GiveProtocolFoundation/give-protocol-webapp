@@ -1101,7 +1101,7 @@ export default {
     "auth.signin.privacy": "गोपनीयता",
     "auth.panel.headline": "स्मार्ट दान, पारदर्शी प्रभाव।",
     "auth.panel.subheadline":
-      "एक खाता। कार्ड या क्रिप्टो से दान करें। हर रुपये को ऑन-चेन ट्रैक करें।",
+      "कार्ड या क्रिप्टो से दान करें और अपने दान को एक ही जगह पर ट्रैक करें।",
     "auth.panel.statusLabel": "प्रोटोकॉल स्थिति · जेनेसिस चरण",
     "auth.panel.statusDesc": "पारदर्शी दान की नींव का निर्माण",
     "auth.panel.runsOn": "इस पर चलता है",

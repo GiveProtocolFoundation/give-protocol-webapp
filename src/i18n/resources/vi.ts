@@ -1131,7 +1131,7 @@ export default {
     "auth.signin.privacy": "Quyền riêng tư",
     "auth.panel.headline": "Quyên góp thông minh, tác động minh bạch.",
     "auth.panel.subheadline":
-      "Một tài khoản. Quyên góp bằng thẻ hoặc tiền mã hóa. Theo dõi từng đồng on-chain.",
+      "Quyên góp bằng thẻ hoặc tiền mã hóa và theo dõi các khoản đóng góp của bạn ở một nơi.",
     "auth.panel.statusLabel": "Trạng thái giao thức · Giai đoạn khởi nguồn",
     "auth.panel.statusDesc": "Xây dựng nền tảng cho quyên góp minh bạch",
     "auth.panel.runsOn": "Chạy trên",

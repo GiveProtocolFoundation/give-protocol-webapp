@@ -1058,7 +1058,7 @@ export default {
     "auth.signin.privacy": "隐私",
     "auth.panel.headline": "智慧捐赠，透明影响。",
     "auth.panel.subheadline":
-      "一个账户。银行卡或加密货币捐赠。每一分钱链上可追踪。",
+      "通过银行卡或加密货币捐赠，并在一处查看您的捐赠记录。",
     "auth.panel.statusLabel": "协议状态 · 创世阶段",
     "auth.panel.statusDesc": "正在构建透明捐赠的基础",
     "auth.panel.runsOn": "运行于",
