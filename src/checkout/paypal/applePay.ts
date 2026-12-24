@@ -45,13 +45,15 @@ declare global {
 /**
  * A fixed version, so that the browser refuses a changed file. Version and hash
  * are from Apple's guide "Loading the latest version of the Apple Pay JS SDK".
+ * The script then adds its button from the same version, and with "components"
+ * nothing else.
  */
 const SCRIPT = {
-  src: "https://applepay.cdn-apple.com/jsapi/v1.3.8/apple-pay-sdk.js",
+  src: "https://applepay.cdn-apple.com/jsapi/v1.3.8/apple-pay-sdk.js?components=apple-pay-button",
   integrity:
     "sha384-u/9mOkmShCO0v+dqCAZFhiutJuORfzvuyM5i+676iy7mLSWS6rlllHrIt15f/mqH",
-  /** Read Apple's sheet; Safari has it before the button is defined */
-  read: () => customElements.get("apple-pay-button") && window.ApplePaySession,
+  /** Read Apple's sheet; the button draws itself once its own file is there */
+  read: () => window.ApplePaySession,
 };
 
 /**

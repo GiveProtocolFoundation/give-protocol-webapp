@@ -290,8 +290,5 @@ export function fakeApple(canPay = true): FakeApple {
     STATUS_SUCCESS: 0,
     STATUS_FAILURE: 1,
   }) as unknown as ApplePayNamespace;
-  if (!customElements.get("apple-pay-button")) {
-    customElements.define("apple-pay-button", class extends HTMLElement {});
-  }
   return fake;
 }
