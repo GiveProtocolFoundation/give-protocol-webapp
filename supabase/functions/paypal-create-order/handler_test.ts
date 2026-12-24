@@ -158,6 +158,26 @@ Deno.test("a gift to an unknown or closed fund is refused", async () => {
   await assertRefused(400, { ...FUND_GIFT, fundId: CLOSED_FUND });
 });
 
+Deno.test("a gift with two recipients is refused", async () => {
+  await assertRefused(400, { ...GUEST_GIFT, fundId: FUND });
+  await assertRefused(400, { ...FUND_GIFT, charityId: CHARITY });
+});
+
+Deno.test("the largest gift is one million", async () => {
+  await assertRefused(400, { ...GUEST_GIFT, giftMinor: 100_000_001 });
+  await assertRefused(400, {
+    ...GUEST_GIFT,
+    giftMinor: 1_000_001,
+    currency: "JPY",
+  });
+  const { orders } = await send(setUp(), {
+    ...GUEST_GIFT,
+    giftMinor: 100_000_000,
+    coverFees: false,
+  });
+  assertEquals(orders.length, 1);
+});
+
 Deno.test("yen are sent without decimals", async () => {
   const { orders } = await send(setUp(), {
     ...GUEST_GIFT,
@@ -271,3 +291,20 @@ Deno.test("an expired app token is refused", async () => {
     setUp([link]),
   );
 });
+
+Deno.test(
+  "a fund that closed after the app made the link is refused",
+  async () => {
+    const link = {
+      ...(await redeemedLink()),
+      giving_type: "cef",
+      charity_id: null,
+      fund_id: CLOSED_FUND,
+    };
+    await assertRefused(
+      400,
+      { method: "card", handoffCheckoutToken: APP_TOKEN },
+      setUp([link]),
+    );
+  },
+);

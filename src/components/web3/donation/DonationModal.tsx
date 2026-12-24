@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { X, CheckCircle2, Calendar, Zap } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { isCardCheckoutOpen } from "@/config/cardCheckout";
 import { cn } from "@/utils/cn";
 
 // Components
@@ -165,8 +166,9 @@ interface InitialSelection {
 /**
  * Creates the initial reducer state for the donation modal. Monthly gifts are
  * wallet-only for now, so a monthly entry opens on the wallet, or falls back to
- * a one-time card gift when the charity has no usable wallet. Sample pages
- * have no charity or fund for a card gift and open on the wallet too.
+ * a one-time card gift when the charity has no usable wallet. The modal also
+ * opens on the wallet when card gifts are switched off, and on sample pages,
+ * which have no charity or fund for a card gift.
  */
 function createInitialState({
   frequency,
@@ -260,10 +262,11 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     () => findRecipient({ charityId, fundId }),
     [charityId, fundId],
   );
+  const cardAvailable = recipient !== null && isCardCheckoutOpen();
   const { chainId } = useWeb3();
   const [state, dispatch] = useReducer(
     donationReducer,
-    { frequency, cryptoAvailable, cardAvailable: recipient !== null },
+    { frequency, cryptoAvailable, cardAvailable },
     createInitialState,
   );
 

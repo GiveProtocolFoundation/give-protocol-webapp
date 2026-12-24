@@ -2,7 +2,10 @@
  * The gift on the checkout page: reading it from the link, checking the amount
  * and computing the total with the same formula as the server.
  */
-import { FIAT_MINIMUMS } from "../../supabase/functions/_shared/fiat-minimums.ts";
+import {
+  FIAT_MAXIMUM,
+  FIAT_MINIMUMS,
+} from "../../supabase/functions/_shared/fiat-minimums.ts";
 import {
   type GiftCurrency,
   isGiftCurrency,
@@ -16,8 +19,6 @@ export {
   type GiftCurrency,
 } from "../../supabase/functions/_shared/money.ts";
 
-/** Largest gift, in major units; the same limit as the donation form */
-const MAXIMUM = 1_000_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -121,7 +122,7 @@ export function parseAmount(
   if (isWholeOnly && Number(decimals) > 0) return null;
   const major = Number(`${whole}.${decimals || "0"}`);
   const minor = toMinorUnits(major, currency);
-  if (major > MAXIMUM || minor < minimumMinor(currency)) return null;
+  if (major > FIAT_MAXIMUM || minor < minimumMinor(currency)) return null;
   return minor;
 }
 
