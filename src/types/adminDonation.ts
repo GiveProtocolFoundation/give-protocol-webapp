@@ -5,8 +5,11 @@
  */
 export type DonationPaymentMethod = "crypto" | "fiat";
 
-/** Payment processor that took a fiat donation. */
-export type FiatProcessor = "paypal";
+/**
+ * Payment processor that took a fiat donation. New gifts use "paypal";
+ * "helcim" stays because the database still accepts rows with that value.
+ */
+export type FiatProcessor = "helcim" | "paypal";
 
 /** A single unified donation row from admin_list_donations RPC */
 export interface AdminDonationListItem {
