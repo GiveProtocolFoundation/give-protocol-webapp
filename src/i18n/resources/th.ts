@@ -542,6 +542,15 @@ export default {
     "modal.donation.supportMonthly": "สนับสนุน {{charityName}} รายเดือน",
     "modal.donation.donateToCharity": "บริจาคให้ {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "ไปยังการชำระเงินที่ปลอดภัย",
+    "donation.card.nextStep": "ในหน้าถัดไป คุณจะกรอกข้อมูลและเลือกวิธีชำระเงิน",
+    "donation.card.unavailable":
+      "ขณะนี้ไม่สามารถบริจาคด้วยบัตรได้ชั่วคราว โปรดลองอีกครั้งในภายหลัง",
+    "donation.card.noRecipient":
+      "หน้านี้ไม่รองรับการบริจาคด้วยบัตร โปรดเปิดหน้าขององค์กรการกุศลหรือกองทุนเพื่อบริจาคด้วยบัตร",
+    "donation.card.securedBy": "ชำระเงินผ่าน PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "ตั้งเวลาบริจาครายเดือนให้ {{charityName}}",
 
@@ -1073,7 +1082,8 @@ export default {
     "auth.signin.terms": "ข้อกำหนด",
     "auth.signin.privacy": "ความเป็นส่วนตัว",
     "auth.panel.headline": "การให้อย่างชาญฉลาด ผลกระทบที่โปร่งใส",
-    "auth.panel.subheadline": "บัญชีเดียว บริจาคด้วยบัตรหรือคริปโต ติดตามทุกบาทบนบล็อกเชน",
+    "auth.panel.subheadline":
+      "บริจาคด้วยบัตรหรือคริปโต และติดตามการบริจาคของคุณได้ในที่เดียว",
     "auth.panel.statusLabel": "สถานะโปรโตคอล · ระยะเริ่มต้น",
     "auth.panel.statusDesc": "กำลังสร้างรากฐานของการให้ที่โปร่งใส",
     "auth.panel.runsOn": "ทำงานบน",

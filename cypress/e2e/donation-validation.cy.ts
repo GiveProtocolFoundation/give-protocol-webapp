@@ -5,14 +5,12 @@
  *    $0, negatives, and amounts > 1,000,000, with live inline errors.
  * 2. Negative input renders an explicit error and is never silently
  *    rewritten to a positive amount.
- * 3. Fiat path enforces the same 0 < amount <= 1,000,000 bound. Uses the
- *    EUR (PayPal) route so the submit button can become ready without the
- *    Helcim script.
- * 4. Helcim card iframe: a real error + retry path after the ~20s watchdog
- *    instead of an infinite "Loading secure payment form...".
+ * 3. Card path enforces the same bound and then links to /checkout, where the
+ *    payment happens.
  *
  * CI requirement (same as donation-base.cy.ts): the dev server must be
- * started with VITE_BASE_DONATION_ADDRESS=0x712461A7dFc0bf480023bbCB492F97F7c9d40A54.
+ * started with VITE_BASE_DONATION_ADDRESS=0x712461A7dFc0bf480023bbCB492F97F7c9d40A54
+ * and VITE_PAYPAL_CHECKOUT_ENABLED=true.
  */
 
 const TEST_WALLET = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266";
@@ -171,89 +169,62 @@ describe("Donation form validation (GIV-984)", () => {
     });
   });
 
-  describe("fiat path — same 0 < amount <= 1,000,000 bound (AC3)", () => {
+  describe("card path — same bound, then /checkout (AC3)", () => {
+    const charityId = "5f34f923-b0d4-4c53-ae2b-b34df5131ac2";
+
     beforeEach(() => {
       stubSupabase();
-      cy.visit("/charity/global-water-foundation");
+      cy.intercept("GET", "**/rest/v1/causes*", {
+        statusCode: 200,
+        body: {
+          id: "cause-1",
+          name: "Test Cause",
+          description: "A cause for this test",
+          target_amount: 1000,
+          raised_amount: 0,
+          charity_id: charityId,
+          category: "Education",
+          status: "active",
+        },
+      });
+      cy.visit("/causes/cause-1");
     });
 
-    it("shows live inline errors and gates the pay button (EUR/PayPal route)", () => {
+    it("shows live inline errors and links to the checkout page", () => {
       cy.contains("button", /give once/i).click();
-      cy.contains("button", /^card$/i).click();
-
-      // EUR routes to PayPal so the submit button can be ready without Helcim
       cy.get("#fiat-currency-select").select("EUR");
 
-      /** Custom fiat amount input element */
+      /** Custom card amount input element */
       const customInput = () =>
         cy.get('input[aria-label^="Custom donation amount"]');
       /** Live inline amount error element */
       const amountError = () => cy.get('[data-testid="donation-amount-error"]');
-      /** Fiat pay submit button */
-      const payButton = () => cy.get("form").contains("button", /^Donate/);
+      /** Continue button, shown while the amount is not allowed */
+      const continueButton = () =>
+        cy.contains("button", /continue to secure payment/i);
 
-      // $0 — live error
       customInput().clear().type("0");
       amountError().should("be.visible").and("contain", "greater than 0");
-      payButton().should("be.disabled");
+      continueButton().should("be.disabled");
 
-      // -5 — explicit error; the field keeps the raw negative value
       customInput().clear().type("-5");
       amountError().should("be.visible").and("contain", "greater than 0");
       customInput().should("have.value", "-5");
-      payButton().should("be.disabled");
+      continueButton().should("be.disabled");
 
-      // 1,000,001 — upper-bound error + disabled pay button
       customInput().clear().type("1000001");
       amountError()
         .should("be.visible")
         .and("contain", "Maximum donation amount");
-      payButton().should("be.disabled");
+      continueButton().should("be.disabled");
 
-      // Valid amount with consents — error clears and the button enables
-      cy.get("#age-affirmation").check();
-      cy.get("#art9-consent").check();
       customInput().clear().type("50");
       amountError().should("not.exist");
-      payButton().should("not.be.disabled");
-    });
-  });
-
-  describe("Helcim iframe — graceful failure after watchdog timeout (AC4)", () => {
-    it("shows a real error and a retry path after ~20s instead of infinite loading", () => {
-      // Hang the HelcimPay.js script so neither onload nor onerror fires
-      // within the test window (mirrors the missing HELCIM_API_TOKEN hang)
-      cy.intercept("GET", "**/helcim-pay/**", {
-        statusCode: 200,
-        body: "",
-        delay: 60_000,
-      }).as("helcimScript");
-
-      stubSupabase();
-      cy.visit("/charity/global-water-foundation");
-
-      cy.contains("button", /give once/i).click();
-      cy.contains("button", /^card$/i).click();
-
-      // Loading state shows first, with no error. The status block can sit
-      // below the fold of the scrollable modal, so scroll it into view.
-      cy.contains(/loading secure payment form/i, { timeout: 10_000 })
-        .scrollIntoView()
-        .should("be.visible");
-      cy.get('[data-testid="fiat-script-error"]').should("not.exist");
-
-      // Wait out the real 20s watchdog
-      cy.wait(21_000);
-
-      // Real error + retry, not an infinite spinner
-      cy.get('[data-testid="fiat-script-error"]')
-        .scrollIntoView()
-        .should("be.visible")
-        .and("contain", "taking too long");
-      cy.contains("button", /retry payment setup/i)
-        .scrollIntoView()
-        .should("be.visible");
-      cy.contains(/loading secure payment form/i).should("not.exist");
+      cy.contains("a", /continue to secure payment/i).should(
+        "have.attr",
+        "href",
+        `/checkout?charity=${charityId}&amount=50&currency=EUR&fees=0`,
+      );
     });
   });
 });

@@ -553,6 +553,16 @@ export default {
     "modal.donation.supportMonthly": "{{charityName}} 월간 후원하기",
     "modal.donation.donateToCharity": "{{charityName}}에 기부하기",
 
+    // Card side of the donation modal
+    "donation.card.continue": "안전한 결제로 계속하기",
+    "donation.card.nextStep":
+      "다음 페이지에서 정보를 입력하고 결제 방법을 선택합니다.",
+    "donation.card.unavailable":
+      "카드 기부를 일시적으로 이용할 수 없습니다. 나중에 다시 시도해 주세요.",
+    "donation.card.noRecipient":
+      "이 페이지에서는 카드 기부를 이용할 수 없습니다. 카드로 기부하려면 자선단체나 기금 페이지를 여세요.",
+    "donation.card.securedBy": "PayPal에서 결제 처리",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "{{charityName}}에 월간 기부 예약",
 
@@ -1092,7 +1102,7 @@ export default {
     "auth.signin.privacy": "개인정보 보호",
     "auth.panel.headline": "스마트한 기부, 투명한 임팩트.",
     "auth.panel.subheadline":
-      "하나의 계정. 카드 또는 암호화폐로 기부. 모든 금액을 온체인에서 추적.",
+      "카드 또는 암호화폐로 기부하고, 기부 내역을 한곳에서 확인하세요.",
     "auth.panel.statusLabel": "프로토콜 상태 · 제네시스 단계",
     "auth.panel.statusDesc": "투명한 기부의 기반을 구축하고 있습니다",
     "auth.panel.runsOn": "기반 기술",

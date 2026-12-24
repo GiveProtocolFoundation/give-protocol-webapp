@@ -15,6 +15,11 @@ import {
   readCard,
   readFundingSource,
 } from "./paypal-capture.ts";
+import {
+  FOUNDATION_COUNTRY,
+  FOUNDATION_EIN,
+  FOUNDATION_NAME,
+} from "./foundation.ts";
 import { resolveNames } from "./receipt-context.ts";
 
 /** Row of checkout_sessions, as far as PayPal gifts use it */
@@ -122,7 +127,10 @@ export async function recordPayPalGift(
       callFunction(context, "donation-receipt", {
         donorEmail: session.donor_email,
         donorName: session.donor_name,
-        charityName: names.charityName,
+        charityName: FOUNDATION_NAME,
+        charityEin: FOUNDATION_EIN,
+        charityCountryCode: FOUNDATION_COUNTRY,
+        recommendedCharity: names.charityName ?? names.causeName,
         causeName: names.causeName,
         fundName: names.fundName,
         amountCents: capture.amountMinor,

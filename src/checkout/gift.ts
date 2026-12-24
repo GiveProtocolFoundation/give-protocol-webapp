@@ -2,7 +2,10 @@
  * The gift on the checkout page: reading it from the link, checking the amount
  * and computing the total with the same formula as the server.
  */
-import { FIAT_MINIMUMS } from "../../supabase/functions/_shared/fiat-minimums.ts";
+import {
+  FIAT_MAXIMUM,
+  FIAT_MINIMUMS,
+} from "../../supabase/functions/_shared/fiat-minimums.ts";
 import {
   type GiftCurrency,
   isGiftCurrency,
@@ -16,13 +19,20 @@ export {
   type GiftCurrency,
 } from "../../supabase/functions/_shared/money.ts";
 
-/** Largest gift, in major units; the same limit as the donation form */
-const MAXIMUM = 1_000_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Page the gift is for. Gifts to a portfolio fund go to Give Protocol
+ * Foundation, which sub-awards them to the charities in the fund.
+ */
+export interface GiftRecipient {
+  type: "charity" | "fund";
+  id: string;
+}
 
 /** The gift as the donor edits it */
 export interface GiftDraft {
-  charityId: string;
+  recipient: GiftRecipient;
   /** Amount as typed, in major units */
   amount: string;
   currency: GiftCurrency;
@@ -30,18 +40,40 @@ export interface GiftDraft {
 }
 
 /**
+ * Find who a card gift is for. Sample pages have no real id and take none.
+ * @param ids - Id of the charity page, or of the portfolio fund
+ * @returns The recipient, or null when there is no valid id
+ */
+export function findRecipient({
+  charityId,
+  fundId,
+}: {
+  charityId?: string | null;
+  fundId?: string | null;
+}): GiftRecipient | null {
+  if (charityId && UUID.test(charityId)) {
+    return { type: "charity", id: charityId };
+  }
+  if (fundId && UUID.test(fundId)) return { type: "fund", id: fundId };
+  return null;
+}
+
+/**
  * Read the gift from the page address, for example
- * /checkout?charity=<id>&amount=25&currency=USD&fees=1
+ * /checkout?charity=<id>&amount=25&currency=USD&fees=1, or fund=<id>
  * @param search - Query string
- * @returns The gift, or null when no charity is named
+ * @returns The gift, or null when no charity or fund is named
  */
 export function readGift(search: string): GiftDraft | null {
   const params = new URLSearchParams(search);
-  const charityId = params.get("charity") ?? "";
-  if (!UUID.test(charityId)) return null;
+  const recipient = findRecipient({
+    charityId: params.get("charity"),
+    fundId: params.get("fund"),
+  });
+  if (!recipient) return null;
   const currency = (params.get("currency") ?? "USD").toUpperCase();
   return {
-    charityId,
+    recipient,
     amount: params.get("amount") ?? "",
     currency: isGiftCurrency(currency) ? currency : "USD",
     coverFees: params.get("fees") === "1",
@@ -55,7 +87,7 @@ export function readGift(search: string): GiftDraft | null {
  */
 export function giftUrl(gift: GiftDraft): string {
   const params = new URLSearchParams({
-    charity: gift.charityId,
+    [gift.recipient.type]: gift.recipient.id,
     amount: gift.amount,
     currency: gift.currency,
     fees: gift.coverFees ? "1" : "0",
@@ -90,7 +122,7 @@ export function parseAmount(
   if (isWholeOnly && Number(decimals) > 0) return null;
   const major = Number(`${whole}.${decimals || "0"}`);
   const minor = toMinorUnits(major, currency);
-  if (major > MAXIMUM || minor < minimumMinor(currency)) return null;
+  if (major > FIAT_MAXIMUM || minor < minimumMinor(currency)) return null;
   return minor;
 }
 

@@ -600,6 +600,16 @@ export default {
     "modal.donation.supportMonthly": "{{charityName}} monatlich unterstützen",
     "modal.donation.donateToCharity": "An {{charityName}} spenden",
 
+    // Card side of the donation modal
+    "donation.card.continue": "Weiter zur sicheren Zahlung",
+    "donation.card.nextStep":
+      "Auf der nächsten Seite geben Sie Ihre Daten ein und wählen die Zahlungsart.",
+    "donation.card.unavailable":
+      "Kartenspenden sind vorübergehend nicht möglich. Bitte versuchen Sie es später erneut.",
+    "donation.card.noRecipient":
+      "Auf dieser Seite sind keine Kartenspenden möglich. Öffnen Sie die Seite einer Organisation oder eines Fonds, um per Karte zu spenden.",
+    "donation.card.securedBy": "Zahlungsabwicklung durch PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title":
       "Monatliche Spenden an {{charityName}} planen",
@@ -1162,7 +1172,7 @@ export default {
     "auth.signin.privacy": "Datenschutz",
     "auth.panel.headline": "Intelligentes Spenden, transparente Wirkung.",
     "auth.panel.subheadline":
-      "Ein Konto. Spenden per Karte oder Krypto. Jeden Betrag on-chain nachverfolgen.",
+      "Spenden Sie per Karte oder Krypto und behalten Sie Ihre Spenden an einem Ort im Blick.",
     "auth.panel.statusLabel": "Protokollstatus · Genesis-Phase",
     "auth.panel.statusDesc": "Die Grundlage für transparentes Spenden schaffen",
     "auth.panel.runsOn": "Läuft auf",

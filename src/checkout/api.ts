@@ -1,22 +1,31 @@
 /** Calls from the checkout page to our own backend */
+import {
+  FOUNDATION_NAME,
+  withRecommendation,
+} from "../../supabase/functions/_shared/foundation.ts";
 import type { CheckoutConfig } from "./config";
-import type { GiftCurrency } from "./gift";
+import type { GiftCurrency, GiftRecipient } from "./gift";
 
 const TIMEOUT_MS = 30_000;
 
 export type PaymentMethod = "card" | "paypal" | "venmo";
 
-/** Body of paypal-create-order */
-export interface OrderRequest {
-  method: PaymentMethod;
+/** Who receives the gift, as paypal-create-order names them */
+export type OrderRecipient =
+  | { givingType: "direct"; charityId: string }
+  | { givingType: "cef"; fundId: string };
+
+/** The gift as sent to paypal-create-order, before a method is chosen */
+export type GiftRequest = OrderRecipient & {
   giftMinor: number;
   currency: GiftCurrency;
   coverFees: boolean;
-  givingType: "direct";
-  charityId: string;
   donor: { name: string; email: string };
   art9Consent: { version: string; locale: string };
-}
+};
+
+/** Body of paypal-create-order */
+export type OrderRequest = GiftRequest & { method: PaymentMethod };
 
 /** Answer of paypal-create-order */
 export interface OrderResponse {
@@ -124,23 +133,27 @@ export function captureOrder(
 }
 
 /**
- * Look up the name of a charity. The name never comes from the page address,
+ * Look up the name of the recipient. The name never comes from the page address,
  * where anyone could write a different one.
  * @param config - Settings
- * @param charityId - Id of the charity page
- * @returns Name, or null when there is no such charity
+ * @param recipient - Charity or fund from the link
+ * @returns Name, or null when there is no such charity or active fund
  */
-export async function fetchCharityName(
+export async function fetchRecipientName(
   config: CheckoutConfig,
-  charityId: string,
+  { type, id }: GiftRecipient,
 ): Promise<string | null> {
   const query = new URLSearchParams({
     select: "name",
-    id: `eq.${charityId}`,
+    id: `eq.${id}`,
+    ...(type === "fund" && { status: "eq.active" }),
   });
+  const table = type === "fund" ? "portfolio_funds" : "charity_profiles";
   const rows = await request<{ name: string }[]>(
     config,
-    `/rest/v1/charity_profiles?${query}`,
+    `/rest/v1/${table}?${query}`,
   );
-  return rows[0]?.name ?? null;
+  if (!rows[0]) return null;
+  const { name } = rows[0];
+  return type === "fund" ? withRecommendation(FOUNDATION_NAME, name) : name;
 }

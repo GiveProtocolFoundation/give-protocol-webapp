@@ -565,6 +565,16 @@ export default {
     "modal.donation.supportMonthly": "{{charityName}}を月額で支援",
     "modal.donation.donateToCharity": "{{charityName}}に寄付",
 
+    // Card side of the donation modal
+    "donation.card.continue": "安全なお支払いへ進む",
+    "donation.card.nextStep":
+      "次のページで情報を入力し、お支払い方法を選択します。",
+    "donation.card.unavailable":
+      "現在、カードでの寄付は一時的にご利用いただけません。しばらくしてからもう一度お試しください。",
+    "donation.card.noRecipient":
+      "このページではカードでの寄付をご利用いただけません。カードで寄付するには、団体またはファンドのページを開いてください。",
+    "donation.card.securedBy": "決済処理：PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "{{charityName}}への月額寄付を設定",
 
@@ -1118,7 +1128,7 @@ export default {
     "auth.signin.privacy": "プライバシー",
     "auth.panel.headline": "スマートな寄付、透明なインパクト。",
     "auth.panel.subheadline":
-      "ひとつのアカウントで。カードでも暗号資産でも寄付。すべてをオンチェーンで追跡。",
+      "カードでも暗号資産でも寄付でき、寄付の記録を一か所で確認できます。",
     "auth.panel.statusLabel": "プロトコル状況 · ジェネシスフェーズ",
     "auth.panel.statusDesc": "透明な寄付の基盤を構築中",
     "auth.panel.runsOn": "基盤技術",

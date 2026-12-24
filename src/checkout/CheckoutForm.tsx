@@ -8,10 +8,17 @@ import React, {
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ART9_DONATION_CONSENT } from "@/constants/donationConsent";
+import type { OrderRecipient } from "./api";
 import type { CheckoutConfig } from "./config";
 import { ConsentFields } from "./ConsentFields";
 import { type Donor, findDonor } from "./donorSession";
-import { formatMoney, type GiftDraft, giftTotals, giftUrl } from "./gift";
+import {
+  formatMoney,
+  type GiftDraft,
+  type GiftRecipient,
+  giftTotals,
+  giftUrl,
+} from "./gift";
 import { GiftFields } from "./GiftFields";
 import { Notice } from "./Notice";
 import { PageFrame } from "./PageFrame";
@@ -25,7 +32,19 @@ import { usePayPalCheckout } from "./usePayPalCheckout";
 interface CheckoutFormProps {
   config: CheckoutConfig;
   initialGift: GiftDraft;
+  /** Who receives the gift, as shown to the donor */
   charityName: string;
+}
+
+/**
+ * Name the recipient the way the server expects
+ * @param recipient - Charity or fund
+ * @returns Part of the order request
+ */
+function orderRecipient({ type, id }: GiftRecipient): OrderRecipient {
+  return type === "fund"
+    ? { givingType: "cef", fundId: id }
+    : { givingType: "direct", charityId: id };
 }
 
 /**
@@ -72,8 +91,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
               giftMinor,
               currency: gift.currency,
               coverFees: gift.coverFees,
-              givingType: "direct" as const,
-              charityId: gift.charityId,
+              ...orderRecipient(gift.recipient),
               donor: { name, email },
               art9Consent: {
                 version: ART9_DONATION_CONSENT.version,

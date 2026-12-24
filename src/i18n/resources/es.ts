@@ -590,6 +590,16 @@ export default {
     "modal.donation.supportMonthly": "Apoyar a {{charityName}} Mensualmente",
     "modal.donation.donateToCharity": "Donar a {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "Continuar al pago seguro",
+    "donation.card.nextStep":
+      "En la página siguiente introduces tus datos y eliges cómo pagar.",
+    "donation.card.unavailable":
+      "Las donaciones con tarjeta no están disponibles por el momento. Inténtalo más tarde.",
+    "donation.card.noRecipient":
+      "Las donaciones con tarjeta no están disponibles en esta página. Abre la página de una organización o de un fondo para donar con tarjeta.",
+    "donation.card.securedBy": "Pagos procesados por PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title":
       "Programar Donaciones Mensuales a {{charityName}}",
@@ -1152,7 +1162,7 @@ export default {
     "auth.signin.privacy": "Privacidad",
     "auth.panel.headline": "Donaciones inteligentes, impacto transparente.",
     "auth.panel.subheadline":
-      "Una cuenta. Done con tarjeta o cripto. Rastree cada dólar on-chain.",
+      "Done con tarjeta o cripto y siga sus donaciones en un solo lugar.",
     "auth.panel.statusLabel": "Estado del Protocolo · Fase Génesis",
     "auth.panel.statusDesc":
       "Construyendo los cimientos de la donación transparente",

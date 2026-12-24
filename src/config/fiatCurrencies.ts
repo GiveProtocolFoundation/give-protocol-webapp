@@ -1,13 +1,12 @@
 /**
- * Fiat currency configuration with payment processor routing.
- * USD routes to Helcim; all other currencies route to PayPal.
+ * Currencies for card gifts. PayPal takes them all, on the checkout page.
  */
 
 export interface FiatCurrencyConfig {
   code: string;
   name: string;
   symbol: string;
-  processor: "helcim" | "paypal";
+  processor: "paypal";
   presets: number[];
   /**
    * Smallest accepted card gift, in major units: USD 5, and roughly USD 5
@@ -23,13 +22,13 @@ export interface FiatCurrencyConfig {
   enabled: boolean;
 }
 
-/** All supported fiat currencies with their payment processor routing and preset amounts. */
+/** All supported fiat currencies with their preset amounts. */
 export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
   {
     code: "USD",
     name: "US Dollar",
     symbol: "$",
-    processor: "helcim",
+    processor: "paypal",
     presets: [25, 50, 100, 250],
     minimum: 5,
     enabled: true,

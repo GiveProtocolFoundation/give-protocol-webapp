@@ -547,6 +547,16 @@ export default {
     "modal.donation.supportMonthly": "ادعم {{charityName}} شهريًا",
     "modal.donation.donateToCharity": "تبرع لـ {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "المتابعة إلى الدفع الآمن",
+    "donation.card.nextStep":
+      "في الصفحة التالية تُدخل بياناتك وتختار طريقة الدفع.",
+    "donation.card.unavailable":
+      "التبرع بالبطاقة غير متاح مؤقتًا. يرجى المحاولة لاحقًا.",
+    "donation.card.noRecipient":
+      "التبرع بالبطاقة غير متاح في هذه الصفحة. افتح صفحة جمعية خيرية أو صندوق للتبرع بالبطاقة.",
+    "donation.card.securedBy": "تتم معالجة المدفوعات بواسطة PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "جدولة تبرعات شهرية لـ {{charityName}}",
 
@@ -1084,7 +1094,7 @@ export default {
     "auth.signin.privacy": "الخصوصية",
     "auth.panel.headline": "عطاء ذكي، أثر شفاف.",
     "auth.panel.subheadline":
-      "حساب واحد. تبرع بالبطاقة أو العملات الرقمية. تتبع كل دولار على السلسلة.",
+      "تبرع بالبطاقة أو العملات الرقمية وتتبع تبرعاتك في مكان واحد.",
     "auth.panel.statusLabel": "حالة البروتوكول · مرحلة التأسيس",
     "auth.panel.statusDesc": "بناء أسس العطاء الشفاف",
     "auth.panel.runsOn": "يعمل على",

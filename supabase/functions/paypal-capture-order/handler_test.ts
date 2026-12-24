@@ -74,6 +74,8 @@ async function setUp(
   return createFakeDatabase({
     tables: {
       checkout_sessions: [session],
+      charity_profiles: [{ id: "charity-1", name: "Test Charity" }],
+      portfolio_funds: [{ id: "fund-1", name: "Test Fund" }],
       fiat_donations: [
         { checkout_session_id: "session-1", transaction_id: "CAPTURE-1" },
       ],
@@ -302,3 +304,52 @@ Deno.test(
     assertEquals(requestIds, ["session-1-5"]);
   },
 );
+
+/**
+ * Record a gift and catch its receipt
+ * @param changes - Columns of the checkout session
+ * @returns Fake database and the body sent to donation-receipt
+ */
+async function recordWithReceipt(changes: Row) {
+  const db = await setUp(changes);
+  const receipts: JsonBody[] = [];
+  const originalFetch = globalThis.fetch;
+  /** Keep the receipt instead of sending it */
+  const keepReceipt = (url: unknown, init?: RequestInit) => {
+    if (String(url).endsWith("/donation-receipt")) {
+      receipts.push(JSON.parse(String(init?.body)));
+    }
+    return Promise.resolve(new Response("{}"));
+  };
+  globalThis.fetch = keepReceipt as typeof fetch;
+  try {
+    await send(db, order());
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  assertEquals(receipts.length, 1);
+  assertEquals(receipts[0].charityName, "Give Protocol Foundation");
+  assertEquals(receipts[0].charityEin, "33-4916603");
+  assertEquals(receipts[0].charityCountryCode, "US");
+  return { db, receipt: receipts[0] };
+}
+
+Deno.test("the receipt names the recommended charity", OPTIONS, async () => {
+  const { receipt } = await recordWithReceipt({ charity_id: "charity-1" });
+  assertEquals(receipt.recommendedCharity, "Test Charity");
+  assertEquals(receipt.fundName, null);
+});
+
+Deno.test("the receipt names the chosen fund", OPTIONS, async () => {
+  const { db, receipt } = await recordWithReceipt({
+    charity_id: null,
+    fund_id: "fund-1",
+  });
+  const args = db.rpcCalls.find(
+    ({ name }) => name === "record_paypal_gift",
+  )?.args;
+  assertEquals(args?.p_fund_name, "Test Fund");
+  assertEquals(receipt.recommendedCharity, null);
+  assertEquals(receipt.fundName, "Test Fund");
+});

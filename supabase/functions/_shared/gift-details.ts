@@ -4,7 +4,7 @@
  */
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { fiatMinimumError } from "./fiat-minimums.ts";
+import { FIAT_MAXIMUM, fiatMinimumError } from "./fiat-minimums.ts";
 import { HttpError, type JsonBody } from "./json-endpoint.ts";
 import { type GiftCurrency, isGiftCurrency, toMajorUnits } from "./money.ts";
 
@@ -49,7 +49,8 @@ function readId(body: JsonBody, key: string): string | null {
 }
 
 /**
- * Read who receives the gift
+ * Read who receives the gift. Exactly one recipient, of the kind that
+ * givingType names, so that a gift is never stored under two of them.
  * @param body - Request body
  * @returns Recipient
  */
@@ -71,6 +72,10 @@ export function readRecipient(body: JsonBody): Recipient {
   }[recipient.givingType];
   if (!required) {
     throw new HttpError(400, "The gift needs a charity, cause or fund");
+  }
+  const { charityId, causeId, fundId } = recipient;
+  if ([charityId, causeId, fundId].filter(Boolean).length > 1) {
+    throw new HttpError(400, "The gift can have only one recipient");
   }
   return recipient;
 }
@@ -104,7 +109,7 @@ async function charityExists(
 }
 
 /**
- * Check that the named charity and cause exist
+ * Check that the named charity, cause and fund exist
  * @param supabase - Service-role client
  * @param recipient - Recipient from the request
  */
@@ -128,10 +133,20 @@ export async function assertRecipientExists(
     if (error) throw error;
     if (!data) throw new HttpError(400, "Cause not found");
   }
+  if (recipient.fundId) {
+    const { data, error } = await supabase
+      .from("portfolio_funds")
+      .select("id")
+      .eq("id", recipient.fundId)
+      .eq("status", "active")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new HttpError(400, "Fund not found");
+  }
 }
 
 /**
- * Read the gift amount. The minimum applies to the gift, before fee cover.
+ * Read the gift amount. The limits apply to the gift, before fee cover.
  * @param body - Request body with giftMinor and currency
  * @returns Amount and currency
  */
@@ -144,8 +159,12 @@ export function readGiftAmount(body: JsonBody): GiftAmount {
     throw new HttpError(400, "giftMinor must be a positive whole number");
   }
   const gift = giftMinor as number;
-  const minimumError = fiatMinimumError(toMajorUnits(gift, currency), currency);
+  const major = toMajorUnits(gift, currency);
+  const minimumError = fiatMinimumError(major, currency);
   if (minimumError) throw new HttpError(400, minimumError);
+  if (major > FIAT_MAXIMUM) {
+    throw new HttpError(400, `Maximum donation is ${FIAT_MAXIMUM} ${currency}`);
+  }
   return { giftMinor: gift, currency };
 }
 

@@ -529,6 +529,14 @@ export default {
     "modal.donation.supportMonthly": "每月支持 {{charityName}}",
     "modal.donation.donateToCharity": "捐款給 {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "繼續安全付款",
+    "donation.card.nextStep": "在下一頁填寫您的資料並選擇付款方式。",
+    "donation.card.unavailable": "信用卡捐款暫時無法使用。請稍後再試。",
+    "donation.card.noRecipient":
+      "此頁面不支援信用卡捐款。請開啟慈善機構或基金的頁面，以信用卡捐款。",
+    "donation.card.securedBy": "付款由 PayPal 處理",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "設定每月向 {{charityName}} 的定期捐款",
 
@@ -1050,7 +1058,7 @@ export default {
     "auth.signin.privacy": "隱私權",
     "auth.panel.headline": "智慧捐贈，透明成效。",
     "auth.panel.subheadline":
-      "一個帳戶。信用卡或加密貨幣捐贈。每一分錢鏈上可追蹤。",
+      "透過信用卡或加密貨幣捐贈，並在一處查看您的捐贈記錄。",
     "auth.panel.statusLabel": "協議狀態 · 創始階段",
     "auth.panel.statusDesc": "建構透明捐贈的基礎",
     "auth.panel.runsOn": "運行於",

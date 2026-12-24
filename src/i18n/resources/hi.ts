@@ -553,6 +553,16 @@ export default {
     "modal.donation.supportMonthly": "{{charityName}} को मासिक सहायता दें",
     "modal.donation.donateToCharity": "{{charityName}} को दान करें",
 
+    // Card side of the donation modal
+    "donation.card.continue": "सुरक्षित भुगतान पर जाएँ",
+    "donation.card.nextStep":
+      "अगले पेज पर आप अपनी जानकारी भरेंगे और भुगतान का तरीका चुनेंगे।",
+    "donation.card.unavailable":
+      "कार्ड से दान अभी अस्थायी रूप से उपलब्ध नहीं है। कृपया बाद में फिर कोशिश करें।",
+    "donation.card.noRecipient":
+      "इस पेज पर कार्ड से दान उपलब्ध नहीं है। कार्ड से दान करने के लिए किसी चैरिटी या फंड का पेज खोलें।",
+    "donation.card.securedBy": "भुगतान PayPal द्वारा संसाधित",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "{{charityName}} के लिए मासिक दान शेड्यूल करें",
 
@@ -1091,7 +1101,7 @@ export default {
     "auth.signin.privacy": "गोपनीयता",
     "auth.panel.headline": "स्मार्ट दान, पारदर्शी प्रभाव।",
     "auth.panel.subheadline":
-      "एक खाता। कार्ड या क्रिप्टो से दान करें। हर रुपये को ऑन-चेन ट्रैक करें।",
+      "कार्ड या क्रिप्टो से दान करें और अपने दान को एक ही जगह पर ट्रैक करें।",
     "auth.panel.statusLabel": "प्रोटोकॉल स्थिति · जेनेसिस चरण",
     "auth.panel.statusDesc": "पारदर्शी दान की नींव का निर्माण",
     "auth.panel.runsOn": "इस पर चलता है",

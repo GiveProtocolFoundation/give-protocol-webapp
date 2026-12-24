@@ -188,7 +188,7 @@ The app supports a broad range of wallet providers for EVM-compatible chains:
 | Rich text     | Tiptap editor                                                |
 | Blockchain    | ethers.js v6, viem v2                                        |
 | Database/Auth | Supabase (PostgreSQL, Auth, Realtime)                        |
-| Fiat payments | Helcim (via Supabase Edge Functions)                         |
+| Fiat payments | PayPal (on `/checkout`, via Supabase Edge Functions)         |
 | Monitoring    | Sentry 9, custom performance monitoring                      |
 | Testing       | Jest 30 (unit), Cypress 13 (E2E)                             |
 | Code quality  | ESLint 8, SonarCloud, DeepSource                             |

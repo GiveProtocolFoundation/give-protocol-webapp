@@ -10,6 +10,7 @@ import {
   loadDonor,
   rejectClientDonorId,
 } from "../_shared/donor-identity.ts";
+import { FOUNDATION_NAME, withRecommendation } from "../_shared/foundation.ts";
 import type { FunctionContext } from "../_shared/function-context.ts";
 import {
   assertRecipientExists,
@@ -144,16 +145,20 @@ async function readAppGift(
     });
   if (!consent) throw new HttpError(400, "Consent is required");
 
+  const recipient: Recipient = {
+    givingType: handoff.giving_type,
+    charityId: handoff.charity_id,
+    causeId: handoff.cause_id,
+    fundId: handoff.fund_id,
+  };
+  // A fund or cause may have closed since the app made the link.
+  await assertRecipientExists(supabase, recipient);
+
   return {
     donor: handoff.donor_id
       ? await loadDonor(supabase, handoff.donor_id)
       : null,
-    recipient: {
-      givingType: handoff.giving_type,
-      charityId: handoff.charity_id,
-      causeId: handoff.cause_id,
-      fundId: handoff.fund_id,
-    },
+    recipient,
     amount: readGiftAmount({
       giftMinor: body.giftMinor ?? handoff.gift_minor,
       currency: body.currency ?? handoff.currency,
@@ -359,7 +364,10 @@ export async function handleCreateOrder(
     amountUsd: 0,
     donationType: "one-time",
   });
-  const recipientName = names.charityName ?? names.causeName ?? BRAND_NAME;
+  const recipientName = withRecommendation(
+    FOUNDATION_NAME,
+    names.charityName ?? names.causeName ?? names.fundName,
+  );
   const site =
     resolveAllowedOrigin(req.headers.get("origin"), getAllowedOrigins()) ??
     DEFAULT_SITE;

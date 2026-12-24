@@ -566,6 +566,16 @@ export default {
     "modal.donation.supportMonthly": "Hỗ trợ {{charityName}} hàng tháng",
     "modal.donation.donateToCharity": "Quyên góp cho {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "Tiếp tục đến trang thanh toán an toàn",
+    "donation.card.nextStep":
+      "Ở trang tiếp theo, bạn nhập thông tin và chọn cách thanh toán.",
+    "donation.card.unavailable":
+      "Quyên góp bằng thẻ tạm thời không khả dụng. Vui lòng thử lại sau.",
+    "donation.card.noRecipient":
+      "Trang này không hỗ trợ quyên góp bằng thẻ. Hãy mở trang của một tổ chức từ thiện hoặc quỹ để quyên góp bằng thẻ.",
+    "donation.card.securedBy": "Thanh toán được xử lý bởi PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title":
       "Lên lịch quyên góp hàng tháng cho {{charityName}}",
@@ -1121,7 +1131,7 @@ export default {
     "auth.signin.privacy": "Quyền riêng tư",
     "auth.panel.headline": "Quyên góp thông minh, tác động minh bạch.",
     "auth.panel.subheadline":
-      "Một tài khoản. Quyên góp bằng thẻ hoặc tiền mã hóa. Theo dõi từng đồng on-chain.",
+      "Quyên góp bằng thẻ hoặc tiền mã hóa và theo dõi các khoản đóng góp của bạn ở một nơi.",
     "auth.panel.statusLabel": "Trạng thái giao thức · Giai đoạn khởi nguồn",
     "auth.panel.statusDesc": "Xây dựng nền tảng cho quyên góp minh bạch",
     "auth.panel.runsOn": "Chạy trên",

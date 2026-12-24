@@ -585,6 +585,16 @@ export default {
     "modal.donation.supportMonthly": "Support {{charityName}} Monthly",
     "modal.donation.donateToCharity": "Donate to {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "Continue to secure payment",
+    "donation.card.nextStep":
+      "On the next page you enter your details and choose how to pay.",
+    "donation.card.unavailable":
+      "Card gifts are temporarily unavailable. Please try again later.",
+    "donation.card.noRecipient":
+      "Card gifts aren't available on this page. Open the page of a charity or fund to give by card.",
+    "donation.card.securedBy": "Payments processed by PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title":
       "Schedule Monthly Donations to {{charityName}}",
@@ -1434,7 +1444,7 @@ export default {
     // Auth - Left panel
     "auth.panel.headline": "Smart giving, transparent impact.",
     "auth.panel.subheadline":
-      "One account. Donate by card or crypto. Track every dollar on-chain.",
+      "Donate by card or crypto, and track your giving in one place.",
     "auth.panel.statusLabel": "Protocol Status \u00b7 Genesis Phase",
     "auth.panel.statusDesc": "Building the foundation of transparent giving",
     "auth.panel.runsOn": "Runs on",

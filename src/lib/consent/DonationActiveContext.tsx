@@ -1,8 +1,15 @@
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 /**
  * Tracks whether any donation UI component (DonationModal, DonateWidget,
- * FiatDonationForm) is currently mounted. Used by analytics hooks to suppress
+ * ScheduledDonationModal) is currently mounted. Used by analytics hooks to suppress
  * third-party script loading while payment flows are active (gap G3 in the
  * payment-page script inventory).
  */
