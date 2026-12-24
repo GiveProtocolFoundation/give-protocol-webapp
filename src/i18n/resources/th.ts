@@ -1082,7 +1082,8 @@ export default {
     "auth.signin.terms": "ข้อกำหนด",
     "auth.signin.privacy": "ความเป็นส่วนตัว",
     "auth.panel.headline": "การให้อย่างชาญฉลาด ผลกระทบที่โปร่งใส",
-    "auth.panel.subheadline": "บริจาคด้วยบัตรหรือคริปโต และติดตามการบริจาคของคุณได้ในที่เดียว",
+    "auth.panel.subheadline":
+      "บริจาคด้วยบัตรหรือคริปโต และติดตามการบริจาคของคุณได้ในที่เดียว",
     "auth.panel.statusLabel": "สถานะโปรโตคอล · ระยะเริ่มต้น",
     "auth.panel.statusDesc": "กำลังสร้างรากฐานของการให้ที่โปร่งใส",
     "auth.panel.runsOn": "ทำงานบน",
