@@ -145,16 +145,20 @@ async function readAppGift(
     });
   if (!consent) throw new HttpError(400, "Consent is required");
 
+  const recipient: Recipient = {
+    givingType: handoff.giving_type,
+    charityId: handoff.charity_id,
+    causeId: handoff.cause_id,
+    fundId: handoff.fund_id,
+  };
+  // A fund or cause may have closed since the app made the link.
+  await assertRecipientExists(supabase, recipient);
+
   return {
     donor: handoff.donor_id
       ? await loadDonor(supabase, handoff.donor_id)
       : null,
-    recipient: {
-      givingType: handoff.giving_type,
-      charityId: handoff.charity_id,
-      causeId: handoff.cause_id,
-      fundId: handoff.fund_id,
-    },
+    recipient,
     amount: readGiftAmount({
       giftMinor: body.giftMinor ?? handoff.gift_minor,
       currency: body.currency ?? handoff.currency,

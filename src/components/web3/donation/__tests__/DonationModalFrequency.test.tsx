@@ -17,6 +17,10 @@ jest.unstable_mockModule("../CardGift", () => ({
   /** Stand-in for the card step. */
   CardGift: () => <div data-testid="card-gift" />,
 }));
+const isCardCheckoutOpen = jest.fn(() => true);
+jest.unstable_mockModule("@/config/cardCheckout", () => ({
+  isCardCheckoutOpen,
+}));
 jest.unstable_mockModule("../TrustSignals", () => ({
   /** Stand-in for the trust signals footer. */
   TrustSignals: () => <div />,
@@ -47,6 +51,13 @@ describe("DonationModal frequency", () => {
     renderModal("once");
     expect(screen.getByTestId("card-gift")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Monthly" })).toBeNull();
+  });
+
+  it("opens on the wallet while card gifts are switched off", () => {
+    isCardCheckoutOpen.mockReturnValueOnce(false);
+    renderModal("once");
+    expect(screen.getByTestId("wallet-once-form")).toBeTruthy();
+    expect(screen.queryByTestId("card-gift")).toBeNull();
   });
 
   it("opens a monthly gift on the wallet", () => {
