@@ -91,6 +91,8 @@ interface ImportMetaEnv {
   /** "true" shows Google Pay and Apple Pay on the checkout page */
   readonly VITE_GOOGLE_PAY_ENABLED?: string;
   readonly VITE_APPLE_PAY_ENABLED?: string;
+  /** "true" offers monthly gifts on the checkout page */
+  readonly VITE_MONTHLY_GIFTS_ENABLED?: string;
   /** PayPal's live or sandbox site, set by scripts/vite-checkout-page.mjs */
   readonly VITE_PAYPAL_ORIGIN?: string;
   /** Supabase project of the checkout page in test builds */

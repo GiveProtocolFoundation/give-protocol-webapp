@@ -15,11 +15,13 @@
 # Production needs VITE_PAYPAL_CHECKOUT_ENABLED in the Netlify settings. Without
 # it, /checkout stays closed and the donation form takes no card gifts. Switch on
 # VITE_GOOGLE_PAY_ENABLED and VITE_APPLE_PAY_ENABLED there only after Google and
-# Apple have approved the site.
+# Apple have approved the site, and VITE_MONTHLY_GIFTS_ENABLED only when later
+# months can be charged and cancelled.
 [context.deploy-preview.environment]
   VITE_PAYPAL_CHECKOUT_ENABLED = "true"
   VITE_GOOGLE_PAY_ENABLED = "true"
   VITE_APPLE_PAY_ENABLED = "true"
+  VITE_MONTHLY_GIFTS_ENABLED = "true"
   VITE_PAYPAL_CLIENT_ID = "AVpDFPW1OnrIUrI94_pyLB_UlVQJjLV7v3RKqMtldSeu-VVU7-THSeZyrRZcytKReEqGrDd4qOKKwBaB"
   VITE_CHECKOUT_SUPABASE_URL = "https://hfenpsenkueftcrregvz.supabase.co"
   VITE_CHECKOUT_SUPABASE_KEY = "sb_publishable_B29lPO6sJQ3rWH1wCtqUMg_4JhVX3un"

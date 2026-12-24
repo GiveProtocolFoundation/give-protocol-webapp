@@ -466,3 +466,95 @@ Deno.test("other event types are acknowledged", async () => {
   assertEquals(await deliver(db, {}, "CHECKOUT.ORDER.APPROVED"), "ignored");
   assertEquals(db.rpcCalls, []);
 });
+
+const TOKEN: PayPalObject = {
+  id: "token-1",
+  customer: { id: "customer-1" },
+  metadata: { order_id: "ORDER-1" },
+};
+
+/**
+ * Build a database for a monthly gift
+ * @param isRecorded - Whether its first payment is recorded
+ * @returns Fake database that accepts a token once the gift is recorded
+ */
+function setUpMonthly(isRecorded: boolean): FakeDatabase {
+  const db = setUp(isRecorded, { donation_type: "subscription" });
+  const { rpc } = db.client;
+  /** Answers the two functions for monthly gifts */
+  const fakeRpc = (name: string, args: Row) => {
+    const gifts = db.tables.fiat_donations;
+    const answer = rpc(name, args);
+    if (name === "attach_paypal_vault_token") {
+      return Promise.resolve({ data: gifts.length > 0, error: null });
+    }
+    if (name !== "record_paypal_monthly_gift") return answer;
+    gifts.push({ ...GIFT });
+    return Promise.resolve({
+      data: { donation_id: "gift-1", created: true },
+      error: null,
+    });
+  };
+  db.client.rpc = fakeRpc as unknown as typeof rpc;
+  return db;
+}
+
+Deno.test("a saved payment method reaches its monthly gift", async () => {
+  const db = setUpMonthly(true);
+  assertEquals(
+    await deliver(db, {}, "VAULT.PAYMENT-TOKEN.CREATED", TOKEN),
+    "applied",
+  );
+  assertEquals(calls(db, "attach_paypal_vault_token"), [
+    {
+      p_order_id: "ORDER-1",
+      p_vault_id: "token-1",
+      p_customer_id: "customer-1",
+    },
+  ]);
+});
+
+Deno.test(
+  "a saved payment method that arrives first records its gift",
+  OPTIONS,
+  async () => {
+    const db = setUpMonthly(false);
+    const paid = capture("COMPLETED");
+    await deliver(
+      db,
+      { capture: paid, order: order(paid) },
+      "VAULT.PAYMENT-TOKEN.CREATED",
+      TOKEN,
+    );
+    assertEquals(calls(db, "record_paypal_monthly_gift").length, 1);
+    assertEquals(calls(db, "attach_paypal_vault_token").length, 2);
+  },
+);
+
+Deno.test("payment methods saved elsewhere are ignored", async () => {
+  const db = setUpMonthly(false);
+  for (const token of [
+    { id: "token-2" },
+    { id: "token-2", metadata: { order_id: "OTHER" } },
+  ]) {
+    assertEquals(
+      await deliver(db, {}, "VAULT.PAYMENT-TOKEN.CREATED", token),
+      "ignored",
+    );
+  }
+});
+
+Deno.test("a removed payment method pauses its monthly gift", async () => {
+  const db = setUpMonthly(true);
+  db.tables.fiat_subscriptions = [
+    { id: "s-1", processor: "paypal", vault_id: "token-1", status: "active" },
+    { id: "s-2", processor: "paypal", vault_id: "token-2", status: "active" },
+  ];
+  const event = "VAULT.PAYMENT-TOKEN.DELETED";
+  assertEquals(await deliver(db, {}, event, { id: "token-1" }), "applied");
+  assertEquals(
+    db.tables.fiat_subscriptions.map(({ status }) => status),
+    ["paused", "active"],
+  );
+  assertEquals(await deliver(db, {}, event, { id: "token-9" }), "ignored");
+});

@@ -1,7 +1,7 @@
 /**
  * Supabase Edge Function: paypal-create-order
  * @module paypal-create-order
- * @description Starts a one-time gift. The gift, donor and consent are stored
+ * @description Starts a one-time gift or the first payment of a monthly one. The gift, donor and consent are stored
  * in checkout_sessions before PayPal hears about them, and the total is
  * computed here, so nothing about a payment is taken from the browser later.
  *
@@ -15,9 +15,12 @@
  *   walletAddress: optional connected wallet
  *   handoffCheckoutToken: from checkout-handoff, for a gift started in an app;
  *     replaces the recipient fields
+ *   donationType: "subscription" for a monthly gift, by card or PayPal only
+ *   monthlyTerms: { version, locale }; required for a monthly gift
  *
  * Set PAYPAL_CHECKOUT_ENABLED to "false" to stop new gifts. Captures and
- * refunds keep working.
+ * refunds keep working. Monthly gifts are refused unless PAYPAL_MONTHLY_ENABLED
+ * is "true".
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -29,6 +32,12 @@ serve((req: Request) =>
   serveJson(req, async (body) => {
     if (Deno.env.get("PAYPAL_CHECKOUT_ENABLED") === "false") {
       throw new HttpError(503, "Card giving is temporarily unavailable");
+    }
+    if (
+      body.donationType === "subscription" &&
+      Deno.env.get("PAYPAL_MONTHLY_ENABLED") !== "true"
+    ) {
+      throw new HttpError(400, "Monthly gifts are not available yet");
     }
     return await handleCreateOrder(getContext(), getPayPal(), req, body);
   }),

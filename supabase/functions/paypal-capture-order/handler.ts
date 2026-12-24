@@ -23,6 +23,7 @@ import {
 } from "../_shared/paypal-client.ts";
 import {
   type CheckoutSession,
+  type MonthlyGift,
   recordPayPalGift,
 } from "../_shared/record-fiat-donation.ts";
 import { isToken, sha256Hex } from "../_shared/secure-token.ts";
@@ -231,19 +232,41 @@ async function settle(
     return result(session, "pending");
   }
 
+  let monthly: MonthlyGift | null;
   try {
     await moveSession(deps.context, session, {
       state: "captured",
       validated: true,
     });
     const gift = await recordPayPalGift(deps.context, session, order, capture);
+    monthly = gift.monthly;
     deps.background(gift.notify());
   } catch (error) {
     // The money has moved. The next request, or the webhook, records it.
     console.error("Captured payment not recorded, session", session.id, error);
     return result(session, "pending");
   }
-  return result(session, "recorded", { transactionId: capture.id });
+  return result(session, "recorded", { transactionId: capture.id, monthly });
+}
+
+/**
+ * Look up the monthly gift that a payment started
+ * @param context - Database and settings
+ * @param session - Checkout session
+ * @returns The monthly gift, or null for a one-time gift
+ */
+async function findMonthlyGift(
+  context: FunctionContext,
+  session: CheckoutSession,
+): Promise<MonthlyGift | null> {
+  if (session.donation_type !== "subscription") return null;
+  const { data, error } = await context.supabase
+    .from("fiat_subscriptions")
+    .select("status, next_charge_at")
+    .eq("checkout_session_id", session.id)
+    .maybeSingle();
+  if (error) throw error;
+  return data && { status: data.status, nextChargeAt: data.next_charge_at };
 }
 
 /**
@@ -264,6 +287,7 @@ async function repeatResult(
   if (error) throw error;
   return result(session, "recorded", {
     transactionId: data?.transaction_id ?? null,
+    monthly: await findMonthlyGift(context, session),
   });
 }
 

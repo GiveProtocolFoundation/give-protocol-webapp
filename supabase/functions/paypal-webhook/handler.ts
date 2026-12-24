@@ -12,6 +12,7 @@ import { HttpError } from "../_shared/json-endpoint.ts";
 import { toMinorUnits } from "../_shared/money.ts";
 import {
   describeCapture,
+  readCapture,
   readCaptures,
   readSettlement,
 } from "../_shared/paypal-capture.ts";
@@ -235,6 +236,78 @@ class EventProcessor {
   }
 
   /**
+   * Add a saved payment method to its monthly gift
+   * @param token - PayPal payment token
+   * @returns Whether it belongs to one of our monthly gifts
+   */
+  async applySavedMethod(token: PayPalObject): Promise<Outcome> {
+    const orderId =
+      (token.metadata as { order_id?: string } | undefined)?.order_id ?? null;
+    if (await this.attachToken(token, orderId)) return "applied";
+    if (!orderId) return "ignored";
+
+    const { data: session, error } = await this.deps.context.supabase
+      .from("checkout_sessions")
+      .select("id")
+      .eq("provider", "paypal")
+      .eq("paypal_order_id", orderId)
+      .maybeSingle();
+    if (error) throw error;
+    if (!session) return "ignored";
+
+    // The token can arrive before the first payment was recorded.
+    const capture = readCapture(await this.deps.paypal.getOrder(orderId));
+    if (capture) await this.syncPayment(capture.id);
+    if (await this.attachToken(token, orderId)) return "applied";
+    throw new Error(`No monthly gift yet for order ${orderId}`);
+  }
+
+  /**
+   * Store the token on the monthly gift that waits for it
+   * @param token - PayPal payment token
+   * @param orderId - Order that saved it, when PayPal names one
+   * @returns False when no monthly gift matches
+   */
+  private async attachToken(
+    token: PayPalObject,
+    orderId: string | null,
+  ): Promise<boolean> {
+    const { data, error } = await this.deps.context.supabase.rpc(
+      "attach_paypal_vault_token",
+      {
+        p_order_id: orderId,
+        p_vault_id: String(token.id),
+        p_customer_id:
+          (token.customer as { id?: string } | undefined)?.id ?? null,
+      },
+    );
+    if (error) throw error;
+    return data === true;
+  }
+
+  /**
+   * Pause the monthly gifts of a payment method that was removed, for example
+   * by the donor on PayPal's site
+   * @param vaultId - PayPal payment token id
+   * @returns Whether a monthly gift used it
+   */
+  async applyRemovedMethod(vaultId: string): Promise<Outcome> {
+    const { data, error } = await this.deps.context.supabase
+      .from("fiat_subscriptions")
+      .update({
+        status: "paused",
+        status_reason: "payment_method_removed",
+        updated_at: new Date().toISOString(),
+      })
+      .eq("processor", "paypal")
+      .eq("vault_id", vaultId)
+      .eq("status", "active")
+      .select("id");
+    if (error) throw error;
+    return data.length > 0 ? "applied" : "ignored";
+  }
+
+  /**
    * Record a refund
    * @param refundId - PayPal refund id
    * @returns Whether it was a refund of one of our gifts
@@ -408,6 +481,10 @@ function planWork(
     case "CUSTOMER.DISPUTE.UPDATED":
     case "CUSTOMER.DISPUTE.RESOLVED":
       return () => processor.applyDispute(String(resource.dispute_id));
+    case "VAULT.PAYMENT-TOKEN.CREATED":
+      return () => processor.applySavedMethod(resource);
+    case "VAULT.PAYMENT-TOKEN.DELETED":
+      return () => processor.applyRemovedMethod(String(resource.id));
     default:
       return null;
   }
