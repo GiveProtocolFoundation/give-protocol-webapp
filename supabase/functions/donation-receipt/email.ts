@@ -207,6 +207,8 @@ export function buildReceiptEmail(req: DonationReceiptRequest): {
     ? dr.fieldFund
     : dr.fieldRecommendedCharity;
   const recipientLabel = recommendation ? dr.fieldRecipient : dr.fieldCharity;
+  // "Charity Tax ID" could be read as the recommended charity's number.
+  const taxIdLabel = recommendation ? "EIN" : dr.fieldTaxId;
   const openingText = fill(recommendation ? dr.foundationOpening : dr.opening, {
     charityName,
   });
@@ -219,7 +221,7 @@ export function buildReceiptEmail(req: DonationReceiptRequest): {
   // Receipt table rows (IRS Pub. 1771 fields)
   const einRow = safeEin
     ? `<tr style="background:#f9fafb;">
-        <td style="padding:10px 12px;font-weight:600;color:#374151;">${escapeHtml(dr.fieldTaxId)}</td>
+        <td style="padding:10px 12px;font-weight:600;color:#374151;">${escapeHtml(taxIdLabel)}</td>
         <td style="padding:10px 12px;color:#111827;">${safeEin}</td>
       </tr>`
     : "";
@@ -297,7 +299,7 @@ export function buildReceiptEmail(req: DonationReceiptRequest): {
     <p>${escapeHtml(dr.signoff)}<br>${escapeHtml(t.signoff.replace("— ", ""))}</p>
   `;
 
-  const einLine = req.charityEin ? `\n${dr.fieldTaxId}: ${req.charityEin}` : "";
+  const einLine = req.charityEin ? `\n${taxIdLabel}: ${req.charityEin}` : "";
   const recommendationLine = recommendation
     ? `\n${recommendationLabel}: ${recommendation}`
     : "";

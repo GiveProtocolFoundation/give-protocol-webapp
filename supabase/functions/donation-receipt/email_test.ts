@@ -11,6 +11,7 @@ const GIFT: DonationReceiptRequest = {
   donorEmail: "ana@example.com",
   donorName: "Ana Donor",
   charityName: "Give Protocol Foundation",
+  charityEin: "12-3456789",
   charityCountryCode: "US",
   recommendedCharity: "Test Charity",
   amountCents: 5000,
@@ -42,7 +43,7 @@ Deno.test("the Foundation is the recipient, not the charity", () => {
   );
   for (const line of [
     "Give Protocol Foundation has received your donation.",
-    "Recipient: Give Protocol Foundation\n",
+    "Recipient: Give Protocol Foundation\nEIN: 12-3456789\n",
     "Recommended charity: Test Charity\n",
     "You recommended that it support Test Charity.",
     "Give Protocol Foundation is a registered 501(c)(3)",

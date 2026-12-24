@@ -330,6 +330,7 @@ async function recordWithReceipt(changes: Row) {
   }
   assertEquals(receipts.length, 1);
   assertEquals(receipts[0].charityName, "Give Protocol Foundation");
+  assertEquals(receipts[0].charityEin, "33-4916603");
   assertEquals(receipts[0].charityCountryCode, "US");
   return { db, receipt: receipts[0] };
 }

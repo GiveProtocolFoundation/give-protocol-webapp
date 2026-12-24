@@ -6,6 +6,7 @@
  */
 
 export const FOUNDATION_NAME = "Give Protocol Foundation";
+export const FOUNDATION_EIN = "33-4916603";
 /** ISO 3166-1 country where the Foundation is registered */
 export const FOUNDATION_COUNTRY = "US";
 
@@ -19,5 +20,7 @@ export function withRecommendation(
   recipientName: string,
   recommendation: string | null | undefined,
 ): string {
-  return recommendation ? `${recipientName} (${recommendation})` : recipientName;
+  return recommendation
+    ? `${recipientName} (${recommendation})`
+    : recipientName;
 }
