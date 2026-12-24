@@ -74,7 +74,8 @@
       "https:": "Charity logos and PayPal button images"
     },
     "font-src": {
-      "'self'": "Self-hosted web fonts"
+      "'self'": "Self-hosted web fonts",
+      "https://applepay.cdn-apple.com": "Text of the Apple Pay button in browsers other than Safari"
     },
     "connect-src": {
       "'self'": "Same-origin requests",
