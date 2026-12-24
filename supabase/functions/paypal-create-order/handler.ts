@@ -10,7 +10,7 @@ import {
   loadDonor,
   rejectClientDonorId,
 } from "../_shared/donor-identity.ts";
-import { FOUNDATION_NAME, withFundName } from "../_shared/foundation.ts";
+import { FOUNDATION_NAME, withRecommendation } from "../_shared/foundation.ts";
 import type { FunctionContext } from "../_shared/function-context.ts";
 import {
   assertRecipientExists,
@@ -360,12 +360,10 @@ export async function handleCreateOrder(
     amountUsd: 0,
     donationType: "one-time",
   });
-  const recipientName =
-    names.charityName ??
-    names.causeName ??
-    (gift.recipient.fundId
-      ? withFundName(FOUNDATION_NAME, names.fundName)
-      : BRAND_NAME);
+  const recipientName = withRecommendation(
+    FOUNDATION_NAME,
+    names.charityName ?? names.causeName ?? names.fundName,
+  );
   const site =
     resolveAllowedOrigin(req.headers.get("origin"), getAllowedOrigins()) ??
     DEFAULT_SITE;

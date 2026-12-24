@@ -130,7 +130,10 @@ Deno.test("a guest gift is stored first and priced on the server", async () => {
 
   const [unit] = orders[0].purchase_units as PayPalObject[];
   assertEquals(unit.custom_id, session.id);
-  assertEquals(unit.description, "Donation to Test Charity");
+  assertEquals(
+    unit.description,
+    "Donation to Give Protocol Foundation (Test Charity)",
+  );
   assertEquals(unit.amount, { currency_code: "USD", value: "102.75" });
 });
 

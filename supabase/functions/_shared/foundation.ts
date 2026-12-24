@@ -1,6 +1,7 @@
 /**
- * Give Protocol Foundation as the recipient of a gift to a portfolio fund. The
- * Foundation receives the gift and sub-awards it to the charities in the fund.
+ * Give Protocol Foundation as the recipient of card and PayPal gifts. The
+ * Foundation receives them and grants them to the charity, or to the charities
+ * in the portfolio fund, that the donor recommended.
  * @module _shared/foundation
  */
 
@@ -9,14 +10,14 @@ export const FOUNDATION_NAME = "Give Protocol Foundation";
 export const FOUNDATION_COUNTRY = "US";
 
 /**
- * Name a recipient together with the fund the donor chose
+ * Name a recipient together with the charity or fund the donor chose
  * @param recipientName - Who receives the gift
- * @param fundName - Portfolio fund, if any
+ * @param recommendation - Name of the charity or fund, if any
  * @returns For example "Give Protocol Foundation (Education Impact Fund)"
  */
-export function withFundName(
+export function withRecommendation(
   recipientName: string,
-  fundName: string | null | undefined,
+  recommendation: string | null | undefined,
 ): string {
-  return fundName ? `${recipientName} (${fundName})` : recipientName;
+  return recommendation ? `${recipientName} (${recommendation})` : recipientName;
 }

@@ -93,8 +93,6 @@ export async function recordPayPalGift(
     amountUsd: 0,
     donationType: "one-time",
   });
-  // The Foundation itself receives a gift to a fund.
-  const isFoundationGift = !session.charity_id && session.fund_id !== null;
   const fundingSource = readFundingSource(order);
   const card = readCard(order);
 
@@ -125,12 +123,9 @@ export async function recordPayPalGift(
       callFunction(context, "donation-receipt", {
         donorEmail: session.donor_email,
         donorName: session.donor_name,
-        ...(isFoundationGift
-          ? {
-              charityName: FOUNDATION_NAME,
-              charityCountryCode: FOUNDATION_COUNTRY,
-            }
-          : { charityName: names.charityName }),
+        charityName: FOUNDATION_NAME,
+        charityCountryCode: FOUNDATION_COUNTRY,
+        recommendedCharity: names.charityName ?? names.causeName,
         causeName: names.causeName,
         fundName: names.fundName,
         amountCents: capture.amountMinor,

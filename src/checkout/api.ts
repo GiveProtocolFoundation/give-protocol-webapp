@@ -1,7 +1,7 @@
 /** Calls from the checkout page to our own backend */
 import {
   FOUNDATION_NAME,
-  withFundName,
+  withRecommendation,
 } from "../../supabase/functions/_shared/foundation.ts";
 import type { CheckoutConfig } from "./config";
 import type { GiftCurrency, GiftRecipient } from "./gift";
@@ -155,5 +155,5 @@ export async function fetchRecipientName(
   );
   if (!rows[0]) return null;
   const { name } = rows[0];
-  return type === "fund" ? withFundName(FOUNDATION_NAME, name) : name;
+  return type === "fund" ? withRecommendation(FOUNDATION_NAME, name) : name;
 }

@@ -270,11 +270,11 @@ const SectionHowWeShare: React.FC = () => (
     <p>
       When you make a <strong>fiat (card) donation</strong>, we share your{" "}
       <strong>name</strong> with the recipient charitable organization so that
-      it can acknowledge your gift, issue any applicable tax receipt, and
-      maintain its own donation records. Your name appears in the charity&apos;s
-      administrative portal transaction history. We do <strong>not</strong>{" "}
-      share your email address, postal address, or payment-card details with the
-      recipient charity.
+      it can thank you and keep its own donation records. Give Protocol
+      Foundation receives the donation and issues your receipt. Your name
+      appears in the charity&apos;s administrative portal transaction history.
+      We do <strong>not</strong> share your email address, postal address, or
+      payment-card details with the recipient charity.
     </p>
     <p>
       When you make a <strong>cryptocurrency donation</strong>, the transaction
