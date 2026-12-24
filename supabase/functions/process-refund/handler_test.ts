@@ -81,8 +81,6 @@ async function send(db: FakeDatabase, answer: () => PayPalObject) {
         serviceKey: "key",
       },
       getPayPal: () => paypal,
-      refundViaHelcim: () =>
-        Promise.resolve({ refundTransactionId: "H-2", rawResponse: {} }),
       background: (task) => void task,
     },
     "admin-1",
@@ -198,14 +196,18 @@ Deno.test("a declined refund never reaches PayPal", async () => {
   assertEquals(db.tables.fiat_refunds[0].status, "approved");
 });
 
-Deno.test("a Helcim refund is still finalized", OPTIONS, async () => {
-  const db = setUp({ processor: "helcim" });
-  const { response, asked } = await send(db, () => refund("COMPLETED"));
-  assertEquals(response.processorRefundId, "H-2");
-  assertEquals(asked, []);
-  assertEquals(db.tables.fiat_refunds[0].status, "completed");
-  assertEquals(
-    db.rpcCalls.some(({ name }) => name === "finalize_fiat_refund"),
-    true,
+Deno.test("a gift from another processor is refused", async () => {
+  const db = setUp({ processor: "other" });
+  let calls = 0;
+  await assertRejects(
+    () =>
+      send(db, () => {
+        calls += 1;
+        return refund("COMPLETED");
+      }),
+    HttpError,
+    "This gift was paid through other",
   );
+  assertEquals(calls, 0);
+  assertEquals(db.tables.fiat_refunds[0].status, "failed");
 });

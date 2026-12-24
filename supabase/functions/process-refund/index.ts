@@ -13,7 +13,6 @@ import {
 } from "../_shared/function-context.ts";
 import { HttpError, serveJson } from "../_shared/json-endpoint.ts";
 import { handleRefund } from "./handler.ts";
-import { refundViaHelcim } from "./helcim-refund.ts";
 
 /**
  * Check that the caller is an active admin
@@ -46,7 +45,7 @@ serve((req: Request) =>
     const context = getContext();
     const adminId = await identifyAdmin(req);
     return handleRefund(
-      { context, getPayPal, refundViaHelcim, background: runInBackground },
+      { context, getPayPal, background: runInBackground },
       adminId,
       body,
     );

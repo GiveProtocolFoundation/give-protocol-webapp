@@ -128,7 +128,6 @@ export interface TransactionMetadata extends Record<string, unknown> {
   // Fiat donation fields
   isFiatDonation?: boolean;
   paymentMethod?: string;
-  helcimTransactionId?: string;
   disbursementStatus?: string;
   cardLastFour?: string;
 }

@@ -22,7 +22,7 @@ const BASE = {
   currency: "usd",
   originalTransactionId: "12345",
   refundTransactionId: "R-1",
-  processor: "helcim",
+  processor: "paypal",
   refundDate: "2026-12-09T12:00:00Z",
 };
 

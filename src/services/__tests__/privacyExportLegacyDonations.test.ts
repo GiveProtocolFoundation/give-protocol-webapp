@@ -1,7 +1,7 @@
 import { describe, it, expect } from "@jest/globals";
 
 /**
- * Tests for the legacy donations (helcim-payment) export mapping
+ * Tests for the legacy donations export mapping
  * used by supabase/functions/privacy-export/index.ts.
  *
  * The edge function queries the `donations` table by `donor_email`

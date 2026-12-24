@@ -6,7 +6,7 @@
  *   - Single: POST { donationId } → attest one donation
  *   - Batch:  POST {} (no donationId) → sweep up to 50 pending/failed donations
  *
- * Called fire-and-forget from helcim-validate after payment confirmation,
+ * Called fire-and-forget after a card gift is recorded,
  * and periodically via cron as a backup sweep.
  */
 
@@ -80,7 +80,7 @@ function currencyToBytes3(currency: string): string {
 
 /**
  * Compute the off-chain reference hash for a donation.
- * Uses Helcim transaction ID (no PII), amount in cents, and currency.
+ * Uses the processor's transaction ID (no PII), amount in cents, and currency.
  * Deterministic — same donation always produces same hash.
  */
 function computeOffChainRefHash(

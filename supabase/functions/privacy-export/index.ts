@@ -138,7 +138,7 @@ async function assembleExportPackage(
   const profile = profileResult.data;
   const identity = userIdentityResult.data;
 
-  // Legacy donations table — helcim-payment writes here without donor_id.
+  // Legacy donations table: its card gifts have no donor_id.
   // Look up by donor_email (subject's auth email).
   let legacyDonationsResult: { data: Array<Record<string, unknown>> | null } = { data: [] };
   if (authUser?.email) {

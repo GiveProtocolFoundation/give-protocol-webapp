@@ -28,42 +28,6 @@ export interface DonationResult {
   timestamp: Date;
 }
 
-/** Result from Helcim payment processing */
-export interface HelcimPaymentResult {
-  /** Helcim transaction ID */
-  transactionId: string;
-  /** Approval code from the payment processor */
-  approvalCode: string;
-  /** Amount charged in cents */
-  amountCents: number;
-  /** Card type (visa, mastercard, etc.) */
-  cardType?: string;
-  /** Last four digits of the card */
-  cardLastFour?: string;
-  /** Receipt URL for the transaction */
-  receiptUrl?: string;
-}
-
-/** Data required for fiat payment processing */
-export interface FiatPaymentData {
-  /** Donor's full name */
-  name: string;
-  /** Donor's email for receipt */
-  email: string;
-  /** Amount in dollars */
-  amount: number;
-  /** Whether donor opted to cover processing fees */
-  coverFees: boolean;
-  /** Charity ID for metadata */
-  charityId: string;
-  /** Charity name for receipt */
-  charityName: string;
-  /** Payment frequency */
-  frequency: DonationFrequency;
-  /** Helcim checkout token from hosted fields */
-  checkoutToken: string;
-}
-
 /** Props for the unified DonationModal */
 export interface DonationModalProps {
   /** Display name of the charity */

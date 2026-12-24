@@ -10,9 +10,6 @@
     },
     "frame-src": {
       "'self'": "Same-origin frames",
-      "https://secure.helcim.app": "Helcim card-entry iframe (mounted directly by helcimService.ts)",
-      "https://www.paypal.com": "PayPal approval popup/frame",
-      "https://www.sandbox.paypal.com": "PayPal sandbox approval popup/frame",
       "https://verify.walletconnect.org": "WalletConnect Verify API: hidden attestation iframe that proves this site's origin to the donor's wallet (loaded only after the donor picks WalletConnect)"
     },
     "connect-src": {
@@ -24,9 +21,6 @@
       "https://www.google-analytics.com": "GA4 analytics endpoint (inventory #7)",
       "https://analytics.google.com": "GA4 analytics endpoint (inventory #7)",
       "https://api.coingecko.com": "Token price feed",
-      "https://secure.helcim.app": "HelcimPay iframe bootstrap (inventory #6)",
-      "https://api.helcim.com": "Helcim payments API (inventory #6)",
-      "https://www.paypal.com": "PayPal orders API",
       "https://mainnet.base.org": "Public EVM RPC (Base mainnet)",
       "https://base.publicnode.com": "Public EVM RPC (Base mainnet)",
       "https://mainnet.optimism.io": "Public EVM RPC (Optimism mainnet)",
