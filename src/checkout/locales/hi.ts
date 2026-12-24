@@ -46,8 +46,7 @@ export const hi: CheckoutMessages = {
   "checkout.error.name": "अपना पूरा नाम दर्ज करें।",
   "checkout.error.email": "मान्य ईमेल पता दर्ज करें।",
   "checkout.error.consent": "आगे बढ़ने के लिए कृपया दोनों बॉक्स चुनें।",
-  "checkout.error.monthly":
-    "आगे बढ़ने के लिए कृपया मासिक भुगतान के लिए सहमति दें।",
+  "checkout.error.monthly": "आगे बढ़ने के लिए कृपया मासिक भुगतान के लिए सहमति दें।",
   "checkout.problem.cancelled": "भुगतान रद्द कर दिया गया।",
   "checkout.problem.declined":
     "भुगतान अस्वीकार हो गया। कृपया फिर से कोशिश करें या दूसरा भुगतान तरीका चुनें।",
