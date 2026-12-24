@@ -30,6 +30,7 @@ import {
 import { fiatChargedAmount } from "@/utils/fiatAmounts";
 
 const PROCESSOR_LABELS: Record<FiatProcessor, string> = {
+  helcim: "Helcim",
   paypal: "PayPal",
 };
 
