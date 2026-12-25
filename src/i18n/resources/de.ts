@@ -2136,5 +2136,16 @@ export default {
       "Wir konnten Ihre monatlichen Spenden nicht laden. Bitte laden Sie die Seite neu.",
     "monthlyGifts.linkError":
       "Dieser Link funktioniert nicht. Bitte öffnen Sie die neueste E-Mail zu Ihrer Spende oder schreiben Sie an info@giveprotocol.io.",
+
+    // Mobile UX signup, vetting, and filter labels
+    "auth.signup.roleDonor": "Spender",
+    "auth.signup.roleCharity": "Organisation",
+    "auth.signup.findOrganization": "Organisation suchen",
+    "auth.signup.claimOrganization": "Organisation beanspruchen",
+    "auth.signup.registerOrganization": "Organisation registrieren",
+    "charity.vetting.categoryLabel": "Organisationskategorie",
+    "charity.vetting.selectCategory": "Kategorie auswählen",
+    "browse.filter.servingIn": "Aktiv in",
+    "browse.filter.registeredIn": "Registriert in",
   },
 };

@@ -246,7 +246,13 @@ function HomeFooterBrand() {
   return (
     <div>
       <div className="flex items-center space-x-2 mb-4">
-        <img src="/give_logo_gradient.svg" alt="" className="w-8 h-8" />
+        <img
+          src="/give_logo_gradient.svg"
+          alt=""
+          width={32}
+          height={32}
+          className="w-8 h-8"
+        />
         <span className="text-xl font-bold">{t("app.name")}</span>
       </div>
       <p className="text-gray-400 text-sm">{t("home.footer.brand.tagline")}</p>
@@ -263,7 +269,7 @@ function HomeFooterLink({ link }: { link: FooterLink }) {
     return (
       <a
         href={link.href}
-        className="hover:text-emerald-400"
+        className="inline-block py-1 hover:text-emerald-400"
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -272,7 +278,7 @@ function HomeFooterLink({ link }: { link: FooterLink }) {
     );
   }
   return (
-    <a href={link.href} className="hover:text-emerald-400">
+    <a href={link.href} className="inline-block py-1 hover:text-emerald-400">
       {link.label}
     </a>
   );
@@ -374,12 +380,15 @@ function HomeFooterLegal({
       <h4 className="font-semibold mb-4">{t("footer.legal.title", "Legal")}</h4>
       <ul className="space-y-2 text-gray-400 text-sm">
         <li>
-          <a href="/legal" className="hover:text-emerald-400">
+          <a href="/legal" className="inline-block py-1 hover:text-emerald-400">
             {t("footer.legal.terms", "Terms of Service")}
           </a>
         </li>
         <li>
-          <a href="/privacy" className="hover:text-emerald-400">
+          <a
+            href="/privacy"
+            className="inline-block py-1 hover:text-emerald-400"
+          >
             {t("footer.legal.privacy", "Privacy Policy")}
           </a>
         </li>
@@ -387,7 +396,7 @@ function HomeFooterLegal({
           <button
             type="button"
             onClick={onOpenCookieModal}
-            className="hover:text-emerald-400 bg-transparent border-0 cursor-pointer p-0 text-gray-400 text-sm"
+            className="inline-block py-1 hover:text-emerald-400 bg-transparent border-0 cursor-pointer px-0 text-gray-400 text-sm"
           >
             {t("footer.legal.cookiePreferences", "Cookie preferences")}
           </button>
@@ -481,6 +490,14 @@ const Home: React.FC = () => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
+    const finePointer =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(pointer: fine)").matches;
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!finePointer || reducedMotion) return undefined;
+
     /** Calculates mouse position offset for parallax animation effects. */
     const handleMouseMove = (e: MouseEvent) => {
       setMousePosition({
@@ -494,7 +511,7 @@ const Home: React.FC = () => {
   }, []);
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-gray-100 overflow-hidden">
+    <main className="min-h-dvh bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-gray-100 overflow-hidden">
       {/* Animated Background Elements - Emerald/Teal Theme */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div

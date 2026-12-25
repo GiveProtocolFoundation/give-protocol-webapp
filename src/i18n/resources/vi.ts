@@ -2028,5 +2028,16 @@ export default {
       "Chúng tôi không thể tải các khoản quyên góp hằng tháng của bạn. Vui lòng tải lại trang.",
     "monthlyGifts.linkError":
       "Liên kết này không hoạt động. Vui lòng mở email mới nhất về khoản quyên góp của bạn hoặc viết thư đến info@giveprotocol.io.",
+
+    // Mobile UX signup, vetting, and filter labels
+    "auth.signup.roleDonor": "Nhà tài trợ",
+    "auth.signup.roleCharity": "Tổ chức từ thiện",
+    "auth.signup.findOrganization": "Tìm tổ chức của bạn",
+    "auth.signup.claimOrganization": "Xác nhận tổ chức của bạn",
+    "auth.signup.registerOrganization": "Đăng ký tổ chức từ thiện",
+    "charity.vetting.categoryLabel": "Danh mục tổ chức",
+    "charity.vetting.selectCategory": "Chọn danh mục",
+    "browse.filter.servingIn": "Hoạt động tại",
+    "browse.filter.registeredIn": "Đăng ký tại",
   },
 };

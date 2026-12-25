@@ -149,7 +149,7 @@ export const DiscoveryTabs: React.FC<DiscoveryTabsProps> = ({
     <div
       role="tablist"
       aria-label={t("browse.tabs.ariaLabel", "Browse categories")}
-      className="flex gap-1 rounded-lg bg-gray-100 dark:bg-gray-800 p-1"
+      className="flex gap-1.5 rounded-lg bg-gray-100 dark:bg-gray-800 p-1"
     >
       {tabs.map((tab) => {
         const selected = activeTab === tab.id;
@@ -166,7 +166,7 @@ export const DiscoveryTabs: React.FC<DiscoveryTabsProps> = ({
             onClick={handleClick}
             onKeyDown={handleKeyDown}
             className={cn(
-              "flex-1 rounded-md px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1",
+              "flex-1 min-h-[44px] rounded-md px-2.5 sm:px-4 py-2 text-xs sm:text-sm leading-tight font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1",
               selected
                 ? "bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 shadow-sm"
                 : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200",

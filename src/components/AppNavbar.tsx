@@ -267,7 +267,7 @@ const MobileMenuButton: React.FC<{
 const NavHeader: React.FC = () => (
   <Link
     to="/"
-    className="flex items-center gap-2.5"
+    className="min-h-[44px] min-w-[44px] flex items-center gap-2.5"
     aria-label="Give Protocol home"
   >
     <Logo className="h-8 w-8" />

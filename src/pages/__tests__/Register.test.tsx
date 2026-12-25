@@ -269,16 +269,18 @@ describe("Register", () => {
     });
   });
 
-  describe("Mobile logo", () => {
-    it("renders homepage link with logo", () => {
+  describe("Mobile header deduplication", () => {
+    it("does not duplicate the AppNavbar homepage logo link inside the signup body", () => {
       renderRegister();
-      const homeLink = screen.getByLabelText("Go to homepage");
-      expect(homeLink).toHaveAttribute("href", "/");
+      expect(screen.queryByLabelText("Go to homepage")).toBeNull();
     });
 
-    it("renders Give Protocol brand text", () => {
+    it("enforces >=44px touch targets on Donor and Charity role radios", () => {
       renderRegister();
-      expect(screen.getByText("Give Protocol")).toBeInTheDocument();
+      const donorRadio = screen.getByRole("radio", { name: /Donor/i });
+      const charityRadio = screen.getByRole("radio", { name: /Charity/i });
+      expect(donorRadio.className).toContain("min-h-[44px]");
+      expect(charityRadio.className).toContain("min-h-[44px]");
     });
   });
 });

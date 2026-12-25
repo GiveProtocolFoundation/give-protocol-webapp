@@ -2025,5 +2025,16 @@ export default {
       "毎月の寄付を読み込めませんでした。ページを再読み込みしてください。",
     "monthlyGifts.linkError":
       "このリンクは使用できません。寄付に関する最新のメールを開くか、info@giveprotocol.io までご連絡ください。",
+
+    // Mobile UX signup, vetting, and filter labels
+    "auth.signup.roleDonor": "寄付者",
+    "auth.signup.roleCharity": "慈善団体",
+    "auth.signup.findOrganization": "団体を検索",
+    "auth.signup.claimOrganization": "団体を申請",
+    "auth.signup.registerOrganization": "慈善団体を登録",
+    "charity.vetting.categoryLabel": "団体カテゴリー",
+    "charity.vetting.selectCategory": "カテゴリーを選択",
+    "browse.filter.servingIn": "活動地域",
+    "browse.filter.registeredIn": "登録地域",
   },
 };

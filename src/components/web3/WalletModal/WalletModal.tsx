@@ -42,7 +42,7 @@ const NetworkDialogContent: React.FC<{
   return (
     <dialog
       open
-      className="relative w-full max-w-md mx-4 max-h-[90dvh] overflow-y-auto bg-white/80 dark:bg-surface-raised/95 backdrop-blur-[10px] rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.1)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.5)] border border-white/30 dark:border-white/10"
+      className="relative w-full max-w-md mx-4 max-h-[90dvh] flex flex-col overflow-hidden bg-white/95 dark:bg-surface-raised/95 backdrop-blur-[10px] rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.1)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.5)] border border-white/30 dark:border-white/10"
       aria-modal="true"
       aria-labelledby="wallet-modal-title"
     >
@@ -65,12 +65,13 @@ const NetworkDialogContent: React.FC<{
       </div>
 
       {/* Network Stack */}
-      <div className="px-4 py-4">
+      <div className="px-4 py-4 flex-1 min-h-0 flex flex-col">
         <NetworkGrid
           chains={chains}
           selectedChainId={selectedNetworkId}
           onChainSelect={onNetworkSelect}
           comingSoonCount={0}
+          className="flex-1 min-h-0"
         />
       </div>
 
@@ -80,16 +81,16 @@ const NetworkDialogContent: React.FC<{
           type="button"
           onClick={onContinue}
           disabled={selectedNetworkId === null}
-          className="w-full px-8 py-3 bg-gradient-to-r from-teal-500 to-green-500 text-white rounded-xl font-semibold hover:from-teal-600 hover:to-green-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          className="w-full min-h-[48px] px-6 py-3 bg-gradient-to-r from-emerald-700 to-teal-700 text-white rounded-xl font-semibold hover:from-emerald-600 hover:to-teal-600 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
         >
           {t("modal.network.nextStep")}
         </button>
-        <div className="mt-3 text-center">
+        <div className="mt-2 text-center">
           <a
             href={DOCS_CONFIG.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+            className="inline-flex items-center justify-center min-h-[44px] px-2 text-xs text-gray-600 hover:text-gray-800 dark:text-gray-300 dark:hover:text-gray-100 transition-colors"
           >
             {t("modal.network.learnMore")}
           </a>
@@ -183,7 +184,7 @@ const WalletDialogContent: React.FC<{
             data-chain-type={type}
             onClick={onChainTabClick}
             className={`
-            px-4 py-2 text-sm font-medium rounded-lg transition-colors
+            min-h-[44px] px-4 py-2.5 text-sm font-medium rounded-lg transition-colors
             ${
               selectedChainType === type
                 ? activeClass
@@ -255,27 +256,27 @@ const WalletDialogContent: React.FC<{
       )}
 
       {/* Footer */}
-      <div className="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 rounded-b-xl text-center space-y-2">
+      <div className="px-6 py-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 rounded-b-xl text-center space-y-1">
         <a
           href="https://ethereum.org/en/wallets/find-wallet/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline"
+          className="inline-flex items-center justify-center min-h-[36px] px-2 text-xs text-emerald-700 dark:text-emerald-400 hover:underline"
         >
           {t("modal.connect.viewOtherWallets")}
         </a>
-        <p className="text-xs text-gray-400 dark:text-gray-500">
+        <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
           {t("modal.connect.termsAgreement")}{" "}
           <a
             href="/legal"
-            className="text-emerald-600 dark:text-emerald-400 hover:underline"
+            className="inline-block py-1 text-emerald-700 dark:text-emerald-400 hover:underline"
           >
             {t("modal.connect.termsLink")}
           </a>{" "}
           {t("modal.connect.termsPrivacyConnector")}{" "}
           <a
             href="/privacy"
-            className="text-emerald-600 dark:text-emerald-400 hover:underline"
+            className="inline-block py-1 text-emerald-700 dark:text-emerald-400 hover:underline"
           >
             {t("modal.connect.privacyLink")}
           </a>

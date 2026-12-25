@@ -15,10 +15,10 @@ const AUTO_ADVANCE_MS = 6000;
 const CARDS_PER_PAGE = 3;
 
 const GRID_CLASS =
-  "grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 md:gap-8";
+  "grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-6 md:gap-8";
 
 const NAV_BUTTON_CLASS =
-  "inline-flex items-center justify-center h-9 w-9 rounded-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2";
+  "inline-flex items-center justify-center h-11 w-11 sm:h-9 sm:w-9 rounded-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2";
 
 /**
  * Splits an array into fixed-size groups for carousel pagination.
@@ -108,7 +108,7 @@ function PageDots({ pageKeys, activeIndex, onSelect }: PageDotsProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="mt-3 flex justify-center">
+    <div className="mt-3 flex justify-center gap-1.5">
       {pageKeys.map((pageKey, index) => (
         <button
           key={`page-${pageKey}`}
@@ -119,7 +119,7 @@ function PageDots({ pageKeys, activeIndex, onSelect }: PageDotsProps) {
             page: index + 1,
           })}
           aria-current={index === activeIndex ? "true" : undefined}
-          className="group inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          className="group inline-flex h-11 w-11 sm:h-8 sm:w-8 items-center justify-center rounded-full focus:outline-none focus:ring-2 focus:ring-emerald-500"
         >
           <span
             aria-hidden="true"

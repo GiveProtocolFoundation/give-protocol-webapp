@@ -60,7 +60,7 @@ function ImpactStatisticsCard({
       <h2 className="text-xl font-semibold text-gray-900 mb-4">
         Impact Statistics
       </h2>
-      <dl className="grid grid-cols-3 gap-4 text-center">
+      <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
         <div>
           <dt className="text-sm text-gray-500">Total Donated</dt>
           <dd className="text-xl font-bold text-gray-900 mt-1">

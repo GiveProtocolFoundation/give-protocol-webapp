@@ -1970,5 +1970,16 @@ export default {
       "हम आपके मासिक दान लोड नहीं कर सके। कृपया पृष्ठ को फिर से लोड करें।",
     "monthlyGifts.linkError":
       "यह लिंक काम नहीं करता। कृपया अपने दान के बारे में नवीनतम ईमेल खोलें या info@giveprotocol.io पर लिखें।",
+
+    // Mobile UX signup, vetting, and filter labels
+    "auth.signup.roleDonor": "दाता",
+    "auth.signup.roleCharity": "धर्मार्थ संस्था",
+    "auth.signup.findOrganization": "अपनी संस्था खोजें",
+    "auth.signup.claimOrganization": "अपनी संस्था का दावा करें",
+    "auth.signup.registerOrganization": "धर्मार्थ संस्था पंजीकृत करें",
+    "charity.vetting.categoryLabel": "संस्था की श्रेणी",
+    "charity.vetting.selectCategory": "श्रेणी चुनें",
+    "browse.filter.servingIn": "सेवा क्षेत्र",
+    "browse.filter.registeredIn": "पंजीकृत क्षेत्र",
   },
 };

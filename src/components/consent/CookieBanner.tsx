@@ -31,11 +31,11 @@ interface BannerBodyProps {
 /** Banner copy and privacy policy link. */
 function BannerBody({ t }: BannerBodyProps) {
   return (
-    <p className="flex-1 text-sm text-gray-700">
+    <p className="flex-1 text-xs sm:text-sm leading-snug text-gray-700">
       {t("consent.banner.body")}{" "}
       <Link
         to="/privacy"
-        className="text-emerald-700 underline hover:text-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
+        className="inline-block py-0.5 text-emerald-700 underline hover:text-emerald-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
       >
         {t("consent.banner.privacyLink")}
       </Link>
@@ -52,12 +52,12 @@ function BannerActions({
   t,
 }: BannerActionsProps) {
   return (
-    <div className="flex flex-row flex-shrink-0 gap-3">
+    <div className="grid grid-cols-2 sm:flex sm:flex-row sm:flex-shrink-0 gap-2 sm:gap-3">
       <button
         ref={acceptBtnRef}
         type="button"
         onClick={onAcceptAll}
-        className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+        className="min-h-[44px] px-3 sm:px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
       >
         {t("consent.banner.acceptAll")}
       </button>
@@ -65,7 +65,7 @@ function BannerActions({
       <button
         type="button"
         onClick={onDecline}
-        className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+        className="min-h-[44px] px-3 sm:px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
       >
         {t("consent.banner.decline")}
       </button>
@@ -73,7 +73,7 @@ function BannerActions({
       <button
         type="button"
         onClick={onCustomize}
-        className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+        className="col-span-2 sm:col-span-1 min-h-[44px] px-3 sm:px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
       >
         {t("consent.banner.customize")}
       </button>
@@ -106,8 +106,8 @@ export function CookieBanner() {
         aria-label={t("consent.banner.ariaLabel")}
         className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-lg"
       >
-        <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+        <div className="max-w-7xl mx-auto px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:py-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             <BannerBody t={t} />
 
             <BannerActions

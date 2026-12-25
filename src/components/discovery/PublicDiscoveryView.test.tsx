@@ -189,5 +189,11 @@ describe("PublicDiscoveryView", () => {
       fireEvent.click(screen.getByRole("button", { name: "Add location" }));
       expect(screen.getByLabelText("Charity results")).toBeInTheDocument();
     });
+
+    it("activates filtered results immediately when On Platform is toggled", () => {
+      renderView();
+      fireEvent.click(screen.getByRole("checkbox", { name: /On Platform/i }));
+      expect(screen.getByLabelText("Charity results")).toBeInTheDocument();
+    });
   });
 });

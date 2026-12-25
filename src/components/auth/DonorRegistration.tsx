@@ -296,7 +296,7 @@ export const DonorRegistration: React.FC = () => {
         <Button
           type="button"
           onClick={withPostAuthAgeGate(handlePasskeySignUp)}
-          className="w-full bg-gradient-to-b from-emerald-500 to-emerald-600 border border-emerald-700 shadow-none hover:from-emerald-600 hover:to-emerald-700 hover:shadow-none"
+          className="w-full min-h-[44px] bg-gradient-to-b from-emerald-500 to-emerald-600 border border-emerald-700 shadow-none hover:from-emerald-600 hover:to-emerald-700 hover:shadow-none"
           disabled={loading}
           aria-busy={loading}
           icon={<Fingerprint className="h-4 w-4" />}
@@ -312,7 +312,7 @@ export const DonorRegistration: React.FC = () => {
         type="button"
         onClick={withPostAuthAgeGate(handleGoogleSignUp)}
         variant="secondary"
-        className="w-full"
+        className="w-full min-h-[44px]"
         disabled={loading}
         icon={<GoogleIcon />}
       >
@@ -323,7 +323,7 @@ export const DonorRegistration: React.FC = () => {
         type="button"
         onClick={withPostAuthAgeGate(handleWalletSignUp)}
         variant="secondary"
-        className="w-full"
+        className="w-full min-h-[44px]"
         disabled={loading}
         icon={<Wallet className="h-4 w-4" />}
       >
