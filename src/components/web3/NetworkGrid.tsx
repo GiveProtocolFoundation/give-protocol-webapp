@@ -33,7 +33,9 @@ export const NetworkGrid: React.FC<NetworkGridProps> = ({
   }, [comingSoonCount]);
 
   return (
-    <div className={`scrollbar-styled max-h-[60dvh] overflow-y-auto ${className}`}>
+    <div
+      className={`scrollbar-styled max-h-[60dvh] overflow-y-auto ${className}`}
+    >
       <div className="flex flex-col gap-3">
         {chains.map((chain, index) => (
           <NetworkCard

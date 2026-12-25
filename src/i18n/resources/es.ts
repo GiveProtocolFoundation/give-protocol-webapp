@@ -1235,8 +1235,7 @@ export default {
       "Se ha enviado un recordatorio de su nombre de usuario a su correo electrónico",
     "auth.forgot.checkEmail": "Revise su correo electrónico",
     "auth.forgot.backToSignIn": "Volver a Iniciar Sesión",
-    "auth.forgot.emailPlaceholder":
-      "Ingrese su correo electrónico",
+    "auth.forgot.emailPlaceholder": "Ingrese su correo electrónico",
     "auth.forgot.genericError": "Ocurrió un error. Intente nuevamente.",
     "auth.forgot.sending": "Enviando...",
     "auth.forgot.sendResetLink": "Enviar Enlace de Restablecimiento",
