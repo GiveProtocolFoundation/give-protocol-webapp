@@ -333,7 +333,9 @@ describe("AppNavbar", () => {
         switchChain: jest.fn(),
       });
       renderNavbar();
-      expect(screen.getByLabelText("Current network: Polygon")).toBeInTheDocument();
+      expect(
+        screen.getByLabelText("Current network: Polygon"),
+      ).toBeInTheDocument();
     });
 
     it("updates selected network in UI when wallet is on Avalanche (43114)", () => {
@@ -350,7 +352,9 @@ describe("AppNavbar", () => {
         switchChain: jest.fn(),
       });
       renderNavbar();
-      expect(screen.getByLabelText("Current network: Avalanche")).toBeInTheDocument();
+      expect(
+        screen.getByLabelText("Current network: Avalanche"),
+      ).toBeInTheDocument();
     });
   });
 

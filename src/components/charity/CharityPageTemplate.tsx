@@ -50,22 +50,34 @@ interface CharityPageTemplateProps {
 }
 
 /** Card displaying charity impact statistics (donations, donors, projects). */
-function ImpactStatisticsCard({ stats }: { stats: CharityProfileData['stats'] }) {
+function ImpactStatisticsCard({
+  stats,
+}: {
+  stats: CharityProfileData["stats"];
+}) {
   return (
     <div className="bg-white p-6 rounded-lg shadow-md">
-      <h2 className="text-xl font-semibold text-gray-900 mb-4">Impact Statistics</h2>
+      <h2 className="text-xl font-semibold text-gray-900 mb-4">
+        Impact Statistics
+      </h2>
       <dl className="grid grid-cols-3 gap-4 text-center">
         <div>
           <dt className="text-sm text-gray-500">Total Donated</dt>
-          <dd className="text-xl font-bold text-gray-900 mt-1">{formatCurrency(stats.totalDonated)}</dd>
+          <dd className="text-xl font-bold text-gray-900 mt-1">
+            {formatCurrency(stats.totalDonated)}
+          </dd>
         </div>
         <div>
           <dt className="text-sm text-gray-500">Donors</dt>
-          <dd className="text-xl font-bold text-gray-900 mt-1">{stats.donorCount}</dd>
+          <dd className="text-xl font-bold text-gray-900 mt-1">
+            {stats.donorCount}
+          </dd>
         </div>
         <div>
           <dt className="text-sm text-gray-500">Projects</dt>
-          <dd className="text-xl font-bold text-gray-900 mt-1">{stats.projectsCompleted}</dd>
+          <dd className="text-xl font-bold text-gray-900 mt-1">
+            {stats.projectsCompleted}
+          </dd>
         </div>
       </dl>
     </div>
@@ -86,7 +98,9 @@ function MissionCard({ mission }: { mission: string }) {
 function ImpactHighlightsCard({ impact }: { impact: string[] }) {
   return (
     <div className="bg-white p-6 rounded-lg shadow-md">
-      <h2 className="text-xl font-semibold text-gray-900 mb-4">Impact Highlights</h2>
+      <h2 className="text-xl font-semibold text-gray-900 mb-4">
+        Impact Highlights
+      </h2>
       <ul className="space-y-2">
         {impact.map((item) => (
           <li key={item} className="flex items-center text-gray-600">
@@ -146,7 +160,10 @@ export const CharityPageTemplate: React.FC<CharityPageTemplateProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <ImpactStatisticsCard stats={charity.stats} />
-          <GivingOptionsCard charityName={charity.name} charityAddress={charity.walletAddress} />
+          <GivingOptionsCard
+            charityName={charity.name}
+            charityAddress={charity.walletAddress}
+          />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <MissionCard mission={charity.mission} />

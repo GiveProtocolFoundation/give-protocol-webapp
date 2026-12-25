@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useMemo,
+} from "react";
 import {
   Wallet,
   ChevronDown,
@@ -112,11 +118,15 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-4 pt-4 pb-1">
           <span className="text-sm text-gray-500">
-            {t("wallet.connectButton.connectedVia", "Connected via {{wallet}}", {
-              wallet:
-                wallet?.name ||
-                t("wallet.connectButton.defaultWalletName", "Wallet"),
-            })}
+            {t(
+              "wallet.connectButton.connectedVia",
+              "Connected via {{wallet}}",
+              {
+                wallet:
+                  wallet?.name ||
+                  t("wallet.connectButton.defaultWalletName", "Wallet"),
+              },
+            )}
           </span>
           <ChainTypeBadge chainType={account.chainType} size="sm" />
         </div>
