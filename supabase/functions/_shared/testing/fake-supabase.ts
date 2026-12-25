@@ -49,6 +49,7 @@ class FakeQuery {
   private changes: Row | null = null;
   private inserted: Row | null = null;
   private maxRows = Infinity;
+  private isDelete = false;
 
   constructor(rows: Row[], table: string) {
     this.rows = rows;
@@ -70,6 +71,16 @@ class FakeQuery {
 
   update(changes: Row): this {
     this.changes = changes;
+    return this;
+  }
+
+  delete(): this {
+    this.isDelete = true;
+    return this;
+  }
+
+  /** Rows keep their order; no handler depends on it */
+  order(): this {
     return this;
   }
 
@@ -106,6 +117,9 @@ class FakeQuery {
     const found = this.rows
       .filter((row) => this.filters.every((matches) => matches(row)))
       .slice(0, this.maxRows);
+    if (this.isDelete) {
+      for (const row of found) this.rows.splice(this.rows.indexOf(row), 1);
+    }
     if (this.changes) {
       for (const row of found) Object.assign(row, this.changes);
     }

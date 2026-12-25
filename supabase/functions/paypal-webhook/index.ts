@@ -18,6 +18,7 @@ import {
   runInBackground,
 } from "../_shared/function-context.ts";
 import { HttpError } from "../_shared/json-endpoint.ts";
+import { sendMonthlyEmail } from "../_shared/monthly-email.ts";
 import { handleWebhook } from "./handler.ts";
 
 serve(async (req: Request) => {
@@ -30,6 +31,8 @@ serve(async (req: Request) => {
         context: getContext(),
         paypal: getPayPal(),
         webhookId: Deno.env.get("PAYPAL_WEBHOOK_ID"),
+        linkSecret: Deno.env.get("SUBSCRIPTION_LINK_SECRET"),
+        sendEmail: sendMonthlyEmail,
         background: runInBackground,
       },
       req,

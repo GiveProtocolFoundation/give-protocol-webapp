@@ -11,6 +11,7 @@ import {
   resolveLocale,
 } from "../_shared/email-i18n.ts";
 import { gpfBrandHeader } from "../_shared/email-brand.ts";
+import { MONTHLY_STRINGS } from "../_shared/monthly-email-strings.ts";
 import { ZERO_DECIMAL_CURRENCIES } from "../_shared/money.ts";
 
 const PORTAL_URL = "https://giveprotocol.io";
@@ -56,6 +57,10 @@ export interface DonationReceiptRequest {
   processor?: string | null;
   /** URL for the donor to view this donation in their account. */
   donationDetailUrl?: string | null;
+  /** Monthly gifts: date of the next payment, ISO 8601 */
+  nextChargeAt?: string | null;
+  /** Monthly gifts: signed link to cancel */
+  cancelUrl?: string | null;
   /** BCP 47 locale of the donor. Defaults to "en". */
   locale?: string | null;
 }
@@ -156,6 +161,31 @@ function buildTaxParagraphText(
 function foundationTaxText(foundationName: string, ein?: string | null) {
   const nameAndEin = ein ? `${foundationName} (EIN ${ein})` : foundationName;
   return `This contribution is an irrevocable charitable donation made to ${nameAndEin}, a 501(c)(3) tax-exempt organization. ${foundationName} exercises full variance and discretion in distributing funds in accordance with our grant delivery policies. In accordance with IRS regulations, no goods or services were provided in exchange for this donation.`;
+}
+
+/**
+ * Say when a monthly gift is charged next and how to cancel it
+ * @param req - Validated request
+ * @returns HTML and text, empty for a one-time gift
+ */
+function buildMonthlyNote(req: DonationReceiptRequest): {
+  html: string;
+  text: string;
+} {
+  if (!req.nextChargeAt) return { html: "", text: "" };
+  const strings = MONTHLY_STRINGS[resolveLocale(req.locale)];
+  const next = fill(strings.receiptNext, {
+    date: formatDate(req.nextChargeAt, req.locale ?? "en"),
+  });
+  const link = req.cancelUrl
+    ? ` <a href="${escapeHtml(req.cancelUrl)}">${escapeHtml(strings.receiptCancel)}</a>`
+    : "";
+  return {
+    html: `<p>${escapeHtml(next)}${link}</p>`,
+    text: req.cancelUrl
+      ? `${next}\n${strings.receiptCancel}: ${req.cancelUrl}\n\n`
+      : `${next}\n\n`,
+  };
 }
 
 /**
@@ -274,6 +304,7 @@ export function buildReceiptEmail(req: DonationReceiptRequest): {
     ? `Tax information: ${foundationTaxText(charityName, req.charityEin)}`
     : buildTaxParagraphText(charityName, isUS, charityCountry, locale);
 
+  const monthlyNote = buildMonthlyNote(req);
   const greeting = escapeHtml(fill(t.greeting, { name: donorName }));
   const opening = escapeHtml(openingText);
   const ctaText = escapeHtml(dr.ctaText);
@@ -290,6 +321,7 @@ export function buildReceiptEmail(req: DonationReceiptRequest): {
     ${receiptTableHtml}
     ${taxParagraphHtml}
     ${recommendation ? `<p>${escapeHtml(dr.keepReceipt)}</p>` : ""}
+    ${monthlyNote.html}
     <p>
       <a href="${safeDonationUrl}" style="background:#10b981;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">${ctaText}</a>
     </p>
@@ -302,7 +334,7 @@ export function buildReceiptEmail(req: DonationReceiptRequest): {
     : "";
   const titleText = recommendation ? `${dr.foundationTitle}\n\n` : "";
   const keepReceiptText = recommendation ? `${dr.keepReceipt}\n\n` : "";
-  const bodyText = `${titleText}${fill(t.greeting, { name: donorName })}\n\n${openingText}\n\n${dr.receiptHeader}\n\n${dr.fieldDonor}: ${donorName}\n${recipientLabel}: ${charityName}${einLine}${recommendationLine}\n${dr.fieldDate}: ${formattedDate}\n${dr.fieldAmount}: ${formattedAmount}\n${dr.fieldPaymentMethod}: ${paymentMethodText}\n${dr.fieldTransactionId}: ${req.transactionId}\n${dr.fieldProcessor}: ${processorLabel}\n\n${taxParagraphText}\n\n${keepReceiptText}${dr.ctaText}: ${donationDetailUrl}\n\n${dr.signoff}\n${t.signoff}`;
+  const bodyText = `${titleText}${fill(t.greeting, { name: donorName })}\n\n${openingText}\n\n${dr.receiptHeader}\n\n${dr.fieldDonor}: ${donorName}\n${recipientLabel}: ${charityName}${einLine}${recommendationLine}\n${dr.fieldDate}: ${formattedDate}\n${dr.fieldAmount}: ${formattedAmount}\n${dr.fieldPaymentMethod}: ${paymentMethodText}\n${dr.fieldTransactionId}: ${req.transactionId}\n${dr.fieldProcessor}: ${processorLabel}\n\n${taxParagraphText}\n\n${keepReceiptText}${monthlyNote.text}${dr.ctaText}: ${donationDetailUrl}\n\n${dr.signoff}\n${t.signoff}`;
 
   return {
     subject,

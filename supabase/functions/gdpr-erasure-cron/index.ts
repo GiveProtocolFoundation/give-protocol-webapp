@@ -9,11 +9,13 @@
  *
  * Erasure sequence (per GIV-58 spec, amended by GIV-314):
  *   Step 1        — Collect audit data (blockchain refs from sbt_audit_log)
+ *   Step 1b       — Card giving: cancel monthly gifts, queue saved payment methods
+ *                   for deletion at PayPal (done by paypal-bill-subscriptions),
+ *                   anonymize gifts, consents and checkout records
  *   Step 2        — Anonymize volunteer_applications PII fields
  *   Step 3        — Anonymize charity_profile authorized signer fields
  *   Step 4        — Anonymize charity_nominations.nominator_email
  *   Step 5        — Set volunteer_verifications.volunteer_id = NULL
- *   Step 5b       — Anonymize fiat_donations PII fields; set donor_id = NULL
  *   Step 5c-store — Delete custodian attestation objects from Storage (best-effort)
  *   Step 5c       — Anonymize charity_wallets PII (wallet_address, custodian fields)
  *   Step 6        — Hard delete wallet_aliases
@@ -70,11 +72,11 @@ interface ErasureResult {
 
 const STEPS = {
   COLLECT_AUDIT_DATA: 'collect_audit_data',
+  ERASE_CARD_GIVING: 'erase_card_giving',
   ANONYMIZE_VOLUNTEER_APPLICATIONS: 'anonymize_volunteer_applications',
   ANONYMIZE_CHARITY_PROFILE: 'anonymize_charity_profile',
   ANONYMIZE_CHARITY_NOMINATIONS: 'anonymize_charity_nominations',
   NULL_VOLUNTEER_VERIFICATIONS: 'null_volunteer_verifications',
-  ANONYMIZE_FIAT_DONATIONS: 'anonymize_fiat_donations',
   DELETE_CHARITY_ATTESTATION_STORAGE: 'delete_charity_attestation_storage',
   ANONYMIZE_CHARITY_WALLETS: 'anonymize_charity_wallets',
   DELETE_WALLET_ALIASES: 'delete_wallet_aliases',
@@ -275,6 +277,28 @@ async function collectBlockchainRefs(
 }
 
 // ---------------------------------------------------------------------------
+// Step 1b: Card giving
+// ---------------------------------------------------------------------------
+
+/**
+ * Stops the monthly gifts of a user and erases their data from card giving.
+ * Runs before the other steps, so that a failure there never leaves a monthly
+ * gift charging someone who asked to be forgotten.
+ *
+ * @param userId - The user to erase
+ * @param supabase - Supabase client with service_role privileges
+ * @returns List of step names completed
+ */
+async function eraseCardGiving(
+  userId: string,
+  supabase: SupabaseClient,
+): Promise<string[]> {
+  const { error } = await supabase.rpc('erase_card_giving', { p_user_id: userId });
+  if (error) throw new Error(`Card giving erasure failed: ${error.message}`);
+  return [STEPS.ERASE_CARD_GIVING];
+}
+
+// ---------------------------------------------------------------------------
 // Steps 2–9: Transactional PII erasure via RPC
 // ---------------------------------------------------------------------------
 
@@ -299,7 +323,6 @@ async function executeTransactionalErasure(
     STEPS.ANONYMIZE_CHARITY_PROFILE,
     STEPS.ANONYMIZE_CHARITY_NOMINATIONS,
     STEPS.NULL_VOLUNTEER_VERIFICATIONS,
-    STEPS.ANONYMIZE_FIAT_DONATIONS,
     STEPS.ANONYMIZE_CHARITY_WALLETS,
     STEPS.DELETE_WALLET_ALIASES,
     STEPS.DELETE_USER_IDENTITIES,
@@ -399,6 +422,9 @@ async function eraseUser(
     const { refs, stepsCompleted: step1Steps } = await collectBlockchainRefs(target.userId, supabase);
     blockchainRefs = refs;
     allStepsCompleted.push(...step1Steps);
+
+    // Step 1b: Stop monthly gifts and erase card giving data
+    allStepsCompleted.push(...(await eraseCardGiving(target.userId, supabase)));
 
     // Step 5c-storage: Delete custodian attestation objects (before SQL anonymization)
     const storageSteps = await deleteCharityAttestationStorage(target.userId, supabase);

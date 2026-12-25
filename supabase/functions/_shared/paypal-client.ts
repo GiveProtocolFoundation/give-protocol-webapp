@@ -9,6 +9,7 @@ export type PayPalObject = Record<string, unknown>;
 /** Refusals that mean the money had already moved */
 const ALREADY_DONE_ISSUES = [
   "ORDER_ALREADY_CAPTURED",
+  "DUPLICATE_INVOICE_ID",
   "CAPTURE_FULLY_REFUNDED",
 ];
 
@@ -45,7 +46,12 @@ export class PayPalError extends Error {
 export interface PayPalClient {
   createOrder(order: PayPalObject, requestId: string): Promise<PayPalObject>;
   getOrder(orderId: string): Promise<PayPalObject>;
-  captureOrder(orderId: string, requestId: string): Promise<PayPalObject>;
+  /** paymentSource names a saved payment method; leave it out for a checkout */
+  captureOrder(
+    orderId: string,
+    requestId: string,
+    paymentSource?: PayPalObject,
+  ): Promise<PayPalObject>;
   getCapture(captureId: string): Promise<PayPalObject>;
   refundCapture(
     captureId: string,
@@ -53,6 +59,10 @@ export interface PayPalClient {
     refund: PayPalObject,
   ): Promise<PayPalObject>;
   getRefund(refundId: string): Promise<PayPalObject>;
+  /** Whether PayPal still has a saved payment method */
+  hasPaymentToken(tokenId: string): Promise<boolean>;
+  /** Delete a saved payment method; also succeeds when it is already gone */
+  deletePaymentToken(tokenId: string): Promise<void>;
   getDispute(disputeId: string): Promise<PayPalObject>;
   /** Ids of the disputes about a payment */
   listDisputeIds(captureId: string): Promise<string[]>;
@@ -125,7 +135,8 @@ export function createPayPalClient(
       });
       status = response.status;
       body = await response.text();
-      if (response.ok) return JSON.parse(body) as PayPalObject;
+      // A deletion answers with an empty body.
+      if (response.ok) return JSON.parse(body || "{}") as PayPalObject;
     } catch (error) {
       // No complete answer: the request may still have taken effect.
       throw new PayPalError(`PayPal ${path}: ${String(error)}`, null, null);
@@ -208,6 +219,33 @@ export function createPayPalClient(
   }
 
   /**
+   * Send a request about a saved payment method
+   * @param method - HTTP method
+   * @param tokenId - PayPal payment token id
+   * @returns False when PayPal does not have it
+   */
+  async function callToken(method: string, tokenId: string): Promise<boolean> {
+    try {
+      await call(
+        method,
+        `/v3/vault/payment-tokens/${encodeURIComponent(tokenId)}`,
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof PayPalError && error.status === 404) return false;
+      throw error;
+    }
+  }
+
+  /**
+   * Delete a saved payment method
+   * @param tokenId - PayPal payment token id
+   */
+  async function deletePaymentToken(tokenId: string): Promise<void> {
+    await callToken("DELETE", tokenId);
+  }
+
+  /**
    * Ask PayPal whether it sent a webhook
    * @param signature - Signature headers of the delivery
    * @param webhookId - Id of our webhook at PayPal
@@ -235,11 +273,12 @@ export function createPayPalClient(
       call("POST", "/v2/checkout/orders", requestId, order),
     getOrder: (orderId) =>
       call("GET", `/v2/checkout/orders/${encodeURIComponent(orderId)}`),
-    captureOrder: (orderId, requestId) =>
+    captureOrder: (orderId, requestId, paymentSource) =>
       call(
         "POST",
         `/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`,
         requestId,
+        paymentSource ? { payment_source: paymentSource } : null,
       ),
     getCapture: (captureId) =>
       call("GET", `/v2/payments/captures/${encodeURIComponent(captureId)}`),
@@ -255,6 +294,8 @@ export function createPayPalClient(
     getDispute: (disputeId) =>
       call("GET", `/v1/customer/disputes/${encodeURIComponent(disputeId)}`),
     listDisputeIds,
+    hasPaymentToken: (tokenId) => callToken("GET", tokenId),
+    deletePaymentToken,
     isWebhookGenuine,
   };
 }

@@ -88,3 +88,17 @@ Deno.test("a gift made directly to a charity reads as before", () => {
   assertStringIncludes(text, "delivered to Test Charity.");
   assertStringIncludes(text, "Charity: Test Charity\n");
 });
+
+Deno.test("a monthly receipt names the next payment and how to cancel", () => {
+  const cancelUrl = "https://giveprotocol.io/monthly-gift#token";
+  const nextChargeAt = "2027-02-24T12:00:00Z";
+  const { text, html } = buildReceiptEmail({
+    ...GIFT,
+    nextChargeAt,
+    cancelUrl,
+  });
+  assertStringIncludes(text, "The next payment is on February 24, 2027.");
+  assertStringIncludes(text, `Cancel this monthly gift: ${cancelUrl}`);
+  assertStringIncludes(html, `<a href="${cancelUrl}">`);
+  assertEquals(buildReceiptEmail(GIFT).text.includes("monthly"), false);
+});
