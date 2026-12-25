@@ -173,6 +173,54 @@ END;
 $$;
 
 -- -----------------------------------------------------------------------------
+-- The last step before money moves: stores the order and returns the payment
+-- method to charge. Returns NULL when the monthly gift is no longer active.
+--
+-- cancel_monthly_gift locks the same row, so one of the two comes first: either
+-- the gift is cancelled and never charged, or the payment has started and the
+-- donor is told so (a claimed charge with an order_id).
+-- -----------------------------------------------------------------------------
+CREATE FUNCTION public.start_monthly_capture(
+  p_charge_id     UUID,
+  p_claimed_until TIMESTAMPTZ,
+  p_order_id      TEXT
+)
+RETURNS TEXT
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_subscription UUID;
+  v_vault_id     TEXT;
+BEGIN
+  -- Matching claimed_until proves that no other run took the charge over.
+  SELECT fc.subscription_id INTO v_subscription
+  FROM public.fiat_subscription_charges fc
+  WHERE fc.id = p_charge_id
+    AND fc.state IN ('claimed', 'pending')
+    AND fc.claimed_until = p_claimed_until
+  FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Monthly charge % was taken over', p_charge_id;
+  END IF;
+
+  SELECT fs.vault_id INTO v_vault_id
+  FROM public.fiat_subscriptions fs
+  WHERE fs.id = v_subscription AND fs.status = 'active' AND fs.vault_id IS NOT NULL
+  FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+
+  UPDATE public.fiat_subscription_charges fc
+  SET order_id = p_order_id, updated_at = now()
+  WHERE fc.id = p_charge_id;
+  RETURN v_vault_id;
+END;
+$$;
+
+-- -----------------------------------------------------------------------------
 -- Records a paid monthly charge as a gift. Calling it again changes nothing.
 -- The donor's original consent stays linked through the monthly gift.
 -- -----------------------------------------------------------------------------
@@ -459,6 +507,7 @@ BEGIN
   FOREACH v_function IN ARRAY ARRAY[
     'public.next_monthly_charge(timestamptz, integer, timestamptz)',
     'public.claim_monthly_charges(integer)',
+    'public.start_monthly_capture(uuid, timestamptz, text)',
     'public.record_paypal_monthly_charge(uuid, text, text, bigint, text, text, text, jsonb, text, text)',
     'public.fail_paypal_monthly_charge(uuid, text, text, text)',
     'public.cancel_monthly_gift(uuid, text)',

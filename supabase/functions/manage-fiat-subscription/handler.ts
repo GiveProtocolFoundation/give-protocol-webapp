@@ -18,8 +18,8 @@ import { limitAttempts } from "../_shared/payment-rate-limit.ts";
 const MAX_REQUESTS = 60;
 const ACTIONS = ["list", "cancel", "resume"] as const;
 type Action = (typeof ACTIONS)[number];
-/** Charge states in which money may be moving right now */
-const UNDERWAY_STATES = ["claimed", "pending"];
+/** Charge states that are not finished */
+const OPEN_STATES = ["claimed", "pending", "failed"];
 
 export interface ManageDeps {
   context: FunctionContext;
@@ -85,6 +85,19 @@ async function findGifts(
 }
 
 /**
+ * Whether a payment has started and may still complete. A claimed charge has
+ * its order_id only from start_monthly_capture onwards.
+ * @param charge - Charge that is not finished
+ * @returns True when the donor may still be charged after cancelling
+ */
+function isUnderway(charge: OpenCharge): boolean {
+  return (
+    charge.state === "pending" ||
+    (charge.state === "claimed" && charge.order_id !== null)
+  );
+}
+
+/**
  * Whether a gift can start again with its saved payment method
  * @param gift - Monthly gift
  * @returns True when it was paused only because payments failed
@@ -114,7 +127,7 @@ async function describeGift(
     .from("fiat_subscription_charges")
     .select("*")
     .eq("subscription_id", gift.id)
-    .in("state", [...UNDERWAY_STATES, "failed"]);
+    .in("state", OPEN_STATES);
   if (error) throw error;
   const charges = data as OpenCharge[];
   const isActive = gift.status === "active";
@@ -132,9 +145,7 @@ async function describeGift(
       (isActive &&
         charges.find((charge) => charge.next_attempt_at)?.next_attempt_at) ||
       null,
-    isPaymentUnderway: charges.some((charge) =>
-      UNDERWAY_STATES.includes(charge.state),
-    ),
+    isPaymentUnderway: charges.some(isUnderway),
     canResume: mayResume && isResumable(gift),
   };
 }

@@ -201,15 +201,19 @@ Deno.test("a gift without a payment method cannot restart", async () => {
 });
 
 Deno.test("a payment under way and a planned attempt are shown", async () => {
-  const underway = setUp({}, { state: "pending" });
+  const claimed = setUp({}, { state: "claimed" });
+  const underway = setUp({}, { state: "claimed", order_id: "ORDER-1" });
   const failed = setUp(
     {},
     { state: "failed", next_attempt_at: "2027-01-27T10:00:00Z" },
   );
   const [first] = (await send(underway, { action: "list" }, "authenticated"))
     .gifts;
+  const [untouched] = (await send(claimed, { action: "list" }, "authenticated"))
+    .gifts;
   const [second] = (await send(failed, { action: "list" }, "authenticated"))
     .gifts;
   assertEquals(first.isPaymentUnderway, true);
+  assertEquals(untouched.isPaymentUnderway, false);
   assertEquals(second.retryAt, "2027-01-27T10:00:00Z");
 });

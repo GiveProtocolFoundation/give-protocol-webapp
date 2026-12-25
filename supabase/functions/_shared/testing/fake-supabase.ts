@@ -158,7 +158,8 @@ export function createFakeDatabase(options: FakeOptions = {}): FakeDatabase {
     rpc: (name: string, args: Row) => {
       rpcCalls.push({ name, args });
       try {
-        const data = options.rpc?.[name]?.(args) ?? 0;
+        const handler = options.rpc?.[name];
+        const data = handler ? handler(args) : 0;
         return Promise.resolve({ data, error: null });
       } catch (error) {
         return Promise.resolve({ data: null, error });

@@ -90,6 +90,8 @@ export type ChargeOutcome =
 const PAID_STATUSES = ["COMPLETED", "PARTIALLY_REFUNDED", "REFUNDED"];
 /** How long to wait for PayPal's message before asking about a pending payment */
 const PENDING_CHECK_MS = 24 * 3_600_000;
+/** Our note on a charge whose gift was cancelled or paused */
+const NOT_ACTIVE = "The monthly gift is no longer active";
 /** PayPal cuts descriptions here */
 const MAX_DESCRIPTION = 127;
 
@@ -177,14 +179,14 @@ class ChargeWorker {
     const order = await this.findOrder();
     const capture = order && readCapture(order);
     if (order && capture) return this.settle(capture, readCard(order));
-    if (this.gift.status !== "active" || !this.gift.vault_id) {
-      return this.refuse("The monthly gift is no longer active");
-    }
+    if (this.gift.status !== "active") return this.refuse(NOT_ACTIVE);
     if (!(await this.hasRecipient())) {
       return this.refuse("Recipient not available", "recipient_unavailable");
     }
-    const orderId = order ? this.charge.order_id : null;
-    return this.pay(orderId ?? (await this.createOrder()), this.gift.vault_id);
+    const orderId =
+      (order && this.charge.order_id) ?? (await this.createOrder());
+    const tokenId = await this.start(orderId);
+    return tokenId ? this.pay(orderId, tokenId) : this.refuse(NOT_ACTIVE);
   }
 
   /**
@@ -222,7 +224,7 @@ class ChargeWorker {
   }
 
   /**
-   * Create the order and store its id, before anything is charged
+   * Create the order. Charges nothing yet.
    * @returns PayPal order id
    */
   private async createOrder(): Promise<string> {
@@ -248,23 +250,34 @@ class ChargeWorker {
           },
         ],
       },
-      crypto.randomUUID(),
+      // After a lost answer PayPal returns the same order. A forgotten order
+      // is part of the id, so that its replacement is a new one.
+      `${charge.id}-${charge.attempts}-${charge.order_id ?? "order"}`,
     );
     if (typeof order.id !== "string") throw new Error("PayPal sent no order");
-
-    // Matching claimed_until proves that no other run took the charge over.
-    const { data, error } = await context.supabase
-      .from("fiat_subscription_charges")
-      .update({ order_id: order.id, updated_at: new Date().toISOString() })
-      .eq("id", charge.id)
-      .eq("state", "claimed")
-      .eq("claimed_until", charge.claimed_until)
-      .select("id");
-    if (error) throw error;
-    if (data.length === 0)
-      throw new Error(`Charge ${charge.id} was taken over`);
-    charge.order_id = order.id;
     return order.id;
+  }
+
+  /**
+   * Store the order and check a last time that the gift is still active. After
+   * this, a cancellation tells the donor that a payment is under way.
+   * @param orderId - PayPal order id
+   * @returns Payment token to charge, or null when the gift was cancelled
+   * @throws When another run took the charge over
+   */
+  private async start(orderId: string): Promise<string | null> {
+    const { charge } = this;
+    const { data, error } = await this.deps.context.supabase.rpc(
+      "start_monthly_capture",
+      {
+        p_charge_id: charge.id,
+        p_claimed_until: charge.claimed_until,
+        p_order_id: orderId,
+      },
+    );
+    if (error) throw error;
+    if (data) charge.order_id = orderId;
+    return data;
   }
 
   /**

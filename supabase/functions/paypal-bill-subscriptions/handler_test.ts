@@ -194,8 +194,9 @@ Deno.test(
 
 Deno.test("an order that PayPal forgot is replaced", async () => {
   const db = setUpMonthlyGift({}, { order_id: "OLD" });
-  const { names, summary } = await run(db, { getOrder: failing(404) });
+  const { names, sent, summary } = await run(db, { getOrder: failing(404) });
   assertEquals(names, ["getOrder", "createOrder", "captureOrder"]);
+  assertEquals(sent[1].args[1], `${CHARGE_ID}-1-OLD`);
   assertEquals(summary, { recorded: 1 });
 });
 
@@ -283,6 +284,38 @@ Deno.test("a gift cancelled after the claim is not charged", async () => {
   const db = setUpMonthlyGift({ status: "cancelled", vault_id: null });
   const { names } = await run(db);
   assertEquals(names, []);
+});
+
+Deno.test(
+  "a gift cancelled just before the charge is not charged",
+  async () => {
+    const rpc = {
+      fail_paypal_monthly_charge: () => ({ outcome: "ignored" }),
+    };
+    const db = setUpMonthlyGift({}, {}, { rpc });
+    const { names, emails } = await run(db, {
+      createOrder: () => {
+        Object.assign(db.tables.fiat_subscriptions[0], {
+          status: "cancelled",
+          vault_id: null,
+        });
+        return Promise.resolve({ id: "ORDER-1" });
+      },
+    });
+    assertEquals(names, ["createOrder"]);
+    assertEquals(db.tables.fiat_subscription_charges[0].order_id, null);
+    assertEquals(argsOf(db, "record_paypal_monthly_charge"), undefined);
+    assertEquals(emails, []);
+  },
+);
+
+Deno.test("a lost order is asked for again, not created twice", async () => {
+  const db = setUpMonthlyGift();
+  const lost = await run(db, { createOrder: failing(null) });
+  assertEquals(lost.summary, { unclear: 1 });
+  const { sent, summary } = await run(db);
+  assertEquals(summary, { recorded: 1 });
+  assertEquals(sent[0].args, lost.sent[0].args);
 });
 
 Deno.test("a pending payment waits for PayPal", async () => {

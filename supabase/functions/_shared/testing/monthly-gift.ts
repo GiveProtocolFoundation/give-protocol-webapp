@@ -16,6 +16,23 @@ export const CHARGE_ID = "bbbbbbbb-0000-4000-8000-000000000001";
 export const LINK_SECRET = "link-secret";
 
 /**
+ * Do what start_monthly_capture does in the real database
+ * @param db - Fake database
+ * @param args - Arguments of the function
+ * @returns Payment token, or null when the gift is no longer active
+ */
+function startCapture(db: FakeDatabase, args: Row): unknown {
+  const [gift] = db.tables.fiat_subscriptions;
+  const [charge] = db.tables.fiat_subscription_charges;
+  if (charge.claimed_until !== args.p_claimed_until) {
+    throw new Error("taken over");
+  }
+  if (gift.status !== "active" || !gift.vault_id) return null;
+  charge.order_id = args.p_order_id;
+  return gift.vault_id;
+}
+
+/**
  * Build a database with one monthly gift and its claimed charge
  * @param gift - Gift columns that differ
  * @param charge - Charge columns that differ
@@ -27,7 +44,7 @@ export function setUpMonthlyGift(
   charge: Row = {},
   options: FakeOptions = {},
 ): FakeDatabase {
-  return createFakeDatabase({
+  const db = createFakeDatabase({
     users: options.users,
     tables: {
       fiat_subscriptions: [
@@ -70,6 +87,7 @@ export function setUpMonthlyGift(
       ...options.tables,
     },
     rpc: {
+      start_monthly_capture: (args) => startCapture(db, args),
       record_paypal_monthly_charge: () => ({
         donation_id: "gift-1",
         created: true,
@@ -81,6 +99,7 @@ export function setUpMonthlyGift(
       ...options.rpc,
     },
   });
+  return db;
 }
 
 /**
