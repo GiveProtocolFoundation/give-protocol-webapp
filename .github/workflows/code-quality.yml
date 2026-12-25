@@ -145,6 +145,9 @@ jobs:
           supabase/functions/checkout-handoff/index.ts
           supabase/functions/donation-receipt/index.ts
           supabase/functions/paypal-webhook/index.ts
+          supabase/functions/paypal-bill-subscriptions/index.ts
+          supabase/functions/manage-fiat-subscription/index.ts
+          supabase/functions/gdpr-erasure-cron/index.ts
           supabase/functions/process-refund/index.ts
           supabase/functions/refund-receipt/index.ts
 
