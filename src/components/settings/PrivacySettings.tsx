@@ -23,11 +23,7 @@ import {
 } from "@/services/privacyRequestService";
 
 type ErasureStep =
-  | "idle"
-  | "warning"
-  | "blockchain-warning"
-  | "confirm"
-  | "submitting";
+  "idle" | "warning" | "blockchain-warning" | "confirm" | "submitting";
 type ExportState = "idle" | "requesting" | "pending" | "ready";
 
 /** Privacy settings section — GDPR data export and account erasure. */
