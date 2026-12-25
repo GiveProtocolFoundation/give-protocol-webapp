@@ -13,6 +13,7 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { cancelRequest } from './cancel.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -113,42 +114,8 @@ async function handleCancelErasure(
   requestId: string,
   supabase: SupabaseClient,
 ): Promise<Response> {
-  // Fetch the request and verify ownership + cancellable status
-  const { data: request, error: fetchError } = await supabase
-    .from('erasure_requests')
-    .select('id, status, scheduled_deletion_date')
-    .eq('id', requestId)
-    .eq('user_id', userId)
-    .single();
-
-  if (fetchError || !request) {
-    return jsonResponse({ error: 'Erasure request not found' }, 404);
-  }
-
-  if (request.status !== 'pending') {
-    return jsonResponse({
-      error: `Cannot cancel an erasure request with status '${request.status}'.`,
-      status: request.status,
-    }, 409);
-  }
-
-  // Check cooling-off period has not passed
-  if (new Date(request.scheduled_deletion_date) <= new Date()) {
-    return jsonResponse({
-      error: 'The cooling-off period has passed. This erasure request can no longer be cancelled.',
-    }, 409);
-  }
-
-  // Cancel the request
-  const { error: updateError } = await supabase
-    .from('erasure_requests')
-    .update({ status: 'cancelled', cancelled_at: new Date().toISOString() })
-    .eq('id', requestId)
-    .eq('user_id', userId);
-
-  if (updateError) {
-    return jsonResponse({ error: 'Failed to cancel erasure request' }, 500);
-  }
+  const refusal = await cancelRequest(supabase, userId, requestId);
+  if (refusal) return jsonResponse(refusal.body, refusal.status);
 
   // Clear the profile flag
   const { error: profileError } = await supabase

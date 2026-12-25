@@ -25,6 +25,7 @@ interface SetupOptions {
   uploadFails?: boolean;
   collectFails?: boolean;
   applications?: Row[];
+  profile?: Row;
 }
 
 /**
@@ -41,6 +42,7 @@ function setUp(options: SetupOptions = {}) {
         if (options.collectFails) throw new Error("no such column");
         return {
           account: args.p_user_id,
+          profile: options.profile ?? null,
           volunteer_applications: options.applications ?? [],
         };
       },
@@ -52,7 +54,15 @@ function setUp(options: SetupOptions = {}) {
         Promise.resolve(
           body.value === "broken"
             ? { data: null, error: { message: "bad key" } }
-            : { data: { plaintext: `plain ${body.value}` }, error: null },
+            : {
+                data: {
+                  plaintext:
+                    body.value === "v1:pii"
+                      ? '{"phone":"555"}'
+                      : `plain ${body.value}`,
+                },
+                error: null,
+              },
         ),
     },
     storage: {
@@ -81,6 +91,7 @@ Deno.test("stores the person's data and links to it", async () => {
   assertEquals(status, 202);
   assertEquals(JSON.parse(files[path]), {
     account: "ada",
+    profile: null,
     volunteer_applications: [],
   });
   assertEquals([row.status, row.storage_path], ["ready", path]);
@@ -102,6 +113,17 @@ Deno.test("shows encrypted fields as text", async () => {
   assertEquals(JSON.parse(Object.values(files)[0]).volunteer_applications, [
     { full_name: "Ada", phone: "plain v1:phone" },
   ]);
+});
+
+Deno.test("shows the encrypted contact details of the profile", async () => {
+  const { client, files } = setUp({
+    profile: { name: "Ada", pii_encrypted: "v1:pii" },
+  });
+  await createExport(client, "ada");
+  assertEquals(JSON.parse(Object.values(files)[0]).profile, {
+    name: "Ada",
+    pii: { phone: "555" },
+  });
 });
 
 for (const [step, options] of [
@@ -174,4 +196,28 @@ Deno.test("gives a new link only to the owner, until it expires", async () => {
     HttpError,
   );
   assertEquals(error.status, 404);
+});
+
+Deno.test("reports an export that was cut off as failed", async () => {
+  const { client } = setUp({
+    exports: [
+      {
+        id: "cut-off",
+        user_id: "ada",
+        status: "processing",
+        requested_at: hoursFromNow(-2),
+      },
+      {
+        id: "running",
+        user_id: "ada",
+        status: "processing",
+        requested_at: hoursFromNow(0),
+      },
+    ],
+  });
+  assertEquals((await getExport(client, "ada", "cut-off")).status, "failed");
+  assertEquals(
+    (await getExport(client, "ada", "running")).status,
+    "processing",
+  );
 });

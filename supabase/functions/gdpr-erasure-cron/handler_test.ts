@@ -209,3 +209,38 @@ Deno.test("deletes the files of expired links, and only those", async () => {
     ["expired", "ready"],
   );
 });
+
+Deno.test("closes exports that were cut off", async () => {
+  const { client, tables } = setUp({
+    requests: [],
+    exports: [
+      { id: "cut-off", status: "processing", requested_at: YESTERDAY },
+      {
+        id: "running",
+        status: "processing",
+        requested_at: new Date().toISOString(),
+      },
+    ],
+  });
+  await runErasure(client);
+  assertEquals(
+    tables.export_requests.map((row) => row.status),
+    ["failed", "processing"],
+  );
+});
+
+Deno.test("skips a request that is cancelled during the run", async () => {
+  const requests = [makeRequest("r1"), makeRequest("r2")];
+  const { client, rpcCalls } = setUp({ requests });
+  const callDatabase = client.rpc.bind(client);
+  Object.assign(client, {
+    rpc: (name: string, args: Row) => {
+      requests[1].status = "cancelled";
+      return callDatabase(name, args);
+    },
+  });
+  const run = await runErasure(client);
+  assertEquals([run.processed, run.succeeded, run.failed], [1, 1, 0]);
+  assertEquals(rpcCalls.length, 2);
+  assertEquals(requests[1].status, "cancelled");
+});

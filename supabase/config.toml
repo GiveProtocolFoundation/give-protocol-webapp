@@ -29,3 +29,8 @@ verify_jwt = false
 [functions.privacy-export]
 # "Download my data" on the settings page. Called with the person's sign-in.
 verify_jwt = true
+
+[functions.privacy-erasure]
+# Requests and cancels an account deletion on the settings page. Called with the
+# person's sign-in.
+verify_jwt = true

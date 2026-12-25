@@ -4,7 +4,7 @@
  */
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { EXPORT_BUCKET } from "../_shared/export-files.ts";
+import { EXPORT_BUCKET, EXPORT_TIMEOUT_MS } from "../_shared/export-files.ts";
 import { HttpError, type JsonBody } from "../_shared/json-endpoint.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -21,6 +21,17 @@ interface ExportRow {
 }
 
 /**
+ * Whether an export is still being made
+ * @param row - Export request
+ * @param now - Current time in milliseconds
+ * @returns False when it has ended or was cut off
+ */
+function isBeingMade(row: ExportRow, now: number): boolean {
+  const isOpen = row.status === "pending" || row.status === "processing";
+  return isOpen && Date.parse(row.requested_at) > now - EXPORT_TIMEOUT_MS;
+}
+
+/**
  * Whether an earlier export means the person has to wait. One that failed, that
  * was cut off or whose link has expired left them without a file, so it doesn't.
  * @param row - Earlier export
@@ -31,8 +42,7 @@ function countsTowardsLimit(row: ExportRow, now: number): boolean {
   if (row.status === "ready") {
     return row.expires_at !== null && Date.parse(row.expires_at) > now;
   }
-  const isRunning = row.status === "pending" || row.status === "processing";
-  return isRunning && Date.parse(row.requested_at) > now - HOUR_MS;
+  return isBeingMade(row, now);
 }
 
 /**
@@ -110,6 +120,23 @@ async function decryptFields(
 }
 
 /**
+ * Make a profile readable. Its contact details are kept as one encrypted text.
+ * @param supabase - Service-role client
+ * @param profile - Row of profiles, or null when there is none
+ * @returns The profile with its contact details under `pii`
+ * @throws Error when they cannot be decrypted
+ */
+async function decryptProfile(
+  supabase: SupabaseClient,
+  profile: JsonBody | null,
+): Promise<JsonBody | null> {
+  if (!profile) return null;
+  const readable = await decryptFields(supabase, profile);
+  if (typeof readable.pii === "string") readable.pii = JSON.parse(readable.pii);
+  return readable;
+}
+
+/**
  * Collect everything we store about a person
  * @param supabase - Service-role client
  * @param userId - Person asking
@@ -127,6 +154,7 @@ async function collectData(
   const applications: JsonBody[] = data.volunteer_applications ?? [];
   return {
     ...data,
+    profile: await decryptProfile(supabase, data.profile ?? null),
     volunteer_applications: await Promise.all(
       applications.map((application) => decryptFields(supabase, application)),
     ),
@@ -203,7 +231,9 @@ export async function createExport(
         error: "You already have an export. You can ask for a new one later.",
         next_allowed_at:
           blocking.expires_at ??
-          new Date(Date.parse(blocking.requested_at) + HOUR_MS).toISOString(),
+          new Date(
+            Date.parse(blocking.requested_at) + EXPORT_TIMEOUT_MS,
+          ).toISOString(),
         existing_request_id: blocking.id,
       },
     };
@@ -259,6 +289,10 @@ export async function getExport(
     status: row.status,
     requested_at: row.requested_at,
   };
+  const wasCutOff =
+    (row.status === "pending" || row.status === "processing") &&
+    !isBeingMade(row, Date.now());
+  if (wasCutOff) return { ...answer, status: "failed" };
   if (row.status !== "ready" || !row.storage_path || !row.expires_at) {
     return answer;
   }

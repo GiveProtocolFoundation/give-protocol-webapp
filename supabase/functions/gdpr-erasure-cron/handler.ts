@@ -4,7 +4,7 @@
  */
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { EXPORT_BUCKET } from "../_shared/export-files.ts";
+import { EXPORT_BUCKET, EXPORT_TIMEOUT_MS } from "../_shared/export-files.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -115,6 +115,40 @@ async function deleteExpiredExports(supabase: SupabaseClient): Promise<number> {
 }
 
 /**
+ * Close the exports that were cut off, so that they are cleaned up later
+ * @param supabase - Service-role client
+ */
+async function closeCutOffExports(supabase: SupabaseClient): Promise<void> {
+  const { error } = await supabase
+    .from("export_requests")
+    .update({ status: "failed", error_message: "Cut off" })
+    .in("status", ["pending", "processing"])
+    .lt("requested_at", new Date(Date.now() - EXPORT_TIMEOUT_MS).toISOString());
+  if (error) console.error(`Could not close exports: ${error.message}`);
+}
+
+/**
+ * Mark a request as being carried out, unless it was cancelled meanwhile
+ * @param supabase - Service-role client
+ * @param requestId - Request that is due
+ * @returns False when the request may no longer be carried out
+ * @throws Error when the request cannot be updated
+ */
+async function claimRequest(
+  supabase: SupabaseClient,
+  requestId: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("erasure_requests")
+    .update({ status: "processing" })
+    .eq("id", requestId)
+    .in("status", ["pending", "processing"])
+    .select("id");
+  if (error) throw new Error(`Could not start: ${error.message}`);
+  return (data ?? []).length > 0;
+}
+
+/**
  * Erase one person. Monthly gifts stop first, so that a later failure never
  * leaves a gift charging someone who asked to be forgotten. The account itself
  * is deleted in one transaction, last.
@@ -126,12 +160,6 @@ async function eraseAccount(
   supabase: SupabaseClient,
   request: DueRequest,
 ): Promise<void> {
-  const { error: startError } = await supabase
-    .from("erasure_requests")
-    .update({ status: "processing" })
-    .eq("id", request.id);
-  if (startError) throw new Error(`Could not start: ${startError.message}`);
-
   const { error: givingError } = await supabase.rpc("erase_card_giving", {
     p_user_id: request.user_id,
   });
@@ -161,7 +189,8 @@ async function requeue(
   const { error } = await supabase
     .from("erasure_requests")
     .update({ status: "pending", error_message: message })
-    .eq("id", requestId);
+    .eq("id", requestId)
+    .eq("status", "processing");
   if (error) {
     console.error(`Could not requeue ${requestId}: ${error.message}`);
   }
@@ -185,6 +214,7 @@ async function deleteExpiredRecords(
     console.error(`Challenge cleanup failed: ${challenges.error.message}`);
   }
 
+  await closeCutOffExports(supabase);
   const expiredExports = await deleteExpiredExports(supabase);
   const exports = await supabase
     .from("export_requests")
@@ -214,10 +244,13 @@ export async function runErasure(
 ): Promise<ErasureRun> {
   const due = await findDueRequests(supabase);
   const failures: ErasureFailure[] = [];
+  let succeeded = 0;
 
   for (const request of due) {
     try {
+      if (!(await claimRequest(supabase, request.id))) continue;
       await eraseAccount(supabase, request);
+      succeeded += 1;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       console.error(`Erasure ${request.id} failed: ${message}`);
@@ -227,8 +260,8 @@ export async function runErasure(
   }
 
   return {
-    processed: due.length,
-    succeeded: due.length - failures.length,
+    processed: succeeded + failures.length,
+    succeeded,
     failed: failures.length,
     failures,
     cleanup: await deleteExpiredRecords(supabase),
