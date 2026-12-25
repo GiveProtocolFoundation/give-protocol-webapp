@@ -2383,5 +2383,33 @@ export default {
     "modal.validation.confirmAdjustment": "Approve Adjusted Hours",
     "modal.validation.invalidAdjustedHours":
       "Hours must be between 0.25 and 24",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "Monthly card gifts",
+    "monthlyGifts.pageTitle": "Your monthly gift",
+    "monthlyGifts.amount": "{{amount}} every month",
+    "monthlyGifts.next": "The next payment is on {{date}}.",
+    "monthlyGifts.retry":
+      "The last payment failed. We will try again on {{date}}.",
+    "monthlyGifts.waiting":
+      "We are waiting for PayPal to confirm your payment method.",
+    "monthlyGifts.paused":
+      "Paused, because the payments failed. If you restart it, the next payment is on the usual day and the missed month is not charged.",
+    "monthlyGifts.pausedNew":
+      "Paused. To continue giving, please start a new monthly gift.",
+    "monthlyGifts.cancelled": "Cancelled. We will not start any new payments.",
+    "monthlyGifts.underway":
+      "A payment has already started and may still complete.",
+    "monthlyGifts.cancel": "Cancel monthly gift",
+    "monthlyGifts.resume": "Restart monthly gift",
+    "monthlyGifts.confirm":
+      "Stop this monthly gift? You can start a new one at any time.",
+    "monthlyGifts.confirmYes": "Yes, cancel it",
+    "monthlyGifts.keep": "Keep it",
+    "monthlyGifts.error": "That did not work. Please try again.",
+    "monthlyGifts.loadError":
+      "We could not load your monthly gifts. Please reload the page.",
+    "monthlyGifts.linkError":
+      "This link does not work. Please open the newest email about your gift, or write to info@giveprotocol.io.",
   },
 };

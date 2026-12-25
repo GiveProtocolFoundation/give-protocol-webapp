@@ -1,4 +1,5 @@
 import React from "react";
+import { MonthlyCardGifts } from "@/components/donor/MonthlyCardGifts";
 import { ScheduledDonations } from "@/components/donor/ScheduledDonations";
 import { useAuth } from "@/contexts/AuthContext";
 import { Navigate } from "react-router-dom";
@@ -25,12 +26,13 @@ const ScheduledDonationsPage: React.FC = () => {
   if (!isConnected) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <MonthlyCardGifts />
         <div className="bg-white p-8 rounded-lg shadow-md text-center">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">
             Connect Your Wallet
           </h2>
           <p className="text-gray-600 mb-6">
-            To view your scheduled donations, please connect your wallet.
+            To view your scheduled crypto donations, please connect your wallet.
           </p>
           <Button onClick={connect}>Connect Wallet</Button>
         </div>
@@ -49,6 +51,7 @@ const ScheduledDonationsPage: React.FC = () => {
         </p>
       </div>
 
+      <MonthlyCardGifts />
       <ScheduledDonations />
     </div>
   );

@@ -1874,5 +1874,27 @@ export default {
     "modal.validation.adjustHours": "调整时长",
     "modal.validation.confirmAdjustment": "批准调整后的时长",
     "modal.validation.invalidAdjustedHours": "时长必须在 0.25 到 24 小时之间",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "银行卡每月捐款",
+    "monthlyGifts.pageTitle": "您的每月捐款",
+    "monthlyGifts.amount": "每月 {{amount}}",
+    "monthlyGifts.next": "下次扣款日期为{{date}}。",
+    "monthlyGifts.retry": "上次扣款失败。我们将于{{date}}再次尝试。",
+    "monthlyGifts.waiting": "我们正在等待 PayPal 确认您的付款方式。",
+    "monthlyGifts.paused":
+      "因扣款失败已暂停。如果重新启用，下次扣款将在通常的日期进行，错过的月份不会补扣。",
+    "monthlyGifts.pausedNew": "已暂停。如需继续捐款，请开始新的每月捐款。",
+    "monthlyGifts.cancelled": "已取消。我们不会再发起新的扣款。",
+    "monthlyGifts.underway": "一笔扣款已经开始，仍可能完成。",
+    "monthlyGifts.cancel": "取消每月捐款",
+    "monthlyGifts.resume": "重新启用每月捐款",
+    "monthlyGifts.confirm": "要停止此每月捐款吗？您可以随时开始新的捐款。",
+    "monthlyGifts.confirmYes": "是，取消",
+    "monthlyGifts.keep": "保留",
+    "monthlyGifts.error": "操作未成功，请重试。",
+    "monthlyGifts.loadError": "无法加载您的每月捐款。请重新加载页面。",
+    "monthlyGifts.linkError":
+      "此链接无效。请打开有关您捐款的最新邮件，或发送邮件至 info@giveprotocol.io。",
   },
 };

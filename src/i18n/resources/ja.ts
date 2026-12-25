@@ -1997,5 +1997,33 @@ export default {
     "modal.validation.confirmAdjustment": "調整後の時間を承認",
     "modal.validation.invalidAdjustedHours":
       "時間は0.25から24の間で入力してください",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "カードによる毎月の寄付",
+    "monthlyGifts.pageTitle": "毎月の寄付",
+    "monthlyGifts.amount": "毎月 {{amount}}",
+    "monthlyGifts.next": "次回のお支払いは{{date}}です。",
+    "monthlyGifts.retry":
+      "前回のお支払いに失敗しました。{{date}}にもう一度お試しします。",
+    "monthlyGifts.waiting": "PayPalがお支払い方法を確認するのを待っています。",
+    "monthlyGifts.paused":
+      "お支払いに失敗したため一時停止中です。再開すると、次回のお支払いは通常の日に行われ、お支払いのなかった月の分は請求されません。",
+    "monthlyGifts.pausedNew":
+      "一時停止中です。寄付を続けるには、新しい毎月の寄付を開始してください。",
+    "monthlyGifts.cancelled":
+      "キャンセルしました。新しいお支払いは行いません。",
+    "monthlyGifts.underway":
+      "すでに開始されたお支払いは完了する場合があります。",
+    "monthlyGifts.cancel": "毎月の寄付をキャンセル",
+    "monthlyGifts.resume": "毎月の寄付を再開",
+    "monthlyGifts.confirm":
+      "この毎月の寄付を停止しますか？新しい寄付はいつでも開始できます。",
+    "monthlyGifts.confirmYes": "はい、キャンセルします",
+    "monthlyGifts.keep": "続ける",
+    "monthlyGifts.error": "うまくいきませんでした。もう一度お試しください。",
+    "monthlyGifts.loadError":
+      "毎月の寄付を読み込めませんでした。ページを再読み込みしてください。",
+    "monthlyGifts.linkError":
+      "このリンクは使用できません。寄付に関する最新のメールを開くか、info@giveprotocol.io までご連絡ください。",
   },
 };

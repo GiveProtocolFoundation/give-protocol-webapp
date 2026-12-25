@@ -1953,5 +1953,33 @@ export default {
     "modal.validation.confirmAdjustment": "조정된 시간 승인",
     "modal.validation.invalidAdjustedHours":
       "시간은 0.25에서 24 사이여야 합니다",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "카드 매월 기부",
+    "monthlyGifts.pageTitle": "매월 기부",
+    "monthlyGifts.amount": "매월 {{amount}}",
+    "monthlyGifts.next": "다음 결제일은 {{date}}입니다.",
+    "monthlyGifts.retry":
+      "최근 결제에 실패했습니다. {{date}}에 다시 시도합니다.",
+    "monthlyGifts.waiting":
+      "PayPal이 결제 수단을 확인하기를 기다리고 있습니다.",
+    "monthlyGifts.paused":
+      "결제에 실패하여 일시 중지되었습니다. 다시 시작하면 다음 결제는 평소 날짜에 이루어지며 놓친 달은 청구되지 않습니다.",
+    "monthlyGifts.pausedNew":
+      "일시 중지되었습니다. 계속 기부하시려면 새 매월 기부를 시작해 주세요.",
+    "monthlyGifts.cancelled":
+      "취소되었습니다. 새로운 결제는 시작하지 않습니다.",
+    "monthlyGifts.underway": "이미 시작된 결제는 완료될 수 있습니다.",
+    "monthlyGifts.cancel": "매월 기부 취소",
+    "monthlyGifts.resume": "매월 기부 다시 시작",
+    "monthlyGifts.confirm":
+      "이 매월 기부를 중단할까요? 언제든지 새로 시작할 수 있습니다.",
+    "monthlyGifts.confirmYes": "예, 취소합니다",
+    "monthlyGifts.keep": "유지",
+    "monthlyGifts.error": "처리하지 못했습니다. 다시 시도해 주세요.",
+    "monthlyGifts.loadError":
+      "매월 기부를 불러오지 못했습니다. 페이지를 새로고침해 주세요.",
+    "monthlyGifts.linkError":
+      "이 링크는 사용할 수 없습니다. 기부에 관한 최신 이메일을 열거나 info@giveprotocol.io로 문의해 주세요.",
   },
 };

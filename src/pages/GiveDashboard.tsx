@@ -23,6 +23,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { CurrencyDisplay } from "@/components/CurrencyDisplay";
 import { WalletAliasSettings } from "@/components/settings/WalletAliasSettings";
+import { MonthlyCardGifts } from "@/components/donor/MonthlyCardGifts";
 import { ScheduledDonations } from "@/components/donor/ScheduledDonations";
 import { SelfReportedHoursDashboard } from "@/components/volunteer/self-reported";
 import { MyVolunteerApplications } from "@/components/volunteer/MyVolunteerApplications";
@@ -769,6 +770,8 @@ export const GiveDashboard: React.FC = () => {
           </Card>
         </div>
       )}
+
+      <MonthlyCardGifts />
 
       {/* My Volunteer Applications */}
       <MyVolunteerApplications />
