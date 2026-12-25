@@ -161,9 +161,10 @@ async function makeFile(
     .eq("id", requestId);
   if (pathError) throw new Error(`Could not save: ${pathError.message}`);
 
+  // Not cached, so that the file is gone as soon as it is deleted
   const { error: uploadError } = await supabase.storage
     .from(EXPORT_BUCKET)
-    .upload(path, file, { contentType: "application/json" });
+    .upload(path, file, { contentType: "application/json", cacheControl: "0" });
   if (uploadError) {
     throw new Error(`Could not store the file: ${uploadError.message}`);
   }
