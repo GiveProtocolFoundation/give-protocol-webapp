@@ -12,6 +12,10 @@ import {
   type FakeDatabase,
   type Row,
 } from "../_shared/testing/fake-supabase.ts";
+import {
+  CHARGE_ID,
+  setUpMonthlyGift,
+} from "../_shared/testing/monthly-gift.ts";
 import { handleWebhook } from "./handler.ts";
 
 const SESSION_ID = "0b7f3c0e-4f5f-4a57-9a1c-6a3b1c2d3e4f";
@@ -180,6 +184,8 @@ function deliver(
       },
       paypal,
       webhookId: "WEBHOOK-1",
+      linkSecret: undefined,
+      sendEmail: () => Promise.resolve(),
       background: (task) => void task,
     },
     new Request("https://functions.example/", {
@@ -557,4 +563,63 @@ Deno.test("a removed payment method pauses its monthly gift", async () => {
     ["paused", "active"],
   );
   assertEquals(await deliver(db, {}, event, { id: "token-9" }), "ignored");
+});
+
+/**
+ * Build the payment of a monthly charge
+ * @param status - Capture status
+ * @param orderId - Its order
+ * @returns PayPal capture
+ */
+function monthlyCapture(status: string, orderId = "ORDER-1"): PayPalObject {
+  return capture(status, {
+    custom_id: CHARGE_ID,
+    supplementary_data: { related_ids: { order_id: orderId } },
+  });
+}
+
+/**
+ * Build a database with a monthly charge that PayPal has not answered yet
+ * @returns Fake database
+ */
+function setUpCharge(): FakeDatabase {
+  return setUpMonthlyGift(
+    {},
+    { order_id: "ORDER-1" },
+    {
+      tables: { paypal_webhook_events: [{ event_id: "WH-1" }] },
+      rpc: { claim_paypal_event: () => "claimed" },
+    },
+  );
+}
+
+Deno.test({
+  name: "a monthly payment is recorded even when the run never heard back",
+  ...OPTIONS,
+  fn: async () => {
+    const db = setUpCharge();
+    const state = { capture: monthlyCapture("COMPLETED") };
+    assertEquals(
+      await deliver(db, state, "PAYMENT.CAPTURE.COMPLETED"),
+      "applied",
+    );
+    const [args] = calls(db, "record_paypal_monthly_charge");
+    assertEquals(args.p_charge_id, CHARGE_ID);
+    assertEquals(args.p_order_id, "ORDER-1");
+    assertEquals(calls(db, "record_paypal_gift"), []);
+  },
+});
+
+Deno.test("a declined monthly payment is recorded as refused", async () => {
+  const db = setUpCharge();
+  const state = { capture: monthlyCapture("DECLINED") };
+  await deliver(db, state, "PAYMENT.CAPTURE.DECLINED");
+  assertEquals(calls(db, "fail_paypal_monthly_charge").length, 1);
+});
+
+Deno.test("a late decline of an earlier attempt changes nothing", async () => {
+  const db = setUpCharge();
+  const state = { capture: monthlyCapture("DECLINED", "ORDER-0") };
+  await deliver(db, state, "PAYMENT.CAPTURE.DECLINED");
+  assertEquals(calls(db, "fail_paypal_monthly_charge"), []);
 });

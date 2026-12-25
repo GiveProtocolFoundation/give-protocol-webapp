@@ -1999,5 +1999,34 @@ export default {
     "modal.validation.adjustHours": "Điều chỉnh giờ",
     "modal.validation.confirmAdjustment": "Duyệt số giờ đã điều chỉnh",
     "modal.validation.invalidAdjustedHours": "Số giờ phải từ 0.25 đến 24",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "Quyên góp hằng tháng bằng thẻ",
+    "monthlyGifts.pageTitle": "Khoản quyên góp hằng tháng của bạn",
+    "monthlyGifts.amount": "{{amount}} mỗi tháng",
+    "monthlyGifts.next": "Lần thanh toán tiếp theo là {{date}}.",
+    "monthlyGifts.retry":
+      "Lần thanh toán gần nhất không thành công. Chúng tôi sẽ thử lại vào {{date}}.",
+    "monthlyGifts.waiting":
+      "Chúng tôi đang chờ PayPal xác nhận phương thức thanh toán của bạn.",
+    "monthlyGifts.paused":
+      "Đã tạm dừng vì thanh toán không thành công. Nếu bạn bắt đầu lại, lần thanh toán tiếp theo sẽ vào ngày thông thường và tháng bị lỡ sẽ không bị thu tiền.",
+    "monthlyGifts.pausedNew":
+      "Đã tạm dừng. Để tiếp tục quyên góp, vui lòng bắt đầu một khoản quyên góp hằng tháng mới.",
+    "monthlyGifts.cancelled":
+      "Đã hủy. Chúng tôi sẽ không thực hiện khoản thanh toán mới nào.",
+    "monthlyGifts.underway":
+      "Một khoản thanh toán đã bắt đầu và vẫn có thể hoàn tất.",
+    "monthlyGifts.cancel": "Hủy quyên góp hằng tháng",
+    "monthlyGifts.resume": "Tiếp tục quyên góp hằng tháng",
+    "monthlyGifts.confirm":
+      "Dừng khoản quyên góp hằng tháng này? Bạn có thể bắt đầu khoản mới bất cứ lúc nào.",
+    "monthlyGifts.confirmYes": "Có, hủy",
+    "monthlyGifts.keep": "Giữ lại",
+    "monthlyGifts.error": "Không thành công. Vui lòng thử lại.",
+    "monthlyGifts.loadError":
+      "Chúng tôi không thể tải các khoản quyên góp hằng tháng của bạn. Vui lòng tải lại trang.",
+    "monthlyGifts.linkError":
+      "Liên kết này không hoạt động. Vui lòng mở email mới nhất về khoản quyên góp của bạn hoặc viết thư đến info@giveprotocol.io.",
   },
 };

@@ -101,3 +101,25 @@ Deno.test("a webhook is checked with its body unchanged", async () => {
     false,
   );
 });
+
+Deno.test(
+  "deleting a saved payment method accepts an empty answer",
+  async () => {
+    const { client, sent } = clientWith(
+      () => new Response(null, { status: 204 }),
+    );
+    await client.deletePaymentToken("token-1");
+    assertEquals(
+      new URL(sent[1].url).pathname,
+      "/v3/vault/payment-tokens/token-1",
+    );
+    const gone = clientWith(() => Response.json({}, { status: 404 }));
+    await gone.client.deletePaymentToken("token-1");
+    assertEquals(await gone.client.hasPaymentToken("token-1"), false);
+    const down = clientWith(() => Response.json({}, { status: 500 }));
+    await assertRejects(
+      () => down.client.deletePaymentToken("token-1"),
+      PayPalError,
+    );
+  },
+);

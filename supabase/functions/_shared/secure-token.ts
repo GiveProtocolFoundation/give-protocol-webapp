@@ -62,3 +62,18 @@ export async function hmacHex(secret: string, text: string): Promise<string> {
   const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(text));
   return toHex(new Uint8Array(signature));
 }
+
+/**
+ * Compare two strings without revealing where they differ
+ * @param left - First string
+ * @param right - Second string
+ * @returns True when equal
+ */
+export function isSameSecret(left: string, right: string): boolean {
+  if (left.length !== right.length) return false;
+  let difference = 0;
+  for (let index = 0; index < left.length; index += 1) {
+    difference |= left.charCodeAt(index) ^ right.charCodeAt(index);
+  }
+  return difference === 0;
+}

@@ -7,6 +7,7 @@
  */
 
 import type { FunctionContext } from "./function-context.ts";
+import { createGiftLink } from "./monthly-gift-link.ts";
 import { callFunction } from "./internal-functions.ts";
 import {
   type CardSummary,
@@ -86,6 +87,29 @@ export function describePayment(
 }
 
 /**
+ * Create the cancel link for the first receipt of a monthly gift
+ * @param context - Database and settings
+ * @param sessionId - Checkout session that started the gift
+ * @returns The link, or null; a missing link must not stop the receipt
+ */
+async function findCancelLink(
+  context: FunctionContext,
+  sessionId: string,
+): Promise<string | null> {
+  const { data, error } = await context.supabase
+    .from("fiat_subscriptions")
+    .select("id")
+    .eq("checkout_session_id", sessionId)
+    .maybeSingle();
+  if (error || !data) {
+    console.error("No cancel link for session", sessionId, error);
+    return null;
+  }
+  const secret = Deno.env.get("SUBSCRIPTION_LINK_SECRET");
+  return createGiftLink(secret, data.id, "cancel");
+}
+
+/**
  * Record a completed payment: gift, consent and session in one transaction,
  * and for the first payment of a monthly gift also the monthly gift
  * @param context - Database and settings
@@ -146,6 +170,7 @@ export async function recordPayPalGift(
   /** Send the receipt and request the optional attestation */
   async function notify(): Promise<void> {
     if (!created) return;
+    const cancelUrl = monthly && (await findCancelLink(context, session.id));
     await Promise.all([
       callFunction(context, "donation-receipt", {
         donorEmail: session.donor_email,
@@ -163,6 +188,7 @@ export async function recordPayPalGift(
         processor: "PayPal",
         donationDate: new Date().toISOString(),
         locale: session.consent_locale,
+        ...(monthly && { nextChargeAt: monthly.nextChargeAt, cancelUrl }),
       }),
       callFunction(context, "attest-fiat-donation", { donationId }),
     ]);

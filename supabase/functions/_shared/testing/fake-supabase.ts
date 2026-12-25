@@ -49,6 +49,7 @@ class FakeQuery {
   private changes: Row | null = null;
   private inserted: Row | null = null;
   private maxRows = Infinity;
+  private isDelete = false;
 
   constructor(rows: Row[], table: string) {
     this.rows = rows;
@@ -70,6 +71,16 @@ class FakeQuery {
 
   update(changes: Row): this {
     this.changes = changes;
+    return this;
+  }
+
+  delete(): this {
+    this.isDelete = true;
+    return this;
+  }
+
+  /** Rows keep their order; no handler depends on it */
+  order(): this {
     return this;
   }
 
@@ -106,6 +117,9 @@ class FakeQuery {
     const found = this.rows
       .filter((row) => this.filters.every((matches) => matches(row)))
       .slice(0, this.maxRows);
+    if (this.isDelete) {
+      for (const row of found) this.rows.splice(this.rows.indexOf(row), 1);
+    }
     if (this.changes) {
       for (const row of found) Object.assign(row, this.changes);
     }
@@ -144,7 +158,8 @@ export function createFakeDatabase(options: FakeOptions = {}): FakeDatabase {
     rpc: (name: string, args: Row) => {
       rpcCalls.push({ name, args });
       try {
-        const data = options.rpc?.[name]?.(args) ?? 0;
+        const handler = options.rpc?.[name];
+        const data = handler ? handler(args) : 0;
         return Promise.resolve({ data, error: null });
       } catch (error) {
         return Promise.resolve({ data: null, error });

@@ -20,7 +20,8 @@
  *
  * Set PAYPAL_CHECKOUT_ENABLED to "false" to stop new gifts. Captures and
  * refunds keep working. Monthly gifts are refused unless PAYPAL_MONTHLY_ENABLED
- * is "true".
+ * is "true" and SUBSCRIPTION_LINK_SECRET is set: every monthly receipt must
+ * have a cancel link.
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -28,15 +29,23 @@ import { getContext, getPayPal } from "../_shared/function-context.ts";
 import { HttpError, serveJson } from "../_shared/json-endpoint.ts";
 import { handleCreateOrder } from "./handler.ts";
 
+/**
+ * Whether monthly gifts can start
+ * @returns False when they are switched off or receipts could not be signed
+ */
+function isMonthlyReady(): boolean {
+  return (
+    Deno.env.get("PAYPAL_MONTHLY_ENABLED") === "true" &&
+    Boolean(Deno.env.get("SUBSCRIPTION_LINK_SECRET"))
+  );
+}
+
 serve((req: Request) =>
   serveJson(req, async (body) => {
     if (Deno.env.get("PAYPAL_CHECKOUT_ENABLED") === "false") {
       throw new HttpError(503, "Card giving is temporarily unavailable");
     }
-    if (
-      body.donationType === "subscription" &&
-      Deno.env.get("PAYPAL_MONTHLY_ENABLED") !== "true"
-    ) {
+    if (body.donationType === "subscription" && !isMonthlyReady()) {
       throw new HttpError(400, "Monthly gifts are not available yet");
     }
     return await handleCreateOrder(getContext(), getPayPal(), req, body);

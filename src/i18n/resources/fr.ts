@@ -2088,5 +2088,34 @@ export default {
     "modal.validation.confirmAdjustment": "Approuver les heures ajustées",
     "modal.validation.invalidAdjustedHours":
       "Les heures doivent être comprises entre 0,25 et 24",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "Dons mensuels par carte",
+    "monthlyGifts.pageTitle": "Votre don mensuel",
+    "monthlyGifts.amount": "{{amount}} chaque mois",
+    "monthlyGifts.next": "Le prochain paiement aura lieu le {{date}}.",
+    "monthlyGifts.retry":
+      "Le dernier paiement a échoué. Nous réessaierons le {{date}}.",
+    "monthlyGifts.waiting":
+      "Nous attendons que PayPal confirme votre moyen de paiement.",
+    "monthlyGifts.paused":
+      "En pause, car les paiements ont échoué. Si vous le reprenez, le prochain paiement aura lieu le jour habituel et le mois manqué ne sera pas prélevé.",
+    "monthlyGifts.pausedNew":
+      "En pause. Pour continuer à donner, commencez un nouveau don mensuel.",
+    "monthlyGifts.cancelled":
+      "Annulé. Nous ne lancerons aucun nouveau paiement.",
+    "monthlyGifts.underway":
+      "Un paiement est déjà en cours et peut encore aboutir.",
+    "monthlyGifts.cancel": "Annuler le don mensuel",
+    "monthlyGifts.resume": "Reprendre le don mensuel",
+    "monthlyGifts.confirm":
+      "Arrêter ce don mensuel ? Vous pouvez en commencer un nouveau à tout moment.",
+    "monthlyGifts.confirmYes": "Oui, l'annuler",
+    "monthlyGifts.keep": "Le garder",
+    "monthlyGifts.error": "Cela n'a pas fonctionné. Veuillez réessayer.",
+    "monthlyGifts.loadError":
+      "Nous n'avons pas pu charger vos dons mensuels. Veuillez recharger la page.",
+    "monthlyGifts.linkError":
+      "Ce lien ne fonctionne pas. Ouvrez l'e-mail le plus récent concernant votre don ou écrivez à info@giveprotocol.io.",
   },
 };

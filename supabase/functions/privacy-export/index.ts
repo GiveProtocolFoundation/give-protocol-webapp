@@ -84,7 +84,7 @@ async function assembleExportPackage(
     volunteerHoursResult,
     selfReportedResult,
     volunteerVerifResult,
-    fiatDonationsResult,
+    cardGivingResult,
     cryptoDonationsResult,
     cryptoDonationConsentsResult,
     charityWalletsResult,
@@ -109,9 +109,7 @@ async function assembleExportPackage(
     supabase.from('volunteer_verifications').select(
       'verified_at, blockchain_tx_hash, nft_token_id, verification_hash'
     ).eq('volunteer_id', userId),
-    supabase.from('fiat_donations').select(
-      'donor_name, donor_email, charity_id, amount_cents, currency, payment_method, card_type, card_last_four, cause_name, fund_name, created_at'
-    ).eq('donor_id', userId),
+    supabase.rpc('export_card_giving', { p_user_id: userId }),
     supabase.from('donations').select(
       'charity_id, amount, tx_hash, created_at'
     ).eq('donor_id', userId),
@@ -133,6 +131,9 @@ async function assembleExportPackage(
       .select('device_name, transports, created_at, last_used_at')
       .eq('user_id', userId),
   ]);
+
+  // An export without the gifts would look complete, so it must fail instead.
+  if (cardGivingResult.error) throw cardGivingResult.error;
 
   const authUser = authUserResult.data?.user;
   const profile = profileResult.data;
@@ -229,19 +230,9 @@ async function assembleExportPackage(
       blockchain_tx_hash: v.blockchain_tx_hash,
       nft_token_id: v.nft_token_id,
     })),
-    fiat_donations: (fiatDonationsResult.data ?? []).map((d) => ({
-      donor_name: d.donor_name,
-      donor_email: d.donor_email,
-      charity_id: d.charity_id,
-      amount_cents: d.amount_cents,
-      currency: d.currency,
-      payment_method: d.payment_method,
-      card_type: d.card_type,
-      card_last_four: d.card_last_four,
-      cause_name: d.cause_name,
-      fund_name: d.fund_name,
-      created_at: d.created_at,
-    })),
+    // Card gifts, monthly gifts and their consents, including guest gifts made
+    // with the confirmed email address of the account.
+    ...cardGivingResult.data,
     legacy_fiat_donations: (legacyDonationsResult.data ?? []).map((d) => ({
       type: 'fiat_legacy',
       charity_id: d.charity_id,

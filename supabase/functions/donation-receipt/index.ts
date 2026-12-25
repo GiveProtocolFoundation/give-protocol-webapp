@@ -117,6 +117,9 @@ serve(async (req: Request) => {
       typeof reqObj.donationDetailUrl === "string"
         ? reqObj.donationDetailUrl
         : null,
+    nextChargeAt:
+      typeof reqObj.nextChargeAt === "string" ? reqObj.nextChargeAt : null,
+    cancelUrl: typeof reqObj.cancelUrl === "string" ? reqObj.cancelUrl : null,
     locale: typeof reqObj.locale === "string" ? reqObj.locale : null,
   };
 

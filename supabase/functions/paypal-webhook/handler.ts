@@ -11,6 +11,11 @@ import type { FunctionContext } from "../_shared/function-context.ts";
 import { HttpError } from "../_shared/json-endpoint.ts";
 import { toMinorUnits } from "../_shared/money.ts";
 import {
+  applyChargePayment,
+  type MonthlyCharge,
+} from "../_shared/monthly-charge.ts";
+import type { MonthlyEmail } from "../_shared/monthly-email.ts";
+import {
   describeCapture,
   readCapture,
   readCaptures,
@@ -34,6 +39,9 @@ export interface WebhookDeps {
   paypal: PayPalClient;
   /** Id of our webhook at PayPal */
   webhookId: string | undefined;
+  /** SUBSCRIPTION_LINK_SECRET */
+  linkSecret: string | undefined;
+  sendEmail: (email: MonthlyEmail) => Promise<void>;
   /** Runs work after the response is sent */
   background: (task: Promise<unknown>) => void;
 }
@@ -121,6 +129,18 @@ function readRefundedCapture(refund: PayPalObject): string | null {
   return parent?.match(/\/captures\/([A-Za-z0-9-]+)/)?.[1] ?? null;
 }
 
+/**
+ * Find the order of a payment
+ * @param capture - PayPal capture
+ * @returns Order id, or null when PayPal did not name it
+ */
+function readOrderId(capture: PayPalObject): string | null {
+  const related = capture.supplementary_data as
+    | { related_ids?: { order_id?: string } }
+    | undefined;
+  return related?.related_ids?.order_id ?? null;
+}
+
 /** Applies the events of one delivery */
 class EventProcessor {
   private readonly deps: WebhookDeps;
@@ -166,6 +186,50 @@ class EventProcessor {
       throw new Error(`No session ${capture.custom_id} for ${capture.id}`);
     }
     return data as CheckoutSession;
+  }
+
+  /**
+   * Find the monthly charge of a payment
+   * @param capture - PayPal capture
+   * @returns The charge, or null when a checkout made the payment
+   */
+  private async findMonthlyCharge(
+    capture: PayPalObject,
+  ): Promise<MonthlyCharge | null> {
+    if (!isUuid(capture.custom_id)) return null;
+    const { data, error } = await this.deps.context.supabase
+      .from("fiat_subscription_charges")
+      .select("*")
+      .eq("id", capture.custom_id)
+      .maybeSingle();
+    if (error) throw error;
+    return data as MonthlyCharge | null;
+  }
+
+  /**
+   * Bring a monthly charge up to date
+   * @param charge - The charge
+   * @param capture - Its payment, from PayPal
+   * @returns The recorded gift, or null when it is not paid
+   */
+  private async syncMonthlyCharge(
+    charge: MonthlyCharge,
+    capture: PayPalObject,
+  ): Promise<Gift | null> {
+    const payment = describeCapture(capture);
+    const orderId = readOrderId(capture) ?? charge.order_id;
+    if (!payment || !orderId) {
+      throw new Error(`Payment ${capture.id} names no order or amount`);
+    }
+    const outcome = await applyChargePayment(
+      this.deps,
+      charge,
+      orderId,
+      payment,
+    );
+    return outcome === "recorded"
+      ? { amount_cents: payment.amountMinor, currency: payment.currency }
+      : null;
   }
 
   /**
@@ -220,6 +284,9 @@ class EventProcessor {
       if (error) throw error;
       return existing;
     }
+
+    const charge = await this.findMonthlyCharge(capture);
+    if (charge) return this.syncMonthlyCharge(charge, capture);
 
     const session = await this.findSession(capture);
     if (!session) return null;

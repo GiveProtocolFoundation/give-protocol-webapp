@@ -5,6 +5,9 @@ import App from "./App";
 import "./index.css";
 import "./i18n";
 import { initSentry } from "./lib/sentry";
+import { takeMonthlyGiftToken } from "./utils/monthlyGiftToken";
+
+takeMonthlyGiftToken();
 
 // Initialize Sentry before rendering
 initSentry();

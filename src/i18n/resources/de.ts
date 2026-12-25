@@ -2107,5 +2107,34 @@ export default {
     "modal.validation.confirmAdjustment": "Angepasste Stunden genehmigen",
     "modal.validation.invalidAdjustedHours":
       "Die Stunden müssen zwischen 0,25 und 24 liegen",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "Monatliche Kartenspenden",
+    "monthlyGifts.pageTitle": "Ihre monatliche Spende",
+    "monthlyGifts.amount": "{{amount}} jeden Monat",
+    "monthlyGifts.next": "Die nächste Zahlung erfolgt am {{date}}.",
+    "monthlyGifts.retry":
+      "Die letzte Zahlung ist fehlgeschlagen. Wir versuchen es am {{date}} erneut.",
+    "monthlyGifts.waiting":
+      "Wir warten darauf, dass PayPal Ihre Zahlungsmethode bestätigt.",
+    "monthlyGifts.paused":
+      "Pausiert, weil die Zahlungen fehlgeschlagen sind. Wenn Sie sie fortsetzen, erfolgt die nächste Zahlung am üblichen Tag und der ausgefallene Monat wird nicht abgebucht.",
+    "monthlyGifts.pausedNew":
+      "Pausiert. Wenn Sie weiter spenden möchten, starten Sie bitte eine neue monatliche Spende.",
+    "monthlyGifts.cancelled": "Gekündigt. Wir starten keine neuen Zahlungen.",
+    "monthlyGifts.underway":
+      "Eine Zahlung läuft bereits und kann noch abgeschlossen werden.",
+    "monthlyGifts.cancel": "Monatliche Spende kündigen",
+    "monthlyGifts.resume": "Monatliche Spende fortsetzen",
+    "monthlyGifts.confirm":
+      "Diese monatliche Spende beenden? Sie können jederzeit eine neue starten.",
+    "monthlyGifts.confirmYes": "Ja, kündigen",
+    "monthlyGifts.keep": "Behalten",
+    "monthlyGifts.error":
+      "Das hat nicht funktioniert. Bitte versuchen Sie es erneut.",
+    "monthlyGifts.loadError":
+      "Wir konnten Ihre monatlichen Spenden nicht laden. Bitte laden Sie die Seite neu.",
+    "monthlyGifts.linkError":
+      "Dieser Link funktioniert nicht. Bitte öffnen Sie die neueste E-Mail zu Ihrer Spende oder schreiben Sie an info@giveprotocol.io.",
   },
 };
