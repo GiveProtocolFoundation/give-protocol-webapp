@@ -191,6 +191,32 @@ const MobileNavLinks: React.FC<{
   );
 };
 
+// Mobile auth links for unauthenticated guests
+const MobileAuthActions: React.FC<{
+  handleLinkClick: () => void;
+}> = ({ handleLinkClick }) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="pt-2 mt-2 border-t border-white/10 flex flex-col gap-2 px-1">
+      <Link
+        to="/auth"
+        onClick={handleLinkClick}
+        className="flex items-center justify-center min-h-[44px] px-4 rounded-lg text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-600 transition-colors duration-200"
+      >
+        {t("nav.signIn", "Sign In")}
+      </Link>
+      <Link
+        to="/auth/signup"
+        onClick={handleLinkClick}
+        className="flex items-center justify-center min-h-[44px] px-4 rounded-lg text-sm font-medium text-white/90 border border-white/20 hover:bg-white/10 transition-colors duration-200"
+      >
+        {t("auth.register", "Create Account")}
+      </Link>
+    </div>
+  );
+};
+
 // Mobile menu wrapper to reduce nesting
 const MobileMenu: React.FC<{
   isMenuOpen: boolean;
@@ -590,6 +616,9 @@ export const AppNavbar: React.FC = () => {
           handleLinkClick={handleLinkClick}
           t={t}
         />
+        {!user && !isConnected && (
+          <MobileAuthActions handleLinkClick={handleLinkClick} />
+        )}
         {Boolean(user) && !isConnected && (
           <button
             onClick={handleSignOut}

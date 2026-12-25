@@ -12,6 +12,7 @@ import { useChain } from "@/contexts/ChainContext";
 import { WalletOption } from "./WalletOption";
 import { NetworkGrid } from "../NetworkGrid";
 import { Portal } from "@/components/ui/Portal";
+import { DOCS_CONFIG } from "@/config/docs";
 import { Logger } from "@/utils/logger";
 import { isWalletConnectionCancelled } from "@/lib/wallets/errors";
 import {
@@ -85,7 +86,9 @@ const NetworkDialogContent: React.FC<{
         </button>
         <div className="mt-3 text-center">
           <a
-            href="/network-selection"
+            href={DOCS_CONFIG.url}
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
           >
             {t("modal.network.learnMore")}
@@ -264,7 +267,7 @@ const WalletDialogContent: React.FC<{
         <p className="text-xs text-gray-400 dark:text-gray-500">
           {t("modal.connect.termsAgreement")}{" "}
           <a
-            href="/terms"
+            href="/legal"
             className="text-emerald-600 dark:text-emerald-400 hover:underline"
           >
             {t("modal.connect.termsLink")}

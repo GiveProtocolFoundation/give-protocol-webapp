@@ -811,6 +811,7 @@ export function AppRoutes() {
             </RouteTransition>
           }
         />
+        <Route path="/terms" element={<Navigate to="/legal" replace />} />
         {/* Unified auth routes */}
         <Route path="/auth" element={<Auth />} />
         <Route path="/auth/signup" element={<Register />} />

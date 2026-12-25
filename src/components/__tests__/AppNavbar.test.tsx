@@ -4,6 +4,7 @@ import {
   screen,
   fireEvent,
   waitFor,
+  within,
   act,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -482,6 +483,87 @@ describe("AppNavbar", () => {
       await waitFor(() => {
         expect(mockLogout).toHaveBeenCalled();
       });
+    });
+  });
+
+  describe("Mobile auth actions (unauthenticated)", () => {
+    it("renders Sign In and Create Account links in mobile menu when unauthenticated and disconnected", () => {
+      renderNavbar();
+
+      fireEvent.click(screen.getByLabelText("Open menu"));
+
+      const mobileMenu = document.getElementById("mobile-menu");
+      expect(mobileMenu).not.toBeNull();
+      if (!mobileMenu) return;
+
+      const signInLink = within(mobileMenu).getByRole("link", {
+        name: "Sign In",
+      });
+      const createAccountLink = within(mobileMenu).getByRole("link", {
+        name: "Create Account",
+      });
+
+      expect(signInLink.getAttribute("href")).toBe("/auth");
+      expect(signInLink.className).toContain("min-h-[44px]");
+      expect(createAccountLink.getAttribute("href")).toBe("/auth/signup");
+      expect(createAccountLink.className).toContain("min-h-[44px]");
+    });
+
+    it("closes mobile menu when mobile Sign In link is clicked", () => {
+      renderNavbar("/auth");
+
+      fireEvent.click(screen.getByLabelText("Open menu"));
+      const mobileMenu = document.getElementById("mobile-menu");
+      expect(mobileMenu).not.toBeNull();
+      if (!mobileMenu) return;
+
+      fireEvent.click(
+        within(mobileMenu).getByRole("link", { name: "Sign In" }),
+      );
+      expect(document.getElementById("mobile-menu")).toBeNull();
+    });
+
+    it("does not render mobile Sign In or Create Account links when authenticated", () => {
+      mockUseAuth.mockReturnValue(
+        createAuthMock({
+          user: { id: "user-1", email: "test@example.com" },
+          userType: "donor",
+        }),
+      );
+      renderNavbar();
+
+      fireEvent.click(screen.getByLabelText("Open menu"));
+      const mobileMenu = document.getElementById("mobile-menu");
+      expect(mobileMenu).not.toBeNull();
+      if (!mobileMenu) return;
+
+      expect(
+        within(mobileMenu).queryByRole("link", { name: "Sign In" }),
+      ).toBeNull();
+      expect(
+        within(mobileMenu).queryByRole("link", { name: "Create Account" }),
+      ).toBeNull();
+    });
+
+    it("does not render mobile Sign In or Create Account links when wallet is connected", () => {
+      mockUseWeb3.mockReturnValue({
+        ...defaultWeb3State,
+        isConnected: true,
+        address: "0x1234567890abcdef1234567890abcdef12345678",
+      });
+      renderNavbar();
+
+      fireEvent.click(screen.getByLabelText("Open menu"));
+      const mobileMenu = document.getElementById("mobile-menu");
+      expect(mobileMenu).not.toBeNull();
+      if (!mobileMenu) return;
+
+      expect(
+        within(mobileMenu).queryByRole("link", { name: "Sign In" }),
+      ).toBeNull();
+      expect(
+        within(mobileMenu).queryByRole("link", { name: "Create Account" }),
+      ).toBeNull();
     });
   });
 

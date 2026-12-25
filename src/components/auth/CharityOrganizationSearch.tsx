@@ -68,6 +68,9 @@ export const CharityOrganizationSearch: React.FC<
       <Input
         label={t("auth.orgSearch.orgNameLabel")}
         placeholder={t("auth.orgSearch.searchPlaceholder")}
+        type="search"
+        inputMode="search"
+        enterKeyHint="search"
         variant="fintech"
         value={searchTerm}
         onChange={handleSearchChange}
@@ -84,7 +87,7 @@ export const CharityOrganizationSearch: React.FC<
           id="country-filter"
           value={filterCountry}
           onChange={handleCountryChange}
-          className="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          className="block w-full min-h-[44px] rounded-md border border-gray-300 bg-white px-3 py-2.5 text-base sm:text-sm shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
         >
           {COUNTRY_VALUES.map((option) => (
             <option key={option.value} value={option.value}>

@@ -24,7 +24,7 @@ export const FormInput: React.FC<FormInputProps> = ({
     <input
       className={
         className ||
-        `w-full pl-10 ${rightElement ? "pr-10" : "pr-3"} py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-white transition-colors`
+        `w-full pl-10 ${rightElement ? "pr-10" : "pr-3"} py-3 border border-gray-200 rounded-lg text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-white transition-colors`
       }
       {...props}
     />

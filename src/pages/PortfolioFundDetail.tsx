@@ -134,7 +134,6 @@ const PortfolioFundDetail: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <FloatingSocialSidebar title={fund.name} />
       <div className="mb-8">
         <PortfolioHero fund={fund} />
 
@@ -159,6 +158,8 @@ const PortfolioFundDetail: React.FC = () => {
           <FundCharityCard key={charity.id} charity={charity} />
         ))}
       </div>
+
+      <FloatingSocialSidebar title={fund.name} />
     </div>
   );
 };

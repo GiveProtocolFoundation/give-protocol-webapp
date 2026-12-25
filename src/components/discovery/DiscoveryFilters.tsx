@@ -44,6 +44,7 @@ function LocationInput({
         />
         <input
           type="text"
+          enterKeyHint="done"
           value={value}
           onChange={onChange}
           onKeyDown={onKeyDown}
@@ -53,7 +54,7 @@ function LocationInput({
           )}
           aria-label={t("browse.filter.locationAria", "Search location")}
           aria-describedby="browse-location-hint"
-          className="w-full h-11 pl-10 pr-4 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 rounded-md focus:ring-emerald-500 focus:border-emerald-500 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400"
+          className="w-full h-11 pl-10 pr-4 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 rounded-md focus:ring-emerald-500 focus:border-emerald-500 text-base sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400"
         />
       </div>
       <button
@@ -174,6 +175,8 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
           />
           <input
             type="search"
+            inputMode="search"
+            enterKeyHint="search"
             value={value.searchTerm}
             onChange={handleSearchChange}
             placeholder={t(
@@ -184,7 +187,7 @@ export const DiscoveryFilters: React.FC<DiscoveryFiltersProps> = ({
             aria-describedby={
               showMinCharsHint ? "browse-search-hint" : undefined
             }
-            className="w-full h-11 pl-10 pr-4 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 rounded-md focus:ring-emerald-500 focus:border-emerald-500 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400"
+            className="w-full h-11 pl-10 pr-4 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 rounded-md focus:ring-emerald-500 focus:border-emerald-500 text-base sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400"
           />
         </div>
         <LocationInput

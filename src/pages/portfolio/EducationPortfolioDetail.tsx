@@ -70,16 +70,19 @@ const CHARITIES = [
 const EducationPortfolioDetail: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <FloatingSocialSidebar title={PORTFOLIO.name} />
-      <ScrollReveal direction="up" className="relative h-64 rounded-xl overflow-hidden mb-6">
+      <ScrollReveal direction="up" className="relative min-h-[16rem] flex flex-col justify-end rounded-xl overflow-hidden mb-6 bg-slate-900">
         <img
           src={PORTFOLIO.image}
           alt={PORTFOLIO.name}
-          className="w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-black bg-opacity-40 flex flex-col justify-end p-6 text-white">
-          <h1 className="text-3xl font-bold mb-2">{PORTFOLIO.name}</h1>
-          <p className="text-lg opacity-90">{PORTFOLIO.description}</p>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/25"
+        />
+        <div className="relative z-10 flex flex-col justify-end p-5 sm:p-6 text-white">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2 leading-tight break-words">{PORTFOLIO.name}</h1>
+          <p className="text-sm sm:text-lg text-white/90">{PORTFOLIO.description}</p>
         </div>
       </ScrollReveal>
 
@@ -98,6 +101,8 @@ const EducationPortfolioDetail: React.FC = () => {
           ))}
         </div>
       </ScrollReveal>
+
+      <FloatingSocialSidebar title={PORTFOLIO.name} />
     </div>
   );
 };

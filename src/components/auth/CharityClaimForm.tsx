@@ -316,6 +316,7 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
         <Input
           label={t("charity.claim.contactName")}
           name="contactName"
+          autoComplete="name"
           variant="fintech"
           value={formData.contactName}
           onChange={handleChange}
@@ -325,6 +326,8 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
         <Input
           label={t("charity.claim.contactEmail")}
           type="email"
+          inputMode="email"
+          autoComplete="email"
           name="contactEmail"
           variant="fintech"
           value={formData.contactEmail}
@@ -347,6 +350,7 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
         <Input
           label={t("charity.claim.secondContactName", "Second Contact Name")}
           name="secondContactName"
+          autoComplete="name"
           variant="fintech"
           value={formData.secondContactName}
           onChange={handleChange}
@@ -356,6 +360,8 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
         <Input
           label={t("charity.claim.secondContactEmail", "Second Contact Email")}
           type="email"
+          inputMode="email"
+          autoComplete="email"
           name="secondContactEmail"
           variant="fintech"
           value={formData.secondContactEmail}
@@ -386,6 +392,8 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
                 "Organization public contact email",
               )}
               type="email"
+              inputMode="email"
+              autoComplete="email"
               name="publicContactEmail"
               variant="fintech"
               value={formData.publicContactEmail}
@@ -408,6 +416,7 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
           <Input
             label={t("charity.claim.password")}
             type="password"
+            autoComplete="new-password"
             name="password"
             variant="fintech"
             value={formData.password}
@@ -420,6 +429,7 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
         <Input
           label={t("charity.claim.confirmPassword")}
           type="password"
+          autoComplete="new-password"
           name="confirmPassword"
           variant="fintech"
           value={formData.confirmPassword}

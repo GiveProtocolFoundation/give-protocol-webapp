@@ -24,7 +24,7 @@ function SocialButton({
       data-platform={platform.id}
       onClick={onClick}
       aria-label={platform.label}
-      className="p-2 text-gray-400 hover:text-emerald-400 hover:scale-110 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full"
+      className="h-11 w-11 md:h-9 md:w-9 inline-flex items-center justify-center text-gray-300 md:text-gray-400 hover:text-emerald-400 hover:scale-110 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full"
     >
       <Icon className="w-5 h-5" />
     </button>
@@ -48,7 +48,7 @@ function CopyLinkButton({
       type="button"
       onClick={onClick}
       aria-label={copied ? "Link copied" : "Copy link"}
-      className="p-2 text-gray-400 hover:text-emerald-400 hover:scale-110 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full"
+      className="h-11 w-11 md:h-9 md:w-9 inline-flex items-center justify-center text-gray-300 md:text-gray-400 hover:text-emerald-400 hover:scale-110 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full"
     >
       {copied ? (
         <Check className="w-5 h-5 text-emerald-400" />
@@ -127,10 +127,10 @@ export const FloatingSocialSidebar: React.FC<FloatingSocialSidebarProps> = ({
         <CopyLinkButton copied={copied} onClick={handleCopy} />
       </aside>
 
-      {/* Mobile — bottom bar */}
+      {/* Mobile — in-flow share bar so it never occludes Donate CTAs */}
       <aside
         aria-label="Share this page"
-        className="flex md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-white/10 shadow-lg justify-center items-center gap-1 px-2 py-1"
+        className="flex md:hidden flex-wrap justify-center items-center gap-2 mt-8 px-3 py-2 bg-slate-900/95 backdrop-blur-md border border-white/10 rounded-2xl shadow-lg"
       >
         {SOCIAL_PLATFORMS.map((platform) => (
           <SocialButton
@@ -139,7 +139,7 @@ export const FloatingSocialSidebar: React.FC<FloatingSocialSidebarProps> = ({
             onClick={handleShare}
           />
         ))}
-        <div className="border-l border-white/10 h-6 mx-1" />
+        <div className="border-l border-white/10 h-6 mx-0.5" />
         <CopyLinkButton copied={copied} onClick={handleCopy} />
       </aside>
     </>

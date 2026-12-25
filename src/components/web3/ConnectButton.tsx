@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   Wallet,
   ChevronDown,
@@ -14,6 +14,7 @@ import { useWeb3 } from "@/contexts/Web3Context";
 import { useUnifiedWallets } from "@/hooks/useWallet";
 import { useMultiChainContext } from "@/contexts/MultiChainContext";
 import { Button } from "../ui/Button";
+import { Portal } from "../ui/Portal";
 import { WalletModal } from "./WalletModal/WalletModal";
 import { ChainTypeBadge } from "./AccountBadge";
 import { shortenAddress } from "@/utils/web3";
@@ -38,6 +39,7 @@ interface AccountDropdownProps {
   account: UnifiedAccount;
   wallet: UnifiedWalletProvider | null;
   alias: string | null;
+  anchorRef: React.RefObject<HTMLButtonElement>;
   onDisconnect: () => void;
   onManageAlias: () => void;
 }
@@ -47,11 +49,43 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({
   account,
   wallet,
   alias,
+  anchorRef,
   onDisconnect,
   onManageAlias,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [dropdownPos, setDropdownPos] = useState({ top: 64, right: 16 });
   const { t } = useTranslation();
+
+  useEffect(() => {
+    /** Recalculates desktop dropdown position relative to the wallet button. */
+    const updatePosition = () => {
+      if (anchorRef.current) {
+        const rect = anchorRef.current.getBoundingClientRect();
+        setDropdownPos({
+          top: rect.bottom + 8,
+          right: Math.max(16, window.innerWidth - rect.right),
+        });
+      }
+    };
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [anchorRef]);
+
+  const dropdownStyle = useMemo(
+    () =>
+      ({
+        "--account-top": `${dropdownPos.top}px`,
+        "--account-right": `${dropdownPos.right}px`,
+      }) as React.CSSProperties,
+    [dropdownPos.top, dropdownPos.right],
+  );
 
   const handleCopyAddress = useCallback(() => {
     navigator.clipboard.writeText(account.address);
@@ -70,88 +104,93 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({
   }, [account]);
 
   return (
-    <div className="fixed inset-x-4 top-16 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-80 rounded-xl shadow-lg bg-white ring-1 ring-gray-200 divide-y divide-gray-100 z-50">
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 pt-4 pb-1">
-        <span className="text-sm text-gray-500">
-          {t("wallet.connectButton.connectedVia", "Connected via {{wallet}}", {
-            wallet:
-              wallet?.name ||
-              t("wallet.connectButton.defaultWalletName", "Wallet"),
-          })}
-        </span>
-        <ChainTypeBadge chainType={account.chainType} size="sm" />
-      </div>
-      <div className="flex items-center justify-between px-4 pb-4">
-        <div className="flex flex-col">
-          {alias && (
-            <span className="text-sm font-medium text-gray-900">{alias}</span>
-          )}
-          <span className="font-mono text-sm text-gray-600">
-            {shortenAddress(account.address)}
+    <Portal>
+      <div
+        style={dropdownStyle}
+        className="wallet-dropdown fixed inset-x-4 top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto sm:left-auto sm:top-[var(--account-top)] sm:right-[var(--account-right)] sm:w-80 rounded-xl shadow-lg bg-white ring-1 ring-gray-200 divide-y divide-gray-100 z-50"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 pt-4 pb-1">
+          <span className="text-sm text-gray-500">
+            {t("wallet.connectButton.connectedVia", "Connected via {{wallet}}", {
+              wallet:
+                wallet?.name ||
+                t("wallet.connectButton.defaultWalletName", "Wallet"),
+            })}
           </span>
+          <ChainTypeBadge chainType={account.chainType} size="sm" />
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center justify-between px-4 pb-4">
+          <div className="flex flex-col">
+            {alias && (
+              <span className="text-sm font-medium text-gray-900">{alias}</span>
+            )}
+            <span className="font-mono text-sm text-gray-600">
+              {shortenAddress(account.address)}
+            </span>
+          </div>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={handleCopyAddress}
+              className="h-11 w-11 inline-flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              aria-label={t("wallet.connectButton.copyAddress", "Copy address")}
+            >
+              {copied ? (
+                <Check className="h-4 w-4 text-green-500" />
+              ) : (
+                <Copy className="h-4 w-4" />
+              )}
+            </button>
+            <a
+              href={getExplorerUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="h-11 w-11 inline-flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              aria-label={t(
+                "wallet.connectButton.viewInExplorer",
+                "View in explorer",
+              )}
+            >
+              <ExternalLink className="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+
+        {/* Chain Info */}
+        <div className="px-4 py-3 bg-gray-50">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-gray-500">
+              {t("wallet.connectButton.network", "Network")}
+            </span>
+            <span className="text-sm font-medium text-gray-900">
+              {account.chainName}
+            </span>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="p-2">
           <button
-            onClick={handleCopyAddress}
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
-            aria-label={t("wallet.connectButton.copyAddress", "Copy address")}
+            onClick={onManageAlias}
+            className="flex w-full min-h-[44px] items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors rounded-lg"
+            role="menuitem"
           >
-            {copied ? (
-              <Check className="h-4 w-4 text-green-500" />
-            ) : (
-              <Copy className="h-4 w-4" />
-            )}
+            <User className="h-4 w-4 mr-3 text-gray-400" />
+            {alias
+              ? t("wallet.connectButton.changeAlias", "Change Wallet Alias")
+              : t("tracker.setWalletAlias", "Set Wallet Alias")}
           </button>
-          <a
-            href={getExplorerUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-1.5 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
-            aria-label={t(
-              "wallet.connectButton.viewInExplorer",
-              "View in explorer",
-            )}
+          <button
+            onClick={onDisconnect}
+            className="flex w-full min-h-[44px] items-center px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors rounded-lg"
+            role="menuitem"
           >
-            <ExternalLink className="h-4 w-4" />
-          </a>
+            <LogOut className="h-4 w-4 mr-3" />
+            {t("wallet.connectButton.disconnect", "Disconnect")}
+          </button>
         </div>
       </div>
-
-      {/* Chain Info */}
-      <div className="px-4 py-3 bg-gray-50">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-500">
-            {t("wallet.connectButton.network", "Network")}
-          </span>
-          <span className="text-sm font-medium text-gray-900">
-            {account.chainName}
-          </span>
-        </div>
-      </div>
-
-      {/* Actions */}
-      <div className="p-2">
-        <button
-          onClick={onManageAlias}
-          className="flex w-full items-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 transition-colors rounded-lg"
-          role="menuitem"
-        >
-          <User className="h-4 w-4 mr-3 text-gray-400" />
-          {alias
-            ? t("wallet.connectButton.changeAlias", "Change Wallet Alias")
-            : t("tracker.setWalletAlias", "Set Wallet Alias")}
-        </button>
-        <button
-          onClick={onDisconnect}
-          className="flex w-full items-center px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors rounded-lg"
-          role="menuitem"
-        >
-          <LogOut className="h-4 w-4 mr-3" />
-          {t("wallet.connectButton.disconnect", "Disconnect")}
-        </button>
-      </div>
-    </div>
+    </Portal>
   );
 };
 
@@ -206,6 +245,7 @@ export function ConnectButton() {
   const [showWalletModal, setShowWalletModal] = useState(false);
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
+  const accountTriggerRef = useRef<HTMLButtonElement>(null);
 
   // Determine connection state from either context
   const isConnected = multiChain.isConnected || web3.isConnected;
@@ -325,9 +365,10 @@ export function ConnectButton() {
     return (
       <div className="relative wallet-dropdown">
         <button
+          ref={accountTriggerRef}
           type="button"
           onClick={handleToggleAccountMenu}
-          className="flex items-center bg-white/10 hover:bg-white/15 text-white border border-emerald-500/30 hover:border-emerald-400/50 rounded-lg px-4 py-2 text-sm font-medium shadow-sm hover:shadow-md transition-all duration-200"
+          className="flex items-center min-h-[44px] sm:min-h-0 bg-white/10 hover:bg-white/15 text-white border border-emerald-500/30 hover:border-emerald-400/50 rounded-lg px-4 py-2 text-sm font-medium shadow-sm hover:shadow-md transition-all duration-200"
           aria-expanded={showAccountMenu}
           aria-haspopup="true"
         >
@@ -341,6 +382,7 @@ export function ConnectButton() {
             account={displayAccount}
             wallet={multiChain.wallet}
             alias={alias}
+            anchorRef={accountTriggerRef}
             onDisconnect={handleDisconnect}
             onManageAlias={handleManageAlias}
           />
@@ -355,7 +397,7 @@ export function ConnectButton() {
       <button
         type="button"
         onClick={handleOpenModal}
-        className="flex items-center text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200"
+        className="flex items-center min-h-[44px] sm:min-h-0 text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200"
       >
         <AlertTriangle className="h-4 w-4 mr-2" />
         <span className="hidden sm:inline max-w-32 truncate">
@@ -378,7 +420,7 @@ export function ConnectButton() {
         variant="primary"
         size="sm"
         disabled={isConnecting}
-        className="flex items-center shadow-sm hover:shadow-md rounded-lg px-4 py-2 transition-all duration-200"
+        className="flex items-center min-h-[44px] sm:min-h-0 shadow-sm hover:shadow-md rounded-lg px-4 py-2 transition-all duration-200"
       >
         <Wallet className="h-4 w-4 mr-2" />
         <span>

@@ -24,7 +24,7 @@ export const Input: React.FC<InputProps> = ({
   const errorId = `${inputId}-error`;
   const helperId = `${inputId}-helper`;
 
-  const baseClasses = "block w-full font-sans text-[0.9rem] shadow-sm transition-all duration-200 placeholder:text-slate-300 dark:placeholder:text-gray-500 focus:outline-none text-gray-900 dark:text-gray-100";
+  const baseClasses = "block w-full font-sans text-base sm:text-[0.9rem] shadow-sm transition-all duration-200 placeholder:text-slate-400 dark:placeholder:text-gray-500 focus:outline-none text-gray-900 dark:text-gray-100";
 
   const variantClasses = {
     default: cn(

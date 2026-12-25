@@ -214,4 +214,16 @@ describe("DiscoveryFilters", () => {
     );
     expect(container.firstElementChild).toHaveClass("my-custom");
   });
+
+  it("uses 16px mobile font sizing (text-base) and search inputMode to prevent iOS Safari auto-zoom", () => {
+    render(<DiscoveryFilters value={defaultValue} onChange={noop} />);
+    const searchInput = screen.getByPlaceholderText("Search charities...");
+    const locationInput = screen.getByPlaceholderText(
+      "City, state, or country...",
+    );
+
+    expect(searchInput.className).toContain("text-base");
+    expect(searchInput.getAttribute("inputmode")).toBe("search");
+    expect(locationInput.className).toContain("text-base");
+  });
 });
