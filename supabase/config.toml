@@ -34,3 +34,8 @@ verify_jwt = true
 # Requests and cancels an account deletion on the settings page. Called with the
 # person's sign-in.
 verify_jwt = true
+
+[functions.pii-crypto]
+# Encrypts for signed-in people; decrypts only for our own functions, which call
+# it with the service-role key.
+verify_jwt = true

@@ -148,6 +148,7 @@ jobs:
           supabase/functions/paypal-bill-subscriptions/index.ts
           supabase/functions/manage-fiat-subscription/index.ts
           supabase/functions/gdpr-erasure-cron/index.ts
+          supabase/functions/pii-crypto/index.ts
           supabase/functions/privacy-erasure/index.ts
           supabase/functions/privacy-export/index.ts
           supabase/functions/process-refund/index.ts

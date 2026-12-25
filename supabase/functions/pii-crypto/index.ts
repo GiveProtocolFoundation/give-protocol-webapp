@@ -8,6 +8,7 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { checkAccess } from './access.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -30,7 +31,7 @@ interface PiiCryptoResponse {
 }
 
 /** Decode a base64url/base64 string to Uint8Array. */
-function base64ToBytes(b64: string): Uint8Array {
+function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
   const binStr = atob(b64);
   const bytes = new Uint8Array(binStr.length);
   for (let i = 0; i < binStr.length; i++) {
@@ -177,33 +178,17 @@ serve(async (req: Request) => {
       });
     }
 
-    // Decrypt is restricted to service-role callers only
-    if (operation === 'decrypt') {
-      const adminClient = createClient(supabaseUrl, supabaseServiceKey);
-      const token = authHeader.replace('Bearer ', '');
-      const { data: { user }, error: authError } = await adminClient.auth.getUser(token);
-      if (authError || !user) {
-        // Check if it's a service role token by attempting a privileged operation
-        const callerClient = createClient(supabaseUrl, token);
-        const { error: roleError } = await callerClient.from('key_rotation_jobs').select('id').limit(1);
-        if (roleError) {
-          return new Response(JSON.stringify({ error: 'Decrypt requires service-role authorization' }), {
-            status: 403,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
-        }
-      }
-    } else {
-      // Encrypt and hmac require authenticated user
-      const adminClient = createClient(supabaseUrl, supabaseServiceKey);
-      const token = authHeader.replace('Bearer ', '');
-      const { data: { user }, error: authError } = await adminClient.auth.getUser(token);
-      if (authError || !user) {
-        return new Response(JSON.stringify({ error: 'Authentication required' }), {
-          status: 401,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
+    const refusal = await checkAccess(
+      createClient(supabaseUrl, supabaseServiceKey),
+      supabaseServiceKey,
+      authHeader.replace('Bearer ', ''),
+      operation,
+    );
+    if (refusal) {
+      return new Response(JSON.stringify({ error: refusal.error }), {
+        status: refusal.status,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     const { dekBase64, hmacKeyBase64 } = loadSecrets();
