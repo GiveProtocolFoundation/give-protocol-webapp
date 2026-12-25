@@ -7,22 +7,8 @@
  *   POST   /functions/v1/privacy-erasure         — submit erasure request (30-day cooling-off)
  *   DELETE /functions/v1/privacy-erasure/:id     — cancel a pending erasure request
  *
- * The actual data deletion is executed by a nightly cron function that checks
- * profiles.scheduled_for_deletion_at. This function only manages the request
- * lifecycle and enforces the cooling-off period.
- *
- * Erasure sequence (executed by the cron job after cooling-off, NOT here):
- *   Step 1  — Collect blockchain refs (sbt_audit_log entries)
- *   Step 2  — Anonymize volunteer_applications PII fields
- *   Step 3  — Anonymize charity_profile authorized signer fields
- *   Step 4  — Anonymize charity_nominations.nominator_email
- *   Step 5  — Set volunteer_verifications.volunteer_id = NULL
- *   Step 6  — Hard delete wallet_aliases
- *   Step 7  — Hard delete user_identities
- *   Step 8  — Hard delete user_preferences
- *   Step 9  — Hard delete profiles
- *   Step 10 — Delete auth.users via Supabase Admin API (triggers cascades)
- *   Step 11 — Write deletion_audit_log entry
+ * The deletion itself is done by gdpr-erasure-cron once the 30 days are over.
+ * This function only manages the request and enforces the waiting period.
  */
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';

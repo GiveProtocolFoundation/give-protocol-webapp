@@ -368,7 +368,7 @@ export const PrivacySettings: React.FC = () => {
             </p>
             <ul className="pl-8 text-sm text-red-700 dark:text-red-300 space-y-1 list-disc list-inside">
               <li>
-                Fiat donation records (anonymized — your name and email removed;
+                Donation records (anonymized — your name and email removed;
                 transaction amounts and payment references retained for
                 financial and tax compliance)
               </li>
@@ -391,9 +391,9 @@ export const PrivacySettings: React.FC = () => {
             {/* Warn if user is charity authorized signer */}
             <div className="ml-8 p-3 bg-amber-50 dark:bg-amber-950 rounded border border-amber-200 dark:border-amber-800">
               <p className="text-xs text-amber-800 dark:text-amber-200 font-medium">
-                If you are an authorized signer for a charity, your signer
-                information will be anonymized. The charity profile will remain
-                active but will need a new authorized signer.
+                If you manage a charity or sign for one, our team completes your
+                request by hand, because the charity first needs a new
+                authorized signer.
               </p>
             </div>
             <div className="flex gap-3">

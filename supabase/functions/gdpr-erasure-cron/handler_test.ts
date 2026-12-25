@@ -1,0 +1,182 @@
+import { assertEquals } from "https://deno.land/std@0.168.0/testing/asserts.ts";
+import {
+  createFakeDatabase,
+  type Row,
+} from "../_shared/testing/fake-supabase.ts";
+import { runErasure } from "./handler.ts";
+
+const YESTERDAY = new Date(Date.now() - 86_400_000).toISOString();
+const TOMORROW = new Date(Date.now() + 86_400_000).toISOString();
+
+/**
+ * Build a deletion request
+ * @param id - Request id; the user is named after it
+ * @param changes - Columns that differ from a request that is due
+ * @returns Row of erasure_requests
+ */
+function makeRequest(id: string, changes: Row = {}): Row {
+  return {
+    id,
+    user_id: `user-of-${id}`,
+    status: "pending",
+    scheduled_deletion_date: YESTERDAY,
+    ...changes,
+  };
+}
+
+interface SetupOptions {
+  requests: Row[];
+  exports?: Row[];
+  /** Message to fail erase_account with, by request id */
+  accountErrors?: Record<string, string>;
+  givingFails?: boolean;
+  storageFails?: boolean;
+}
+
+/**
+ * Create a database whose functions fail on demand
+ * @param options - Requests, exports and failures
+ * @returns The fake database and the export files deleted
+ */
+function setUp(options: SetupOptions) {
+  const removed: string[] = [];
+  const database = createFakeDatabase({
+    tables: {
+      erasure_requests: options.requests,
+      export_requests: options.exports ?? [],
+    },
+    rpc: {
+      erase_card_giving: () => {
+        if (options.givingFails) throw new Error("gift lookup failed");
+        return null;
+      },
+      erase_account: (args) => {
+        const message = options.accountErrors?.[String(args.p_request_id)];
+        if (message) throw new Error(message);
+        return null;
+      },
+    },
+  });
+  Object.assign(database.client, {
+    storage: {
+      from: () => ({
+        remove: (paths: string[]) => {
+          if (options.storageFails) {
+            return Promise.resolve({ error: { message: "storage is down" } });
+          }
+          removed.push(...paths);
+          return Promise.resolve({ error: null });
+        },
+      }),
+    },
+  });
+  return { ...database, removed };
+}
+
+Deno.test("stops gifts first, then deletes files and the account", async () => {
+  const { client, rpcCalls, removed } = setUp({
+    requests: [makeRequest("r1")],
+    exports: [
+      { user_id: "user-of-r1", storage_path: "user-of-r1/export.json" },
+      { user_id: "user-of-r1", storage_path: null },
+      { user_id: "someone-else", storage_path: "someone-else/export.json" },
+    ],
+  });
+  const run = await runErasure(client);
+  assertEquals(rpcCalls, [
+    { name: "erase_card_giving", args: { p_user_id: "user-of-r1" } },
+    { name: "erase_account", args: { p_request_id: "r1" } },
+  ]);
+  assertEquals(removed, ["user-of-r1/export.json"]);
+  assertEquals([run.processed, run.succeeded, run.failed], [1, 1, 0]);
+});
+
+Deno.test("leaves requests that are waiting, cancelled or done", async () => {
+  const { client, rpcCalls } = setUp({
+    requests: [
+      makeRequest("waiting", { scheduled_deletion_date: TOMORROW }),
+      makeRequest("cancelled", { status: "cancelled" }),
+      makeRequest("done", { status: "completed" }),
+    ],
+  });
+  assertEquals((await runErasure(client)).processed, 0);
+  assertEquals(rpcCalls, []);
+});
+
+Deno.test(
+  "takes up a request that an earlier run left unfinished",
+  async () => {
+    const { client } = setUp({
+      requests: [makeRequest("r1", { status: "processing" })],
+    });
+    assertEquals((await runErasure(client)).succeeded, 1);
+  },
+);
+
+Deno.test("puts a failed request back and goes on with the next", async () => {
+  const { client, tables } = setUp({
+    requests: [makeRequest("r1"), makeRequest("r2")],
+    accountErrors: { r1: "must be erased by hand" },
+  });
+  const run = await runErasure(client);
+  const message = "Could not delete account: must be erased by hand";
+  assertEquals([run.succeeded, run.failed], [1, 1]);
+  assertEquals(run.failures, [{ requestId: "r1", error: message }]);
+  assertEquals(tables.erasure_requests[0].status, "pending");
+  assertEquals(tables.erasure_requests[0].error_message, message);
+});
+
+Deno.test(
+  "keeps the account when a monthly gift could not be stopped",
+  async () => {
+    const { client, rpcCalls } = setUp({
+      requests: [makeRequest("r1")],
+      givingFails: true,
+    });
+    assertEquals((await runErasure(client)).failed, 1);
+    assertEquals(
+      rpcCalls.map((call) => call.name),
+      ["erase_card_giving"],
+    );
+  },
+);
+
+Deno.test(
+  "keeps the account when an export file could not be deleted",
+  async () => {
+    const { client, rpcCalls } = setUp({
+      requests: [makeRequest("r1")],
+      exports: [{ user_id: "user-of-r1", storage_path: "file.json" }],
+      storageFails: true,
+    });
+    assertEquals((await runErasure(client)).failed, 1);
+    assertEquals(
+      rpcCalls.map((call) => call.name),
+      ["erase_card_giving"],
+    );
+  },
+);
+
+Deno.test("deletes expired sign-in challenges and old exports", async () => {
+  const { client, tables } = setUp({
+    requests: [],
+    exports: [
+      { id: "old", status: "expired", requested_at: "2020-01-01T00:00:00Z" },
+      { id: "new", status: "expired", requested_at: YESTERDAY },
+      { id: "ready", status: "ready", requested_at: "2020-01-01T00:00:00Z" },
+    ],
+  });
+  tables.passkey_challenges = [
+    { id: "expired", expires_at: YESTERDAY },
+    { id: "valid", expires_at: TOMORROW },
+  ];
+  const run = await runErasure(client);
+  assertEquals(run.cleanup, {
+    expiredPasskeyChallenges: 1,
+    staleExportRequests: 1,
+  });
+  assertEquals(
+    tables.export_requests.map((row) => row.id),
+    ["new", "ready"],
+  );
+});

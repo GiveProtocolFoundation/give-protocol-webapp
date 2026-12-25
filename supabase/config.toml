@@ -19,3 +19,9 @@ verify_jwt = false
 # or by hand with the service-role key; the function checks both itself. It
 # charges nobody unless PAYPAL_MONTHLY_ENABLED is "true".
 verify_jwt = false
+
+[functions.gdpr-erasure-cron]
+# Invoked nightly by pg_cron with an x-cron-secret header (no Authorization JWT),
+# or by hand with the service-role key; the function checks both itself. It
+# deletes only accounts whose owners asked for it at least 30 days ago.
+verify_jwt = false
