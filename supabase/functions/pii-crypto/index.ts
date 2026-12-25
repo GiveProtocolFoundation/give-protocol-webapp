@@ -8,7 +8,7 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { checkAccess } from './access.ts';
+import { checkAccess, readToken } from './access.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -153,8 +153,8 @@ serve(async (req: Request) => {
       throw new Error('Supabase environment not configured');
     }
 
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
+    const token = readToken(req);
+    if (!token) {
       return new Response(JSON.stringify({ error: 'Missing authorization header' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -181,7 +181,7 @@ serve(async (req: Request) => {
     const refusal = await checkAccess(
       createClient(supabaseUrl, supabaseServiceKey),
       supabaseServiceKey,
-      authHeader.replace('Bearer ', ''),
+      token,
       operation,
     );
     if (refusal) {

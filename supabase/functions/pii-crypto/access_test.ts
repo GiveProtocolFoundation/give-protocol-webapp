@@ -1,6 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.168.0/testing/asserts.ts";
 import { createFakeDatabase } from "../_shared/testing/fake-supabase.ts";
-import { checkAccess } from "./access.ts";
+import { checkAccess, readToken } from "./access.ts";
 
 const SERVICE_KEY = "service-key";
 
@@ -21,5 +21,16 @@ for (const [caller, token, operation, expected] of [
     });
     const refusal = await checkAccess(client, SERVICE_KEY, token, operation);
     assertEquals(refusal?.status ?? null, expected);
+  });
+}
+
+for (const [name, headers, expected] of [
+  ["a bearer token first", { Authorization: "Bearer a", apikey: "b" }, "a"],
+  ["the API key without one", { apikey: "b" }, "b"],
+  ["nothing when both are missing", {}, ""],
+] as Array<[string, Record<string, string>, string]>) {
+  Deno.test(`reads ${name}`, () => {
+    const request = new Request("https://functions.example/", { headers });
+    assertEquals(readToken(request), expected);
   });
 }
