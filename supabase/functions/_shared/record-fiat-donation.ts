@@ -14,13 +14,14 @@ import {
   type OrderCapture,
   readCard,
   readFundingSource,
+  readSavedMethod,
 } from "./paypal-capture.ts";
 import {
   FOUNDATION_COUNTRY,
   FOUNDATION_EIN,
   FOUNDATION_NAME,
 } from "./foundation.ts";
-import { resolveNames } from "./receipt-context.ts";
+import { type DonationType, resolveNames } from "./receipt-context.ts";
 
 /** Row of checkout_sessions, as far as PayPal gifts use it */
 export interface CheckoutSession {
@@ -39,6 +40,14 @@ export interface CheckoutSession {
   donor_name: string;
   consent_locale: string;
   expires_at: string;
+  donation_type?: DonationType;
+}
+
+/** Monthly gift that the first payment started */
+export interface MonthlyGift {
+  /** "active", or "awaiting_token" until PayPal sends the saved method */
+  status: string;
+  nextChargeAt: string;
 }
 
 /** Outcome of recording */
@@ -46,6 +55,8 @@ export interface RecordedGift {
   donationId: string;
   /** False when the gift had already been recorded */
   created: boolean;
+  /** Null for a one-time gift */
+  monthly: MonthlyGift | null;
   /** Sends the receipt; does nothing when the gift was already recorded */
   notify: () => Promise<void>;
 }
@@ -75,7 +86,8 @@ export function describePayment(
 }
 
 /**
- * Record a completed payment: gift, consent and session in one transaction
+ * Record a completed payment: gift, consent and session in one transaction,
+ * and for the first payment of a monthly gift also the monthly gift
  * @param context - Database and settings
  * @param session - The checkout session
  * @param order - PayPal order or capture response
@@ -95,12 +107,12 @@ export async function recordPayPalGift(
     causeId: session.cause_id ?? undefined,
     fundId: session.fund_id ?? undefined,
     amountUsd: 0,
-    donationType: "one-time",
+    donationType: session.donation_type ?? "one-time",
   });
   const fundingSource = readFundingSource(order);
   const card = readCard(order);
 
-  const { data, error } = await supabase.rpc("record_paypal_gift", {
+  const args = {
     p_session_id: session.id,
     p_order_id: session.paypal_order_id,
     p_capture_id: capture.id,
@@ -112,13 +124,24 @@ export async function recordPayPalGift(
     p_settlement: capture.settlement,
     p_cause_name: names.causeName,
     p_fund_name: names.fundName,
-  });
+  };
+  const isMonthly = session.donation_type === "subscription";
+  const saved = readSavedMethod(order);
+  const { data, error } = isMonthly
+    ? await supabase.rpc("record_paypal_monthly_gift", {
+        ...args,
+        p_vault: { id: saved.id, customer_id: saved.customerId },
+      })
+    : await supabase.rpc("record_paypal_gift", args);
   if (error) throw error;
 
   const { donation_id: donationId, created } = data as {
     donation_id: string;
     created: boolean;
   };
+  const monthly = isMonthly
+    ? { status: data.monthly_status, nextChargeAt: data.next_charge_at }
+    : null;
 
   /** Send the receipt and request the optional attestation */
   async function notify(): Promise<void> {
@@ -145,5 +168,5 @@ export async function recordPayPalGift(
     ]);
   }
 
-  return { donationId, created, notify };
+  return { donationId, created, monthly, notify };
 }

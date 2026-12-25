@@ -209,7 +209,6 @@ Deno.test(
     await assertRefused(400, { ...GUEST_GIFT, charityId: DONOR });
     await assertRefused(400, { ...GUEST_GIFT, donor: { name: "No Email" } });
     await assertRefused(400, { ...GUEST_GIFT, method: "cash" });
-    await assertRefused(400, { ...GUEST_GIFT, donationType: "subscription" });
     await assertRefused(400, {
       ...GUEST_GIFT,
       method: "venmo",
@@ -308,3 +307,62 @@ Deno.test(
     );
   },
 );
+
+const MONTHLY_GIFT: JsonBody = {
+  ...GUEST_GIFT,
+  donationType: "subscription",
+  monthlyTerms: { version: "monthly-v1", locale: "de" },
+};
+
+Deno.test("a monthly gift by card saves the card", async () => {
+  const db = setUp();
+  const { orders } = await send(db, MONTHLY_GIFT);
+  const [session] = db.tables.checkout_sessions;
+  assertEquals(session.donation_type, "subscription");
+  const terms = session.monthly_terms as JsonBody;
+  assertEquals([terms.version, terms.locale], ["monthly-v1", "de"]);
+  assertEquals(typeof terms.agreedAt, "string");
+
+  const { card } = orders[0].payment_source as Record<string, PayPalObject>;
+  assertEquals(card.attributes, {
+    verification: { method: "SCA_WHEN_REQUIRED" },
+    vault: { store_in_vault: "ON_SUCCESS" },
+  });
+  assertEquals(card.stored_credential, {
+    payment_initiator: "CUSTOMER",
+    payment_type: "RECURRING",
+    usage: "FIRST",
+  });
+});
+
+Deno.test("a monthly gift by PayPal saves the account", async () => {
+  const { orders } = await send(setUp(), { ...MONTHLY_GIFT, method: "paypal" });
+  const { paypal } = orders[0].payment_source as Record<string, PayPalObject>;
+  const { vault } = paypal.attributes as { vault: PayPalObject };
+  assertEquals(vault.store_in_vault, "ON_SUCCESS");
+  assertEquals(vault.usage_type, "MERCHANT");
+  assertEquals(vault.permit_multiple_payment_tokens, true);
+  const [unit] = orders[0].purchase_units as PayPalObject[];
+  assertEquals(
+    unit.description,
+    "Monthly donation to Give Protocol Foundation (Test Charity)",
+  );
+});
+
+Deno.test("a one-time gift saves nothing", async () => {
+  const db = setUp();
+  for (const method of ["card", "paypal"]) {
+    const { orders } = await send(db, { ...GUEST_GIFT, method });
+    const source = JSON.stringify(orders[0].payment_source);
+    assertEquals(/vault|stored_credential/.test(source), false);
+  }
+  assertEquals(db.tables.checkout_sessions[0].donation_type, "one-time");
+  assertEquals(db.tables.checkout_sessions[0].monthly_terms, null);
+});
+
+Deno.test("a monthly gift needs agreement and a method to save", async () => {
+  await assertRefused(400, { ...MONTHLY_GIFT, monthlyTerms: undefined });
+  for (const method of ["venmo", "google_pay", "apple_pay"]) {
+    await assertRefused(400, { ...MONTHLY_GIFT, method });
+  }
+});

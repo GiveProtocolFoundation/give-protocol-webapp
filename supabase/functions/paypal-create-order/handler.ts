@@ -26,12 +26,14 @@ import { toMajorUnits, toPayPalValue } from "../_shared/money.ts";
 import { limitAttempts } from "../_shared/payment-rate-limit.ts";
 import type { PayPalClient, PayPalObject } from "../_shared/paypal-client.ts";
 import { feeCoverMinor } from "../_shared/processor-fees.ts";
-import { resolveNames } from "../_shared/receipt-context.ts";
+import { type DonationType, resolveNames } from "../_shared/receipt-context.ts";
 import { createToken, isToken, sha256Hex } from "../_shared/secure-token.ts";
 
 const MAX_ATTEMPTS = 20;
 const METHODS = ["card", "paypal", "venmo", "google_pay", "apple_pay"] as const;
 type Method = (typeof METHODS)[number];
+/** Methods that PayPal can charge again without the donor */
+const MONTHLY_METHODS: readonly Method[] = ["card", "paypal"];
 
 const BRAND_NAME = "Give Protocol";
 const DEFAULT_SITE = "https://giveprotocol.io";
@@ -59,6 +61,27 @@ function readMethod(body: JsonBody): Method {
   const method = METHODS.find((entry) => entry === body.method);
   if (!method) throw new HttpError(400, "Invalid method");
   return method;
+}
+
+/** The donor's agreement to be charged every month */
+type MonthlyTerms = Consent & { agreedAt: string };
+
+/**
+ * Read whether this is a monthly gift
+ * @param body - Request body
+ * @param method - Payment method
+ * @returns The agreement to monthly charges, or null for a one-time gift
+ */
+function readMonthlyTerms(body: JsonBody, method: Method): MonthlyTerms | null {
+  if (body.donationType !== "subscription") return null;
+  if (!MONTHLY_METHODS.includes(method)) {
+    throw new HttpError(400, "Monthly gifts can be paid by card or PayPal");
+  }
+  const terms = readConsent(body.monthlyTerms);
+  if (!terms) {
+    throw new HttpError(400, "Agreement to monthly payments is required");
+  }
+  return { ...terms, agreedAt: new Date().toISOString() };
 }
 
 /**
@@ -220,9 +243,14 @@ function readWallet(body: JsonBody): string | null {
  * Apple Pay sends everything from there.
  * @param method - Payment method
  * @param site - Origin of the checkout page
+ * @param isMonthly - Whether PayPal must save the payment method
  * @returns payment_source, or nothing
  */
-function buildPaymentSource(method: Method, site: string): PayPalObject {
+function buildPaymentSource(
+  method: Method,
+  site: string,
+  isMonthly: boolean,
+): PayPalObject {
   const urls = {
     return_url: `${site}/checkout/return`,
     cancel_url: `${site}/checkout/return?cancelled=1`,
@@ -232,6 +260,7 @@ function buildPaymentSource(method: Method, site: string): PayPalObject {
     shipping_preference: "NO_SHIPPING",
     user_action: "PAY_NOW",
   };
+  const saving = isMonthly ? buildSaving(method) : {};
   switch (method) {
     case "card":
       return {
@@ -239,13 +268,14 @@ function buildPaymentSource(method: Method, site: string): PayPalObject {
           card: {
             attributes: { verification: { method: "SCA_WHEN_REQUIRED" } },
             experience_context: urls,
+            ...saving,
           },
         },
       };
     case "paypal":
       return {
         payment_source: {
-          paypal: { experience_context: { ...wallet, ...urls } },
+          paypal: { experience_context: { ...wallet, ...urls }, ...saving },
         },
       };
     case "venmo":
@@ -262,6 +292,41 @@ function buildPaymentSource(method: Method, site: string): PayPalObject {
     default:
       return {};
   }
+}
+
+/**
+ * Tell PayPal to save the payment method when the first payment succeeds, and
+ * that the donor agreed to monthly charges
+ * @param method - Card or PayPal
+ * @returns Attributes and stored_credential for payment_source
+ */
+function buildSaving(method: Method): PayPalObject {
+  if (method === "card") {
+    return {
+      attributes: {
+        verification: { method: "SCA_WHEN_REQUIRED" },
+        vault: { store_in_vault: "ON_SUCCESS" },
+      },
+      stored_credential: {
+        payment_initiator: "CUSTOMER",
+        payment_type: "RECURRING",
+        usage: "FIRST",
+      },
+    };
+  }
+  return {
+    attributes: {
+      vault: {
+        store_in_vault: "ON_SUCCESS",
+        usage_type: "MERCHANT",
+        customer_type: "CONSUMER",
+        usage_pattern: "RECURRING_PREPAID",
+        description: `Monthly donation to ${BRAND_NAME}`,
+        // One token per monthly gift, so that ending one keeps the others.
+        permit_multiple_payment_tokens: true,
+      },
+    },
+  };
 }
 
 /**
@@ -317,10 +382,9 @@ export async function handleCreateOrder(
 ): Promise<JsonBody> {
   const { supabase, serviceKey } = context;
   rejectClientDonorId(body);
-  if (body.donationType === "subscription") {
-    throw new HttpError(400, "Monthly gifts are not available yet");
-  }
   const method = readMethod(body);
+  const monthlyTerms = readMonthlyTerms(body, method);
+  const donationType: DonationType = monthlyTerms ? "subscription" : "one-time";
   const wallet = readWallet(body);
   await limitAttempts(supabase, req, "create", MAX_ATTEMPTS, serviceKey);
 
@@ -342,7 +406,8 @@ export async function handleCreateOrder(
     .insert({
       checkout_token: await sha256Hex(checkoutToken),
       provider: "paypal",
-      donation_type: "one-time",
+      donation_type: donationType,
+      monthly_terms: monthlyTerms,
       amount: toMajorUnits(totalMinor, currency),
       currency,
       gift_minor: giftMinor,
@@ -371,7 +436,7 @@ export async function handleCreateOrder(
     causeId: gift.recipient.causeId ?? undefined,
     fundId: gift.recipient.fundId ?? undefined,
     amountUsd: 0,
-    donationType: "one-time",
+    donationType,
   });
   const recipientName = withRecommendation(
     FOUNDATION_NAME,
@@ -386,14 +451,18 @@ export async function handleCreateOrder(
     purchase_units: [
       {
         custom_id: session.id,
-        description: `Donation to ${recipientName}`.slice(0, MAX_DESCRIPTION),
+        description:
+          `${monthlyTerms ? "Monthly donation" : "Donation"} to ${recipientName}`.slice(
+            0,
+            MAX_DESCRIPTION,
+          ),
         amount: {
           currency_code: currency,
           value: toPayPalValue(totalMinor, currency),
         },
       },
     ],
-    ...buildPaymentSource(method, site),
+    ...buildPaymentSource(method, site, monthlyTerms !== null),
   });
 
   return {

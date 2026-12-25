@@ -87,6 +87,12 @@ async function setUp(
           session.state = "recorded";
           return { donation_id: "gift-1", created: true };
         }),
+      record_paypal_monthly_gift: () => ({
+        donation_id: "gift-1",
+        created: true,
+        monthly_status: "active",
+        next_charge_at: "2027-01-24T00:00:00Z",
+      }),
     },
   });
 }
@@ -352,4 +358,46 @@ Deno.test("the receipt names the chosen fund", OPTIONS, async () => {
   assertEquals(args?.p_fund_name, "Test Fund");
   assertEquals(receipt.recommendedCharity, null);
   assertEquals(receipt.fundName, "Test Fund");
+});
+
+Deno.test("the first payment starts the monthly gift", async () => {
+  const db = await setUp({ donation_type: "subscription" });
+  const card = {
+    brand: "VISA",
+    last_digits: "1111",
+    attributes: { vault: { id: "token-1", customer: { id: "customer-1" } } },
+  };
+  const { response } = await send(db, order(), () =>
+    order("COMPLETED", { payment_source: { card } }),
+  );
+  assertEquals(response.status, "recorded");
+  assertEquals(response.monthly, {
+    status: "active",
+    nextChargeAt: "2027-01-24T00:00:00Z",
+  });
+  const names = db.rpcCalls.map(({ name }) => name);
+  assertEquals(names.includes("record_paypal_gift"), false);
+  const call = db.rpcCalls.find(
+    ({ name }) => name === "record_paypal_monthly_gift",
+  );
+  assertEquals(call?.args.p_vault, {
+    id: "token-1",
+    customer_id: "customer-1",
+  });
+});
+
+Deno.test("a repeated request still tells about the monthly gift", async () => {
+  const db = await setUp({ state: "recorded", donation_type: "subscription" });
+  db.tables.fiat_subscriptions = [
+    {
+      checkout_session_id: "session-1",
+      status: "awaiting_token",
+      next_charge_at: "2027-01-24T00:00:00Z",
+    },
+  ];
+  const { response } = await send(db, order("COMPLETED"));
+  assertEquals(response.monthly, {
+    status: "awaiting_token",
+    nextChargeAt: "2027-01-24T00:00:00Z",
+  });
 });

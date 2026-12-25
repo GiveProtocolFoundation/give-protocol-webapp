@@ -162,6 +162,31 @@ export function readCard(order: Record<string, unknown>): CardSummary {
   return { brand: card?.brand ?? null, lastFour: card?.last_digits ?? null };
 }
 
+/** A payment method that PayPal keeps for later charges */
+export interface SavedMethod {
+  /** Token to charge it with; null when PayPal sends it later, in an event */
+  id: string | null;
+  customerId: string | null;
+}
+
+/** PayPal's answer to a request to save the payment method */
+interface VaultAnswer {
+  attributes?: { vault?: { id?: string; customer?: { id?: string } } };
+}
+
+/**
+ * Read the payment method that PayPal saved with a payment
+ * @param order - PayPal order or capture response
+ * @returns Token and customer id, null where PayPal did not send them
+ */
+export function readSavedMethod(order: Record<string, unknown>): SavedMethod {
+  const source = order.payment_source as
+    | { card?: VaultAnswer; paypal?: VaultAnswer }
+    | undefined;
+  const vault = (source?.card ?? source?.paypal)?.attributes?.vault;
+  return { id: vault?.id ?? null, customerId: vault?.customer?.id ?? null };
+}
+
 /** The payment inside an order */
 export interface OrderCapture {
   id: string;

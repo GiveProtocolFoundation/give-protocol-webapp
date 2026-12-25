@@ -19,6 +19,7 @@ describe("readGift", () => {
       amount: "25.50",
       currency: "EUR",
       coverFees: true,
+      isMonthly: false,
     });
     if (!gift) throw new Error("No gift");
     expect(readGift(new URL(giftUrl(gift), "https://a.test").search)).toEqual(

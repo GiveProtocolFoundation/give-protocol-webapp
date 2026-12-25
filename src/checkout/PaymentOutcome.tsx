@@ -15,6 +15,20 @@ interface PaymentOutcomeProps {
 }
 
 /**
+ * Format the day of the next payment. Days are counted in UTC, as the server
+ * does.
+ * @param isoTime - Time from the server
+ * @param language - Language of the page
+ * @returns For example "January 24, 2027"
+ */
+function formatDay(isoTime: string, language: string): string {
+  return new Intl.DateTimeFormat(language, {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(new Date(isoTime));
+}
+
+/**
  * Tells the donor what became of the payment
  * @param props - Settings, order and outcome
  * @returns Page
@@ -49,6 +63,18 @@ export const PaymentOutcome: React.FC<PaymentOutcomeProps> = ({
             })}
           </p>
           <p className="mt-2">{t("checkout.done.receipt")}</p>
+          {current.monthly && (
+            <p className="mt-2">
+              {current.monthly.status === "active"
+                ? t("checkout.done.monthly", {
+                    date: formatDay(
+                      current.monthly.nextChargeAt,
+                      i18n.language,
+                    ),
+                  })
+                : t("checkout.done.monthlyPending")}
+            </p>
+          )}
         </Notice>
       </PageFrame>
     );

@@ -6,6 +6,9 @@ export const ja: CheckoutMessages = {
   "checkout.notCharged": "請求は発生していません。",
   "checkout.back": "Give Protocol に戻る",
   "checkout.giftTo": "{{charity}}への寄付",
+  "checkout.frequency": "寄付の頻度",
+  "checkout.frequency.once": "1回のみ",
+  "checkout.frequency.monthly": "毎月",
   "checkout.amount": "寄付金額",
   "checkout.currency": "通貨",
   "checkout.coverFees": "処理費用の一部として{{amount}}を追加する",
@@ -18,6 +21,10 @@ export const ja: CheckoutMessages = {
   "checkout.privacy": "プライバシーポリシー",
   "checkout.oneTime":
     "これは1回限りのお支払いです。カード情報は保存されません。",
+  "checkout.monthly.agree":
+    "本日{{amount}}、その後は私が解約するまで毎月同じ日に同額をGive Protocolが請求することに同意します。同じ日がない月は月末に請求されます。",
+  "checkout.monthly.saved":
+    "毎月のお支払いのため、PayPalがお支払い方法を保存します。Give Protocolがカード番号を見ることはありません。",
   "checkout.card.number": "カード番号",
   "checkout.card.expiry": "有効期限",
   "checkout.card.cvv": "セキュリティコード",
@@ -26,6 +33,7 @@ export const ja: CheckoutMessages = {
     "カード番号、有効期限、セキュリティコードをご確認ください。",
   "checkout.payCard": "カードで寄付する",
   "checkout.payCardAmount": "カードで{{amount}}を寄付する",
+  "checkout.payCardMonthly": "カードで毎月{{amount}}を寄付する",
   "checkout.methods.loading": "お支払い方法を読み込んでいます…",
   "checkout.methods.failed":
     "お支払い方法を読み込めませんでした。接続と広告ブロッカーをご確認ください。",
@@ -42,6 +50,7 @@ export const ja: CheckoutMessages = {
   "checkout.error.email": "有効なメールアドレスを入力してください。",
   "checkout.error.consent":
     "続行するには両方のチェックボックスを選択してください。",
+  "checkout.error.monthly": "続行するには毎月のお支払いに同意してください。",
   "checkout.problem.cancelled": "お支払いはキャンセルされました。",
   "checkout.problem.declined":
     "お支払いが承認されませんでした。もう一度試すか、別のお支払い方法をご利用ください。",
@@ -59,6 +68,10 @@ export const ja: CheckoutMessages = {
   "checkout.done.received":
     "{{charity}}への{{amount}}のお支払いを受け取りました。",
   "checkout.done.receipt": "領収書をメールでお送りします。",
+  "checkout.done.monthly":
+    "毎月の寄付を設定しました。次回のお支払い日は{{date}}です。",
+  "checkout.done.monthlyPending":
+    "毎月の寄付をまだ設定しています。お客様の操作は必要ありません。",
   "checkout.failed.title": "寄付は完了していません",
   "checkout.pending.title": "お支払いを確認しています",
   "checkout.pending.text":

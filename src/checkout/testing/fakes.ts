@@ -30,6 +30,7 @@ export const config: CheckoutConfig = {
   supabaseKey: "public-key",
   hasGooglePay: true,
   hasApplePay: true,
+  hasMonthly: true,
 };
 
 export const storedOrder: StoredOrder = {
@@ -109,7 +110,7 @@ export interface FakeSdk {
   /** Report whether the card fields are complete */
   setCardValid: (isValid: boolean) => void;
   /** Callbacks of the latest PayPal or Venmo session */
-  wallet: { callbacks?: WalletCallbacks };
+  wallet: { callbacks?: WalletCallbacks & { savePayment?: boolean } };
   startWallet: jest.Mock<WalletSession["start"]>;
   /** PayPal's answers to Google Pay */
   googlePay: {

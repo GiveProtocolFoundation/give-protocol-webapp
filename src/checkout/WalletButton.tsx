@@ -17,7 +17,7 @@ function prefersRedirect(): boolean {
  */
 export const WalletButton: React.FC<
   PaymentMethodProps & { method: "paypal" | "venmo" }
-> = ({ method, sdk, checkout, canPay, isBusy }) => {
+> = ({ method, sdk, checkout, canPay, isBusy, isMonthly }) => {
   const button = useRef<HTMLElement>(null);
   const { start, approve, stop } = checkout;
 
@@ -48,7 +48,10 @@ export const WalletButton: React.FC<
       const current =
         method === "venmo"
           ? sdk.createVenmoOneTimePaymentSession(callbacks)
-          : sdk.createPayPalOneTimePaymentSession(callbacks);
+          : sdk.createPayPalOneTimePaymentSession({
+              ...callbacks,
+              savePayment: isMonthly,
+            });
       session.current = current;
       /** End the session */
       const destroySession = (): void => {
@@ -56,7 +59,7 @@ export const WalletButton: React.FC<
       };
       return destroySession;
     },
-    [sdk, method, callbacks],
+    [sdk, method, callbacks, isMonthly],
   );
 
   useEffect(

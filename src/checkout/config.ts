@@ -12,6 +12,8 @@ export interface CheckoutConfig {
   /** Google and Apple must approve the live site before these are switched on */
   hasGooglePay: boolean;
   hasApplePay: boolean;
+  /** Only while later months can be charged and cancelled */
+  hasMonthly: boolean;
 }
 
 /**
@@ -48,6 +50,7 @@ export function decideConfig(
     supabaseKey,
     hasGooglePay: settings.hasGooglePay === true,
     hasApplePay: settings.hasApplePay === true,
+    hasMonthly: settings.hasMonthly === true,
   };
 }
 
@@ -71,5 +74,6 @@ export function readCheckoutConfig(): CheckoutConfig | null {
       import.meta.env.VITE_SUPABASE_ANON_KEY,
     hasGooglePay: import.meta.env.VITE_GOOGLE_PAY_ENABLED === "true",
     hasApplePay: import.meta.env.VITE_APPLE_PAY_ENABLED === "true",
+    hasMonthly: import.meta.env.VITE_MONTHLY_GIFTS_ENABLED === "true",
   });
 }

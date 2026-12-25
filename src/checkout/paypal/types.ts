@@ -106,6 +106,11 @@ export interface WalletCallbacks {
   onError: (error: Error) => void;
 }
 
+export interface PayPalSessionOptions extends WalletCallbacks {
+  /** Whether the order asks PayPal to save the account */
+  savePayment: boolean;
+}
+
 export interface WalletSession {
   start: (
     options: {
@@ -120,10 +125,11 @@ export interface WalletSession {
 export interface PayPalSdk {
   findEligibleMethods: (options: {
     currencyCode: string;
+    paymentFlow: "ONE_TIME_PAYMENT" | "VAULT_WITH_PAYMENT";
   }) => Promise<EligibleMethods>;
   createCardFieldsOneTimePaymentSession: () => CardSession;
   createPayPalOneTimePaymentSession: (
-    callbacks: WalletCallbacks,
+    options: PayPalSessionOptions,
   ) => WalletSession;
   createVenmoOneTimePaymentSession: (
     callbacks: WalletCallbacks,
