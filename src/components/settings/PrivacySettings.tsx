@@ -19,14 +19,11 @@ import {
   getActiveErasureRequest,
   getMostRecentExportRequest,
   type ExportRequestResult,
+  type ExportStatusResult,
 } from "@/services/privacyRequestService";
 
 type ErasureStep =
-  | "idle"
-  | "warning"
-  | "blockchain-warning"
-  | "confirm"
-  | "submitting";
+  "idle" | "warning" | "blockchain-warning" | "confirm" | "submitting";
 type ExportState = "idle" | "requesting" | "pending" | "ready";
 
 /** Privacy settings section — GDPR data export and account erasure. */
@@ -48,6 +45,15 @@ export const PrivacySettings: React.FC = () => {
     string | null
   >(null);
   const [isCancellingErasure, setIsCancellingErasure] = useState(false);
+
+  /** Shows an export as the server reports it; one without a file is dropped */
+  const applyExportStatus = useCallback((result: ExportStatusResult): void => {
+    const isGone = result.status === "expired" || result.status === "failed";
+    setExportRequestId(isGone ? null : result.request_id);
+    setExportResult(isGone ? null : result);
+    if (isGone) setExportState("idle");
+    else setExportState(result.status === "ready" ? "ready" : "pending");
+  }, []);
 
   // Load existing requests on mount
   useEffect(() => {
@@ -74,12 +80,10 @@ export const PrivacySettings: React.FC = () => {
           exportRequest.status !== "expired" &&
           exportRequest.status !== "failed"
         ) {
-          setExportRequestId(exportRequest.id);
-          if (exportRequest.status === "ready") {
-            setExportState("ready");
-          } else {
-            setExportState("pending");
-          }
+          // The link is not stored, so ask for a new one
+          const current = await getExportStatus(exportRequest.id);
+          if (cancelled) return;
+          applyExportStatus(current);
         }
       } catch {
         // Non-fatal — user can still attempt actions
@@ -90,7 +94,7 @@ export const PrivacySettings: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [applyExportStatus]);
 
   // ── Export handlers ─────────────────────────────────────────────────────────
 
@@ -121,11 +125,7 @@ export const PrivacySettings: React.FC = () => {
   const handleCheckExportStatus = useCallback(async () => {
     if (!exportRequestId) return;
     try {
-      const result = await getExportStatus(exportRequestId);
-      setExportResult(result as ExportRequestResult);
-      if (result.status === "ready") {
-        setExportState("ready");
-      }
+      applyExportStatus(await getExportStatus(exportRequestId));
     } catch (err) {
       showToast(
         "error",
@@ -133,7 +133,7 @@ export const PrivacySettings: React.FC = () => {
         err instanceof Error ? err.message : "",
       );
     }
-  }, [exportRequestId, showToast]);
+  }, [applyExportStatus, exportRequestId, showToast]);
 
   // ── Erasure handlers ────────────────────────────────────────────────────────
 
@@ -229,9 +229,9 @@ export const PrivacySettings: React.FC = () => {
           Download My Data
         </h3>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-          Download a copy of all data we hold about you (GDPR Art. 20). You may
-          submit one export request every 30 days. The download link expires
-          after 24 hours.
+          Download a copy of all data we hold about you (GDPR Art. 20). The
+          download link works for 24 hours. After that, you can request a new
+          export.
         </p>
 
         {exportState === "idle" && (
@@ -368,7 +368,7 @@ export const PrivacySettings: React.FC = () => {
             </p>
             <ul className="pl-8 text-sm text-red-700 dark:text-red-300 space-y-1 list-disc list-inside">
               <li>
-                Fiat donation records (anonymized — your name and email removed;
+                Donation records (anonymized — your name and email removed;
                 transaction amounts and payment references retained for
                 financial and tax compliance)
               </li>
@@ -391,9 +391,9 @@ export const PrivacySettings: React.FC = () => {
             {/* Warn if user is charity authorized signer */}
             <div className="ml-8 p-3 bg-amber-50 dark:bg-amber-950 rounded border border-amber-200 dark:border-amber-800">
               <p className="text-xs text-amber-800 dark:text-amber-200 font-medium">
-                If you are an authorized signer for a charity, your signer
-                information will be anonymized. The charity profile will remain
-                active but will need a new authorized signer.
+                If you manage a charity or sign for one, our team completes your
+                request by hand, because the charity first needs a new
+                authorized signer.
               </p>
             </div>
             <div className="flex gap-3">

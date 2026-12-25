@@ -12,31 +12,15 @@
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { isScheduledCall } from "../_shared/cron-auth.ts";
 import {
   getContext,
   getPayPal,
   runInBackground,
 } from "../_shared/function-context.ts";
 import { sendMonthlyEmail } from "../_shared/monthly-email.ts";
-import { isSameSecret } from "../_shared/secure-token.ts";
 import { deleteQueuedTokens } from "../_shared/vault-cleanup.ts";
 import { billDueGifts } from "./handler.ts";
-
-/**
- * Whether the request comes from the scheduler or an operator
- * @param req - Incoming request
- * @param serviceKey - Service-role key
- * @returns True when it carries one of the two secrets
- */
-function isAllowed(req: Request, serviceKey: string): boolean {
-  const cronSecret = Deno.env.get("CRON_SHARED_SECRET");
-  const fromCron = req.headers.get("x-cron-secret") ?? "";
-  const bearer = req.headers.get("Authorization") ?? "";
-  return (
-    (Boolean(cronSecret) && isSameSecret(fromCron, cronSecret ?? "")) ||
-    isSameSecret(bearer, `Bearer ${serviceKey}`)
-  );
-}
 
 serve(async (req: Request) => {
   if (req.method !== "POST") {
@@ -44,7 +28,7 @@ serve(async (req: Request) => {
   }
   try {
     const context = getContext();
-    if (!isAllowed(req, context.serviceKey)) {
+    if (!isScheduledCall(req, context.serviceKey)) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }
     const charges =

@@ -98,6 +98,16 @@ class FakeQuery {
     return this;
   }
 
+  lt(column: string, value: string): this {
+    this.filters.push((row) => String(row[column]) < value);
+    return this;
+  }
+
+  lte(column: string, value: string): this {
+    this.filters.push((row) => String(row[column]) <= value);
+    return this;
+  }
+
   in(column: string, values: unknown[]): this {
     this.filters.push((row) => values.includes(row[column]));
     return this;

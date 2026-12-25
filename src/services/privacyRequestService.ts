@@ -86,7 +86,7 @@ export interface ExportStatusResult {
 
 /**
  * Submit a GDPR Art. 20 data export request.
- * Rate-limited to one request per 30 days.
+ * A new one can be requested once the link of the last one has expired.
  *
  * @returns The export request result including download URL when ready
  * @throws Error with a user-friendly message on failure
@@ -104,9 +104,7 @@ export async function requestDataExport(): Promise<ExportRequestResult> {
     const nextAllowed = data.next_allowed_at
       ? `Next allowed: ${data.next_allowed_at}`
       : "";
-    throw new Error(
-      data.error ?? `You may request one export per 30 days. ${nextAllowed}`,
-    );
+    throw new Error(data.error ?? `You already have an export. ${nextAllowed}`);
   }
 
   if (!response.ok) {
