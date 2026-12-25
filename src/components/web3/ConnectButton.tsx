@@ -66,6 +66,25 @@ const ExplorerLink: React.FC<{ href: string; label: string }> = ({
   </a>
 );
 
+/** Button that copies the connected account address and shows a confirmation icon. */
+const CopyAddressButton: React.FC<{
+  copied: boolean;
+  onClick: () => void;
+  label: string;
+}> = ({ copied, onClick, label }) => (
+  <button
+    onClick={onClick}
+    className="h-11 w-11 inline-flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+    aria-label={label}
+  >
+    {copied ? (
+      <Check className="h-4 w-4 text-green-500" />
+    ) : (
+      <Copy className="h-4 w-4" />
+    )}
+  </button>
+);
+
 /** Dropdown menu showing connected account details, address copy, explorer link, alias management, and disconnect. */
 const AccountDropdown: React.FC<AccountDropdownProps> = ({
   account,
@@ -156,17 +175,11 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({
             </span>
           </div>
           <div className="flex items-center gap-1">
-            <button
+            <CopyAddressButton
+              copied={copied}
               onClick={handleCopyAddress}
-              className="h-11 w-11 inline-flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-              aria-label={t("wallet.connectButton.copyAddress", "Copy address")}
-            >
-              {copied ? (
-                <Check className="h-4 w-4 text-green-500" />
-              ) : (
-                <Copy className="h-4 w-4" />
-              )}
-            </button>
+              label={t("wallet.connectButton.copyAddress", "Copy address")}
+            />
             <ExplorerLink
               href={getExplorerUrl()}
               label={t(
