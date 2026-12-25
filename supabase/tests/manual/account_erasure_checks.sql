@@ -1,5 +1,5 @@
 -- =============================================================================
--- Account erasure checks (migration 20261226010000)
+-- Account export and erasure checks (migrations 20261226010000 and 010100)
 --
 -- One transaction, rolled back; nothing persists. Run as the database owner on a
 -- non-production project whose tables match production. Every row of the final
@@ -54,6 +54,7 @@ DECLARE
   v_hours uuid;
   v_error text;
   v_left text;
+  v_export jsonb;
 BEGIN
   SELECT * INTO a FROM pg_temp.add_account('ada@example.invalid');
   SELECT * INTO other FROM pg_temp.add_account('other@example.invalid', 'donor', '-1 day');
@@ -64,6 +65,7 @@ BEGIN
     date_of_birth, availability, commitment_type, experience, reference_contacts, location)
   VALUES (a.user_id, 'Ada Erased', 'ada@example.invalid', '555-0100', '1990-01-01',
       '{"days":["mon"]}', 'one-time', 'Ada was here', '[{"name":"Bob"}]', 'Paris'),
+    (a.profile_id, 'Ada Erased', 'ada@example.invalid', '555-0100', NULL, '{}', 'one-time', NULL, NULL, NULL),
     (NULL, 'Ada Erased', 'Ada@example.invalid', '555-0100', NULL, '{}', 'one-time', NULL, NULL, NULL),
     (other.user_id, 'Other', 'other@example.invalid', '555-0199', NULL, '{}', 'one-time', NULL, NULL, NULL);
   INSERT INTO public.volunteer_verifications (applicant_id, verification_hash)
@@ -94,6 +96,17 @@ BEGIN
   VALUES ('00000000-0000-0000-0000-000000000000', gen_random_uuid(),
     jsonb_build_object('actor_id', a.user_id, 'actor_username', 'ada@example.invalid')::json, now(), '');
 
+  v_export := public.export_account(a.user_id);
+  SELECT string_agg(key, ', ' ORDER BY key) INTO v_left
+  FROM jsonb_each(v_export) WHERE value IN ('null'::jsonb, '[]'::jsonb);
+  PERFORM pg_temp.check_that('the export holds every record made above',
+    v_left = 'charity_agreements, charity_representative, charity_wallets, crypto_donation_consents, '
+      'donor_profile, endorsements_received, monthly_gifts, passkeys, preferences, skills', v_left);
+  PERFORM pg_temp.check_that('the export includes every application',
+    jsonb_array_length(v_export -> 'volunteer_applications') = 3);
+  PERFORM pg_temp.check_that('the export holds nobody else',
+    v_export::text NOT LIKE '%' || other.user_id || '%' AND v_export::text NOT LIKE '%other@example%');
+
   PERFORM public.erase_card_giving(a.user_id);
   v_error := pg_temp.erase_error(a.request_id);
   PERFORM pg_temp.check_that('a due donor account is erased', v_error IS NULL, v_error);
@@ -120,8 +133,8 @@ BEGIN
   PERFORM pg_temp.check_that('the card gift stays without its donor', EXISTS (
     SELECT 1 FROM public.fiat_donations WHERE transaction_id = 'AE-1' AND donor_id IS NULL
       AND donor_name = '[deleted]' AND amount_cents = 1000));
-  PERFORM pg_temp.check_that('both applications stay without the person', (
-    SELECT count(*) = 2 FROM public.volunteer_applications
+  PERFORM pg_temp.check_that('all applications stay without the person', (
+    SELECT count(*) = 3 FROM public.volunteer_applications
     WHERE email = '[deleted]' AND applicant_id IS NULL AND reference_contacts IS NULL));
   PERFORM pg_temp.check_that('the verification stays', EXISTS (
     SELECT 1 FROM public.volunteer_verifications WHERE verification_hash = '0xverified' AND applicant_id IS NULL));
@@ -147,17 +160,23 @@ BEGIN
   -- Someone who signed up with an address they do not own
   INSERT INTO public.waitlist (email, signed_up_at) VALUES ('victim@example.invalid', now());
   SELECT * INTO a FROM pg_temp.add_account('victim@example.invalid', 'donor', '1 day', false);
+  PERFORM pg_temp.check_that('an unconfirmed address exports nobody else''s records',
+    public.export_account(a.user_id) -> 'waitlist' = 'null'::jsonb);
   v_error := pg_temp.erase_error(a.request_id);
   PERFORM pg_temp.check_that('an unconfirmed address erases nobody else''s records', v_error IS NULL
     AND EXISTS (SELECT 1 FROM public.waitlist WHERE email = 'victim@example.invalid'), v_error);
 
-  PERFORM pg_temp.check_that('visitors cannot erase accounts',
+  PERFORM pg_temp.check_that('visitors cannot erase or export accounts',
     NOT has_function_privilege('authenticated', 'public.erase_account(uuid)', 'EXECUTE')
-    AND NOT has_function_privilege('anon', 'public.erase_account(uuid)', 'EXECUTE'));
+    AND NOT has_function_privilege('anon', 'public.erase_account(uuid)', 'EXECUTE')
+    AND NOT has_function_privilege('authenticated', 'public.export_account(uuid)', 'EXECUTE')
+    AND NOT has_function_privilege('anon', 'public.export_account(uuid)', 'EXECUTE'));
   PERFORM pg_temp.check_that('people can read but not write requests',
     has_table_privilege('authenticated', 'public.erasure_requests', 'SELECT')
     AND NOT has_table_privilege('authenticated', 'public.erasure_requests', 'INSERT')
-    AND NOT has_table_privilege('authenticated', 'public.erasure_requests', 'UPDATE'));
+    AND NOT has_table_privilege('authenticated', 'public.erasure_requests', 'UPDATE')
+    AND has_table_privilege('authenticated', 'public.export_requests', 'SELECT')
+    AND NOT has_table_privilege('authenticated', 'public.export_requests', 'INSERT'));
 END;
 $t$;
 

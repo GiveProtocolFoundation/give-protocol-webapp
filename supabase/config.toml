@@ -25,3 +25,7 @@ verify_jwt = false
 # or by hand with the service-role key; the function checks both itself. It
 # deletes only accounts whose owners asked for it at least 30 days ago.
 verify_jwt = false
+
+[functions.privacy-export]
+# "Download my data" on the settings page. Called with the person's sign-in.
+verify_jwt = true

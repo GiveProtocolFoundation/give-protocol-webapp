@@ -43,6 +43,7 @@ DECLARE
   v_address TEXT;
   v_email   TEXT;
   v_refs    JSONB;
+  v_column  TEXT;
 BEGIN
   SELECT * INTO v_request
   FROM public.erasure_requests er WHERE er.id = p_request_id FOR UPDATE;
@@ -89,13 +90,26 @@ BEGIN
   INTO v_refs FROM refs;
 
   -- Kept without the person: applications, verifications, crypto gifts
+  -- (The forms have written either the user id or the profile id as applicant.)
+  -- The encrypted copies are missing from some databases, production included.
+  FOR v_column IN
+    SELECT c.column_name FROM information_schema.columns c
+    WHERE c.table_schema = 'public' AND c.table_name = 'volunteer_applications'
+      AND c.column_name IN ('full_name_encrypted', 'email_encrypted', 'email_hmac', 'phone_encrypted')
+  LOOP
+    EXECUTE format(
+      'UPDATE public.volunteer_applications SET %I = NULL
+       WHERE applicant_id IN ($1, $2) OR (applicant_id IS NULL AND lower(email) = $3)', v_column)
+    USING v_request.user_id, v_profile, v_email;
+  END LOOP;
+
   UPDATE public.volunteer_applications va
   SET applicant_id = NULL, full_name = '[deleted]', email = '[deleted]',
       phone_number = NULL, date_of_birth = NULL, age_range = NULL,
       location = NULL, timezone = NULL, availability = '{}'::jsonb,
       experience = NULL, skills = NULL, certifications = NULL, interests = NULL,
       reference_contacts = NULL, work_samples = NULL
-  WHERE va.applicant_id = v_request.user_id
+  WHERE va.applicant_id IN (v_request.user_id, v_profile)
      OR (va.applicant_id IS NULL AND lower(va.email) = v_email);
 
   UPDATE public.volunteer_verifications vv

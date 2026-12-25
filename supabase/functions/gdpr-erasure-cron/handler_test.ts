@@ -173,10 +173,39 @@ Deno.test("deletes expired sign-in challenges and old exports", async () => {
   const run = await runErasure(client);
   assertEquals(run.cleanup, {
     expiredPasskeyChallenges: 1,
+    expiredExports: 0,
     staleExportRequests: 1,
   });
   assertEquals(
     tables.export_requests.map((row) => row.id),
     ["new", "ready"],
+  );
+});
+
+Deno.test("deletes the files of expired links, and only those", async () => {
+  const { client, tables, removed } = setUp({
+    requests: [],
+    exports: [
+      {
+        id: "old",
+        status: "ready",
+        expires_at: YESTERDAY,
+        storage_path: "a",
+        requested_at: YESTERDAY,
+      },
+      {
+        id: "new",
+        status: "ready",
+        expires_at: TOMORROW,
+        storage_path: "b",
+        requested_at: YESTERDAY,
+      },
+    ],
+  });
+  assertEquals((await runErasure(client)).cleanup.expiredExports, 1);
+  assertEquals(removed, ["a"]);
+  assertEquals(
+    tables.export_requests.map((row) => row.status),
+    ["expired", "ready"],
   );
 });

@@ -10,6 +10,7 @@ import { MemoryRouter } from "react-router-dom";
 import { PrivacySettings } from "../PrivacySettings";
 import {
   requestDataExport,
+  getExportStatus,
   requestAccountErasure,
   cancelErasureRequest,
   getActiveErasureRequest,
@@ -20,6 +21,7 @@ import { useToast } from "@/hooks/useToast";
 // Card, Button, and privacyRequestService are mocked via moduleNameMapper
 
 const mockRequestDataExport = jest.mocked(requestDataExport);
+const mockGetExportStatus = jest.mocked(getExportStatus);
 const mockRequestAccountErasure = jest.mocked(requestAccountErasure);
 const mockCancelErasureRequest = jest.mocked(cancelErasureRequest);
 const mockGetActiveErasureRequest = jest.mocked(getActiveErasureRequest);
@@ -106,6 +108,44 @@ describe("PrivacySettings", () => {
       await waitFor(() => {
         expect(mockRequestDataExport).toHaveBeenCalledTimes(1);
       });
+    });
+  });
+
+  describe("Export from an earlier visit", () => {
+    beforeEach(() => {
+      mockGetMostRecentExportRequest.mockResolvedValue({
+        id: "req-1",
+        status: "ready",
+        requested_at: "2026-06-01T00:00:00Z",
+        completed_at: "2026-06-01T00:00:00Z",
+      });
+    });
+
+    it("offers the download again with a new link", async () => {
+      mockGetExportStatus.mockResolvedValue({
+        request_id: "req-1",
+        status: "ready",
+        download_url: "https://files.example/export.json",
+      });
+      renderPrivacySettings();
+      const link = await screen.findByRole("link", {
+        name: /Download Export/i,
+      });
+      expect(link).toHaveAttribute("href", "https://files.example/export.json");
+    });
+
+    it("offers a new export when the link has expired", async () => {
+      mockGetExportStatus.mockResolvedValue({
+        request_id: "req-1",
+        status: "expired",
+      });
+      renderPrivacySettings();
+      await waitFor(() => {
+        expect(mockGetExportStatus).toHaveBeenCalledWith("req-1");
+      });
+      expect(
+        await screen.findByText("Request Data Export"),
+      ).toBeInTheDocument();
     });
   });
 

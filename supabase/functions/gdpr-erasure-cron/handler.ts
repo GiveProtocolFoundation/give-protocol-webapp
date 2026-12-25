@@ -4,8 +4,8 @@
  */
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { EXPORT_BUCKET } from "../_shared/export-files.ts";
 
-const EXPORT_BUCKET = "gdpr-exports";
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 
@@ -24,7 +24,11 @@ export interface ErasureRun {
   succeeded: number;
   failed: number;
   failures: ErasureFailure[];
-  cleanup: { expiredPasskeyChallenges: number; staleExportRequests: number };
+  cleanup: {
+    expiredPasskeyChallenges: number;
+    expiredExports: number;
+    staleExportRequests: number;
+  };
 }
 
 /**
@@ -47,6 +51,22 @@ async function findDueRequests(
 }
 
 /**
+ * Delete files from the export bucket
+ * @param supabase - Service-role client
+ * @param rows - Export requests; those without a file are skipped
+ * @throws Error when a file may be left behind
+ */
+async function deleteFiles(
+  supabase: SupabaseClient,
+  rows: Array<{ storage_path: string | null }>,
+): Promise<void> {
+  const paths = rows.flatMap((row) => row.storage_path ?? []);
+  if (paths.length === 0) return;
+  const { error } = await supabase.storage.from(EXPORT_BUCKET).remove(paths);
+  if (error) throw new Error(`Could not delete exports: ${error.message}`);
+}
+
+/**
  * Delete the data exports a person asked for
  * @param supabase - Service-role client
  * @param userId - Person to erase
@@ -61,15 +81,37 @@ async function deleteExportFiles(
     .select("storage_path")
     .eq("user_id", userId);
   if (error) throw new Error(`Could not read exports: ${error.message}`);
+  await deleteFiles(supabase, data ?? []);
+}
 
-  const paths = (data ?? []).map((row) => row.storage_path).filter(Boolean);
-  if (paths.length === 0) return;
-  const { error: removeError } = await supabase.storage
-    .from(EXPORT_BUCKET)
-    .remove(paths);
-  if (removeError) {
-    throw new Error(`Could not delete exports: ${removeError.message}`);
+/**
+ * Delete the files whose download link has expired
+ * @param supabase - Service-role client
+ * @returns How many exports were closed
+ * @throws Error when a file may be left behind
+ */
+async function deleteExpiredExports(supabase: SupabaseClient): Promise<number> {
+  const { data, error } = await supabase
+    .from("export_requests")
+    .select("id, storage_path")
+    .in("status", ["processing", "ready", "failed"])
+    .lt("expires_at", new Date().toISOString());
+  if (error) throw new Error(`Could not read exports: ${error.message}`);
+  const rows = data ?? [];
+  if (rows.length === 0) return 0;
+
+  await deleteFiles(supabase, rows);
+  const { error: updateError } = await supabase
+    .from("export_requests")
+    .update({ status: "expired", storage_path: null })
+    .in(
+      "id",
+      rows.map((row) => row.id),
+    );
+  if (updateError) {
+    throw new Error(`Could not close exports: ${updateError.message}`);
   }
+  return rows.length;
 }
 
 /**
@@ -126,9 +168,10 @@ async function requeue(
 }
 
 /**
- * Delete rows older than a cutoff
+ * Delete privacy records that are no longer needed
  * @param supabase - Service-role client
- * @returns How many rows of each kind were deleted
+ * @returns How many of each kind were cleaned up
+ * @throws Error when an expired export file may be left behind
  */
 async function deleteExpiredRecords(
   supabase: SupabaseClient,
@@ -142,6 +185,7 @@ async function deleteExpiredRecords(
     console.error(`Challenge cleanup failed: ${challenges.error.message}`);
   }
 
+  const expiredExports = await deleteExpiredExports(supabase);
   const exports = await supabase
     .from("export_requests")
     .delete()
@@ -154,6 +198,7 @@ async function deleteExpiredRecords(
 
   return {
     expiredPasskeyChallenges: challenges.data?.length ?? 0,
+    expiredExports,
     staleExportRequests: exports.data?.length ?? 0,
   };
 }
