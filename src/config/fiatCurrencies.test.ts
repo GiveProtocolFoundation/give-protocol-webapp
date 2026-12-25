@@ -14,16 +14,14 @@ describe("fiatCurrencies", () => {
       expect(FIAT_CURRENCIES.length).toBeGreaterThan(0);
     });
 
-    it("should have USD as the first currency with Helcim processor", () => {
+    it("should have USD as the first currency", () => {
       const usd = FIAT_CURRENCIES[0];
       expect(usd.code).toBe("USD");
-      expect(usd.processor).toBe("helcim");
       expect(usd.enabled).toBe(true);
     });
 
-    it("should have non-USD currencies with PayPal processor", () => {
-      const nonUsd = FIAT_CURRENCIES.filter((c) => c.code !== "USD");
-      nonUsd.forEach((currency) => {
+    it("should send every currency to PayPal", () => {
+      FIAT_CURRENCIES.forEach((currency) => {
         expect(currency.processor).toBe("paypal");
       });
     });
@@ -115,7 +113,7 @@ describe("fiatCurrencies", () => {
         code: "USD",
         name: "US Dollar",
         symbol: "$",
-        processor: "helcim",
+        processor: "paypal",
         presets: [25, 50, 100],
         minimum: 5,
         enabled: true,
@@ -141,7 +139,7 @@ describe("fiatCurrencies", () => {
         code: "USD",
         name: "US Dollar",
         symbol: "$",
-        processor: "helcim",
+        processor: "paypal",
         presets: [25],
         minimum: 5,
         enabled: true,

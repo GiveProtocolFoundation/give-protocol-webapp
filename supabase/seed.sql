@@ -110,7 +110,7 @@ INSERT INTO charity_profiles (
   'verified', 312, 1847,
   'Dr. Patricia Holloway', 'Executive Director',
   'pholloway@brightfuturesedu.example.org', '(212) 555-0101',
-  NULL, '0x1111111111111111111111111111111111111111', 'existing_evm', 'helcim',
+  NULL, '0x1111111111111111111111111111111111111111', 'existing_evm', 'paypal',
   '2024-03-15T10:00:00Z', '2024-04-01T14:30:00Z', '2024-03-10T08:00:00Z', NOW()
 ),
 
@@ -146,7 +146,7 @@ INSERT INTO charity_profiles (
   'verified', 445, 2103,
   'Sarah Chen', 'Executive Director',
   'schen@greenearthconservation.example.org', '(503) 555-0303',
-  NULL, NULL, 'new_custodial', 'helcim',
+  NULL, NULL, 'new_custodial', 'paypal',
   '2024-01-10T08:00:00Z', '2024-01-25T16:00:00Z', '2024-01-05T06:00:00Z', NOW()
 ),
 
@@ -164,7 +164,7 @@ INSERT INTO charity_profiles (
   'verified', 89, 514,
   'Denise Williams', 'President & CEO',
   'dwilliams@familiesfirstohio.example.org', '(614) 555-0404',
-  NULL, '0x4444444444444444444444444444444444444444', 'existing_evm', 'helcim',
+  NULL, '0x4444444444444444444444444444444444444444', 'existing_evm', 'paypal',
   '2024-04-02T10:00:00Z', '2024-04-18T09:00:00Z', '2024-03-28T07:00:00Z', NOW()
 ),
 
@@ -200,7 +200,7 @@ INSERT INTO charity_profiles (
   'verified', 521, 3241,
   'Angela Martinez', 'Director of Operations',
   'amartinez@foodbanksunited.example.org', '(214) 555-0606',
-  NULL, '0x6666666666666666666666666666666666666666', 'existing_evm', 'helcim',
+  NULL, '0x6666666666666666666666666666666666666666', 'existing_evm', 'paypal',
   '2024-02-10T10:00:00Z', '2024-02-28T12:00:00Z', '2024-02-05T07:00:00Z', NOW()
 ),
 
@@ -218,7 +218,7 @@ INSERT INTO charity_profiles (
   'verified', 134, 678,
   'Marcus Johnson', 'Founder & Executive Director',
   'mjohnson@youthleaderstomorrow.example.org', '(720) 555-0707',
-  NULL, NULL, 'new_custodial', 'helcim',
+  NULL, NULL, 'new_custodial', 'paypal',
   '2024-03-20T09:00:00Z', '2024-04-05T15:00:00Z', '2024-03-15T06:00:00Z', NOW()
 ),
 
@@ -254,7 +254,7 @@ INSERT INTO charity_profiles (
   'verified', 712, 4506,
   'Rev. Emmanuel Okafor', 'President',
   'eokafor@globalmissionintl.example.org', '(305) 555-0909',
-  NULL, NULL, 'new_custodial', 'helcim',
+  NULL, NULL, 'new_custodial', 'paypal',
   '2024-04-10T08:00:00Z', '2024-04-22T10:00:00Z', '2024-04-05T06:00:00Z', NOW()
 ),
 
@@ -272,7 +272,7 @@ INSERT INTO charity_profiles (
   'verified', 156, 891,
   'Rebecca Torres', 'CEO',
   'rtorres@shelterandhope.example.org', '(206) 555-1010',
-  NULL, '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'existing_evm', 'helcim',
+  NULL, '0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'existing_evm', 'paypal',
   '2024-02-01T09:00:00Z', '2024-02-18T11:00:00Z', '2024-01-27T07:00:00Z', NOW()
 ),
 
@@ -308,7 +308,7 @@ INSERT INTO charity_profiles (
   'verified', 441, 2756,
   'Dr. Aisha Patel', 'Clinical Director',
   'apatel@mentalwellnessnetwork.example.org', '(617) 555-1212',
-  NULL, '0xcccccccccccccccccccccccccccccccccccccccc', 'existing_evm', 'helcim',
+  NULL, '0xcccccccccccccccccccccccccccccccccccccccc', 'existing_evm', 'paypal',
   '2024-04-15T10:00:00Z', '2024-04-25T12:00:00Z', '2024-04-10T07:00:00Z', NOW()
 );
 

@@ -23,6 +23,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { CurrencyDisplay } from "@/components/CurrencyDisplay";
 import { WalletAliasSettings } from "@/components/settings/WalletAliasSettings";
+import { MonthlyCardGifts } from "@/components/donor/MonthlyCardGifts";
 import { ScheduledDonations } from "@/components/donor/ScheduledDonations";
 import { SelfReportedHoursDashboard } from "@/components/volunteer/self-reported";
 import { MyVolunteerApplications } from "@/components/volunteer/MyVolunteerApplications";
@@ -87,8 +88,8 @@ function mapContributionToTransaction(c: UnifiedContribution): Transaction {
     return {
       id: c.id,
       amount: c.amount || 0,
-      cryptoType: "USD",
-      fiatValue: c.amount || 0,
+      cryptoType: c.currency || "USD",
+      fiatValue: c.amountUsd ?? 0,
       timestamp: c.date,
       status: c.status === "completed" ? "completed" : "pending",
       purpose: "Fiat Donation",
@@ -769,6 +770,8 @@ export const GiveDashboard: React.FC = () => {
           </Card>
         </div>
       )}
+
+      <MonthlyCardGifts />
 
       {/* My Volunteer Applications */}
       <MyVolunteerApplications />

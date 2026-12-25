@@ -7,26 +7,13 @@
  *   POST   /functions/v1/privacy-erasure         — submit erasure request (30-day cooling-off)
  *   DELETE /functions/v1/privacy-erasure/:id     — cancel a pending erasure request
  *
- * The actual data deletion is executed by a nightly cron function that checks
- * profiles.scheduled_for_deletion_at. This function only manages the request
- * lifecycle and enforces the cooling-off period.
- *
- * Erasure sequence (executed by the cron job after cooling-off, NOT here):
- *   Step 1  — Collect blockchain refs (sbt_audit_log entries)
- *   Step 2  — Anonymize volunteer_applications PII fields
- *   Step 3  — Anonymize charity_profile authorized signer fields
- *   Step 4  — Anonymize charity_nominations.nominator_email
- *   Step 5  — Set volunteer_verifications.volunteer_id = NULL
- *   Step 6  — Hard delete wallet_aliases
- *   Step 7  — Hard delete user_identities
- *   Step 8  — Hard delete user_preferences
- *   Step 9  — Hard delete profiles
- *   Step 10 — Delete auth.users via Supabase Admin API (triggers cascades)
- *   Step 11 — Write deletion_audit_log entry
+ * The deletion itself is done by gdpr-erasure-cron once the 30 days are over.
+ * This function only manages the request and enforces the waiting period.
  */
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { cancelRequest } from './cancel.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -127,42 +114,8 @@ async function handleCancelErasure(
   requestId: string,
   supabase: SupabaseClient,
 ): Promise<Response> {
-  // Fetch the request and verify ownership + cancellable status
-  const { data: request, error: fetchError } = await supabase
-    .from('erasure_requests')
-    .select('id, status, scheduled_deletion_date')
-    .eq('id', requestId)
-    .eq('user_id', userId)
-    .single();
-
-  if (fetchError || !request) {
-    return jsonResponse({ error: 'Erasure request not found' }, 404);
-  }
-
-  if (request.status !== 'pending') {
-    return jsonResponse({
-      error: `Cannot cancel an erasure request with status '${request.status}'.`,
-      status: request.status,
-    }, 409);
-  }
-
-  // Check cooling-off period has not passed
-  if (new Date(request.scheduled_deletion_date) <= new Date()) {
-    return jsonResponse({
-      error: 'The cooling-off period has passed. This erasure request can no longer be cancelled.',
-    }, 409);
-  }
-
-  // Cancel the request
-  const { error: updateError } = await supabase
-    .from('erasure_requests')
-    .update({ status: 'cancelled', cancelled_at: new Date().toISOString() })
-    .eq('id', requestId)
-    .eq('user_id', userId);
-
-  if (updateError) {
-    return jsonResponse({ error: 'Failed to cancel erasure request' }, 500);
-  }
+  const refusal = await cancelRequest(supabase, userId, requestId);
+  if (refusal) return jsonResponse(refusal.body, refusal.status);
 
   // Clear the profile flag
   const { error: profileError } = await supabase

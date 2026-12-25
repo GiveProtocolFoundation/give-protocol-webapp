@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import compression from "vite-plugin-compression";
+import { checkoutPage } from "./scripts/vite-checkout-page.mjs";
 
 const lazyOnlyCache = new Map<string, boolean>();
 
@@ -82,6 +83,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
+      checkoutPage(),
       compression({
         algorithm: "gzip",
         ext: ".gz",

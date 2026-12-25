@@ -585,6 +585,16 @@ export default {
     "modal.donation.supportMonthly": "Support {{charityName}} Monthly",
     "modal.donation.donateToCharity": "Donate to {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "Continue to secure payment",
+    "donation.card.nextStep":
+      "On the next page you enter your details and choose how to pay.",
+    "donation.card.unavailable":
+      "Card gifts are temporarily unavailable. Please try again later.",
+    "donation.card.noRecipient":
+      "Card gifts aren't available on this page. Open the page of a charity or fund to give by card.",
+    "donation.card.securedBy": "Payments processed by PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title":
       "Schedule Monthly Donations to {{charityName}}",
@@ -1434,7 +1444,7 @@ export default {
     // Auth - Left panel
     "auth.panel.headline": "Smart giving, transparent impact.",
     "auth.panel.subheadline":
-      "One account. Donate by card or crypto. Track every dollar on-chain.",
+      "Donate by card or crypto, and track your giving in one place.",
     "auth.panel.statusLabel": "Protocol Status \u00b7 Genesis Phase",
     "auth.panel.statusDesc": "Building the foundation of transparent giving",
     "auth.panel.runsOn": "Runs on",
@@ -2162,6 +2172,8 @@ export default {
     "admin.fiatForwarding.feesFor": "Fees for {{charity}}",
     "admin.fiatForwarding.eligible": "Eligible",
     "admin.fiatForwarding.below": "Below {{min}} min (rolls over)",
+    "admin.fiatForwarding.unclaimed":
+      "No verified charity account (gifts wait)",
     "admin.fiatForwarding.refreshPreview": "Refresh Preview",
     "admin.fiatForwarding.creatingRun": "Creating Run...",
     "admin.fiatForwarding.createRunButton": "Create Monthly Run",
@@ -2371,5 +2383,33 @@ export default {
     "modal.validation.confirmAdjustment": "Approve Adjusted Hours",
     "modal.validation.invalidAdjustedHours":
       "Hours must be between 0.25 and 24",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "Monthly card gifts",
+    "monthlyGifts.pageTitle": "Your monthly gift",
+    "monthlyGifts.amount": "{{amount}} every month",
+    "monthlyGifts.next": "The next payment is on {{date}}.",
+    "monthlyGifts.retry":
+      "The last payment failed. We will try again on {{date}}.",
+    "monthlyGifts.waiting":
+      "We are waiting for PayPal to confirm your payment method.",
+    "monthlyGifts.paused":
+      "Paused, because the payments failed. If you restart it, the next payment is on the usual day and the missed month is not charged.",
+    "monthlyGifts.pausedNew":
+      "Paused. To continue giving, please start a new monthly gift.",
+    "monthlyGifts.cancelled": "Cancelled. We will not start any new payments.",
+    "monthlyGifts.underway":
+      "A payment has already started and may still complete.",
+    "monthlyGifts.cancel": "Cancel monthly gift",
+    "monthlyGifts.resume": "Restart monthly gift",
+    "monthlyGifts.confirm":
+      "Stop this monthly gift? You can start a new one at any time.",
+    "monthlyGifts.confirmYes": "Yes, cancel it",
+    "monthlyGifts.keep": "Keep it",
+    "monthlyGifts.error": "That did not work. Please try again.",
+    "monthlyGifts.loadError":
+      "We could not load your monthly gifts. Please reload the page.",
+    "monthlyGifts.linkError":
+      "This link does not work. Please open the newest email about your gift, or write to info@giveprotocol.io.",
   },
 };

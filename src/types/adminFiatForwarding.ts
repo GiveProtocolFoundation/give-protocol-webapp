@@ -20,6 +20,12 @@ export type FiatLedgerEntryType =
 export type CharityFiatFundStatus =
   "inactive" | "active" | "suspended" | "closed";
 
+/**
+ * Fund status in a forwarding preview. "unclaimed" means the charity has no
+ * verified account, so its gifts wait and cannot be granted yet.
+ */
+export type ForwardingPreviewFundStatus = CharityFiatFundStatus | "unclaimed";
+
 /** Supported manual disbursement methods for monthly forwarding runs. */
 export type FiatForwardingPaymentMethod = "ach" | "wire";
 
@@ -164,7 +170,7 @@ export interface FiatForwardingPreviewItem {
   charityId: string;
   charityName: string;
   fundId: string | null;
-  fundStatus: CharityFiatFundStatus;
+  fundStatus: ForwardingPreviewFundStatus;
   currency: string;
   eligibleDonationCount: number;
   clearedContributionsCents: number;
@@ -180,7 +186,7 @@ export interface FiatForwardingPreviewRow {
   charity_id: string;
   charity_name: string;
   fund_id: string | null;
-  fund_status: CharityFiatFundStatus;
+  fund_status: ForwardingPreviewFundStatus;
   currency: string;
   eligible_donation_count: number;
   cleared_contributions_cents: number;

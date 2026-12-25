@@ -83,6 +83,21 @@ interface ImportMetaEnv {
   readonly VITE_OPTIMISM_RPC_URL?: string;
   readonly VITE_BASE_SEPOLIA_RPC_URL?: string;
   readonly VITE_OPTIMISM_SEPOLIA_RPC_URL?: string;
+  readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
+  /** "true" opens the checkout page */
+  readonly VITE_PAYPAL_CHECKOUT_ENABLED?: string;
+  /** Public PayPal client id */
+  readonly VITE_PAYPAL_CLIENT_ID?: string;
+  /** "true" shows Google Pay and Apple Pay on the checkout page */
+  readonly VITE_GOOGLE_PAY_ENABLED?: string;
+  readonly VITE_APPLE_PAY_ENABLED?: string;
+  /** "true" offers monthly gifts on the checkout page */
+  readonly VITE_MONTHLY_GIFTS_ENABLED?: string;
+  /** PayPal's live or sandbox site, set by scripts/vite-checkout-page.mjs */
+  readonly VITE_PAYPAL_ORIGIN?: string;
+  /** Supabase project of the checkout page in test builds */
+  readonly VITE_CHECKOUT_SUPABASE_URL?: string;
+  readonly VITE_CHECKOUT_SUPABASE_KEY?: string;
 }
 
 interface ImportMeta {

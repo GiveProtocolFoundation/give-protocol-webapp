@@ -423,22 +423,18 @@ describe("adminFiatForwardingService (GIV-1053 + GIV-1054)", () => {
       );
     });
 
-    it("verifies payment capture edge functions write normalized disbursement_status 'pending'", () => {
-      const helcim = readFileSync(
-        resolve(process.cwd(), "supabase/functions/helcim-validate/index.ts"),
-        "utf8",
-      );
+    it("verifies PayPal gifts are written with normalized disbursement_status 'pending'", () => {
+      // PayPal gifts are written by the record_paypal_gift database function.
       const paypal = readFileSync(
         resolve(
           process.cwd(),
-          "supabase/functions/paypal-capture-order/index.ts",
+          "supabase/migrations/20261223050000_paypal_gift_recording.sql",
         ),
         "utf8",
       );
-      expect(helcim).toContain('disbursement_status: "pending"');
-      expect(helcim).not.toContain('disbursement_status: "received"');
-      expect(paypal).toContain('disbursement_status: "pending"');
-      expect(paypal).not.toContain('disbursement_status: "received"');
+      expect(paypal).toMatch(
+        /INSERT INTO public\.fiat_donations \([^;]*status, disbursement_status\s*\) VALUES \([^;]*'completed', 'pending'\s*\)/,
+      );
     });
   });
 });

@@ -163,6 +163,7 @@ export const CharityPageTemplate: React.FC<CharityPageTemplateProps> = ({
           <GivingOptionsCard
             charityName={charity.name}
             charityAddress={charity.walletAddress}
+            charityId={charity.id}
           />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

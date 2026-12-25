@@ -2,7 +2,7 @@
  * Supabase Edge Function: refund-receipt
  * @module refund-receipt
  * @description Sends the donor a refund notice after a fiat refund completes
- * (MVP-OPS-06). Called fire-and-forget by process-refund and helcim-webhook
+ * (MVP-OPS-06). Called fire-and-forget by process-refund and paypal-webhook
  * with the service-role key; any other caller is rejected, so the function
  * cannot be used to send Give Protocol mail to arbitrary addresses.
  */

@@ -565,6 +565,16 @@ export default {
     "modal.donation.supportMonthly": "{{charityName}}を月額で支援",
     "modal.donation.donateToCharity": "{{charityName}}に寄付",
 
+    // Card side of the donation modal
+    "donation.card.continue": "安全なお支払いへ進む",
+    "donation.card.nextStep":
+      "次のページで情報を入力し、お支払い方法を選択します。",
+    "donation.card.unavailable":
+      "現在、カードでの寄付は一時的にご利用いただけません。しばらくしてからもう一度お試しください。",
+    "donation.card.noRecipient":
+      "このページではカードでの寄付をご利用いただけません。カードで寄付するには、団体またはファンドのページを開いてください。",
+    "donation.card.securedBy": "決済処理：PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "{{charityName}}への月額寄付を設定",
 
@@ -1118,7 +1128,7 @@ export default {
     "auth.signin.privacy": "プライバシー",
     "auth.panel.headline": "スマートな寄付、透明なインパクト。",
     "auth.panel.subheadline":
-      "ひとつのアカウントで。カードでも暗号資産でも寄付。すべてをオンチェーンで追跡。",
+      "カードでも暗号資産でも寄付でき、寄付の記録を一か所で確認できます。",
     "auth.panel.statusLabel": "プロトコル状況 · ジェネシスフェーズ",
     "auth.panel.statusDesc": "透明な寄付の基盤を構築中",
     "auth.panel.runsOn": "基盤技術",
@@ -1939,6 +1949,8 @@ export default {
     "admin.error.recentActivity": "最近のアクティビティの読み込みエラー",
     "admin.error.alerts": "アラートの読み込みエラー",
     "admin.error.donationVolume": "寄付額の読み込みエラー",
+    "admin.fiatForwarding.unclaimed":
+      "認証済みの団体アカウントがありません（寄付は保留中）",
     "donation.gas.estimating": "ネットワーク手数料を見積もっています…",
     "donation.gas.label": "推定ネットワーク手数料",
     "donation.gas.highGasWarning":
@@ -1985,5 +1997,33 @@ export default {
     "modal.validation.confirmAdjustment": "調整後の時間を承認",
     "modal.validation.invalidAdjustedHours":
       "時間は0.25から24の間で入力してください",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "カードによる毎月の寄付",
+    "monthlyGifts.pageTitle": "毎月の寄付",
+    "monthlyGifts.amount": "毎月 {{amount}}",
+    "monthlyGifts.next": "次回のお支払いは{{date}}です。",
+    "monthlyGifts.retry":
+      "前回のお支払いに失敗しました。{{date}}にもう一度お試しします。",
+    "monthlyGifts.waiting": "PayPalがお支払い方法を確認するのを待っています。",
+    "monthlyGifts.paused":
+      "お支払いに失敗したため一時停止中です。再開すると、次回のお支払いは通常の日に行われ、お支払いのなかった月の分は請求されません。",
+    "monthlyGifts.pausedNew":
+      "一時停止中です。寄付を続けるには、新しい毎月の寄付を開始してください。",
+    "monthlyGifts.cancelled":
+      "キャンセルしました。新しいお支払いは行いません。",
+    "monthlyGifts.underway":
+      "すでに開始されたお支払いは完了する場合があります。",
+    "monthlyGifts.cancel": "毎月の寄付をキャンセル",
+    "monthlyGifts.resume": "毎月の寄付を再開",
+    "monthlyGifts.confirm":
+      "この毎月の寄付を停止しますか？新しい寄付はいつでも開始できます。",
+    "monthlyGifts.confirmYes": "はい、キャンセルします",
+    "monthlyGifts.keep": "続ける",
+    "monthlyGifts.error": "うまくいきませんでした。もう一度お試しください。",
+    "monthlyGifts.loadError":
+      "毎月の寄付を読み込めませんでした。ページを再読み込みしてください。",
+    "monthlyGifts.linkError":
+      "このリンクは使用できません。寄付に関する最新のメールを開くか、info@giveprotocol.io までご連絡ください。",
   },
 };

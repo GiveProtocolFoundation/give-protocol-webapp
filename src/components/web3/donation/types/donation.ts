@@ -4,13 +4,13 @@
  */
 
 /** Payment method selection */
-export type PaymentMethod = 'crypto' | 'card';
+export type PaymentMethod = "crypto" | "card";
 
 /** Donation frequency */
-export type DonationFrequency = 'once' | 'monthly';
+export type DonationFrequency = "once" | "monthly";
 
 /** Modal step in the donation flow */
-export type ModalStep = 'input' | 'processing' | 'success' | 'error';
+export type ModalStep = "input" | "processing" | "success";
 
 /** Result from a successful donation */
 export interface DonationResult {
@@ -28,50 +28,16 @@ export interface DonationResult {
   timestamp: Date;
 }
 
-/** Result from Helcim payment processing */
-export interface HelcimPaymentResult {
-  /** Helcim transaction ID */
-  transactionId: string;
-  /** Approval code from the payment processor */
-  approvalCode: string;
-  /** Amount charged in cents */
-  amountCents: number;
-  /** Card type (visa, mastercard, etc.) */
-  cardType?: string;
-  /** Last four digits of the card */
-  cardLastFour?: string;
-  /** Receipt URL for the transaction */
-  receiptUrl?: string;
-}
-
-/** Data required for fiat payment processing */
-export interface FiatPaymentData {
-  /** Donor's full name */
-  name: string;
-  /** Donor's email for receipt */
-  email: string;
-  /** Amount in dollars */
-  amount: number;
-  /** Whether donor opted to cover processing fees */
-  coverFees: boolean;
-  /** Charity ID for metadata */
-  charityId: string;
-  /** Charity name for receipt */
-  charityName: string;
-  /** Payment frequency */
-  frequency: DonationFrequency;
-  /** Helcim checkout token from hosted fields */
-  checkoutToken: string;
-}
-
 /** Props for the unified DonationModal */
 export interface DonationModalProps {
   /** Display name of the charity */
   charityName: string;
   /** Blockchain address of the charity */
   charityAddress: string;
-  /** Unique ID for the charity (for Helcim metadata) */
-  charityId: string;
+  /** Charity page id; card gifts need this or a fund id */
+  charityId?: string;
+  /** Portfolio fund id; the gift then goes to Give Protocol Foundation */
+  fundId?: string;
   /** Donation frequency - determines modal mode (locked on open) */
   frequency: DonationFrequency;
   /** Callback when modal is closed */
@@ -92,35 +58,15 @@ export interface DonationModalState {
   amount: number;
   /** Selected fiat currency code for card payments */
   fiatCurrencyCode: string;
-  /** Whether to cover processing fees */
-  coverFees: boolean;
-  /** Error message if any */
-  error: string | null;
   /** Result after successful donation */
   result: DonationResult | null;
 }
 
 /** Actions for the donation modal reducer */
 export type DonationModalAction =
-  | { type: 'SET_PAYMENT_METHOD'; payload: PaymentMethod }
-  | { type: 'SET_FREQUENCY'; payload: DonationFrequency }
-  | { type: 'SET_AMOUNT'; payload: number }
-  | { type: 'SET_FIAT_CURRENCY'; payload: string }
-  | { type: 'SET_COVER_FEES'; payload: boolean }
-  | { type: 'START_PROCESSING' }
-  | { type: 'SET_SUCCESS'; payload: DonationResult }
-  | { type: 'SET_ERROR'; payload: string }
-  | { type: 'RESET' };
-
-/** Fee calculation constants */
-export const FEE_PERCENTAGE = 0.03; // 3%
-
-/**
- * Calculate fee offset for covering processing fees
- * @param amount - Base amount in dollars
- * @returns Object with fee amount and total
- */
-export function calculateFeeOffset(amount: number): { fee: number; total: number } {
-  const fee = Math.round(amount * FEE_PERCENTAGE * 100) / 100;
-  return { fee, total: amount + fee };
-}
+  | { type: "SET_PAYMENT_METHOD"; payload: PaymentMethod }
+  | { type: "SET_FREQUENCY"; payload: DonationFrequency }
+  | { type: "SET_AMOUNT"; payload: number }
+  | { type: "SET_FIAT_CURRENCY"; payload: string }
+  | { type: "START_PROCESSING" }
+  | { type: "SET_SUCCESS"; payload: DonationResult };

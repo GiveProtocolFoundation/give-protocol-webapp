@@ -183,6 +183,7 @@ function SidebarColumn({
             heading="Support This Cause"
             charityName={cause.name}
             charityAddress={cause.charityId}
+            charityId={cause.charityId}
           />
         </ScrollReveal>
         <ScrollReveal direction="up" delay={200}>

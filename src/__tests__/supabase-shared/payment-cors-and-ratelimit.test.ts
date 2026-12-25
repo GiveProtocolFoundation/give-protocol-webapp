@@ -1,6 +1,6 @@
 // Regression tests for GIV-1065:
 // Payment-path Edge Function origin-allowlist CORS helper, logging hygiene,
-// and helcim-pay per-IP rate limiting.
+// and per-IP rate limiting.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -16,20 +16,16 @@ import {
   parseAllowedOrigins,
   resolveAllowedOrigin,
 } from "../../../supabase/functions/_shared/cors.ts";
-import {
-  SlidingWindowRateLimiter,
-  extractClientIp,
-} from "../../../supabase/functions/_shared/rate-limit.ts";
+import { extractClientIp } from "../../../supabase/functions/_shared/rate-limit.ts";
 
 const FUNCTIONS_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../../supabase/functions",
 );
 const PAYMENT_FUNCTIONS = [
-  "helcim-pay",
-  "helcim-payment",
-  "helcim-subscription",
-  "helcim-validate",
+  "paypal-create-order",
+  "paypal-capture-order",
+  "checkout-handoff",
 ] as const;
 
 class SimpleHeaders {
@@ -194,11 +190,17 @@ describe("GIV-1065: shared payment-path CORS allowlist helper", () => {
 });
 
 describe("GIV-1065: payment-path Edge Functions contract & logging audit", () => {
+  /**
+   * Read one source file of the edge functions
+   * @param file - Path below supabase/functions
+   * @returns Its text
+   */
+  const readSource = (file: string): string =>
+    fs.readFileSync(path.join(FUNCTIONS_DIR, file), "utf8");
+
   describe.each(PAYMENT_FUNCTIONS)("%s", (fnName) => {
-    const source = fs.readFileSync(
-      path.join(FUNCTIONS_DIR, fnName, "index.ts"),
-      "utf8",
-    );
+    const source =
+      readSource(`${fnName}/index.ts`) + readSource(`${fnName}/handler.ts`);
 
     it("does not return wildcard Access-Control-Allow-Origin: *", () => {
       expect(source).not.toMatch(
@@ -206,59 +208,25 @@ describe("GIV-1065: payment-path Edge Functions contract & logging audit", () =>
       );
     });
 
-    it("uses the shared ../_shared/cors.ts helper for preflight and origin checks", () => {
-      expect(source).toMatch(/from\s+["']\.\.\/_shared\/cors\.ts["']/);
-      expect(source).toContain("handleCorsPreflight(");
-      expect(source).toContain("buildCorsHeaders(");
-      expect(source).toContain("isOriginDisallowed(");
+    it("answers through serveJson, which checks the origin", () => {
+      expect(source).toContain("serveJson(req");
     });
 
-    it("does not log cardNumber, cardToken, or raw Helcim errorText", () => {
-      const logStatements =
-        source.match(/console\.(log|warn|error|info|debug)\([^)]*\)/g) ?? [];
-      for (const stmt of logStatements) {
-        expect(stmt).not.toMatch(/\b(cardNumber|cardToken|errorText)\b/);
-      }
+    it("limits attempts per IP address", () => {
+      expect(source).toContain("await limitAttempts(");
     });
   });
 
-  it("enforces per-IP rate limiting on helcim-pay initialization", () => {
-    const source = fs.readFileSync(
-      path.join(FUNCTIONS_DIR, "helcim-pay", "index.ts"),
-      "utf8",
-    );
-    expect(source).toMatch(/from\s+['"]\.\.\/_shared\/rate-limit\.ts['"]/);
-    expect(source).toContain("SlidingWindowRateLimiter");
-    expect(source).toContain("status: 429");
-    expect(source).toContain("Retry-After");
+  it("serveJson uses the shared CORS helper", () => {
+    const source = readSource("_shared/json-endpoint.ts");
+    expect(source).toMatch(/from\s+["']\.\/cors\.ts["']/);
+    expect(source).toContain("handleCorsPreflight(");
+    expect(source).toContain("buildCorsHeaders(");
+    expect(source).toContain("isOriginDisallowed(");
   });
 });
 
-describe("GIV-1065: SlidingWindowRateLimiter & extractClientIp", () => {
-  it("allows up to maxRequests in window, rejects overflow with Retry-After, and recovers after window", () => {
-    const limiter = new SlidingWindowRateLimiter(3, 60_000);
-    const t0 = 1_000_000;
-
-    expect(limiter.check("203.0.113.1", t0)).toEqual({
-      allowed: true,
-      remaining: 2,
-      retryAfterSeconds: 0,
-    });
-    expect(limiter.check("203.0.113.1", t0 + 1_000).allowed).toBe(true);
-    expect(limiter.check("203.0.113.1", t0 + 2_000).remaining).toBe(0);
-
-    const blocked = limiter.check("203.0.113.1", t0 + 3_000);
-    expect(blocked.allowed).toBe(false);
-    expect(blocked.remaining).toBe(0);
-    expect(blocked.retryAfterSeconds).toBe(57);
-
-    // Independent IP is unaffected
-    expect(limiter.check("203.0.113.2", t0 + 3_000).allowed).toBe(true);
-
-    // Recovers after window elapses
-    expect(limiter.check("203.0.113.1", t0 + 60_001).allowed).toBe(true);
-  });
-
+describe("GIV-1065: extractClientIp", () => {
   it("extracts client IP prioritizing cf-connecting-ip, then x-forwarded-for, then x-real-ip", () => {
     expect(
       extractClientIp(

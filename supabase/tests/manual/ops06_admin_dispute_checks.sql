@@ -34,16 +34,16 @@ DECLARE
   r jsonb;
   disp uuid;
 BEGIN
-  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, transaction_id, created_at)
-  VALUES (':charity_profile_id', 10000, 'USD', 'completed', 'settled', 'card', 'disp-d1', now() - interval '30 days')
+  INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status, payment_method, processor, transaction_id, created_at)
+  VALUES (':charity_profile_id', 10000, 'USD', 'completed', 'settled', 'card', 'paypal', 'disp-d1', now() - interval '30 days')
   RETURNING id INTO d;
 
-  -- Helcim chargeback: 10000 + 1500 fee - 50 Platform Fee = 11450
+  -- Chargeback: 10000 + 1500 fee - 50 Platform Fee = 11450
   r := public.admin_record_fiat_dispute(d, 10000, 'HC-123', 'fraud', 1500);
   disp := (r->>'dispute_id')::uuid;
   INSERT INTO _disp_results VALUES ('chargeback recorded with PPA 9.5(e) hold',
     CASE WHEN (r->>'hold_cents')::bigint = 11450
-          AND (SELECT processor FROM public.fiat_disputes WHERE id = disp) = 'helcim'
+          AND (SELECT processor FROM public.fiat_disputes WHERE id = disp) = 'paypal'
          THEN 'PASS' ELSE 'FAIL: ' || r::text END);
 
   r := public.admin_record_fiat_dispute(d, 10000, 'HC-123', 'fraud', 1500);

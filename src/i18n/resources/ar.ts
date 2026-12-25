@@ -547,6 +547,16 @@ export default {
     "modal.donation.supportMonthly": "ادعم {{charityName}} شهريًا",
     "modal.donation.donateToCharity": "تبرع لـ {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "المتابعة إلى الدفع الآمن",
+    "donation.card.nextStep":
+      "في الصفحة التالية تُدخل بياناتك وتختار طريقة الدفع.",
+    "donation.card.unavailable":
+      "التبرع بالبطاقة غير متاح مؤقتًا. يرجى المحاولة لاحقًا.",
+    "donation.card.noRecipient":
+      "التبرع بالبطاقة غير متاح في هذه الصفحة. افتح صفحة جمعية خيرية أو صندوق للتبرع بالبطاقة.",
+    "donation.card.securedBy": "تتم معالجة المدفوعات بواسطة PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "جدولة تبرعات شهرية لـ {{charityName}}",
 
@@ -1084,7 +1094,7 @@ export default {
     "auth.signin.privacy": "الخصوصية",
     "auth.panel.headline": "عطاء ذكي، أثر شفاف.",
     "auth.panel.subheadline":
-      "حساب واحد. تبرع بالبطاقة أو العملات الرقمية. تتبع كل دولار على السلسلة.",
+      "تبرع بالبطاقة أو العملات الرقمية وتتبع تبرعاتك في مكان واحد.",
     "auth.panel.statusLabel": "حالة البروتوكول · مرحلة التأسيس",
     "auth.panel.statusDesc": "بناء أسس العطاء الشفاف",
     "auth.panel.runsOn": "يعمل على",
@@ -1884,6 +1894,8 @@ export default {
     "admin.error.recentActivity": "خطأ في تحميل الأنشطة الأخيرة",
     "admin.error.alerts": "خطأ في تحميل التنبيهات",
     "admin.error.donationVolume": "خطأ في تحميل حجم التبرعات",
+    "admin.fiatForwarding.unclaimed":
+      "لا يوجد حساب موثّق للمؤسسة الخيرية (التبرعات في الانتظار)",
     "donation.gas.estimating": "جارٍ تقدير رسوم الشبكة…",
     "donation.gas.label": "رسوم الشبكة المقدّرة",
     "donation.gas.highGasWarning":
@@ -1930,5 +1942,30 @@ export default {
     "modal.validation.confirmAdjustment": "اعتماد الساعات المعدلة",
     "modal.validation.invalidAdjustedHours":
       "يجب أن تكون الساعات بين 0.25 و 24",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "التبرعات الشهرية بالبطاقة",
+    "monthlyGifts.pageTitle": "تبرعك الشهري",
+    "monthlyGifts.amount": "{{amount}} كل شهر",
+    "monthlyGifts.next": "الدفعة التالية في {{date}}.",
+    "monthlyGifts.retry": "فشلت الدفعة الأخيرة. سنحاول مرة أخرى في {{date}}.",
+    "monthlyGifts.waiting": "ننتظر أن يؤكد PayPal وسيلة الدفع الخاصة بك.",
+    "monthlyGifts.paused":
+      "متوقف مؤقتًا بسبب فشل الدفعات. إذا استأنفته، فستكون الدفعة التالية في اليوم المعتاد ولن يُخصم مبلغ الشهر الفائت.",
+    "monthlyGifts.pausedNew":
+      "متوقف مؤقتًا. لمواصلة التبرع، يُرجى بدء تبرع شهري جديد.",
+    "monthlyGifts.cancelled": "تم الإلغاء. لن نبدأ أي دفعات جديدة.",
+    "monthlyGifts.underway": "هناك دفعة بدأت بالفعل وقد تكتمل.",
+    "monthlyGifts.cancel": "إلغاء التبرع الشهري",
+    "monthlyGifts.resume": "استئناف التبرع الشهري",
+    "monthlyGifts.confirm":
+      "هل تريد إيقاف هذا التبرع الشهري؟ يمكنك بدء تبرع جديد في أي وقت.",
+    "monthlyGifts.confirmYes": "نعم، إلغاء",
+    "monthlyGifts.keep": "الاحتفاظ به",
+    "monthlyGifts.error": "لم ينجح ذلك. يُرجى المحاولة مرة أخرى.",
+    "monthlyGifts.loadError":
+      "تعذّر تحميل تبرعاتك الشهرية. يُرجى إعادة تحميل الصفحة.",
+    "monthlyGifts.linkError":
+      "هذا الرابط لا يعمل. يُرجى فتح أحدث رسالة بخصوص تبرعك أو مراسلة info@giveprotocol.io.",
   },
 };

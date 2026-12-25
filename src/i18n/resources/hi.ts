@@ -553,6 +553,16 @@ export default {
     "modal.donation.supportMonthly": "{{charityName}} को मासिक सहायता दें",
     "modal.donation.donateToCharity": "{{charityName}} को दान करें",
 
+    // Card side of the donation modal
+    "donation.card.continue": "सुरक्षित भुगतान पर जाएँ",
+    "donation.card.nextStep":
+      "अगले पेज पर आप अपनी जानकारी भरेंगे और भुगतान का तरीका चुनेंगे।",
+    "donation.card.unavailable":
+      "कार्ड से दान अभी अस्थायी रूप से उपलब्ध नहीं है। कृपया बाद में फिर कोशिश करें।",
+    "donation.card.noRecipient":
+      "इस पेज पर कार्ड से दान उपलब्ध नहीं है। कार्ड से दान करने के लिए किसी चैरिटी या फंड का पेज खोलें।",
+    "donation.card.securedBy": "भुगतान PayPal द्वारा संसाधित",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "{{charityName}} के लिए मासिक दान शेड्यूल करें",
 
@@ -1091,7 +1101,7 @@ export default {
     "auth.signin.privacy": "गोपनीयता",
     "auth.panel.headline": "स्मार्ट दान, पारदर्शी प्रभाव।",
     "auth.panel.subheadline":
-      "एक खाता। कार्ड या क्रिप्टो से दान करें। हर रुपये को ऑन-चेन ट्रैक करें।",
+      "कार्ड या क्रिप्टो से दान करें और अपने दान को एक ही जगह पर ट्रैक करें।",
     "auth.panel.statusLabel": "प्रोटोकॉल स्थिति · जेनेसिस चरण",
     "auth.panel.statusDesc": "पारदर्शी दान की नींव का निर्माण",
     "auth.panel.runsOn": "इस पर चलता है",
@@ -1886,6 +1896,8 @@ export default {
     "admin.error.recentActivity": "हालिया गतिविधि लोड त्रुटि",
     "admin.error.alerts": "अलर्ट लोड त्रुटि",
     "admin.error.donationVolume": "दान मात्रा लोड त्रुटि",
+    "admin.fiatForwarding.unclaimed":
+      "संस्था का कोई सत्यापित खाता नहीं (दान प्रतीक्षा में)",
     "donation.gas.estimating": "नेटवर्क शुल्क का अनुमान लगाया जा रहा है…",
     "donation.gas.label": "अनुमानित नेटवर्क शुल्क",
     "donation.gas.highGasWarning":
@@ -1932,5 +1944,31 @@ export default {
     "modal.validation.adjustHours": "घंटे समायोजित करें",
     "modal.validation.confirmAdjustment": "समायोजित घंटे स्वीकृत करें",
     "modal.validation.invalidAdjustedHours": "घंटे 0.25 और 24 के बीच होने चाहिए",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "कार्ड से मासिक दान",
+    "monthlyGifts.pageTitle": "आपका मासिक दान",
+    "monthlyGifts.amount": "हर महीने {{amount}}",
+    "monthlyGifts.next": "अगला भुगतान {{date}} को है।",
+    "monthlyGifts.retry":
+      "पिछला भुगतान विफल रहा। हम {{date}} को फिर से प्रयास करेंगे।",
+    "monthlyGifts.waiting":
+      "हम PayPal द्वारा आपकी भुगतान विधि की पुष्टि की प्रतीक्षा कर रहे हैं।",
+    "monthlyGifts.paused":
+      "भुगतान विफल होने के कारण रोका गया है। यदि आप इसे फिर से शुरू करते हैं, तो अगला भुगतान सामान्य दिन पर होगा और छूटे हुए महीने का शुल्क नहीं लिया जाएगा।",
+    "monthlyGifts.pausedNew":
+      "रोका गया है। दान जारी रखने के लिए, कृपया नया मासिक दान शुरू करें।",
+    "monthlyGifts.cancelled": "रद्द कर दिया गया है। हम कोई नया भुगतान शुरू नहीं करेंगे।",
+    "monthlyGifts.underway": "एक भुगतान पहले ही शुरू हो चुका है और वह पूरा हो सकता है।",
+    "monthlyGifts.cancel": "मासिक दान रद्द करें",
+    "monthlyGifts.resume": "मासिक दान फिर से शुरू करें",
+    "monthlyGifts.confirm": "यह मासिक दान बंद करें? आप कभी भी नया शुरू कर सकते हैं।",
+    "monthlyGifts.confirmYes": "हाँ, रद्द करें",
+    "monthlyGifts.keep": "जारी रखें",
+    "monthlyGifts.error": "यह नहीं हो सका। कृपया फिर से प्रयास करें।",
+    "monthlyGifts.loadError":
+      "हम आपके मासिक दान लोड नहीं कर सके। कृपया पृष्ठ को फिर से लोड करें।",
+    "monthlyGifts.linkError":
+      "यह लिंक काम नहीं करता। कृपया अपने दान के बारे में नवीनतम ईमेल खोलें या info@giveprotocol.io पर लिखें।",
   },
 };

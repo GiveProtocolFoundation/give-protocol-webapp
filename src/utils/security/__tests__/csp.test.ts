@@ -91,15 +91,14 @@ describe("SecurityManager CSP (PCI DSS SAQ A-EP Requirement 6.4.3)", () => {
     }
   });
 
-  it("allows secure.helcim.app in frame-src but not script-src", () => {
+  it("allows no payment host, because donors pay on /checkout", () => {
     const manager = SecurityManager.getInstance();
-    const csp = (manager as unknown as SecurityManagerPrivate).securityHeaders[
-      "Content-Security-Policy"
-    ];
-    const scriptSrc = /script-src[^;]*/.exec(csp)?.[0] ?? "";
-    const frameSrc = /frame-src[^;]*/.exec(csp)?.[0] ?? "";
-    expect(scriptSrc).not.toContain("secure.helcim.app");
-    expect(frameSrc).toContain("https://secure.helcim.app");
+    const { securityHeaders, trustedDomains } =
+      manager as unknown as SecurityManagerPrivate;
+    expect(securityHeaders["Content-Security-Policy"]).not.toMatch(
+      /helcim|paypal/,
+    );
+    expect(trustedDomains.join(" ")).not.toMatch(/helcim|paypal/);
   });
 
   it("mirrors the canonical font, Verify frame and WalletConnect connect sources", () => {
@@ -125,13 +124,6 @@ describe("SecurityManager CSP (PCI DSS SAQ A-EP Requirement 6.4.3)", () => {
       "Content-Security-Policy"
     ];
     expect(csp).toContain("script-src 'self'");
-  });
-
-  it("includes secure.helcim.app in trusted domains", () => {
-    const manager = SecurityManager.getInstance();
-    const domains = (manager as unknown as SecurityManagerPrivate)
-      .trustedDomains;
-    expect(domains).toContain("secure.helcim.app");
   });
 
   it("returns the same instance on repeated calls (singleton)", () => {

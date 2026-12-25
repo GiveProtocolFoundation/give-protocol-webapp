@@ -602,6 +602,16 @@ export default {
     "modal.donation.supportMonthly": "Soutenir {{charityName}} Mensuellement",
     "modal.donation.donateToCharity": "Donner à {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "Continuer vers le paiement sécurisé",
+    "donation.card.nextStep":
+      "Sur la page suivante, vous saisissez vos coordonnées et choisissez votre mode de paiement.",
+    "donation.card.unavailable":
+      "Les dons par carte sont temporairement indisponibles. Veuillez réessayer plus tard.",
+    "donation.card.noRecipient":
+      "Les dons par carte ne sont pas disponibles sur cette page. Ouvrez la page d'une association ou d'un fonds pour donner par carte.",
+    "donation.card.securedBy": "Paiements traités par PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title":
       "Programmer des Dons Mensuels à {{charityName}}",
@@ -1168,7 +1178,7 @@ export default {
     "auth.signin.privacy": "Confidentialité",
     "auth.panel.headline": "Dons intelligents, impact transparent.",
     "auth.panel.subheadline":
-      "Un seul compte. Donnez par carte ou crypto. Suivez chaque centime on-chain.",
+      "Donnez par carte ou crypto et suivez vos dons au même endroit.",
     "auth.panel.statusLabel": "Statut du Protocole · Phase de Genèse",
     "auth.panel.statusDesc":
       "Construire les fondations d'une générosité transparente",
@@ -2025,6 +2035,8 @@ export default {
     "admin.error.recentActivity": "Erreur de chargement de l'activité récente",
     "admin.error.alerts": "Erreur de chargement des alertes",
     "admin.error.donationVolume": "Erreur de chargement du volume de dons",
+    "admin.fiatForwarding.unclaimed":
+      "Aucun compte vérifié pour l’association (dons en attente)",
     "donation.gas.estimating": "Estimation des frais de réseau…",
     "donation.gas.label": "Frais de réseau est.",
     "donation.gas.highGasWarning":
@@ -2076,5 +2088,34 @@ export default {
     "modal.validation.confirmAdjustment": "Approuver les heures ajustées",
     "modal.validation.invalidAdjustedHours":
       "Les heures doivent être comprises entre 0,25 et 24",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "Dons mensuels par carte",
+    "monthlyGifts.pageTitle": "Votre don mensuel",
+    "monthlyGifts.amount": "{{amount}} chaque mois",
+    "monthlyGifts.next": "Le prochain paiement aura lieu le {{date}}.",
+    "monthlyGifts.retry":
+      "Le dernier paiement a échoué. Nous réessaierons le {{date}}.",
+    "monthlyGifts.waiting":
+      "Nous attendons que PayPal confirme votre moyen de paiement.",
+    "monthlyGifts.paused":
+      "En pause, car les paiements ont échoué. Si vous le reprenez, le prochain paiement aura lieu le jour habituel et le mois manqué ne sera pas prélevé.",
+    "monthlyGifts.pausedNew":
+      "En pause. Pour continuer à donner, commencez un nouveau don mensuel.",
+    "monthlyGifts.cancelled":
+      "Annulé. Nous ne lancerons aucun nouveau paiement.",
+    "monthlyGifts.underway":
+      "Un paiement est déjà en cours et peut encore aboutir.",
+    "monthlyGifts.cancel": "Annuler le don mensuel",
+    "monthlyGifts.resume": "Reprendre le don mensuel",
+    "monthlyGifts.confirm":
+      "Arrêter ce don mensuel ? Vous pouvez en commencer un nouveau à tout moment.",
+    "monthlyGifts.confirmYes": "Oui, l'annuler",
+    "monthlyGifts.keep": "Le garder",
+    "monthlyGifts.error": "Cela n'a pas fonctionné. Veuillez réessayer.",
+    "monthlyGifts.loadError":
+      "Nous n'avons pas pu charger vos dons mensuels. Veuillez recharger la page.",
+    "monthlyGifts.linkError":
+      "Ce lien ne fonctionne pas. Ouvrez l'e-mail le plus récent concernant votre don ou écrivez à info@giveprotocol.io.",
   },
 };

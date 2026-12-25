@@ -15,11 +15,11 @@ CREATE TEMP TABLE _ops06_ids (name text PRIMARY KEY, id uuid) ON COMMIT DROP;
 -- one granted that will be refunded as a duplicate charge.
 WITH ins AS (
   INSERT INTO public.fiat_donations (charity_id, amount_cents, currency, status, disbursement_status,
-                                     payment_method, transaction_id, donor_email, donor_name)
+                                     payment_method, processor, transaction_id, donor_email, donor_name)
   VALUES
-    (':charity_profile_id', 10000, 'USD', 'completed', 'pending', 'card', 'ops06-pre',  'ops06@example.invalid', 'OPS06 Check'),
-    (':charity_profile_id', 10000, 'USD', 'completed', 'settled', 'card', 'ops06-post', 'ops06@example.invalid', 'OPS06 Check'),
-    (':charity_profile_id', 10000, 'USD', 'completed', 'settled', 'paypal', 'ops06-dup', 'ops06@example.invalid', 'OPS06 Check')
+    (':charity_profile_id', 10000, 'USD', 'completed', 'pending', 'card', 'paypal', 'ops06-pre',  'ops06@example.invalid', 'OPS06 Check'),
+    (':charity_profile_id', 10000, 'USD', 'completed', 'settled', 'card', 'paypal', 'ops06-post', 'ops06@example.invalid', 'OPS06 Check'),
+    (':charity_profile_id', 10000, 'USD', 'completed', 'settled', 'card', 'paypal', 'ops06-dup', 'ops06@example.invalid', 'OPS06 Check')
   RETURNING id, transaction_id
 )
 INSERT INTO _ops06_ids SELECT transaction_id, id FROM ins;
@@ -72,7 +72,7 @@ BEGIN
           AND NOT EXISTS (SELECT 1 FROM public.disbursement_holds WHERE refund_id = v_refund)
          THEN 'PASS' ELSE 'FAIL: ' || f::text END);
 
-  -- 7. Duplicate charge after the grant: allowed, processor derived from payment_method.
+  -- 7. Duplicate charge after the grant: allowed, processor read from the gift.
   r := public.admin_process_refund(v_dup, 'duplicate_charge', 'Charged twice');
   INSERT INTO _ops06_results VALUES ('duplicate charge after grant approved (paypal)',
     CASE WHEN (r->>'success')::boolean AND (r->>'recovery_required')::boolean AND r->>'processor' = 'paypal'

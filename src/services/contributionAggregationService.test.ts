@@ -33,7 +33,10 @@ describe("contributionAggregationService", () => {
         error: null,
       });
       setMockResult("fiat_donations", {
-        data: [{ amount_cents: 5000 }, { amount_cents: 3000 }],
+        data: [
+          { amount_cents: 5000, currency: "USD" },
+          { amount_cents: 3000, currency: "USD" },
+        ],
         error: null,
       });
       setMockResult("volunteer_hours", {
@@ -45,9 +48,24 @@ describe("contributionAggregationService", () => {
       });
       setMockResult("self_reported_hours", {
         data: [
-          { hours: 4, validation_status: "validated", organization_id: "org-1", organization_name: "Org 1" },
-          { hours: 2, validation_status: "pending", organization_id: null, organization_name: "New Org" },
-          { hours: 1, validation_status: "unvalidated", organization_id: null, organization_name: null },
+          {
+            hours: 4,
+            validation_status: "validated",
+            organization_id: "org-1",
+            organization_name: "Org 1",
+          },
+          {
+            hours: 2,
+            validation_status: "pending",
+            organization_id: null,
+            organization_name: "New Org",
+          },
+          {
+            hours: 1,
+            validation_status: "unvalidated",
+            organization_id: null,
+            organization_name: null,
+          },
         ],
         error: null,
       });
@@ -94,11 +112,26 @@ describe("contributionAggregationService", () => {
     });
 
     it("should handle query errors without throwing", async () => {
-      setMockResult("donations", { data: null, error: { message: "DB error" } });
-      setMockResult("fiat_donations", { data: null, error: { message: "DB error" } });
-      setMockResult("volunteer_hours", { data: null, error: { message: "DB error" } });
-      setMockResult("self_reported_hours", { data: null, error: { message: "DB error" } });
-      setMockResult("skill_endorsements", { data: null, error: { message: "DB error" } });
+      setMockResult("donations", {
+        data: null,
+        error: { message: "DB error" },
+      });
+      setMockResult("fiat_donations", {
+        data: null,
+        error: { message: "DB error" },
+      });
+      setMockResult("volunteer_hours", {
+        data: null,
+        error: { message: "DB error" },
+      });
+      setMockResult("self_reported_hours", {
+        data: null,
+        error: { message: "DB error" },
+      });
+      setMockResult("skill_endorsements", {
+        data: null,
+        error: { message: "DB error" },
+      });
 
       const stats = await getUserContributionStats("user-err");
 
@@ -110,38 +143,68 @@ describe("contributionAggregationService", () => {
   describe("getUnifiedContributions", () => {
     it("should fetch and merge contributions from all sources", async () => {
       setMockResult("donations", {
-        data: [{
-          id: "d-1", amount: 100, created_at: "2025-06-01T00:00:00Z",
-          donor_id: "u-1", charity_id: "c-1",
-          charity: { charity_details: { name: "Charity A" } },
-        }],
+        data: [
+          {
+            id: "d-1",
+            amount: 100,
+            created_at: "2025-06-01T00:00:00Z",
+            donor_id: "u-1",
+            charity_id: "c-1",
+            charity: { charity_details: { name: "Charity A" } },
+          },
+        ],
         error: null,
       });
       setMockResult("fiat_donations", {
-        data: [{
-          id: "fd-1", amount_cents: 5000, currency: "usd", payment_method: "card",
-          transaction_id: "tx-1", card_last_four: "4242", donor_name: "Test",
-          disbursement_status: "completed", status: "completed",
-          created_at: "2025-06-02T00:00:00Z", donor_id: "u-1", charity_id: "c-2",
-          charity: { charity_details: { name: "Charity B" } },
-        }],
+        data: [
+          {
+            id: "fd-1",
+            amount_cents: 5000,
+            currency: "usd",
+            payment_method: "card",
+            transaction_id: "tx-1",
+            card_last_four: "4242",
+            donor_name: "Test",
+            disbursement_status: "completed",
+            status: "completed",
+            created_at: "2025-06-02T00:00:00Z",
+            donor_id: "u-1",
+            charity_id: "c-2",
+            charity: { charity_details: { name: "Charity B" } },
+          },
+        ],
         error: null,
       });
       setMockResult("volunteer_hours", {
-        data: [{
-          id: "vh-1", hours: 5, date_performed: "2025-06-03",
-          description: "Helped out", status: "approved",
-          created_at: "2025-06-03T00:00:00Z", volunteer_id: "u-1", charity_id: "c-1",
-        }],
+        data: [
+          {
+            id: "vh-1",
+            hours: 5,
+            date_performed: "2025-06-03",
+            description: "Helped out",
+            status: "approved",
+            created_at: "2025-06-03T00:00:00Z",
+            volunteer_id: "u-1",
+            charity_id: "c-1",
+          },
+        ],
         error: null,
       });
       setMockResult("self_reported_hours", {
-        data: [{
-          id: "sr-1", hours: 3, activity_date: "2025-06-04",
-          activity_type: "mentoring", description: "Mentored students",
-          validation_status: "validated", created_at: "2025-06-04T00:00:00Z",
-          volunteer_id: "u-1", organization_id: "c-3", organization_name: "Org C",
-        }],
+        data: [
+          {
+            id: "sr-1",
+            hours: 3,
+            activity_date: "2025-06-04",
+            activity_type: "mentoring",
+            description: "Mentored students",
+            validation_status: "validated",
+            created_at: "2025-06-04T00:00:00Z",
+            volunteer_id: "u-1",
+            organization_id: "c-3",
+            organization_name: "Org C",
+          },
+        ],
         error: null,
       });
 
@@ -157,7 +220,16 @@ describe("contributionAggregationService", () => {
 
     it("should filter by specific sources", async () => {
       setMockResult("donations", {
-        data: [{ id: "d-1", amount: 50, created_at: "2025-01-01T00:00:00Z", donor_id: "u-1", charity_id: "c-1", charity: null }],
+        data: [
+          {
+            id: "d-1",
+            amount: 50,
+            created_at: "2025-01-01T00:00:00Z",
+            donor_id: "u-1",
+            charity_id: "c-1",
+            charity: null,
+          },
+        ],
         error: null,
       });
 
@@ -171,10 +243,22 @@ describe("contributionAggregationService", () => {
     });
 
     it("should handle database errors and return empty arrays", async () => {
-      setMockResult("donations", { data: null, error: { message: "Table error" } });
-      setMockResult("fiat_donations", { data: null, error: { message: "Table error" } });
-      setMockResult("volunteer_hours", { data: null, error: { message: "Table error" } });
-      setMockResult("self_reported_hours", { data: null, error: { message: "Table error" } });
+      setMockResult("donations", {
+        data: null,
+        error: { message: "Table error" },
+      });
+      setMockResult("fiat_donations", {
+        data: null,
+        error: { message: "Table error" },
+      });
+      setMockResult("volunteer_hours", {
+        data: null,
+        error: { message: "Table error" },
+      });
+      setMockResult("self_reported_hours", {
+        data: null,
+        error: { message: "Table error" },
+      });
 
       const contributions = await getUnifiedContributions({ userId: "u-1" });
 
@@ -212,12 +296,20 @@ describe("contributionAggregationService", () => {
 
     it("should apply validation status filter for self-reported hours", async () => {
       setMockResult("self_reported_hours", {
-        data: [{
-          id: "sr-1", hours: 2, activity_date: "2025-06-01",
-          activity_type: "teaching", description: "Taught class",
-          validation_status: "validated", created_at: "2025-06-01T00:00:00Z",
-          volunteer_id: "u-1", organization_id: null, organization_name: "School",
-        }],
+        data: [
+          {
+            id: "sr-1",
+            hours: 2,
+            activity_date: "2025-06-01",
+            activity_type: "teaching",
+            description: "Taught class",
+            validation_status: "validated",
+            created_at: "2025-06-01T00:00:00Z",
+            volunteer_id: "u-1",
+            organization_id: null,
+            organization_name: "School",
+          },
+        ],
         error: null,
       });
 
@@ -233,13 +325,23 @@ describe("contributionAggregationService", () => {
 
     it("should map fiat donation status correctly", async () => {
       setMockResult("fiat_donations", {
-        data: [{
-          id: "fd-1", amount_cents: 1000, currency: "usd", payment_method: "card",
-          transaction_id: "tx-1", card_last_four: "1234", donor_name: "Test",
-          disbursement_status: "pending", status: "pending",
-          created_at: "2025-01-01T00:00:00Z", donor_id: "u-1", charity_id: "c-1",
-          charity: { charity_details: { name: "Test Charity" } },
-        }],
+        data: [
+          {
+            id: "fd-1",
+            amount_cents: 1000,
+            currency: "usd",
+            payment_method: "card",
+            transaction_id: "tx-1",
+            card_last_four: "1234",
+            donor_name: "Test",
+            disbursement_status: "pending",
+            status: "pending",
+            created_at: "2025-01-01T00:00:00Z",
+            donor_id: "u-1",
+            charity_id: "c-1",
+            charity: { charity_details: { name: "Test Charity" } },
+          },
+        ],
         error: null,
       });
 
@@ -252,14 +354,90 @@ describe("contributionAggregationService", () => {
       expect(contributions[0].isFiatDonation).toBe(true);
     });
 
+    it("should show a fiat gift in its own currency with its USD value and charity", async () => {
+      setMockResult("fiat_donations", {
+        data: [
+          {
+            id: "fd-2",
+            amount_cents: 3000,
+            currency: "JPY",
+            settled_gross_minor: 1950,
+            settlement_currency: "USD",
+            payment_method: "card",
+            transaction_id: "tx-2",
+            disbursement_status: "pending",
+            status: "completed",
+            created_at: "2025-01-01T00:00:00Z",
+            donor_id: "u-1",
+            charity_id: "page-1",
+          },
+        ],
+        error: null,
+      });
+      setMockResult("charity_profiles", {
+        data: [{ id: "page-1", name: "Clean Water" }],
+        error: null,
+      });
+
+      const contributions = await getUnifiedContributions({
+        userId: "u-1",
+        sources: ["fiat_donation"],
+      });
+
+      expect(contributions[0]).toMatchObject({
+        amount: 3000,
+        currency: "JPY",
+        amountUsd: 19.5,
+        organizationName: "Clean Water",
+      });
+    });
+
+    it("should keep fiat gifts when charity names cannot be loaded", async () => {
+      setMockResult("fiat_donations", {
+        data: [
+          {
+            id: "fd-3",
+            amount_cents: 2500,
+            currency: "EUR",
+            status: "completed",
+            created_at: "2025-01-01T00:00:00Z",
+            donor_id: "u-1",
+            charity_id: "page-1",
+          },
+        ],
+        error: null,
+      });
+      setMockResult("charity_profiles", {
+        data: null,
+        error: { message: "DB error" },
+      });
+
+      const contributions = await getUnifiedContributions({
+        userId: "u-1",
+        sources: ["fiat_donation"],
+      });
+
+      expect(contributions[0].organizationName).toBe("Unknown Charity");
+      expect(contributions[0].amount).toBe(25);
+      expect(contributions[0].amountUsd).toBeUndefined();
+    });
+
     it("should map unvalidated self-reported hours correctly", async () => {
       setMockResult("self_reported_hours", {
-        data: [{
-          id: "sr-1", hours: 1, activity_date: "2025-01-01",
-          activity_type: "other", description: "Test",
-          validation_status: null, created_at: "2025-01-01T00:00:00Z",
-          volunteer_id: "u-1", organization_id: null, organization_name: "Org",
-        }],
+        data: [
+          {
+            id: "sr-1",
+            hours: 1,
+            activity_date: "2025-01-01",
+            activity_type: "other",
+            description: "Test",
+            validation_status: null,
+            created_at: "2025-01-01T00:00:00Z",
+            volunteer_id: "u-1",
+            organization_id: null,
+            organization_name: "Org",
+          },
+        ],
         error: null,
       });
 
@@ -273,11 +451,18 @@ describe("contributionAggregationService", () => {
 
     it("should map volunteer status approved to completed", async () => {
       setMockResult("volunteer_hours", {
-        data: [{
-          id: "vh-1", hours: 4, date_performed: "2025-03-01",
-          description: "Helped", status: "pending",
-          created_at: "2025-03-01T00:00:00Z", volunteer_id: "u-1", charity_id: "c-1",
-        }],
+        data: [
+          {
+            id: "vh-1",
+            hours: 4,
+            date_performed: "2025-03-01",
+            description: "Helped",
+            status: "pending",
+            created_at: "2025-03-01T00:00:00Z",
+            volunteer_id: "u-1",
+            charity_id: "c-1",
+          },
+        ],
         error: null,
       });
 
@@ -336,8 +521,14 @@ describe("contributionAggregationService", () => {
     });
 
     it("should handle query errors gracefully", async () => {
-      setMockResult("volunteer_hours", { data: null, error: { message: "DB error" } });
-      setMockResult("self_reported_hours", { data: null, error: { message: "DB error" } });
+      setMockResult("volunteer_hours", {
+        data: null,
+        error: { message: "DB error" },
+      });
+      setMockResult("self_reported_hours", {
+        data: null,
+        error: { message: "DB error" },
+      });
 
       const leaderboard = await getVolunteerLeaderboard();
 
@@ -357,7 +548,12 @@ describe("contributionAggregationService", () => {
       });
       setMockResult("fiat_donations", {
         data: [
-          { donor_id: "d-2", amount_cents: 100000, charity_id: "c-3" },
+          {
+            donor_id: "d-2",
+            amount_cents: 100000,
+            currency: "USD",
+            charity_id: "c-3",
+          },
         ],
         error: null,
       });
@@ -372,6 +568,45 @@ describe("contributionAggregationService", () => {
       expect(leaderboard[1].userId).toBe("d-1");
       expect(leaderboard[1].totalDonated).toBe(800);
       expect(leaderboard[1].organizationsSupported).toBe(2); // c-1, c-2
+    });
+
+    it("should rank donors by USD value, not by the original amount", async () => {
+      setMockResult("donations", { data: [], error: null });
+      setMockResult("fiat_donations", {
+        data: [
+          {
+            donor_id: "d-yen",
+            amount_cents: 30000,
+            currency: "JPY",
+            settled_gross_minor: 19500,
+            settlement_currency: "USD",
+            charity_id: "c-1",
+          },
+          {
+            donor_id: "d-usd",
+            amount_cents: 25000,
+            currency: "USD",
+            charity_id: "c-1",
+          },
+          {
+            donor_id: "d-unsettled",
+            amount_cents: 90000,
+            currency: "EUR",
+            charity_id: "c-1",
+          },
+        ],
+        error: null,
+      });
+
+      const leaderboard = await getDonorLeaderboard(10);
+
+      expect(
+        leaderboard.map((entry) => [entry.userId, entry.totalDonated]),
+      ).toEqual([
+        ["d-usd", 250],
+        ["d-yen", 195],
+        ["d-unsettled", 0],
+      ]);
     });
 
     it("should respect limit parameter", async () => {
@@ -391,8 +626,14 @@ describe("contributionAggregationService", () => {
     });
 
     it("should handle query errors gracefully", async () => {
-      setMockResult("donations", { data: null, error: { message: "DB error" } });
-      setMockResult("fiat_donations", { data: null, error: { message: "DB error" } });
+      setMockResult("donations", {
+        data: null,
+        error: { message: "DB error" },
+      });
+      setMockResult("fiat_donations", {
+        data: null,
+        error: { message: "DB error" },
+      });
 
       const leaderboard = await getDonorLeaderboard();
 
@@ -411,8 +652,8 @@ describe("contributionAggregationService", () => {
       });
       setMockResult("fiat_donations", {
         data: [
-          { amount_cents: 5000, donor_id: "d-1" },
-          { amount_cents: 3000, donor_id: "d-3" },
+          { amount_cents: 5000, currency: "USD", donor_id: "d-1" },
+          { amount_cents: 3000, currency: "USD", donor_id: "d-3" },
         ],
         error: null,
       });
@@ -431,7 +672,9 @@ describe("contributionAggregationService", () => {
         error: null,
       });
       setMockResult("skill_endorsements", {
-        data: null, count: 7, error: null,
+        data: null,
+        count: 7,
+        error: null,
       });
 
       const stats = await getGlobalContributionStats();
@@ -453,7 +696,11 @@ describe("contributionAggregationService", () => {
       setMockResult("fiat_donations", { data: null, error: null });
       setMockResult("volunteer_hours", { data: null, error: null });
       setMockResult("self_reported_hours", { data: null, error: null });
-      setMockResult("skill_endorsements", { data: null, count: 0, error: null });
+      setMockResult("skill_endorsements", {
+        data: null,
+        count: 0,
+        error: null,
+      });
 
       const stats = await getGlobalContributionStats();
 
@@ -464,11 +711,27 @@ describe("contributionAggregationService", () => {
     });
 
     it("should handle query errors and still return results", async () => {
-      setMockResult("donations", { data: null, error: { message: "DB error" } });
-      setMockResult("fiat_donations", { data: null, error: { message: "DB error" } });
-      setMockResult("volunteer_hours", { data: null, error: { message: "DB error" } });
-      setMockResult("self_reported_hours", { data: null, error: { message: "DB error" } });
-      setMockResult("skill_endorsements", { data: null, count: null, error: { message: "DB error" } });
+      setMockResult("donations", {
+        data: null,
+        error: { message: "DB error" },
+      });
+      setMockResult("fiat_donations", {
+        data: null,
+        error: { message: "DB error" },
+      });
+      setMockResult("volunteer_hours", {
+        data: null,
+        error: { message: "DB error" },
+      });
+      setMockResult("self_reported_hours", {
+        data: null,
+        error: { message: "DB error" },
+      });
+      setMockResult("skill_endorsements", {
+        data: null,
+        count: null,
+        error: { message: "DB error" },
+      });
 
       const stats = await getGlobalContributionStats();
 
@@ -519,7 +782,12 @@ describe("contributionAggregationService", () => {
       setMockResult("volunteer_hours", { data: [], error: null });
       setMockResult("self_reported_hours", {
         data: [
-          { hours: 2, validation_status: "validated", organization_id: "org-1", organization_name: null },
+          {
+            hours: 2,
+            validation_status: "validated",
+            organization_id: "org-1",
+            organization_name: null,
+          },
         ],
         error: null,
       });
@@ -538,7 +806,14 @@ describe("contributionAggregationService", () => {
         error: null,
       });
       setMockResult("self_reported_hours", {
-        data: [{ hours: null, validation_status: "validated", organization_id: null, organization_name: null }],
+        data: [
+          {
+            hours: null,
+            validation_status: "validated",
+            organization_id: null,
+            organization_name: null,
+          },
+        ],
         error: null,
       });
       setMockResult("skill_endorsements", { data: [], error: null });
@@ -551,10 +826,16 @@ describe("contributionAggregationService", () => {
 
     it("should handle donation contributions with null charity data", async () => {
       setMockResult("donations", {
-        data: [{
-          id: "d-1", amount: 100, created_at: "2025-01-01T00:00:00Z",
-          donor_id: "u-1", charity_id: "c-1", charity: null,
-        }],
+        data: [
+          {
+            id: "d-1",
+            amount: 100,
+            created_at: "2025-01-01T00:00:00Z",
+            donor_id: "u-1",
+            charity_id: "c-1",
+            charity: null,
+          },
+        ],
         error: null,
       });
 
@@ -568,13 +849,23 @@ describe("contributionAggregationService", () => {
 
     it("should handle fiat donation with null charity and non-completed status", async () => {
       setMockResult("fiat_donations", {
-        data: [{
-          id: "fd-1", amount_cents: 1000, currency: "usd", payment_method: "card",
-          transaction_id: "tx-1", card_last_four: "1234", donor_name: "Test",
-          disbursement_status: "processing", status: "processing",
-          created_at: "2025-01-01T00:00:00Z", donor_id: "u-1", charity_id: "c-1",
-          charity: null,
-        }],
+        data: [
+          {
+            id: "fd-1",
+            amount_cents: 1000,
+            currency: "usd",
+            payment_method: "card",
+            transaction_id: "tx-1",
+            card_last_four: "1234",
+            donor_name: "Test",
+            disbursement_status: "processing",
+            status: "processing",
+            created_at: "2025-01-01T00:00:00Z",
+            donor_id: "u-1",
+            charity_id: "c-1",
+            charity: null,
+          },
+        ],
         error: null,
       });
 
@@ -589,12 +880,20 @@ describe("contributionAggregationService", () => {
 
     it("should handle self-reported hours with null organization_id", async () => {
       setMockResult("self_reported_hours", {
-        data: [{
-          id: "sr-1", hours: 2, activity_date: "2025-01-01",
-          activity_type: "other", description: "Test",
-          validation_status: "pending", created_at: "2025-01-01T00:00:00Z",
-          volunteer_id: "u-1", organization_id: null, organization_name: null,
-        }],
+        data: [
+          {
+            id: "sr-1",
+            hours: 2,
+            activity_date: "2025-01-01",
+            activity_type: "other",
+            description: "Test",
+            validation_status: "pending",
+            created_at: "2025-01-01T00:00:00Z",
+            volunteer_id: "u-1",
+            organization_id: null,
+            organization_name: null,
+          },
+        ],
         error: null,
       });
 
@@ -614,7 +913,9 @@ describe("contributionAggregationService", () => {
         error: null,
       });
       setMockResult("self_reported_hours", {
-        data: [{ volunteer_id: "v-1", hours: 3, validation_status: "unvalidated" }],
+        data: [
+          { volunteer_id: "v-1", hours: 3, validation_status: "unvalidated" },
+        ],
         error: null,
       });
 
@@ -655,7 +956,11 @@ describe("contributionAggregationService", () => {
         ],
         error: null,
       });
-      setMockResult("skill_endorsements", { data: null, count: null, error: null });
+      setMockResult("skill_endorsements", {
+        data: null,
+        count: null,
+        error: null,
+      });
 
       const stats = await getGlobalContributionStats();
 

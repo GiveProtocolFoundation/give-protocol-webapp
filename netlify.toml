@@ -10,6 +10,22 @@
   # flaky/blocked download from download.cypress.io can't fail the deploy.
   CYPRESS_INSTALL_BINARY = "0"
 
+# Deploy previews let you test /checkout with PayPal's sandbox and a separate
+# test database. All values are public: the page sends them from the browser.
+# Production needs VITE_PAYPAL_CHECKOUT_ENABLED in the Netlify settings. Without
+# it, /checkout stays closed and the donation form takes no card gifts. Switch on
+# VITE_GOOGLE_PAY_ENABLED and VITE_APPLE_PAY_ENABLED there only after Google and
+# Apple have approved the site, and VITE_MONTHLY_GIFTS_ENABLED only when later
+# months can be charged and cancelled.
+[context.deploy-preview.environment]
+  VITE_PAYPAL_CHECKOUT_ENABLED = "true"
+  VITE_GOOGLE_PAY_ENABLED = "true"
+  VITE_APPLE_PAY_ENABLED = "true"
+  VITE_MONTHLY_GIFTS_ENABLED = "true"
+  VITE_PAYPAL_CLIENT_ID = "AVpDFPW1OnrIUrI94_pyLB_UlVQJjLV7v3RKqMtldSeu-VVU7-THSeZyrRZcytKReEqGrDd4qOKKwBaB"
+  VITE_CHECKOUT_SUPABASE_URL = "https://hfenpsenkueftcrregvz.supabase.co"
+  VITE_CHECKOUT_SUPABASE_KEY = "sb_publishable_B29lPO6sJQ3rWH1wCtqUMg_4JhVX3un"
+
 [functions]
   directory = "netlify/functions"
 
@@ -27,13 +43,54 @@
     Report-To = '{"group":"csp-endpoint","max_age":10886400,"endpoints":[{"url":"/api/csp-report"}]}'
     # CSP HTTP header — mirrors canonical meta tag in index.html.
     # Validated by scripts/validate-csp.mjs.
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-rum+BkA883k4o7T5Fk/eJ/2bXkW23qG+uAmv8xJCpSI=' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' https://fonts.reown.com; connect-src 'self' https://*.supabase.co https://*.sentry.io wss://*.supabase.co https://api.giveprotocol.io https://www.google-analytics.com https://analytics.google.com https://api.coingecko.com https://secure.helcim.app https://api.helcim.com https://www.paypal.com https://api-m.paypal.com https://api-m.sandbox.paypal.com https://mainnet.base.org https://base.publicnode.com https://mainnet.optimism.io https://sepolia.base.org https://sepolia.optimism.io https://rpc.ankr.com https://eth.drpc.org https://arb1.arbitrum.io https://polygon-bor-rpc.publicnode.com https://api.avax.network https://api.avax-test.network https://s3.amazonaws.com wss://relay.walletconnect.org https://rpc.walletconnect.org https://verify.walletconnect.org https://api.web3modal.org; frame-src 'self' https://secure.helcim.app https://www.paypal.com https://www.sandbox.paypal.com https://verify.walletconnect.org; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-rum+BkA883k4o7T5Fk/eJ/2bXkW23qG+uAmv8xJCpSI=' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' https://fonts.reown.com; connect-src 'self' https://*.supabase.co https://*.sentry.io wss://*.supabase.co https://api.giveprotocol.io https://www.google-analytics.com https://analytics.google.com https://api.coingecko.com https://mainnet.base.org https://base.publicnode.com https://mainnet.optimism.io https://sepolia.base.org https://sepolia.optimism.io https://rpc.ankr.com https://eth.drpc.org https://arb1.arbitrum.io https://polygon-bor-rpc.publicnode.com https://api.avax.network https://api.avax-test.network https://s3.amazonaws.com wss://relay.walletconnect.org https://rpc.walletconnect.org https://verify.walletconnect.org https://api.web3modal.org; frame-src 'self' https://verify.walletconnect.org; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;"
+
+# The checkout page has its own policy, which mirrors the meta tag in
+# checkout.html. These rules must stay after "/*": the last match wins. All three
+# are needed, because Netlify does not document whether a rewritten request is
+# matched by its original path or by its target file.
+# scripts/check-checkout-headers.mjs tests the result on a deploy.
+[[headers]]
+  for = "/checkout"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.paypal.com https://www.paypalobjects.com https://pay.google.com https://applepay.cdn-apple.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' https://applepay.cdn-apple.com; connect-src 'self' https://*.supabase.co https://api.giveprotocol.io https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com https://pay.google.com https://google.com/pay; frame-src https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com https://pay.google.com https://applepay.cdn-apple.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;"
+
+[[headers]]
+  for = "/checkout/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.paypal.com https://www.paypalobjects.com https://pay.google.com https://applepay.cdn-apple.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' https://applepay.cdn-apple.com; connect-src 'self' https://*.supabase.co https://api.giveprotocol.io https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com https://pay.google.com https://google.com/pay; frame-src https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com https://pay.google.com https://applepay.cdn-apple.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;"
+
+[[headers]]
+  for = "/checkout.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.paypal.com https://www.paypalobjects.com https://pay.google.com https://applepay.cdn-apple.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' https://applepay.cdn-apple.com; connect-src 'self' https://*.supabase.co https://api.giveprotocol.io https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com https://pay.google.com https://google.com/pay; frame-src https://www.paypal.com https://www.paypalobjects.com https://*.venmo.com https://pay.google.com https://applepay.cdn-apple.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;"
+
+# Apple reads this file to check that we own the domain. The build writes it,
+# see scripts/apple-pay.
+[[headers]]
+  for = "/.well-known/apple-developer-merchantid-domain-association"
+  [headers.values]
+    Content-Type = "application/octet-stream"
+
+# Adds the PayPal sandbox to the checkout policy on previews, never in production.
+[[plugins]]
+  package = "./netlify/plugins/checkout-csp"
 
 # Route CSP violation reports to the Netlify function before the SPA catch-all
 # so the POST method + body are preserved (a rewrite, not a redirect).
 [[redirects]]
   from = "/api/csp-report"
   to = "/.netlify/functions/csp-report"
+  status = 200
+
+[[redirects]]
+  from = "/checkout"
+  to = "/checkout.html"
+  status = 200
+
+[[redirects]]
+  from = "/checkout/*"
+  to = "/checkout.html"
   status = 200
 
 [[redirects]]

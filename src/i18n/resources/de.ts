@@ -600,6 +600,16 @@ export default {
     "modal.donation.supportMonthly": "{{charityName}} monatlich unterstützen",
     "modal.donation.donateToCharity": "An {{charityName}} spenden",
 
+    // Card side of the donation modal
+    "donation.card.continue": "Weiter zur sicheren Zahlung",
+    "donation.card.nextStep":
+      "Auf der nächsten Seite geben Sie Ihre Daten ein und wählen die Zahlungsart.",
+    "donation.card.unavailable":
+      "Kartenspenden sind vorübergehend nicht möglich. Bitte versuchen Sie es später erneut.",
+    "donation.card.noRecipient":
+      "Auf dieser Seite sind keine Kartenspenden möglich. Öffnen Sie die Seite einer Organisation oder eines Fonds, um per Karte zu spenden.",
+    "donation.card.securedBy": "Zahlungsabwicklung durch PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title":
       "Monatliche Spenden an {{charityName}} planen",
@@ -1162,7 +1172,7 @@ export default {
     "auth.signin.privacy": "Datenschutz",
     "auth.panel.headline": "Intelligentes Spenden, transparente Wirkung.",
     "auth.panel.subheadline":
-      "Ein Konto. Spenden per Karte oder Krypto. Jeden Betrag on-chain nachverfolgen.",
+      "Spenden Sie per Karte oder Krypto und behalten Sie Ihre Spenden an einem Ort im Blick.",
     "auth.panel.statusLabel": "Protokollstatus · Genesis-Phase",
     "auth.panel.statusDesc": "Die Grundlage für transparentes Spenden schaffen",
     "auth.panel.runsOn": "Läuft auf",
@@ -2039,6 +2049,8 @@ export default {
     "admin.error.recentActivity": "Fehler beim Laden der letzten Aktivitäten",
     "admin.error.alerts": "Fehler beim Laden der Benachrichtigungen",
     "admin.error.donationVolume": "Fehler beim Laden des Spendenvolumens",
+    "admin.fiatForwarding.unclaimed":
+      "Kein verifiziertes Konto der Organisation (Spenden warten)",
 
     // Donation - Gas
     "donation.gas.estimating": "Netzwerkgebühr wird geschätzt…",
@@ -2095,5 +2107,34 @@ export default {
     "modal.validation.confirmAdjustment": "Angepasste Stunden genehmigen",
     "modal.validation.invalidAdjustedHours":
       "Die Stunden müssen zwischen 0,25 und 24 liegen",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "Monatliche Kartenspenden",
+    "monthlyGifts.pageTitle": "Ihre monatliche Spende",
+    "monthlyGifts.amount": "{{amount}} jeden Monat",
+    "monthlyGifts.next": "Die nächste Zahlung erfolgt am {{date}}.",
+    "monthlyGifts.retry":
+      "Die letzte Zahlung ist fehlgeschlagen. Wir versuchen es am {{date}} erneut.",
+    "monthlyGifts.waiting":
+      "Wir warten darauf, dass PayPal Ihre Zahlungsmethode bestätigt.",
+    "monthlyGifts.paused":
+      "Pausiert, weil die Zahlungen fehlgeschlagen sind. Wenn Sie sie fortsetzen, erfolgt die nächste Zahlung am üblichen Tag und der ausgefallene Monat wird nicht abgebucht.",
+    "monthlyGifts.pausedNew":
+      "Pausiert. Wenn Sie weiter spenden möchten, starten Sie bitte eine neue monatliche Spende.",
+    "monthlyGifts.cancelled": "Gekündigt. Wir starten keine neuen Zahlungen.",
+    "monthlyGifts.underway":
+      "Eine Zahlung läuft bereits und kann noch abgeschlossen werden.",
+    "monthlyGifts.cancel": "Monatliche Spende kündigen",
+    "monthlyGifts.resume": "Monatliche Spende fortsetzen",
+    "monthlyGifts.confirm":
+      "Diese monatliche Spende beenden? Sie können jederzeit eine neue starten.",
+    "monthlyGifts.confirmYes": "Ja, kündigen",
+    "monthlyGifts.keep": "Behalten",
+    "monthlyGifts.error":
+      "Das hat nicht funktioniert. Bitte versuchen Sie es erneut.",
+    "monthlyGifts.loadError":
+      "Wir konnten Ihre monatlichen Spenden nicht laden. Bitte laden Sie die Seite neu.",
+    "monthlyGifts.linkError":
+      "Dieser Link funktioniert nicht. Bitte öffnen Sie die neueste E-Mail zu Ihrer Spende oder schreiben Sie an info@giveprotocol.io.",
   },
 };

@@ -86,7 +86,7 @@ Disconnecting your wallet also logs you out of your Give Protocol session.
 
 ## Fiat Payments (No Wallet Required)
 
-Prefer to donate with a credit or debit card? Give Protocol supports fiat payments via **Helcim** on select charities. No crypto wallet is needed. Look for the **Pay with Card** option on the donation form.
+Prefer to donate with a credit or debit card? On a charity's page, press **Donate**, choose **Card** and an amount, and continue to the secure payment page, where PayPal processes the payment. No crypto wallet is needed.
 
 ## Troubleshooting
 

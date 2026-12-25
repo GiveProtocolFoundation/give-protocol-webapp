@@ -139,7 +139,11 @@ const PortfolioFundDetail: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           <ImpactCalculator fundId={fund.id} fundName={fund.name} />
-          <GivingOptionsCard charityName={fund.name} charityAddress={fund.id} />
+          <GivingOptionsCard
+            charityName={fund.name}
+            charityAddress={fund.id}
+            fundId={fund.id}
+          />
         </div>
       </div>
 

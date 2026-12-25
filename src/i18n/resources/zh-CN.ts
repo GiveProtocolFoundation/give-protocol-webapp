@@ -529,6 +529,14 @@ export default {
     "modal.donation.supportMonthly": "每月支持 {{charityName}}",
     "modal.donation.donateToCharity": "捐赠给 {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "继续安全付款",
+    "donation.card.nextStep": "在下一页填写您的信息并选择付款方式。",
+    "donation.card.unavailable": "银行卡捐款暂时不可用。请稍后再试。",
+    "donation.card.noRecipient":
+      "此页面不支持银行卡捐款。请打开慈善机构或基金的页面，使用银行卡捐款。",
+    "donation.card.securedBy": "付款由 PayPal 处理",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "设置每月向 {{charityName}} 的定期捐赠",
 
@@ -1050,7 +1058,7 @@ export default {
     "auth.signin.privacy": "隐私",
     "auth.panel.headline": "智慧捐赠，透明影响。",
     "auth.panel.subheadline":
-      "一个账户。银行卡或加密货币捐赠。每一分钱链上可追踪。",
+      "通过银行卡或加密货币捐赠，并在一处查看您的捐赠记录。",
     "auth.panel.statusLabel": "协议状态 · 创世阶段",
     "auth.panel.statusDesc": "正在构建透明捐赠的基础",
     "auth.panel.runsOn": "运行于",
@@ -1819,6 +1827,8 @@ export default {
     "admin.error.recentActivity": "最近活动加载错误",
     "admin.error.alerts": "警报加载错误",
     "admin.error.donationVolume": "捐款总额加载错误",
+    "admin.fiatForwarding.unclaimed":
+      "该慈善机构没有已验证的账户（捐款待处理）",
     "donation.gas.estimating": "正在估算网络费用……",
     "donation.gas.label": "预估网络费用",
     "donation.gas.highGasWarning":
@@ -1864,5 +1874,27 @@ export default {
     "modal.validation.adjustHours": "调整时长",
     "modal.validation.confirmAdjustment": "批准调整后的时长",
     "modal.validation.invalidAdjustedHours": "时长必须在 0.25 到 24 小时之间",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "银行卡每月捐款",
+    "monthlyGifts.pageTitle": "您的每月捐款",
+    "monthlyGifts.amount": "每月 {{amount}}",
+    "monthlyGifts.next": "下次扣款日期为{{date}}。",
+    "monthlyGifts.retry": "上次扣款失败。我们将于{{date}}再次尝试。",
+    "monthlyGifts.waiting": "我们正在等待 PayPal 确认您的付款方式。",
+    "monthlyGifts.paused":
+      "因扣款失败已暂停。如果重新启用，下次扣款将在通常的日期进行，错过的月份不会补扣。",
+    "monthlyGifts.pausedNew": "已暂停。如需继续捐款，请开始新的每月捐款。",
+    "monthlyGifts.cancelled": "已取消。我们不会再发起新的扣款。",
+    "monthlyGifts.underway": "一笔扣款已经开始，仍可能完成。",
+    "monthlyGifts.cancel": "取消每月捐款",
+    "monthlyGifts.resume": "重新启用每月捐款",
+    "monthlyGifts.confirm": "要停止此每月捐款吗？您可以随时开始新的捐款。",
+    "monthlyGifts.confirmYes": "是，取消",
+    "monthlyGifts.keep": "保留",
+    "monthlyGifts.error": "操作未成功，请重试。",
+    "monthlyGifts.loadError": "无法加载您的每月捐款。请重新加载页面。",
+    "monthlyGifts.linkError":
+      "此链接无效。请打开有关您捐款的最新邮件，或发送邮件至 info@giveprotocol.io。",
   },
 };

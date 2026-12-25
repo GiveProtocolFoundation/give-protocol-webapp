@@ -89,7 +89,7 @@ field does not zoom the page.
 - [ ] `/give-dashboard`, `/contributions`
 - [ ] `/auth`, `/auth/signup`, `/auth/charity`, `/login`, `/auth/reset-password`
 - [ ] `/charity-portal`: volunteer applications (accept and reject) and hours verification
-- [ ] Donation modal, crypto and card tabs. The Helcim and PayPal frames fit.
+- [ ] Donation modal, crypto and card tabs. The card tab opens `/checkout`, and the PayPal fields fit.
 - [ ] Wallet modal, navigation bar and mobile menu, settings menu, consent banner
 
 ## 7. Results recording

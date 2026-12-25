@@ -63,7 +63,7 @@ describe("ScheduledDonationsPage", () => {
       renderComponent();
       expect(
         screen.getByText(
-          "To view your scheduled donations, please connect your wallet.",
+          "To view your scheduled crypto donations, please connect your wallet.",
         ),
       ).toBeInTheDocument();
     });

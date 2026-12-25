@@ -16,6 +16,7 @@ import Legal from "@/pages/Legal";
 import Privacy from "@/pages/Privacy";
 import About from "@/pages/About";
 import Governance from "@/pages/Governance";
+import { MONTHLY_GIFT_PATH } from "@/utils/monthlyGiftToken";
 
 // Lazy load unified auth routes
 const AuthCallback = lazy(() => import("@/pages/AuthCallback"));
@@ -71,6 +72,7 @@ const NotFound = lazy(() => import("@/pages/NotFound"));
 const VerifyContribution = lazy(
   () => import("@/pages/volunteer/VerifyContribution"),
 );
+const MonthlyGiftPage = lazy(() => import("@/pages/MonthlyGiftPage"));
 const ScheduledDonationsPage = lazy(
   () => import("@/pages/donor/ScheduledDonationsPage"),
 );
@@ -628,6 +630,18 @@ export function AppRoutes() {
             <RouteTransition>
               <Suspense fallback={<LoadingFallback />}>
                 <CancelWalletChange />
+              </Suspense>
+            </RouteTransition>
+          }
+        />
+
+        {/* Links in monthly gift emails; no account needed */}
+        <Route
+          path={MONTHLY_GIFT_PATH}
+          element={
+            <RouteTransition>
+              <Suspense fallback={<LoadingFallback />}>
+                <MonthlyGiftPage />
               </Suspense>
             </RouteTransition>
           }

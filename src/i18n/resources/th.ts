@@ -542,6 +542,15 @@ export default {
     "modal.donation.supportMonthly": "สนับสนุน {{charityName}} รายเดือน",
     "modal.donation.donateToCharity": "บริจาคให้ {{charityName}}",
 
+    // Card side of the donation modal
+    "donation.card.continue": "ไปยังการชำระเงินที่ปลอดภัย",
+    "donation.card.nextStep": "ในหน้าถัดไป คุณจะกรอกข้อมูลและเลือกวิธีชำระเงิน",
+    "donation.card.unavailable":
+      "ขณะนี้ไม่สามารถบริจาคด้วยบัตรได้ชั่วคราว โปรดลองอีกครั้งในภายหลัง",
+    "donation.card.noRecipient":
+      "หน้านี้ไม่รองรับการบริจาคด้วยบัตร โปรดเปิดหน้าขององค์กรการกุศลหรือกองทุนเพื่อบริจาคด้วยบัตร",
+    "donation.card.securedBy": "ชำระเงินผ่าน PayPal",
+
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "ตั้งเวลาบริจาครายเดือนให้ {{charityName}}",
 
@@ -1073,7 +1082,8 @@ export default {
     "auth.signin.terms": "ข้อกำหนด",
     "auth.signin.privacy": "ความเป็นส่วนตัว",
     "auth.panel.headline": "การให้อย่างชาญฉลาด ผลกระทบที่โปร่งใส",
-    "auth.panel.subheadline": "บัญชีเดียว บริจาคด้วยบัตรหรือคริปโต ติดตามทุกบาทบนบล็อกเชน",
+    "auth.panel.subheadline":
+      "บริจาคด้วยบัตรหรือคริปโต และติดตามการบริจาคของคุณได้ในที่เดียว",
     "auth.panel.statusLabel": "สถานะโปรโตคอล · ระยะเริ่มต้น",
     "auth.panel.statusDesc": "กำลังสร้างรากฐานของการให้ที่โปร่งใส",
     "auth.panel.runsOn": "ทำงานบน",
@@ -1853,6 +1863,8 @@ export default {
     "admin.error.recentActivity": "ข้อผิดพลาดในการโหลดกิจกรรมล่าสุด",
     "admin.error.alerts": "ข้อผิดพลาดในการโหลดการแจ้งเตือน",
     "admin.error.donationVolume": "ข้อผิดพลาดในการโหลดปริมาณการบริจาค",
+    "admin.fiatForwarding.unclaimed":
+      "องค์กรยังไม่มีบัญชีที่ยืนยันแล้ว (เงินบริจาครอดำเนินการ)",
     "donation.gas.estimating": "กำลังประมาณค่าธรรมเนียมเครือข่าย…",
     "donation.gas.label": "ค่าธรรมเนียมเครือข่ายโดยประมาณ",
     "donation.gas.highGasWarning":
@@ -1898,5 +1910,29 @@ export default {
     "modal.validation.adjustHours": "ปรับชั่วโมง",
     "modal.validation.confirmAdjustment": "อนุมัติชั่วโมงที่ปรับแล้ว",
     "modal.validation.invalidAdjustedHours": "ชั่วโมงต้องอยู่ระหว่าง 0.25 ถึง 24",
+
+    // Monthly card gifts
+    "monthlyGifts.title": "การบริจาครายเดือนด้วยบัตร",
+    "monthlyGifts.pageTitle": "การบริจาครายเดือนของคุณ",
+    "monthlyGifts.amount": "{{amount}} ทุกเดือน",
+    "monthlyGifts.next": "การชำระเงินครั้งถัดไปคือวันที่ {{date}}",
+    "monthlyGifts.retry": "การชำระเงินครั้งล่าสุดล้มเหลว เราจะลองอีกครั้งในวันที่ {{date}}",
+    "monthlyGifts.waiting": "เรากำลังรอให้ PayPal ยืนยันวิธีการชำระเงินของคุณ",
+    "monthlyGifts.paused":
+      "หยุดชั่วคราวเนื่องจากการชำระเงินล้มเหลว หากเริ่มใหม่ การชำระเงินครั้งถัดไปจะเป็นวันปกติ และจะไม่เรียกเก็บเงินสำหรับเดือนที่พลาดไป",
+    "monthlyGifts.pausedNew":
+      "หยุดชั่วคราว หากต้องการบริจาคต่อ โปรดเริ่มการบริจาครายเดือนใหม่",
+    "monthlyGifts.cancelled": "ยกเลิกแล้ว เราจะไม่เริ่มการเรียกเก็บเงินใหม่",
+    "monthlyGifts.underway": "มีการชำระเงินที่เริ่มไปแล้วและอาจยังดำเนินการจนเสร็จ",
+    "monthlyGifts.cancel": "ยกเลิกการบริจาครายเดือน",
+    "monthlyGifts.resume": "เริ่มการบริจาครายเดือนอีกครั้ง",
+    "monthlyGifts.confirm": "หยุดการบริจาครายเดือนนี้หรือไม่ คุณสามารถเริ่มใหม่ได้ทุกเมื่อ",
+    "monthlyGifts.confirmYes": "ใช่ ยกเลิก",
+    "monthlyGifts.keep": "เก็บไว้",
+    "monthlyGifts.error": "ไม่สำเร็จ โปรดลองอีกครั้ง",
+    "monthlyGifts.loadError":
+      "ไม่สามารถโหลดการบริจาครายเดือนของคุณได้ โปรดโหลดหน้านี้ใหม่",
+    "monthlyGifts.linkError":
+      "ลิงก์นี้ใช้ไม่ได้ โปรดเปิดอีเมลล่าสุดเกี่ยวกับการบริจาคของคุณ หรือเขียนถึง info@giveprotocol.io",
   },
 };

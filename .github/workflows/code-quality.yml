@@ -74,6 +74,12 @@ jobs:
           VITE_SENTRY_DSN: https://00000000000000000000000000000000@o0.ingest.sentry.io/0
         run: npm run build:spa && npm run check:replay-suppression
 
+      - name: Checkout page build check
+        run: npm run check:checkout-build
+
+      - name: Checkout page server headers test
+        run: npm run test:checkout-server
+
       - name: Run TypeScript compiler check
         run: npx tsc --noEmit
 
@@ -113,6 +119,44 @@ jobs:
           else
             echo "Tests: Passed" >> $GITHUB_STEP_SUMMARY
           fi
+
+  edge-function-tests:
+    name: Edge Function Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      # Older functions do not type-check yet; add them here as they do.
+      - name: Type-check payment functions
+        run: >
+          deno check --no-config --no-lock --node-modules-dir=none
+          supabase/functions/paypal-create-order/index.ts
+          supabase/functions/paypal-capture-order/index.ts
+          supabase/functions/checkout-handoff/index.ts
+          supabase/functions/donation-receipt/index.ts
+          supabase/functions/paypal-webhook/index.ts
+          supabase/functions/paypal-bill-subscriptions/index.ts
+          supabase/functions/manage-fiat-subscription/index.ts
+          supabase/functions/gdpr-erasure-cron/index.ts
+          supabase/functions/privacy-erasure/index.ts
+          supabase/functions/privacy-export/index.ts
+          supabase/functions/process-refund/index.ts
+          supabase/functions/refund-receipt/index.ts
+
+      - name: Run tests
+        run: >
+          deno test --no-config --no-lock --node-modules-dir=none
+          --allow-env --allow-net=localhost supabase/functions
 
   security-scan:
     name: Security Scan

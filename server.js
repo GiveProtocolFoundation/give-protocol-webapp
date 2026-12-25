@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import express from "express";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
+import { APPLE_PAY_PATH, checkoutHeaders } from "./scripts/checkout-csp.mjs";
 
 // Constants
 const isProduction = process.env.NODE_ENV === "production";
@@ -282,8 +283,37 @@ if (!isProduction) {
   const compression = (await import("compression")).default;
   const sirv = (await import("sirv")).default;
   app.use(compression());
-  app.use(base, sirv("./dist/client", { extensions: [] }));
+  const headers = checkoutHeaders(
+    await fs.readFile("./dist/client/checkout.html", "utf-8"),
+  );
+  app.use(
+    base,
+    sirv("./dist/client", {
+      extensions: [],
+      /** sirv answers /checkout.html before the checkout route below. */
+      setHeaders(res, path) {
+        if (path === APPLE_PAY_PATH) res.type("application/octet-stream");
+        if (path !== "/checkout.html") return;
+        for (const [name, value] of Object.entries(headers)) {
+          res.setHeader(name, value);
+        }
+      },
+    }),
+  );
 }
+
+// The checkout page is a separate document, rendered in the browser only.
+app.get(
+  ["/checkout", "/checkout.html", "/checkout/{*path}"],
+  async (_req, res) => {
+    const file = isProduction
+      ? "./dist/client/checkout.html"
+      : "./checkout.html";
+    let html = await fs.readFile(file, "utf-8");
+    if (vite) html = await vite.transformIndexHtml("/checkout.html", html);
+    res.status(200).set(checkoutHeaders(html)).type("html").send(html);
+  },
+);
 
 // Serve HTML
 app.use(async (req, res) => {
