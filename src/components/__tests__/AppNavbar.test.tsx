@@ -571,6 +571,135 @@ describe("AppNavbar", () => {
     });
   });
 
+  describe("Mobile dashboard button active state and navigation", () => {
+    it("applies active styling to mobile Dashboard button on /give-dashboard", () => {
+      mockUseAuth.mockReturnValue(
+        createAuthMock({
+          user: { id: "donor-1", email: "donor@example.com" },
+          userType: "donor",
+        }),
+      );
+      renderNavbar("/give-dashboard");
+
+      fireEvent.click(screen.getByLabelText("Open menu"));
+      const mobileMenu = document.getElementById("mobile-menu");
+      expect(mobileMenu).not.toBeNull();
+      if (!mobileMenu) return;
+
+      const dashboardBtn = within(mobileMenu).getByRole("button", {
+        name: "Give Dashboard",
+      });
+      expect(dashboardBtn.className).toContain("border-emerald-300");
+      expect(dashboardBtn.className).toContain("text-white");
+      expect(dashboardBtn.className).not.toContain("border-transparent");
+    });
+
+    it("applies active styling to mobile Dashboard button on /charity-portal", () => {
+      mockUseAuth.mockReturnValue(
+        createAuthMock({
+          user: { id: "charity-1", email: "charity@example.com" },
+          userType: "charity",
+        }),
+      );
+      renderNavbar("/charity-portal");
+
+      fireEvent.click(screen.getByLabelText("Open menu"));
+      const mobileMenu = document.getElementById("mobile-menu");
+      expect(mobileMenu).not.toBeNull();
+      if (!mobileMenu) return;
+
+      const dashboardBtn = within(mobileMenu).getByRole("button", {
+        name: "Give Dashboard",
+      });
+      expect(dashboardBtn.className).toContain("border-emerald-300");
+      expect(dashboardBtn.className).toContain("text-white");
+      expect(dashboardBtn.className).not.toContain("border-transparent");
+    });
+
+    it("applies inactive styling to mobile Dashboard button on non-dashboard routes", () => {
+      mockUseAuth.mockReturnValue(
+        createAuthMock({
+          user: { id: "charity-1", email: "charity@example.com" },
+          userType: "charity",
+        }),
+      );
+      renderNavbar("/browse");
+
+      fireEvent.click(screen.getByLabelText("Open menu"));
+      const mobileMenu = document.getElementById("mobile-menu");
+      expect(mobileMenu).not.toBeNull();
+      if (!mobileMenu) return;
+
+      const dashboardBtn = within(mobileMenu).getByRole("button", {
+        name: "Give Dashboard",
+      });
+      expect(dashboardBtn.className).toContain("border-transparent");
+      expect(dashboardBtn.className).not.toContain("border-emerald-300");
+    });
+
+    it("navigates donor to /give-dashboard and closes mobile menu when clicked", () => {
+      mockUseAuth.mockReturnValue(
+        createAuthMock({
+          user: { id: "donor-1", email: "donor@example.com" },
+          userType: "donor",
+        }),
+      );
+      renderNavbar("/browse");
+
+      fireEvent.click(screen.getByLabelText("Open menu"));
+      const mobileMenu = document.getElementById("mobile-menu");
+      expect(mobileMenu).not.toBeNull();
+      if (!mobileMenu) return;
+
+      fireEvent.click(
+        within(mobileMenu).getByRole("button", { name: "Give Dashboard" }),
+      );
+      expect(document.getElementById("mobile-menu")).toBeNull();
+
+      // Re-open menu to verify route is now /give-dashboard (active state)
+      fireEvent.click(screen.getByLabelText("Open menu"));
+      const reopenedMenu = document.getElementById("mobile-menu");
+      expect(reopenedMenu).not.toBeNull();
+      if (!reopenedMenu) return;
+
+      const activeBtn = within(reopenedMenu).getByRole("button", {
+        name: "Give Dashboard",
+      });
+      expect(activeBtn.className).toContain("border-emerald-300");
+    });
+
+    it("navigates charity user to /charity-portal and marks Dashboard active", () => {
+      mockUseAuth.mockReturnValue(
+        createAuthMock({
+          user: { id: "charity-1", email: "charity@example.com" },
+          userType: "charity",
+        }),
+      );
+      renderNavbar("/browse");
+
+      fireEvent.click(screen.getByLabelText("Open menu"));
+      const mobileMenu = document.getElementById("mobile-menu");
+      expect(mobileMenu).not.toBeNull();
+      if (!mobileMenu) return;
+
+      fireEvent.click(
+        within(mobileMenu).getByRole("button", { name: "Give Dashboard" }),
+      );
+      expect(document.getElementById("mobile-menu")).toBeNull();
+
+      // Re-open menu to verify route is now /charity-portal (active state)
+      fireEvent.click(screen.getByLabelText("Open menu"));
+      const reopenedMenu = document.getElementById("mobile-menu");
+      expect(reopenedMenu).not.toBeNull();
+      if (!reopenedMenu) return;
+
+      const activeBtn = within(reopenedMenu).getByRole("button", {
+        name: "Give Dashboard",
+      });
+      expect(activeBtn.className).toContain("border-emerald-300");
+    });
+  });
+
   describe("Mobile Sign Out button", () => {
     it("renders Sign Out in mobile menu when authenticated and not connected", () => {
       mockUseAuth.mockReturnValue(

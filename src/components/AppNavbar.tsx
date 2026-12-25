@@ -112,6 +112,7 @@ const MobileNavLinks: React.FC<{
   handleLinkClick,
   t,
 }) => {
+  const location = useLocation();
   const handleDashboardAndClose = useCallback(() => {
     handleLinkClick();
     handleDashboardClick();
@@ -180,7 +181,10 @@ const MobileNavLinks: React.FC<{
           <button
             onClick={handleDashboardAndClose}
             className={`block w-full text-left px-3 py-3 rounded-md text-[0.82rem] font-medium ${
-              isActive("/give-dashboard") || isActive("/charity-portal")
+              location.pathname === "/give-dashboard" ||
+              location.pathname === "/charity-portal"
+                ? "border-emerald-300 text-white"
+                : "border-transparent text-[rgba(255,255,255,0.75)] hover:text-emerald-300"
             }`}
           >
             {t("nav.dashboard")}
