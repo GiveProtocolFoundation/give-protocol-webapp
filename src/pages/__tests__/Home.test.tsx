@@ -19,6 +19,15 @@ describe("Home", () => {
       expect(screen.getByText("Transparent Giving")).toBeInTheDocument();
     });
 
+    it("uses responsive mobile-safe heading sizing to prevent viewport clipping", () => {
+      renderHome();
+      const heading = screen.getByRole("heading", { level: 1 });
+      expect(heading.className).toContain("text-3xl");
+      expect(heading.className).toContain("sm:text-5xl");
+      expect(heading.className).toContain("md:text-7xl");
+      expect(heading.className).toContain("break-words");
+    });
+
     it("renders the vision section heading", () => {
       renderHome();
       expect(screen.getByText("Our Vision")).toBeInTheDocument();
@@ -149,6 +158,8 @@ describe("Home", () => {
       const link = screen.getByText("Launch App").closest("a");
       expect(link).toHaveAttribute("href", "/browse");
       expect(link).not.toHaveAttribute("disabled");
+      expect(link?.className).toContain("min-h-[44px]");
+      expect(link?.className).toContain("whitespace-nowrap");
     });
   });
 

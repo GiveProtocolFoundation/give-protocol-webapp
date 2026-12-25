@@ -213,14 +213,13 @@ export const CausePageTemplate: React.FC<CausePageTemplateProps> = ({
 
   return (
     <>
-      <FloatingSocialSidebar title={cause.name} />
       <HeroSection
         image={cause.image}
         title={cause.name}
         description={cause.description}
       />
 
-      <main className="bg-slate-50/50 dark:bg-transparent min-h-screen">
+      <div className="bg-slate-50/50 dark:bg-transparent min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
             <NarrativeColumn
@@ -234,8 +233,10 @@ export const CausePageTemplate: React.FC<CausePageTemplateProps> = ({
           <ScrollReveal direction="up" delay={300}>
             <ImpactHighlightsSection cause={cause} />
           </ScrollReveal>
+
+          <FloatingSocialSidebar title={cause.name} />
         </div>
-      </main>
+      </div>
     </>
   );
 };

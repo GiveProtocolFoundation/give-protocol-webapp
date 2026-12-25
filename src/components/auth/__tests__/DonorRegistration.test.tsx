@@ -75,7 +75,7 @@ describe("DonorRegistration", () => {
       expect(link).toHaveAttribute("href", "/privacy"),
     );
     const termsLink = screen.getByRole("link", { name: /terms of service/i });
-    expect(termsLink).toHaveAttribute("href", "/terms");
+    expect(termsLink).toHaveAttribute("href", "/legal");
   });
 
   it("does not render password fields by default", () => {

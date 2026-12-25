@@ -23,12 +23,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   children,
 }) => {
   return (
-    <div className="relative h-80 rounded-xl overflow-hidden mb-6 mx-4 sm:mx-6 lg:mx-8 mt-8">
-      <img src={image} alt={title} className="w-full h-full object-cover" />
-      <div className="absolute inset-0 bg-black bg-opacity-40 flex flex-col justify-end p-8 text-white">
+    <div className="relative min-h-[16rem] sm:min-h-[20rem] flex flex-col justify-end rounded-xl overflow-hidden mb-6 mx-4 sm:mx-6 lg:mx-8 mt-4 sm:mt-8 bg-slate-900">
+      <img
+        src={image}
+        alt={title}
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/25"
+      />
+      <div className="relative z-10 flex flex-col justify-end p-5 sm:p-8 text-white">
         {children}
-        <h1 className="text-4xl font-bold mb-2">{title}</h1>
-        <p className="text-lg opacity-90">{description}</p>
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2 leading-tight break-words">
+          {title}
+        </h1>
+        <p className="text-sm sm:text-base md:text-lg text-white/90 leading-relaxed">
+          {description}
+        </p>
       </div>
     </div>
   );

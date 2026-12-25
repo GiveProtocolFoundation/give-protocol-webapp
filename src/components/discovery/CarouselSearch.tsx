@@ -31,11 +31,13 @@ export const CarouselSearch: React.FC<CarouselSearchProps> = ({
       />
       <input
         type="search"
+        inputMode="search"
+        enterKeyHint="search"
         value={value}
         onChange={handleChange}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="w-full h-11 pl-10 pr-4 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 rounded-md focus:ring-emerald-500 focus:border-emerald-500 text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400"
+        className="w-full h-11 pl-10 pr-4 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 rounded-md focus:ring-emerald-500 focus:border-emerald-500 text-base sm:text-sm text-gray-900 dark:text-gray-100 placeholder-gray-400"
       />
     </div>
   );

@@ -258,6 +258,7 @@ export const DonorRegistration: React.FC = () => {
       <Input
         label={t("common.email")}
         type="email"
+        inputMode="email"
         name="email"
         autoComplete="email"
         variant="fintech"
@@ -336,7 +337,7 @@ export const DonorRegistration: React.FC = () => {
           "By creating an account, you agree to our",
         )}{" "}
         <a
-          href="/terms"
+          href="/legal"
           className="underline hover:text-gray-700 dark:hover:text-gray-300"
         >
           {t("auth.donorReg.termsLink", "Terms of Service")}

@@ -75,31 +75,31 @@ function HeroSection({
 }) {
   const { t } = useTranslation();
   return (
-    <section className="relative z-10 container mx-auto px-6 py-20 text-center">
+    <section className="relative z-10 container mx-auto px-4 sm:px-6 py-12 sm:py-20 text-center">
       <div
         className="transform transition-transform duration-300"
         style={{
           transform: `translate(${mousePosition.x * 0.5}px, ${mousePosition.y * 0.5}px)`,
         }}
       >
-        <h1 className="text-6xl md:text-7xl font-bold mb-6 leading-tight">
+        <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold mb-6 leading-tight break-words">
           {t("home.hero.title")}
           <br />
           <span className="bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
             {t("home.hero.titleAccent")}
           </span>
         </h1>
-        <p className="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
+        <p className="text-lg sm:text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
           {t("home.hero.description")}
         </p>
       </div>
 
       {/* Vision Statement */}
-      <div className="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 mb-12 max-w-5xl mx-auto">
+      <div className="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6 sm:p-8 mb-12 max-w-5xl mx-auto">
         <h2 className="text-2xl font-bold mb-4 bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
           {t("home.hero.visionTitle")}
         </h2>
-        <p className="text-gray-300 text-lg leading-relaxed">
+        <p className="text-gray-300 text-base sm:text-lg leading-relaxed">
           {t("home.hero.visionText")}
         </p>
       </div>
@@ -108,7 +108,7 @@ function HeroSection({
       <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
         <Link
           to="/browse"
-          className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white px-8 py-4 rounded-full font-semibold text-lg shadow-lg hover:shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all flex items-center space-x-2"
+          className="bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-white px-8 py-4 rounded-full font-semibold text-lg shadow-lg hover:shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all flex items-center space-x-2"
         >
           <span>{t("home.startDonating", "Start Donating")}</span>
           <ArrowRight className="w-5 h-5" />
@@ -140,7 +140,7 @@ function FeatureCard({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="group bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 hover:bg-white/10 hover:border-emerald-500/30 transition-all hover:scale-105 cursor-pointer relative">
+    <div className="group bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6 sm:p-8 hover:bg-white/10 hover:border-emerald-500/30 transition-all hover:scale-105 cursor-pointer relative">
       {feature.badge && (
         <div className="absolute top-4 right-4 bg-emerald-500/20 border border-emerald-500/50 px-3 py-1 rounded-full text-xs text-emerald-300">
           {t("home.comingSoon")}
@@ -199,12 +199,12 @@ function UserRoleSection({
   const { t } = useTranslation();
   return (
     <div
-      className="bg-gradient-to-r from-emerald-900/50 to-teal-900/50 backdrop-blur-lg border border-white/10 rounded-3xl p-12"
+      className="bg-gradient-to-r from-emerald-900/50 to-teal-900/50 backdrop-blur-lg border border-white/10 rounded-3xl p-6 sm:p-10 md:p-12"
       style={{
         transform: `translate(${mousePosition.x * 0.3}px, ${mousePosition.y * 0.3}px)`,
       }}
     >
-      <h2 className="text-4xl font-bold text-center mb-12">
+      <h2 className="text-2xl sm:text-4xl font-bold text-center mb-8 sm:mb-12">
         {t("home.roles.title")}
       </h2>
       <div className="grid md:grid-cols-3 gap-8">
@@ -333,16 +333,18 @@ function ImpactFundCard({
 function CTASection() {
   const { t } = useTranslation();
   return (
-    <section className="relative z-10 container mx-auto px-6 py-20">
-      <div className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-3xl p-12 text-center">
-        <h2 className="text-5xl font-bold mb-6">{t("home.cta.title")}</h2>
-        <p className="text-xl mb-8 max-w-2xl mx-auto">
+    <section className="relative z-10 container mx-auto px-4 sm:px-6 py-12 sm:py-20">
+      <div className="bg-gradient-to-r from-emerald-700 to-teal-700 rounded-3xl p-6 sm:p-10 md:p-12 text-center">
+        <h2 className="text-3xl sm:text-5xl font-bold mb-6">
+          {t("home.cta.title")}
+        </h2>
+        <p className="text-lg sm:text-xl mb-8 max-w-2xl mx-auto">
           {t("home.cta.subtitle")}
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             to="/browse"
-            className="bg-white text-emerald-600 hover:bg-emerald-50 px-8 py-4 rounded-full font-semibold text-lg shadow-md transition-all"
+            className="bg-white text-emerald-700 hover:bg-emerald-50 px-8 py-4 rounded-full font-semibold text-lg shadow-md transition-all"
           >
             {t("home.cta.explore", "Explore Causes")}
           </Link>
@@ -518,11 +520,11 @@ const Home: React.FC = () => {
       </a>
 
       {/* Navigation */}
-      <nav className="relative z-10 container mx-auto px-6 py-6 flex justify-between items-center">
+      <nav className="relative z-10 container mx-auto px-4 sm:px-6 py-4 sm:py-6 flex justify-between items-center gap-3">
         {/* Existing Logo with Emerald Theme Colors */}
-        <div className="flex items-center space-x-2">
-          <Logo className="w-8 h-8 text-emerald-400" />
-          <span className="text-2xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+        <div className="flex items-center space-x-2 min-w-0">
+          <Logo className="w-8 h-8 text-emerald-400 shrink-0" />
+          <span className="text-lg sm:text-2xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent whitespace-nowrap">
             Give Protocol
           </span>
         </div>
@@ -555,7 +557,7 @@ const Home: React.FC = () => {
         </div>
         <Link
           to="/browse"
-          className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white px-6 py-2 rounded-full font-semibold transition-all"
+          className="min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0 bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-white px-4 sm:px-6 py-2.5 rounded-full text-sm sm:text-base font-semibold transition-all"
         >
           {t("nav.launchApp", "Launch App")}
         </Link>

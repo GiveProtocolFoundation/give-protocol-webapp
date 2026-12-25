@@ -116,6 +116,7 @@ const SignInFormFields: React.FC<{
           id="signin-email"
           icon={<Mail className="h-4 w-4" />}
           type="email"
+          inputMode="email"
           value={email}
           onChange={onEmailChange}
           placeholder={t("auth.signin.emailPlaceholder")}

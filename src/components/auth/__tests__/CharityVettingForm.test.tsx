@@ -52,7 +52,7 @@ describe("CharityVettingForm", () => {
       expect(link).toHaveAttribute("href", "/privacy"),
     );
     const termsLink = screen.getByRole("link", { name: /terms of service/i });
-    expect(termsLink).toHaveAttribute("href", "/terms");
+    expect(termsLink).toHaveAttribute("href", "/legal");
   });
 
   it("renders all form fields", () => {

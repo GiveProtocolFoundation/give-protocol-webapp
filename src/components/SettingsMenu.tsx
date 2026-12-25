@@ -1,5 +1,12 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  useMemo,
+} from "react";
 import { Settings, Check, Globe, DollarSign, Moon, Sun } from "lucide-react";
+import { Portal } from "@/components/ui/Portal";
 import {
   useSettings,
   Language,
@@ -16,20 +23,24 @@ const SettingsOptionButton: React.FC<{
   dataValue: string;
   onClick: (_e: React.MouseEvent<HTMLButtonElement>) => void;
   isSelected: boolean;
+  icon?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ dataValue, onClick, isSelected, children }) => (
+}> = ({ dataValue, onClick, isSelected, icon, children }) => (
   <button
     data-value={dataValue}
     onClick={onClick}
     aria-pressed={isSelected}
     className={cn(
-      "flex items-center justify-between px-3 py-2 text-sm rounded-md",
+      "flex items-center justify-between min-h-[44px] px-3 py-2.5 text-sm rounded-md",
       isSelected
-        ? "bg-emerald-50 text-emerald-700"
-        : "text-gray-700 hover:bg-gray-50",
+        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
+        : "text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800",
     )}
   >
-    {children}
+    <span className="flex items-center">
+      {icon}
+      {children}
+    </span>
     {isSelected && <Check className="h-4 w-4 text-emerald-600" />}
   </button>
 );
@@ -71,13 +82,41 @@ export const SettingsMenu: React.FC = () => {
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const [panelPos, setPanelPos] = useState({ top: 64, right: 16 });
+
+  // Anchor desktop dropdown coordinates relative to trigger button inside Portal
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    /** Recalculates dropdown coordinates when viewport resizes or scrolls. */
+    const updatePosition = () => {
+      if (triggerButtonRef.current) {
+        const rect = triggerButtonRef.current.getBoundingClientRect();
+        setPanelPos({
+          top: rect.bottom + 8,
+          right: Math.max(16, window.innerWidth - rect.right),
+        });
+      }
+    };
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [isOpen]);
 
   // Focus first option when dropdown opens (WCAG 2.4.3)
   useEffect(() => {
-    if (!isOpen) return;
-    const firstButton =
-      panelRef.current?.querySelector<HTMLButtonElement>("button");
-    firstButton?.focus();
+    if (!isOpen) return undefined;
+    const frameId = requestAnimationFrame(() => {
+      const firstButton =
+        panelRef.current?.querySelector<HTMLButtonElement>("button");
+      firstButton?.focus();
+    });
+    return () => cancelAnimationFrame(frameId);
   }, [isOpen]);
 
   // Close menu when clicking outside
@@ -87,7 +126,12 @@ export const SettingsMenu: React.FC = () => {
      * @param event MouseEvent The mouse event triggered on the document.
      */
     const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(target) &&
+        (!panelRef.current || !panelRef.current.contains(target))
+      ) {
         setIsOpen(false);
       }
     };
@@ -187,6 +231,15 @@ export const SettingsMenu: React.FC = () => {
     [handleThemeChange],
   );
 
+  const panelStyle = useMemo(
+    () =>
+      ({
+        "--settings-top": `${panelPos.top}px`,
+        "--settings-right": `${panelPos.right}px`,
+      }) as React.CSSProperties,
+    [panelPos.top, panelPos.right],
+  );
+
   return (
     <div className="relative" ref={menuRef}>
       <button
@@ -201,86 +254,85 @@ export const SettingsMenu: React.FC = () => {
       </button>
 
       {isOpen && (
-        <div
-          ref={panelRef}
-          className="fixed inset-x-4 top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-72 sm:max-h-none sm:overflow-visible rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50"
-        >
-          <div className="py-2 px-4 border-b border-gray-100">
-            <h3 className="text-sm font-medium text-gray-900">
-              {t("settings.title")}
-            </h3>
-          </div>
-
-          {/* Theme Selection */}
-          <SettingsSection
-            icon={
-              theme === "dark" ? (
-                <Moon className="h-4 w-4 text-gray-500 mr-2" />
-              ) : (
-                <Sun className="h-4 w-4 text-gray-500 mr-2" />
-              )
-            }
-            title={t("settings.theme", "Theme")}
+        <Portal>
+          <div
+            ref={panelRef}
+            style={panelStyle}
+            className="fixed inset-x-4 top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto sm:left-auto sm:top-[var(--settings-top)] sm:right-[var(--settings-right)] sm:w-72 rounded-md shadow-lg bg-white dark:bg-[#0E1514] ring-1 ring-black ring-opacity-5 dark:ring-white/10 z-50"
           >
-            <SettingsOptionButton
-              dataValue="light"
-              onClick={handleThemeClick}
-              isSelected={theme === "light"}
+            <div className="py-2 px-4 border-b border-gray-100 dark:border-white/10">
+              <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                {t("settings.title")}
+              </h3>
+            </div>
+
+            {/* Theme Selection */}
+            <SettingsSection
+              icon={
+                theme === "dark" ? (
+                  <Moon className="h-4 w-4 text-gray-500 mr-2" />
+                ) : (
+                  <Sun className="h-4 w-4 text-gray-500 mr-2" />
+                )
+              }
+              title={t("settings.theme", "Theme")}
             >
-              <span className="flex items-center">
-                <Sun className="h-4 w-4 mr-2" />
+              <SettingsOptionButton
+                dataValue="light"
+                onClick={handleThemeClick}
+                isSelected={theme === "light"}
+                icon={<Sun className="h-4 w-4 mr-2" />}
+              >
                 {t("settings.light", "Light")}
-              </span>
-            </SettingsOptionButton>
-            <SettingsOptionButton
-              dataValue="dark"
-              onClick={handleThemeClick}
-              isSelected={theme === "dark"}
-            >
-              <span className="flex items-center">
-                <Moon className="h-4 w-4 mr-2" />
+              </SettingsOptionButton>
+              <SettingsOptionButton
+                dataValue="dark"
+                onClick={handleThemeClick}
+                isSelected={theme === "dark"}
+                icon={<Moon className="h-4 w-4 mr-2" />}
+              >
                 {t("settings.dark", "Dark")}
-              </span>
-            </SettingsOptionButton>
-          </SettingsSection>
-
-          {/* Language Selection */}
-          <SettingsSection
-            icon={<Globe className="h-4 w-4 text-gray-500 mr-2" />}
-            title={t("settings.language")}
-          >
-            {languageOptions.map((option) => (
-              <SettingsOptionButton
-                key={option.value}
-                dataValue={option.value}
-                onClick={handleLanguageClick}
-                isSelected={language === option.value}
-              >
-                <span>{option.label}</span>
               </SettingsOptionButton>
-            ))}
-          </SettingsSection>
+            </SettingsSection>
 
-          {/* Currency Selection */}
-          <SettingsSection
-            icon={<DollarSign className="h-4 w-4 text-gray-500 mr-2" />}
-            title={t("settings.currency")}
-            hasBorder={false}
-          >
-            {currencyOptions.map((option) => (
-              <SettingsOptionButton
-                key={option.value}
-                dataValue={option.value}
-                onClick={handleCurrencyClick}
-                isSelected={currency === option.value}
-              >
-                <span>
-                  {option.symbol} {option.value}
-                </span>
-              </SettingsOptionButton>
-            ))}
-          </SettingsSection>
-        </div>
+            {/* Language Selection */}
+            <SettingsSection
+              icon={<Globe className="h-4 w-4 text-gray-500 mr-2" />}
+              title={t("settings.language")}
+            >
+              {languageOptions.map((option) => (
+                <SettingsOptionButton
+                  key={option.value}
+                  dataValue={option.value}
+                  onClick={handleLanguageClick}
+                  isSelected={language === option.value}
+                >
+                  <span>{option.label}</span>
+                </SettingsOptionButton>
+              ))}
+            </SettingsSection>
+
+            {/* Currency Selection */}
+            <SettingsSection
+              icon={<DollarSign className="h-4 w-4 text-gray-500 mr-2" />}
+              title={t("settings.currency")}
+              hasBorder={false}
+            >
+              {currencyOptions.map((option) => (
+                <SettingsOptionButton
+                  key={option.value}
+                  dataValue={option.value}
+                  onClick={handleCurrencyClick}
+                  isSelected={currency === option.value}
+                >
+                  <span>
+                    {option.symbol} {option.value}
+                  </span>
+                </SettingsOptionButton>
+              ))}
+            </SettingsSection>
+          </div>
+        </Portal>
       )}
     </div>
   );

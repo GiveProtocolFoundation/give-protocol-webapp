@@ -43,7 +43,7 @@ const CategorySelect: React.FC<CategorySelectProps> = ({
       name="category"
       value={value}
       onChange={onChange}
-      className="block w-full border border-slate-200 dark:border-gray-600 shadow-none bg-white dark:bg-gray-700 rounded-lg px-4 py-2.5 focus:border-emerald-600 focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100"
+      className="block w-full min-h-[44px] border border-slate-200 dark:border-gray-600 shadow-none bg-white dark:bg-gray-700 rounded-lg px-4 py-2.5 text-base sm:text-sm focus:border-emerald-600 focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100"
       required
       aria-describedby={error ? "category-error" : undefined}
       aria-invalid={Boolean(error)}
@@ -79,9 +79,10 @@ function CountrySelect({
       <select
         id="country"
         name="country"
+        autoComplete="country"
         value={value}
         onChange={onChange}
-        className="block w-full border border-slate-200 dark:border-gray-600 shadow-none bg-white dark:bg-gray-700 rounded-lg px-4 py-2.5 focus:border-emerald-600 focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100"
+        className="block w-full min-h-[44px] border border-slate-200 dark:border-gray-600 shadow-none bg-white dark:bg-gray-700 rounded-lg px-4 py-2.5 text-base sm:text-sm focus:border-emerald-600 focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100"
         required
         aria-describedby={error ? "country-error" : undefined}
         aria-invalid={Boolean(error)}
@@ -356,6 +357,7 @@ export const CharityVettingForm: React.FC = () => {
       <Input
         label={t("charity.vetting.orgName")}
         name="organizationName"
+        autoComplete="organization"
         variant="fintech"
         value={formData.organizationName}
         onChange={handleChange}
@@ -371,7 +373,7 @@ export const CharityVettingForm: React.FC = () => {
           value={formData.description}
           onChange={handleChange}
           rows={4}
-          className="block w-full border border-slate-200 dark:border-gray-600 shadow-none bg-white dark:bg-gray-700 rounded-lg px-4 py-2.5 focus:border-emerald-600 focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100 mt-1"
+          className="block w-full border border-slate-200 dark:border-gray-600 shadow-none bg-white dark:bg-gray-700 rounded-lg px-4 py-2.5 text-base sm:text-sm focus:border-emerald-600 focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100 mt-1"
           required
           aria-describedby={
             validationErrors["description"] ? "description-error" : undefined
@@ -411,6 +413,7 @@ export const CharityVettingForm: React.FC = () => {
       <Input
         label={t("charity.vetting.streetAddress")}
         name="streetAddress"
+        autoComplete="street-address"
         variant="fintech"
         value={formData.streetAddress}
         onChange={handleChange}
@@ -418,10 +421,11 @@ export const CharityVettingForm: React.FC = () => {
         error={validationErrors["streetAddress"]}
       />
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Input
           label={t("charity.vetting.city")}
           name="city"
+          autoComplete="address-level2"
           variant="fintech"
           value={formData.city}
           onChange={handleChange}
@@ -431,6 +435,7 @@ export const CharityVettingForm: React.FC = () => {
         <Input
           label={t("charity.vetting.state")}
           name="state"
+          autoComplete="address-level1"
           variant="fintech"
           value={formData.state}
           onChange={handleChange}
@@ -438,7 +443,7 @@ export const CharityVettingForm: React.FC = () => {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <CountrySelect
           value={formData.country}
           onChange={handleChange}
@@ -448,6 +453,7 @@ export const CharityVettingForm: React.FC = () => {
         <Input
           label={t("charity.vetting.postalCode")}
           name="postalCode"
+          autoComplete="postal-code"
           variant="fintech"
           value={formData.postalCode}
           onChange={handleChange}
@@ -461,6 +467,7 @@ export const CharityVettingForm: React.FC = () => {
       <Input
         label={t("charity.vetting.contactName")}
         name="contactName"
+        autoComplete="name"
         variant="fintech"
         value={formData.contactName}
         onChange={handleChange}
@@ -470,6 +477,8 @@ export const CharityVettingForm: React.FC = () => {
       <Input
         label={t("charity.vetting.contactEmail")}
         type="email"
+        inputMode="email"
+        autoComplete="email"
         name="contactEmail"
         variant="fintech"
         value={formData.contactEmail}
@@ -484,6 +493,7 @@ export const CharityVettingForm: React.FC = () => {
         <Input
           label={t("charity.vetting.password")}
           type="password"
+          autoComplete="new-password"
           name="password"
           variant="fintech"
           value={formData.password}
@@ -496,6 +506,7 @@ export const CharityVettingForm: React.FC = () => {
       <Input
         label={t("charity.vetting.confirmPassword")}
         type="password"
+        autoComplete="new-password"
         name="confirmPassword"
         variant="fintech"
         value={formData.confirmPassword}
@@ -534,7 +545,7 @@ export const CharityVettingForm: React.FC = () => {
           "By submitting this application, you agree to our",
         )}{" "}
         <a
-          href="/terms"
+          href="/legal"
           className="underline hover:text-gray-700 dark:hover:text-gray-300"
         >
           {t("charity.vetting.termsLink", "Terms of Service")}

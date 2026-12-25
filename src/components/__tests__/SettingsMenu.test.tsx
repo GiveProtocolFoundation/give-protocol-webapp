@@ -278,5 +278,17 @@ describe("SettingsMenu", () => {
       const eurButton = screen.getByText("\u20AC EUR").closest("button");
       expect(eurButton).toHaveClass("bg-emerald-50");
     });
+
+    it("renders option buttons with >=44px touch target height inside a Portal attached to document.body", () => {
+      const { container } = renderSettingsMenu();
+      fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+
+      const lightButton = screen.getByText("Light").closest("button");
+      expect(lightButton).not.toBeNull();
+      expect(lightButton?.className).toContain("min-h-[44px]");
+      // Dropdown panel is portaled to document.body rather than trapped inside the nav container
+      expect(container.querySelector("h3")).toBeNull();
+      expect(document.body.querySelector("h3")?.textContent).toBe("Settings");
+    });
   });
 });

@@ -126,6 +126,7 @@ export const ForgotCredentials: React.FC<ForgotCredentialsProps> = ({
         <div>
           <Input
             type="email"
+            inputMode="email"
             label={t("common.email")}
             placeholder={t("auth.forgot.emailPlaceholder")}
             value={email}

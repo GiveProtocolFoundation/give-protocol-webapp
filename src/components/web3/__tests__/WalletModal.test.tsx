@@ -101,6 +101,17 @@ describe("WalletModal", () => {
       expect(dialog).toHaveAttribute("aria-modal", "true");
       expect(dialog).toHaveAttribute("aria-labelledby", "wallet-modal-title");
     });
+
+    it("links network learn-more link to external documentation instead of dead /network-selection route", () => {
+      renderModal();
+      const learnMoreLink = screen.getByRole("link", {
+        name: /learn more/i,
+      });
+      expect(learnMoreLink.getAttribute("href")).toBe(
+        "https://docs.giveprotocol.io",
+      );
+      expect(learnMoreLink.getAttribute("target")).toBe("_blank");
+    });
   });
 
   describe("Step 1 → Step 2 transition", () => {
@@ -181,6 +192,21 @@ describe("WalletModal", () => {
 
       await waitFor(() => {
         expect(screen.getByText("MetaMask")).toBeInTheDocument();
+      });
+    });
+
+    it("links Terms of Service in Step 2 footer to /legal", async () => {
+      renderModal();
+      fireEvent.click(screen.getByRole("button", { name: /Base/i }));
+      fireEvent.click(
+        screen.getByRole("button", { name: /Next Step: Connect Wallet/i }),
+      );
+
+      await waitFor(() => {
+        const termsLink = screen.getByRole("link", {
+          name: /terms of service/i,
+        });
+        expect(termsLink.getAttribute("href")).toBe("/legal");
       });
     });
   });
