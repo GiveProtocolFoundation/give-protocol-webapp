@@ -50,6 +50,22 @@ interface AccountDropdownProps {
   onManageAlias: () => void;
 }
 
+/** External link to the connected account on the active chain's explorer. */
+const ExplorerLink: React.FC<{ href: string; label: string }> = ({
+  href,
+  label,
+}) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="h-11 w-11 inline-flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+    aria-label={label}
+  >
+    <ExternalLink className="h-4 w-4" />
+  </a>
+);
+
 /** Dropdown menu showing connected account details, address copy, explorer link, alias management, and disconnect. */
 const AccountDropdown: React.FC<AccountDropdownProps> = ({
   account,
@@ -151,18 +167,13 @@ const AccountDropdown: React.FC<AccountDropdownProps> = ({
                 <Copy className="h-4 w-4" />
               )}
             </button>
-            <a
+            <ExplorerLink
               href={getExplorerUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="h-11 w-11 inline-flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-              aria-label={t(
+              label={t(
                 "wallet.connectButton.viewInExplorer",
                 "View in explorer",
               )}
-            >
-              <ExternalLink className="h-4 w-4" />
-            </a>
+            />
           </div>
         </div>
 

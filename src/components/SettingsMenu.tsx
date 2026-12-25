@@ -23,8 +23,9 @@ const SettingsOptionButton: React.FC<{
   dataValue: string;
   onClick: (_e: React.MouseEvent<HTMLButtonElement>) => void;
   isSelected: boolean;
+  icon?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ dataValue, onClick, isSelected, children }) => (
+}> = ({ dataValue, onClick, isSelected, icon, children }) => (
   <button
     data-value={dataValue}
     onClick={onClick}
@@ -36,7 +37,10 @@ const SettingsOptionButton: React.FC<{
         : "text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800",
     )}
   >
-    {children}
+    <span className="flex items-center">
+      {icon}
+      {children}
+    </span>
     {isSelected && <Check className="h-4 w-4 text-emerald-600" />}
   </button>
 );
@@ -277,21 +281,17 @@ export const SettingsMenu: React.FC = () => {
                 dataValue="light"
                 onClick={handleThemeClick}
                 isSelected={theme === "light"}
+                icon={<Sun className="h-4 w-4 mr-2" />}
               >
-                <span className="flex items-center">
-                  <Sun className="h-4 w-4 mr-2" />
-                  {t("settings.light", "Light")}
-                </span>
+                {t("settings.light", "Light")}
               </SettingsOptionButton>
               <SettingsOptionButton
                 dataValue="dark"
                 onClick={handleThemeClick}
                 isSelected={theme === "dark"}
+                icon={<Moon className="h-4 w-4 mr-2" />}
               >
-                <span className="flex items-center">
-                  <Moon className="h-4 w-4 mr-2" />
-                  {t("settings.dark", "Dark")}
-                </span>
+                {t("settings.dark", "Dark")}
               </SettingsOptionButton>
             </SettingsSection>
 
