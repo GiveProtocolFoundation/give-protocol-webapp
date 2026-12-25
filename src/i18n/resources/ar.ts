@@ -1950,17 +1950,22 @@ export default {
     "monthlyGifts.next": "الدفعة التالية في {{date}}.",
     "monthlyGifts.retry": "فشلت الدفعة الأخيرة. سنحاول مرة أخرى في {{date}}.",
     "monthlyGifts.waiting": "ننتظر أن يؤكد PayPal وسيلة الدفع الخاصة بك.",
-    "monthlyGifts.paused": "متوقف مؤقتًا بسبب فشل الدفعات. إذا استأنفته، فستكون الدفعة التالية في اليوم المعتاد ولن يُخصم مبلغ الشهر الفائت.",
-    "monthlyGifts.pausedNew": "متوقف مؤقتًا. لمواصلة التبرع، يُرجى بدء تبرع شهري جديد.",
+    "monthlyGifts.paused":
+      "متوقف مؤقتًا بسبب فشل الدفعات. إذا استأنفته، فستكون الدفعة التالية في اليوم المعتاد ولن يُخصم مبلغ الشهر الفائت.",
+    "monthlyGifts.pausedNew":
+      "متوقف مؤقتًا. لمواصلة التبرع، يُرجى بدء تبرع شهري جديد.",
     "monthlyGifts.cancelled": "تم الإلغاء. لن نبدأ أي دفعات جديدة.",
     "monthlyGifts.underway": "هناك دفعة بدأت بالفعل وقد تكتمل.",
     "monthlyGifts.cancel": "إلغاء التبرع الشهري",
     "monthlyGifts.resume": "استئناف التبرع الشهري",
-    "monthlyGifts.confirm": "هل تريد إيقاف هذا التبرع الشهري؟ يمكنك بدء تبرع جديد في أي وقت.",
+    "monthlyGifts.confirm":
+      "هل تريد إيقاف هذا التبرع الشهري؟ يمكنك بدء تبرع جديد في أي وقت.",
     "monthlyGifts.confirmYes": "نعم، إلغاء",
     "monthlyGifts.keep": "الاحتفاظ به",
     "monthlyGifts.error": "لم ينجح ذلك. يُرجى المحاولة مرة أخرى.",
-    "monthlyGifts.loadError": "تعذّر تحميل تبرعاتك الشهرية. يُرجى إعادة تحميل الصفحة.",
-    "monthlyGifts.linkError": "هذا الرابط لا يعمل. يُرجى فتح أحدث رسالة بخصوص تبرعك أو مراسلة info@giveprotocol.io.",
+    "monthlyGifts.loadError":
+      "تعذّر تحميل تبرعاتك الشهرية. يُرجى إعادة تحميل الصفحة.",
+    "monthlyGifts.linkError":
+      "هذا الرابط لا يعمل. يُرجى فتح أحدث رسالة بخصوص تبرعك أو مراسلة info@giveprotocol.io.",
   },
 };
