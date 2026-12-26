@@ -75,8 +75,9 @@ describe("Automatic OFAC screening triggers (MVP-CHR-01 / MVP-CHR-07)", () => {
   describe("charity-claim (O2 server-side onboarding screen)", () => {
     const src = readFunction("charity-claim/index.ts");
 
-    it("executes claim_charity_profile RPC with user JWT and screens via screenAndRecordSanctions", () => {
-      expect(src).toContain('userClient.rpc(\n    "claim_charity_profile"');
+    it("claims for the authenticated user through the service role and screens via screenAndRecordSanctions", () => {
+      expect(src).toContain('serviceClient.rpc(\n    "claim_charity_profile"');
+      expect(src).toContain("p_user_id: user.id");
       expect(src).toContain("screenAndRecordSanctions");
       expect(src).toContain('flow: "charity_onboarding"');
       expect(src).toContain(
@@ -86,7 +87,7 @@ describe("Automatic OFAC screening triggers (MVP-CHR-01 / MVP-CHR-07)", () => {
 
     it("refuses non-charity accounts and second organizations before claiming", () => {
       const claimIndex = src.indexOf(
-        'userClient.rpc(\n    "claim_charity_profile"',
+        'serviceClient.rpc(\n    "claim_charity_profile"',
       );
       expect(src.indexOf('account.data?.type !== "charity"')).toBeGreaterThan(
         0,

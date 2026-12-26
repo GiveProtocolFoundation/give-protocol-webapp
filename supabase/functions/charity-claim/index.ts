@@ -15,7 +15,8 @@
  * Only charity accounts can claim, because admins review charity accounts only.
  * An account holds one charity; repeating its own claim succeeds without
  * changing anything. A claim saved at sign-up (`pending_claim` in the user
- * metadata) is removed once the claim is in place.
+ * metadata) is removed once the claim is in place. The RPC enforces both rules
+ * itself and accepts only the service role; the checks here give clearer replies.
  */
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
@@ -215,9 +216,10 @@ serve(async (req: Request) => {
     return jsonResponse({ success: true, profile: own }, 200);
   }
 
-  const { data: claimData, error: claimError } = await userClient.rpc(
+  const { data: claimData, error: claimError } = await serviceClient.rpc(
     "claim_charity_profile",
     {
+      p_user_id: user.id,
       p_ein: body.ein.trim(),
       p_signer_name: body.signerName,
       p_signer_email: body.signerEmail,

@@ -96,7 +96,7 @@ BEGIN
   -- T4: anon cannot execute claim_charity_profile or claim_charity_profile_by_signer_email
   BEGIN
     PERFORM * FROM public.claim_charity_profile(
-      '99-9991112', 'A', 'a@b.invalid', NULL, NULL, 'B', 'b@b.invalid'
+      gen_random_uuid(), '99-9991112', 'A', 'a@b.invalid', NULL, NULL, 'B', 'b@b.invalid'
     );
     INSERT INTO _giv1112_results VALUES ('T4 anon execute claim_charity_profile', 'FAIL: allowed');
   EXCEPTION WHEN insufficient_privilege THEN
