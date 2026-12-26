@@ -7,6 +7,7 @@ export const claimCharityProfile = jest.fn(() => Promise.resolve(null));
 export const claimCharityProfileForUser = jest.fn(() =>
   Promise.resolve({ profile: null, error: null }),
 );
+export const readPendingClaim = jest.fn(() => null);
 export const getCharityWalletAddress = jest.fn(() => Promise.resolve(null));
 export const fetchCharityProfileAssets = jest.fn(() => Promise.resolve(null));
 export const fetchCharityProfileAssetsByEin = jest.fn(() =>

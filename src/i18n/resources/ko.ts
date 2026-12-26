@@ -1231,6 +1231,17 @@ export default {
       "보조 연락처 이메일은 기본 이메일과 달라야 합니다",
     "charity.claim.error.creation": "계정 생성에 실패했습니다",
     "charity.claim.error.generic": "계정을 만들 수 없습니다",
+    "charity.claim.notFound":
+      "이 세금 ID에 해당하는 단체를 불러올 수 없습니다. 링크를 확인하거나 나중에 다시 시도하세요.",
+    "charity.claim.haveAccount": "이미 자선단체 계정이 있으신가요?",
+    "charity.claim.signIn": "로그인",
+    "charity.claim.alreadyClaimed":
+      "이 단체는 이미 등록 신청되었습니다. 단체 대표자라면 support@giveprotocol.io로 문의하세요.",
+    "charity.claim.charityAccountOnly":
+      "자선단체 계정만 단체를 등록 신청할 수 있습니다. 로그아웃한 후 이 페이지를 다시 열어 다른 이메일 주소로 계정을 만드세요.",
+    "charity.claim.pendingSubmitting": "신청을 제출하는 중...",
+    "charity.claim.pendingFailed": "신청이 제출되지 않았습니다: {{reason}}",
+    "charity.claim.retry": "다시 시도",
     "charity.vetting.orgDetails": "단체 정보",
     "charity.vetting.orgName": "단체명",
     "charity.vetting.description": "설명",

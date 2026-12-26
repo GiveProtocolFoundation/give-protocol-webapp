@@ -83,6 +83,34 @@ export interface ClaimCharityProfileParams {
   secondContactEmail: string;
 }
 
+/**
+ * Reads the claim saved in user metadata at sign-up. A new account has no
+ * session until its email is confirmed, so the claim waits there until the
+ * first sign-in. The charity-claim function removes it once claimed.
+ *
+ * @param metadata - The auth user's `user_metadata`
+ * @returns The saved claim, or null when there is none or it is incomplete
+ */
+export function readPendingClaim(
+  metadata: Record<string, unknown> | null | undefined,
+): ClaimCharityProfileParams | null {
+  const saved = metadata?.pending_claim;
+  if (typeof saved !== "object" || saved === null) return null;
+
+  const claim = saved as Partial<ClaimCharityProfileParams>;
+  const required = [
+    claim.ein,
+    claim.signerName,
+    claim.signerEmail,
+    claim.secondContactName,
+    claim.secondContactEmail,
+  ];
+  const isComplete = required.every(
+    (value) => typeof value === "string" && value.trim() !== "",
+  );
+  return isComplete ? (claim as ClaimCharityProfileParams) : null;
+}
+
 /** Result of a claim attempt: either the claimed profile or a user-facing error. */
 export interface ClaimCharityProfileResult {
   profile: CharityProfile | null;

@@ -83,6 +83,19 @@ describe("Automatic OFAC screening triggers (MVP-CHR-01 / MVP-CHR-07)", () => {
         "collectOfficerNames(body.signerName, body.secondContactName)",
       );
     });
+
+    it("refuses non-charity accounts and second organizations before claiming", () => {
+      const claimIndex = src.indexOf(
+        'userClient.rpc(\n    "claim_charity_profile"',
+      );
+      expect(src.indexOf('account.data?.type !== "charity"')).toBeGreaterThan(
+        0,
+      );
+      expect(src.indexOf('account.data?.type !== "charity"')).toBeLessThan(
+        claimIndex,
+      );
+      expect(src.indexOf("heldProfiles.length > 0")).toBeLessThan(claimIndex);
+    });
   });
 
   describe("ofac-screen", () => {
