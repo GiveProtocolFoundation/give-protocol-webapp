@@ -196,9 +196,8 @@ async function submitAtomicBatch(
 ): Promise<string | null> {
   const walletProvider = toEip5792Provider(provider);
   if (!walletProvider) return null;
-  let result: unknown;
   try {
-    result = await walletProvider.send("wallet_sendCalls", [
+    const result = await walletProvider.send("wallet_sendCalls", [
       {
         version: "1.0",
         chainId: `0x${chainId.toString(16)}`,
@@ -206,17 +205,25 @@ async function submitAtomicBatch(
         calls,
       },
     ]);
+    const bundleId = toBundleId(result);
+    if (bundleId) return bundleId;
   } catch (err) {
     const failure = classifyBatchFailure(err);
     if (failure === "cannotBatch") return null;
-    throw new Error(
-      failure === "declined" ? BATCH_DECLINED_MESSAGE : BATCH_UNCERTAIN_MESSAGE,
-    );
+    if (failure === "declined") throw new Error(BATCH_DECLINED_MESSAGE);
   }
-  const bundleId = toBundleId(result);
-  // The wallet accepted the batch but gave no id to follow it with
-  if (!bundleId) throw new Error(BATCH_UNCERTAIN_MESSAGE);
-  return bundleId;
+  // The wallet failed unclearly, or gave no id to follow the batch with
+  throw new Error(BATCH_UNCERTAIN_MESSAGE);
+}
+
+/**
+ * Whether a batch status is a final failure, in either EIP-5792 format.
+ * @param status - Status from `wallet_getCallsStatus`.
+ * @returns True when the batch did not go through.
+ */
+function isFailedStatus(status: string | number | undefined): boolean {
+  if (typeof status === "number") return status >= 400;
+  return status === "FAILED" || status === "REJECTED";
 }
 
 /**
@@ -238,15 +245,10 @@ async function confirmAtomicBatch(
   while (!confirmed) {
     const status = toCallsStatus(
       await walletProvider.send("wallet_getCallsStatus", [bundleId]),
-    );
-    const code = status?.status;
-    if (code === "CONFIRMED" || code === 200) {
+    )?.status;
+    if (status === "CONFIRMED" || status === 200) {
       confirmed = true;
-    } else if (
-      code === "FAILED" ||
-      code === "REJECTED" ||
-      (typeof code === "number" && code >= 400)
-    ) {
+    } else if (isFailedStatus(status)) {
       throw new Error("Wallet rejected the batched donation.");
     } else {
       if (Date.now() >= deadline) {

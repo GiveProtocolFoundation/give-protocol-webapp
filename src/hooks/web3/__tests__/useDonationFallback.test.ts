@@ -81,7 +81,9 @@ describe("tryAtomicDonation fallback (wallets without EIP-5792)", () => {
   }
 
   it("stops, without a second attempt, when the donor declines", async () => {
-    const provider = batchingProvider(() => Promise.reject({ code: 4001 }));
+    const provider = batchingProvider(() =>
+      Promise.reject(Object.assign(new Error("denied"), { code: 4001 })),
+    );
     await expect(
       tryAtomicDonation(provider, 8453, DONOR, CALLS),
     ).rejects.toThrow("You declined");
@@ -98,8 +100,15 @@ describe("tryAtomicDonation fallback (wallets without EIP-5792)", () => {
     );
   });
 
+  /**
+   * A wallet that accepts the batch, in the final EIP-5792 format.
+   * @returns The bundle id object
+   */
+  function accepted(): Promise<unknown> {
+    return Promise.resolve({ id: "0xabc" });
+  }
+
   it("follows a batch in the final EIP-5792 format", async () => {
-    const accepted = (): Promise<unknown> => Promise.resolve({ id: "0xabc" });
     await expect(
       tryAtomicDonation(batchingProvider(accepted, 200), 8453, DONOR, CALLS),
     ).resolves.toBe(true);
