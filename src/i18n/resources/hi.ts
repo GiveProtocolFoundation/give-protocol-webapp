@@ -1229,6 +1229,17 @@ export default {
       "द्वितीय संपर्क ईमेल प्राथमिक ईमेल से भिन्न होना चाहिए",
     "charity.claim.error.creation": "खाता निर्माण विफल",
     "charity.claim.error.generic": "खाता बनाने में विफल",
+    "charity.claim.notFound":
+      "इस टैक्स आईडी वाला संगठन लोड नहीं हो सका। लिंक जाँचें या बाद में फिर प्रयास करें।",
+    "charity.claim.haveAccount": "क्या आपके पास पहले से चैरिटी खाता है?",
+    "charity.claim.signIn": "साइन इन करें",
+    "charity.claim.alreadyClaimed":
+      "इस संगठन पर पहले ही दावा किया जा चुका है। यदि आप इसका प्रतिनिधित्व करते हैं, तो support@giveprotocol.io पर संपर्क करें।",
+    "charity.claim.charityAccountOnly":
+      "केवल चैरिटी खाता ही किसी संगठन पर दावा कर सकता है। साइन आउट करें, फिर किसी अन्य ईमेल पते से खाता बनाने के लिए यह पेज दोबारा खोलें।",
+    "charity.claim.pendingSubmitting": "आपका दावा सबमिट किया जा रहा है...",
+    "charity.claim.pendingFailed": "आपका दावा सबमिट नहीं हुआ: {{reason}}",
+    "charity.claim.retry": "फिर से प्रयास करें",
     "charity.vetting.orgDetails": "संगठन विवरण",
     "charity.vetting.orgName": "संगठन का नाम",
     "charity.vetting.description": "विवरण",

@@ -56,6 +56,9 @@ const VolunteerOpportunityDetail = lazy(
   () => import("@/pages/VolunteerOpportunityDetail"),
 );
 const GiveDashboard = lazy(() => import("@/pages/GiveDashboard"));
+const PendingClaimGate = lazy(
+  () => import("@/components/charity/PendingClaimGate"),
+);
 const CharityPortal = lazy(() => import("@/pages/CharityPortal"));
 const CreateOpportunity = lazy(
   () => import("@/pages/charity/CreateOpportunity"),
@@ -732,7 +735,9 @@ export function AppRoutes() {
             <ProtectedRoute requiredRoles={["charity"]}>
               <RouteTransition>
                 <Suspense fallback={<LoadingFallback />}>
-                  <CharityPortal />
+                  <PendingClaimGate>
+                    <CharityPortal />
+                  </PendingClaimGate>
                 </Suspense>
               </RouteTransition>
             </ProtectedRoute>

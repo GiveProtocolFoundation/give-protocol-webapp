@@ -1323,6 +1323,18 @@ export default {
       "L'e-mail du deuxième contact doit être différent de l'e-mail principal",
     "charity.claim.error.creation": "La création du compte a échoué",
     "charity.claim.error.generic": "Impossible de créer le compte",
+    "charity.claim.notFound":
+      "Impossible de charger une organisation avec cet identifiant fiscal. Vérifiez le lien ou réessayez plus tard.",
+    "charity.claim.haveAccount": "Vous avez déjà un compte d'organisation ?",
+    "charity.claim.signIn": "Se connecter",
+    "charity.claim.alreadyClaimed":
+      "Cette organisation a déjà été revendiquée. Si vous la représentez, écrivez à support@giveprotocol.io.",
+    "charity.claim.charityAccountOnly":
+      "Seul un compte d'organisation peut revendiquer une organisation. Déconnectez-vous, puis rouvrez cette page pour en créer un avec une autre adresse e-mail.",
+    "charity.claim.pendingSubmitting": "Envoi de votre demande...",
+    "charity.claim.pendingFailed":
+      "Votre demande n'a pas été envoyée : {{reason}}",
+    "charity.claim.retry": "Réessayer",
     "charity.vetting.orgDetails": "Détails de l'Organisation",
     "charity.vetting.orgName": "Nom de l'Organisation",
     "charity.vetting.description": "Description",

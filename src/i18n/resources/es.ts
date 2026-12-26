@@ -1304,6 +1304,18 @@ export default {
       "El correo del segundo contacto debe ser diferente del correo principal",
     "charity.claim.error.creation": "Error al crear la cuenta",
     "charity.claim.error.generic": "No se pudo crear la cuenta",
+    "charity.claim.notFound":
+      "No pudimos cargar ninguna organización con este ID fiscal. Compruebe el enlace o inténtelo más tarde.",
+    "charity.claim.haveAccount":
+      "¿Ya tiene una cuenta de organización benéfica?",
+    "charity.claim.signIn": "Iniciar sesión",
+    "charity.claim.alreadyClaimed":
+      "Esta organización ya ha sido reclamada. Si la representa, escriba a support@giveprotocol.io.",
+    "charity.claim.charityAccountOnly":
+      "Solo una cuenta de organización benéfica puede reclamar una organización. Cierre sesión y vuelva a abrir esta página para crear una con otro correo electrónico.",
+    "charity.claim.pendingSubmitting": "Enviando su reclamación...",
+    "charity.claim.pendingFailed": "Su reclamación no se envió: {{reason}}",
+    "charity.claim.retry": "Reintentar",
     "charity.vetting.orgDetails": "Datos de la Organización",
     "charity.vetting.orgName": "Nombre de la Organización",
     "charity.vetting.description": "Descripción",

@@ -1263,6 +1263,17 @@ export default {
       "Email của người liên hệ thứ hai phải khác với email chính",
     "charity.claim.error.creation": "Tạo tài khoản thất bại",
     "charity.claim.error.generic": "Không thể tạo tài khoản",
+    "charity.claim.notFound":
+      "Không thể tải tổ chức có mã số thuế này. Hãy kiểm tra liên kết hoặc thử lại sau.",
+    "charity.claim.haveAccount": "Bạn đã có tài khoản tổ chức từ thiện?",
+    "charity.claim.signIn": "Đăng nhập",
+    "charity.claim.alreadyClaimed":
+      "Tổ chức này đã được xác nhận quyền sở hữu. Nếu bạn là đại diện, hãy liên hệ support@giveprotocol.io.",
+    "charity.claim.charityAccountOnly":
+      "Chỉ tài khoản tổ chức từ thiện mới có thể xác nhận quyền sở hữu tổ chức. Hãy đăng xuất, rồi mở lại trang này để tạo tài khoản bằng địa chỉ email khác.",
+    "charity.claim.pendingSubmitting": "Đang gửi yêu cầu của bạn...",
+    "charity.claim.pendingFailed": "Yêu cầu của bạn chưa được gửi: {{reason}}",
+    "charity.claim.retry": "Thử lại",
     "charity.vetting.orgDetails": "Thông tin tổ chức",
     "charity.vetting.orgName": "Tên tổ chức",
     "charity.vetting.description": "Mô tả",
