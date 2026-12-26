@@ -84,6 +84,7 @@ export const getAddress = (addr) => addr;
 /** @param {unknown} addr @returns {boolean} */
 export const isAddress = (addr) =>
   typeof addr === "string" && addr.startsWith("0x");
+export const ZeroHash = `0x${"0".repeat(64)}`;
 export const ZeroAddress = "0x0000000000000000000000000000000000000000";
 export const MaxUint256 = BigInt(
   "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",

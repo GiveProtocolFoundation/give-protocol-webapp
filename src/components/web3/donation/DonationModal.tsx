@@ -15,7 +15,7 @@ import { cn } from "@/utils/cn";
 
 // Components
 import { PostDonationShare } from "@/components/social/PostDonationShare";
-import { DonationForm } from "./DonationForm";
+import { DonationForm, type DonatedAmount } from "./DonationForm";
 import { ScheduledDonationForm } from "./ScheduledDonationForm";
 import { CardGift } from "./CardGift";
 import { PaymentMethodToggle } from "./PaymentMethodToggle";
@@ -34,7 +34,11 @@ import type { CharityWallet } from "@/types/charityWallet";
 import { WalletTypeBadge } from "@/components/charity/WalletTypeBadge";
 import { getERC20TokensForChain, type TokenConfig } from "@/config/tokens";
 import { getDisplaySymbol } from "@/utils/donationTokens";
-import { tryGetContractAddress, CHAIN_IDS } from "@/config/contracts";
+import {
+  CHAIN_IDS,
+  getDonationDeployment,
+  type ChainId,
+} from "@/config/contracts";
 import { findRecipient } from "@/checkout/gift";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useRegisterDonationActive } from "@/lib/consent/DonationActiveContext";
@@ -282,7 +286,8 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   // Display-only trust signal: a chain without a configured contract must not
   // crash card gifts.
   const contractAddress = useMemo(() => {
-    return tryGetContractAddress("DONATION", chainId ?? CHAIN_IDS.BASE);
+    return getDonationDeployment((chainId ?? CHAIN_IDS.BASE) as ChainId)
+      ?.address;
   }, [chainId]);
 
   // Update selected token when chain changes
@@ -328,18 +333,30 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   }, []);
 
   // Success handlers
-  const handleCryptoSuccess = useCallback(() => {
-    const result: DonationResult = {
-      transactionId: "crypto-tx", // Actual hash handled by form
+  /** Shows the confirmation with what the donor actually gave. */
+  const showCryptoSuccess = useCallback(
+    ({ amount, currency }: DonatedAmount) => {
+      const result: DonationResult = {
+        transactionId: "crypto-tx", // Actual hash handled by form
+        amount,
+        currency,
+        paymentMethod: "crypto",
+        isRecurring: state.frequency === "monthly",
+        timestamp: new Date(),
+      };
+      dispatch({ type: "SET_SUCCESS", payload: result });
+      onSuccess?.(result);
+    },
+    [state.frequency, onSuccess],
+  );
+
+  /** Shows the confirmation for a monthly schedule. */
+  const handleScheduleSuccess = useCallback(() => {
+    showCryptoSuccess({
       amount: state.amount,
       currency: getDisplaySymbol(selectedToken),
-      paymentMethod: "crypto",
-      isRecurring: state.frequency === "monthly",
-      timestamp: new Date(),
-    };
-    dispatch({ type: "SET_SUCCESS", payload: result });
-    onSuccess?.(result);
-  }, [state.amount, state.frequency, selectedToken, onSuccess]);
+    });
+  }, [showCryptoSuccess, state.amount, selectedToken]);
 
   // Modal title based on state and frequency
   const modalTitle = useMemo(() => {
@@ -437,14 +454,14 @@ export const DonationModal: React.FC<DonationModalProps> = ({
             <DonationForm
               charityAddress={charityAddress}
               charityName={charityName}
-              onSuccess={handleCryptoSuccess}
+              onSuccess={showCryptoSuccess}
             />
           )}
           {state.paymentMethod === "crypto" && state.frequency !== "once" && (
             <ScheduledDonationForm
               charityAddress={charityAddress}
               charityName={charityName}
-              onSuccess={handleCryptoSuccess}
+              onSuccess={handleScheduleSuccess}
               onClose={onClose}
             />
           )}

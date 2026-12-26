@@ -1695,6 +1695,22 @@ export default {
     "donation.networkFunds.switchTo": "Cambiar a {{network}}",
     "donation.networkFunds.switchFailed":
       "Tu billetera no cambió de red. Puedes cambiarla desde la app de tu billetera.",
+
+    // Limits set by the donation contract (DonationV3)
+    "donation.limits.range":
+      "Mínimo {{min}} {{token}}, máximo {{max}} {{token}} por donación.",
+    "donation.limits.belowMinimum":
+      "La donación mínima es de {{limit}} {{token}}.",
+    "donation.limits.aboveMaximum":
+      "El máximo por donación es de {{limit}} {{token}}.",
+    "donation.limits.daily":
+      "Esta red tiene un límite de donaciones de 24 horas y quedan {{limit}} {{token}}. Prueba con una cantidad menor, otra moneda u otra red.",
+    "donation.limits.notAccepted":
+      "Esta red no acepta donaciones en {{token}}. Elige otra moneda.",
+    "donation.limits.paused":
+      "Las donaciones con cripto están en pausa en este momento. Inténtalo más tarde o dona con tarjeta.",
+    "donation.limits.noCurrencies":
+      "No hay monedas disponibles para donar en esta red. Prueba con otra red o dona con tarjeta.",
     "donation.walletNetwork.current": "Tu billetera está en {{network}}.",
     "donation.walletNetwork.differs":
       "Tu billetera está en {{current}}, pero elegiste {{picked}} al conectarte.",

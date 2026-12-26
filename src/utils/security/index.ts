@@ -95,6 +95,9 @@ export class SecurityManager {
       "mainnet.optimism.io",
       "sepolia.base.org",
       "sepolia.optimism.io",
+      "ethereum-sepolia-rpc.publicnode.com",
+      "sepolia-rollup.arbitrum.io",
+      "polygon-amoy-bor-rpc.publicnode.com",
       "base.publicnode.com",
       "rpc.ankr.com",
       "eth.drpc.org",
@@ -118,7 +121,7 @@ export class SecurityManager {
         style-src 'self' 'unsafe-inline';
         img-src 'self' data: https: blob:;
         font-src 'self' https://fonts.reown.com;
-        connect-src 'self' https://*.supabase.co https://*.sentry.io wss://*.supabase.co https://api.giveprotocol.io https://www.google-analytics.com https://analytics.google.com https://api.coingecko.com https://mainnet.base.org https://base.publicnode.com https://mainnet.optimism.io https://sepolia.base.org https://sepolia.optimism.io https://rpc.ankr.com https://eth.drpc.org https://arb1.arbitrum.io https://polygon-bor-rpc.publicnode.com https://api.avax.network https://api.avax-test.network https://s3.amazonaws.com wss://relay.walletconnect.org https://rpc.walletconnect.org https://verify.walletconnect.org https://api.web3modal.org;
+        connect-src 'self' https://*.supabase.co https://*.sentry.io wss://*.supabase.co https://api.giveprotocol.io https://www.google-analytics.com https://analytics.google.com https://api.coingecko.com https://mainnet.base.org https://base.publicnode.com https://mainnet.optimism.io https://sepolia.base.org https://sepolia.optimism.io https://ethereum-sepolia-rpc.publicnode.com https://sepolia-rollup.arbitrum.io https://polygon-amoy-bor-rpc.publicnode.com https://rpc.ankr.com https://eth.drpc.org https://arb1.arbitrum.io https://polygon-bor-rpc.publicnode.com https://api.avax.network https://api.avax-test.network https://s3.amazonaws.com wss://relay.walletconnect.org https://rpc.walletconnect.org https://verify.walletconnect.org https://api.web3modal.org;
         frame-src 'self' https://verify.walletconnect.org;
         frame-ancestors 'none';
         object-src 'none';

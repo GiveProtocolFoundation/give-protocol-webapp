@@ -1604,6 +1604,21 @@ export default {
     "donation.networkFunds.switchTo": "{{network}} पर स्विच करें",
     "donation.networkFunds.switchFailed":
       "आपके वॉलेट ने नेटवर्क नहीं बदला। आप अपने वॉलेट ऐप में बदल सकते हैं।",
+
+    // Limits set by the donation contract (DonationV3)
+    "donation.limits.range":
+      "प्रति दान न्यूनतम {{min}} {{token}}, अधिकतम {{max}} {{token}}।",
+    "donation.limits.belowMinimum": "न्यूनतम दान {{limit}} {{token}} है।",
+    "donation.limits.aboveMaximum":
+      "प्रति दान अधिकतम सीमा {{limit}} {{token}} है।",
+    "donation.limits.daily":
+      "इस नेटवर्क पर 24 घंटे की दान सीमा है, जिसमें से {{limit}} {{token}} बचा है। कम राशि, कोई दूसरी मुद्रा या दूसरा नेटवर्क आज़माएँ।",
+    "donation.limits.notAccepted":
+      "इस नेटवर्क पर {{token}} में दान स्वीकार नहीं किया जाता। कोई दूसरी मुद्रा चुनें।",
+    "donation.limits.paused":
+      "क्रिप्टो दान अभी रुके हुए हैं। कृपया बाद में फिर कोशिश करें या कार्ड से दान करें।",
+    "donation.limits.noCurrencies":
+      "इस नेटवर्क पर दान के लिए कोई मुद्रा उपलब्ध नहीं है। दूसरा नेटवर्क आज़माएँ या कार्ड से दान करें।",
     "donation.walletNetwork.current": "आपका वॉलेट {{network}} पर है।",
     "donation.walletNetwork.differs":
       "आपका वॉलेट {{current}} पर है, लेकिन कनेक्ट करते समय आपने {{picked}} चुना था।",

@@ -1612,6 +1612,22 @@ export default {
     "donation.networkFunds.switchTo": "{{network}}(으)로 전환",
     "donation.networkFunds.switchFailed":
       "지갑이 네트워크를 전환하지 않았습니다. 지갑 앱에서 직접 전환할 수 있습니다.",
+
+    // Limits set by the donation contract (DonationV3)
+    "donation.limits.range":
+      "1회 기부당 최소 {{min}} {{token}}, 최대 {{max}} {{token}}입니다.",
+    "donation.limits.belowMinimum":
+      "최소 기부 금액은 {{limit}} {{token}}입니다.",
+    "donation.limits.aboveMaximum":
+      "1회 기부 한도는 {{limit}} {{token}}입니다.",
+    "donation.limits.daily":
+      "이 네트워크에는 24시간 기부 한도가 있으며 {{limit}} {{token}} 남았습니다. 더 적은 금액, 다른 통화 또는 다른 네트워크를 사용해 보세요.",
+    "donation.limits.notAccepted":
+      "이 네트워크에서는 {{token}} 기부를 받지 않습니다. 다른 통화를 선택하세요.",
+    "donation.limits.paused":
+      "현재 암호화폐 기부가 일시 중지되었습니다. 나중에 다시 시도하거나 카드로 기부해 주세요.",
+    "donation.limits.noCurrencies":
+      "이 네트워크에서 기부할 수 있는 통화가 없습니다. 다른 네트워크를 사용하거나 카드로 기부해 주세요.",
     "donation.walletNetwork.current": "지갑이 {{network}}에 연결되어 있습니다.",
     "donation.walletNetwork.differs":
       "지갑이 {{current}}에 연결되어 있지만, 연결할 때 {{picked}}을(를) 선택하셨습니다.",

@@ -195,12 +195,13 @@ describe("ChainContext", () => {
         </ChainProvider>,
       );
 
-      expect(screen.getByTestId("available-chains")).toHaveTextContent(
-        String(CHAIN_IDS.BASE),
-      );
-      expect(screen.getByTestId("available-chains")).not.toHaveTextContent(
-        String(CHAIN_IDS.ARBITRUM),
-      );
+      const listed = screen
+        .getByTestId("available-chains")
+        .textContent?.split(",");
+      expect(listed).toContain(String(CHAIN_IDS.BASE));
+      expect(listed).not.toContain(String(CHAIN_IDS.ARBITRUM));
+      // Test networks are never in the admin list, so it does not hide them
+      expect(listed).toContain(String(CHAIN_IDS.ARBITRUM_SEPOLIA));
 
       platformConfigMock.mockReturnValue({
         supportedNetworks: null,

@@ -8,6 +8,8 @@ import {
   getAddress,
   isAddress,
   Contract,
+  ZeroAddress,
+  type ContractRunner,
   type Provider,
 } from "ethers";
 import { Logger } from "@/utils/logger";
@@ -23,6 +25,19 @@ import {
   getRequiredWrapAmount,
   wrapNative,
 } from "@/utils/wrapNative";
+import { toTokenDecimal } from "@/utils/donationV3";
+import {
+  BATCH_DECLINED_MESSAGE,
+  BATCH_UNCERTAIN_MESSAGE,
+  classifyBatchFailure,
+} from "@/utils/walletBatchError";
+import {
+  GENERAL_CAUSE_ID,
+  assertDonationV3Accepts,
+  encodeDonationV3,
+  sendDonationV3,
+  type DonationV3Request,
+} from "./donationV3Flow";
 
 // Minimal ERC20 ABI for allowance, approve, and decimals. `decimals()` is read
 // on-chain so amounts scale correctly for 6-decimal stablecoins (USDC/USDT) as
@@ -38,8 +53,8 @@ const EIP5792_STATUS_POLL_MS = 1000;
 const EIP5792_TIMEOUT_MS = 90_000;
 
 export enum DonationType {
-  _NATIVE = "native", // Prefixed with _ as currently unused
-  _TOKEN = "token", // Prefixed with _ as currently unused
+  _NATIVE = "native", // Native coin (ETH, POL, AVAX); needs DonationV3
+  _TOKEN = "token",
 }
 
 export enum PoolType {
@@ -51,7 +66,11 @@ interface DonationParams {
   charityAddress: string;
   amount: string;
   type: DonationType;
-  _tokenAddress?: string; // Prefixed with _ as currently unused
+  _tokenAddress?: string;
+  /** Currency symbol, for messages to the donor */
+  tokenSymbol?: string;
+  /** bytes32 cause id recorded by DonationV3; omit for a general donation */
+  causeId?: string;
   poolType?: PoolType;
   /**
    * The token is the chain's wrapped native coin (WETH/WAVAX): wrap the
@@ -74,7 +93,7 @@ interface Eip5792Provider {
 
 /** Shape returned by EIP-5792 `wallet_getCallsStatus`. */
 interface Eip5792CallsStatus {
-  status?: string;
+  status?: string | number;
 }
 
 /**
@@ -92,15 +111,35 @@ function toEip5792Provider(value: unknown): Eip5792Provider | undefined {
 }
 
 /**
- * Narrow an unknown value to a calls-status result with a string `status`.
+ * Narrow an unknown value to a calls-status result with a `status`: text in
+ * the first version of EIP-5792, a number in the final one.
  * @param value - The value returned by `wallet_getCallsStatus`.
  * @returns A calls-status object, or undefined when the shape is unexpected.
  */
 function toCallsStatus(value: unknown): Eip5792CallsStatus | undefined {
   if (typeof value !== "object" || value === null) return undefined;
   const candidate = value as { status?: unknown };
-  if (typeof candidate.status !== "string") return undefined;
+  if (
+    typeof candidate.status !== "string" &&
+    typeof candidate.status !== "number"
+  ) {
+    return undefined;
+  }
   return candidate as Eip5792CallsStatus;
+}
+
+/**
+ * Read the bundle id: plain text in the first version of EIP-5792, an object
+ * with an `id` in the final one.
+ * @param result - The value returned by `wallet_sendCalls`.
+ * @returns The bundle id, or undefined when the shape is unexpected.
+ */
+function toBundleId(result: unknown): string | undefined {
+  const id =
+    typeof result === "object" && result !== null
+      ? (result as { id?: unknown }).id
+      : result;
+  return typeof id === "string" ? id : undefined;
 }
 
 /**
@@ -140,13 +179,14 @@ async function supportsAtomicBatch(
 
 /**
  * Submit a batch of calls atomically via EIP-5792 `wallet_sendCalls`.
- * Returns null when the wallet rejects the send itself (safe to fall back),
+ * Returns null only when the wallet says it cannot batch (safe to fall back),
  * or the bundle id when the batch was accepted and must be confirmed.
  * @param provider - The connected ethers provider.
  * @param from - The sender address.
  * @param chainId - The chain id the batch targets.
  * @param calls - The ordered calls to execute in one transaction.
- * @returns The bundle id, or null when nothing was submitted.
+ * @returns The bundle id, or null when the wallet cannot batch.
+ * @throws When the donor declines, or when the batch may have been sent.
  */
 async function submitAtomicBatch(
   provider: Provider,
@@ -165,10 +205,25 @@ async function submitAtomicBatch(
         calls,
       },
     ]);
-    return typeof result === "string" ? result : null;
-  } catch {
-    return null;
+    const bundleId = toBundleId(result);
+    if (bundleId) return bundleId;
+  } catch (err) {
+    const failure = classifyBatchFailure(err);
+    if (failure === "cannotBatch") return null;
+    if (failure === "declined") throw new Error(BATCH_DECLINED_MESSAGE);
   }
+  // The wallet failed unclearly, or gave no id to follow the batch with
+  throw new Error(BATCH_UNCERTAIN_MESSAGE);
+}
+
+/**
+ * Whether a batch status is a final failure, in either EIP-5792 format.
+ * @param status - Status from `wallet_getCallsStatus`.
+ * @returns True when the batch did not go through.
+ */
+function isFailedStatus(status: string | number | undefined): boolean {
+  if (typeof status === "number") return status >= 400;
+  return status === "FAILED" || status === "REJECTED";
 }
 
 /**
@@ -190,10 +245,10 @@ async function confirmAtomicBatch(
   while (!confirmed) {
     const status = toCallsStatus(
       await walletProvider.send("wallet_getCallsStatus", [bundleId]),
-    );
-    if (status?.status === "CONFIRMED") {
+    )?.status;
+    if (status === "CONFIRMED" || status === 200) {
       confirmed = true;
-    } else if (status?.status === "FAILED" || status?.status === "REJECTED") {
+    } else if (isFailedStatus(status)) {
       throw new Error("Wallet rejected the batched donation.");
     } else {
       if (Date.now() >= deadline) {
@@ -209,7 +264,7 @@ async function confirmAtomicBatch(
 /**
  * Attempt to submit approve + donate in a single EIP-5792 atomic batch.
  * Returns true only after the batch is confirmed; returns false when the
- * wallet does not support atomic batching or the batch was not submitted,
+ * wallet does not support atomic batching,
  * in which case the caller must fall back to the two-step approval flow.
  * @param provider - The connected ethers provider.
  * @param chainId - The connected chain id.
@@ -288,20 +343,18 @@ function buildWrapCall(
 /**
  * Encode the EIP-5792 batch: approve (with optional reset-to-zero) + donate.
  * @param tokenContract - The ERC-20 token contract.
- * @param donationContract - The donation contract.
  * @param tokenAddress - The token being donated.
  * @param donationContractAddress - The donation contract address.
- * @param charityAddress - The charity receiving the donation.
+ * @param donationData - Encoded call to the donation contract.
  * @param amount - The exact donation amount.
  * @param needsResetToZero - Whether to prepend an approve(0) reset call.
  * @returns The ordered calls for `wallet_sendCalls`.
  */
 function buildAtomicBatchCalls(
   tokenContract: Contract,
-  donationContract: Contract,
   tokenAddress: string,
   donationContractAddress: string,
-  charityAddress: string,
+  donationData: string,
   amount: bigint,
   needsResetToZero: boolean,
 ): Eip5792Call[] {
@@ -326,39 +379,35 @@ function buildAtomicBatchCalls(
   });
   calls.push({
     to: donationContractAddress,
-    data: donationContract.interface.encodeFunctionData("processDonation", [
-      charityAddress,
-      tokenAddress,
-      amount,
-      0n,
-    ]),
+    data: donationData,
     value: "0x0",
   });
   return calls;
 }
 
-interface ValidatedDonationTargets {
-  normalizedCharityAddress: string;
-  normalizedTokenAddress: string;
+/**
+ * Name of the connected network.
+ * @param chainId - Active EVM chain ID
+ * @returns The network's name, if known
+ */
+function getChainName(chainId: number | null): string | undefined {
+  return getEVMChainConfig((chainId ?? CHAIN_IDS.BASE) as EVMChainId)?.name;
 }
 
 /**
- * Validates and normalizes the charity and token addresses, verifying on-chain
- * charity registration before any wrap or approval occurs.
+ * Validates and normalizes the charity address, verifying on-chain charity
+ * registration before any wrap or approval occurs. DonationV3 answers the same
+ * question from the separate CharityRegistry.
  * @param contract - Donation smart contract instance
  * @param charityAddress - Raw charity wallet address
- * @param type - Donation type (must be ERC20 token)
- * @param tokenAddress - ERC20 token address
  * @param chainId - Active EVM chain ID
- * @returns Normalized charity and token addresses
+ * @returns Normalized charity address
  */
-async function validateDonationTargets(
+async function validateCharity(
   contract: Contract,
   charityAddress: string,
-  type: DonationType,
-  tokenAddress: string | undefined,
   chainId: number | null,
-): Promise<ValidatedDonationTargets> {
+): Promise<string> {
   Logger.info("Validating charity address", {
     charityAddress,
     type: typeof charityAddress,
@@ -380,15 +429,30 @@ async function validateDonationTargets(
     normalizedCharityAddress,
   );
   if (registration && !registration.ok) {
-    const chainName = getEVMChainConfig(
-      (chainId ?? CHAIN_IDS.BASE) as EVMChainId,
-    )?.name;
-    throw new Error(charityNotReadyMessage(registration.reason, chainName));
+    throw new Error(
+      charityNotReadyMessage(registration.reason, getChainName(chainId)),
+    );
   }
 
-  // The DurationDonation contract uses processDonation() for both native and ERC20
-  // Native token support requires contract updates or a wrapper contract
+  return normalizedCharityAddress;
+}
+
+/**
+ * Works out which token address the donation uses. The native coin has no
+ * token contract: DonationV3 knows it as the zero address, and the current
+ * DurationDonation contract does not take it.
+ * @param type - Donation type
+ * @param tokenAddress - ERC20 token address
+ * @param isV3 - Whether the chain uses DonationV3
+ * @returns Normalized token address, or the zero address for the native coin
+ */
+function resolveTokenAddress(
+  type: DonationType,
+  tokenAddress: string | undefined,
+  isV3: boolean,
+): string {
   if (type === DonationType._NATIVE) {
+    if (isV3) return ZeroAddress;
     throw new Error(
       "Native token donations not yet supported. Please use ERC20 tokens.",
     );
@@ -402,18 +466,15 @@ async function validateDonationTargets(
     throw new Error("Invalid token address format");
   }
 
-  return {
-    normalizedCharityAddress,
-    normalizedTokenAddress: getAddress(tokenAddress),
-  };
+  return getAddress(tokenAddress);
 }
 
 interface PrepareDonationParams {
   tokenContract: Contract;
-  donationContract: Contract;
   normalizedTokenAddress: string;
   donationContractAddress: string;
-  normalizedCharityAddress: string;
+  /** Encoded call to the donation contract */
+  donationData: string;
   parsedAmount: bigint;
   currentAllowance: bigint;
   wrapNativeIfNeeded: boolean;
@@ -432,10 +493,9 @@ interface PrepareDonationParams {
  */
 async function prepareOrBatchTokenDonation({
   tokenContract,
-  donationContract,
   normalizedTokenAddress,
   donationContractAddress,
-  normalizedCharityAddress,
+  donationData,
   parsedAmount,
   currentAllowance,
   wrapNativeIfNeeded,
@@ -466,10 +526,9 @@ async function prepareOrBatchTokenDonation({
 
   const donationCalls = buildAtomicBatchCalls(
     tokenContract,
-    donationContract,
     normalizedTokenAddress,
     donationContractAddress,
-    normalizedCharityAddress,
+    donationData,
     parsedAmount,
     needsResetToZero,
   );
@@ -505,6 +564,131 @@ async function prepareOrBatchTokenDonation({
   return false;
 }
 
+interface TokenDonationParams {
+  contract: Contract;
+  charityAddress: string;
+  tokenAddress: string;
+  tokenSymbol: string;
+  causeId: string;
+  amount: string;
+  isV3: boolean;
+  wrapNativeIfNeeded: boolean;
+  signer: ContractRunner;
+  provider: Provider | null;
+  chainId: number | null;
+  address: string;
+  setWrapping: (value: boolean) => void;
+  setApproving: (value: boolean) => void;
+}
+
+/**
+ * Donate an ERC-20 token: wrap and approve as needed, then donate, in one
+ * atomic batch where the wallet supports it.
+ * @param params - Validated addresses, amount and wallet handles
+ */
+async function donateToken({
+  contract,
+  charityAddress,
+  tokenAddress,
+  tokenSymbol,
+  causeId,
+  amount,
+  isV3,
+  wrapNativeIfNeeded,
+  signer,
+  provider,
+  chainId,
+  address,
+  setWrapping,
+  setApproving,
+}: TokenDonationParams): Promise<void> {
+  // The spender must be the contract the donation is sent to
+  const donationContractAddress = isV3
+    ? await contract.getAddress()
+    : getContractAddress("DONATION", chainId ?? CHAIN_IDS.BASE);
+
+  const tokenContract = new Contract(
+    tokenAddress,
+    wrapNativeIfNeeded ? [...ERC20_ABI, ...WRAPPED_NATIVE_ABI] : ERC20_ABI,
+    signer,
+  );
+
+  // Read the token's decimals on-chain so 6-decimal stablecoins (USDC/USDT)
+  // scale correctly instead of being parsed as 18-decimal amounts.
+  const decimals = Number(await tokenContract.decimals());
+  const parsedAmount = parseUnits(toTokenDecimal(amount, decimals), decimals);
+  if (parsedAmount === 0n) {
+    throw new Error(`This amount is too small to send in ${tokenSymbol}.`);
+  }
+
+  const request: DonationV3Request = {
+    contract,
+    charityAddress,
+    tokenAddress,
+    amount: parsedAmount,
+    causeId,
+    token: { symbol: tokenSymbol, decimals },
+    chainName: getChainName(chainId),
+  };
+  if (isV3) await assertDonationV3Accepts(request);
+
+  // Check current allowance
+  const currentAllowance = await tokenContract.allowance(
+    address,
+    donationContractAddress,
+  );
+
+  Logger.info("Checking token allowance", {
+    currentAllowance: currentAllowance.toString(),
+    requiredAmount: parsedAmount.toString(),
+    tokenAddress,
+    decimals,
+  });
+
+  const donationData = isV3
+    ? encodeDonationV3(request)
+    : contract.interface.encodeFunctionData("processDonation", [
+        charityAddress,
+        tokenAddress,
+        parsedAmount,
+        0n,
+      ]);
+
+  const donationDone = await prepareOrBatchTokenDonation({
+    tokenContract,
+    normalizedTokenAddress: tokenAddress,
+    donationContractAddress,
+    donationData,
+    parsedAmount,
+    currentAllowance,
+    wrapNativeIfNeeded,
+    provider,
+    chainId,
+    address,
+    setWrapping,
+    setApproving,
+  });
+
+  // Skip the direct transfer when the atomic batch already executed it.
+  if (donationDone) return;
+
+  if (isV3) {
+    await sendDonationV3(request);
+    return;
+  }
+
+  // Call processDonation(charity, token, charityAmount, platformTip)
+  // For now, platformTip is 0 (no tip)
+  const processDonationFunction = contract.getFunction("processDonation");
+  const tx = await processDonationFunction(
+    charityAddress,
+    tokenAddress,
+    parsedAmount,
+    0, // platformTip = 0 for now
+  );
+  await tx.wait();
+}
+
 /**
  * Donation hook for processing blockchain-based charitable donations and withdrawals
  * @function useDonation
@@ -538,7 +722,7 @@ async function prepareOrBatchTokenDonation({
  * ```
  */
 export function useDonation() {
-  const { contract } = useContract("donation");
+  const { contract, deployment } = useContract("donation");
   const { address, signer, chainId, provider } = useWeb3();
   const { showToast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -556,6 +740,8 @@ export function useDonation() {
     amount,
     type,
     _tokenAddress,
+    tokenSymbol = "This currency",
+    causeId = GENERAL_CAUSE_ID,
     poolType = PoolType._DIRECT,
     wrapNativeIfNeeded = false,
   }: DonationParams) => {
@@ -575,85 +761,62 @@ export function useDonation() {
       setLoading(true);
       setError(null);
 
-      const { normalizedCharityAddress, normalizedTokenAddress } =
-        await validateDonationTargets(
-          contract,
-          charityAddress,
-          type,
-          _tokenAddress,
-          chainId,
+      // The contract loads shortly after a network change; never donate
+      // through the previous network's contract.
+      if (deployment && deployment.chainId !== chainId) {
+        throw new Error(
+          "Your wallet just changed network. Please try again in a moment.",
         );
+      }
+      const isV3 = deployment?.version === "v3";
 
-      // Get donation contract address for approval
-      const donationContractAddress = getContractAddress(
-        "DONATION",
-        chainId ?? CHAIN_IDS.BASE,
+      const normalizedCharityAddress = await validateCharity(
+        contract,
+        charityAddress,
+        chainId,
       );
+      const tokenAddress = resolveTokenAddress(type, _tokenAddress, isV3);
 
-      // Check if we need to approve the token first
       if (!signer) {
         throw new Error("Wallet signer not available");
       }
 
-      const tokenContract = new Contract(
-        normalizedTokenAddress,
-        wrapNativeIfNeeded ? [...ERC20_ABI, ...WRAPPED_NATIVE_ABI] : ERC20_ABI,
-        signer,
-      );
-
-      // Read the token's decimals on-chain so 6-decimal stablecoins (USDC/USDT)
-      // scale correctly instead of being parsed as 18-decimal amounts.
-      const decimals = await tokenContract.decimals();
-      const parsedAmount = parseUnits(amount, decimals);
-
-      // Check current allowance
-      const currentAllowance = await tokenContract.allowance(
-        address,
-        donationContractAddress,
-      );
-
-      Logger.info("Checking token allowance", {
-        currentAllowance: currentAllowance.toString(),
-        requiredAmount: parsedAmount.toString(),
-        tokenAddress: normalizedTokenAddress,
-        decimals: decimals.toString(),
-      });
-
-      const donationDone = await prepareOrBatchTokenDonation({
-        tokenContract,
-        donationContract: contract,
-        normalizedTokenAddress,
-        donationContractAddress,
-        normalizedCharityAddress,
-        parsedAmount,
-        currentAllowance,
-        wrapNativeIfNeeded,
-        provider,
-        chainId,
-        address,
-        setWrapping,
-        setApproving,
-      });
-
-      // Skip the direct transfer when the atomic batch already executed it.
-      if (!donationDone) {
-        // Call processDonation(charity, token, charityAmount, platformTip)
-        // For now, platformTip is 0 (no tip)
-        const processDonationFunction = contract.getFunction("processDonation");
-        const tx = await processDonationFunction(
-          normalizedCharityAddress,
-          normalizedTokenAddress,
-          parsedAmount,
-          0, // platformTip = 0 for now
-        );
-        await tx.wait();
+      if (tokenAddress === ZeroAddress) {
+        const request: DonationV3Request = {
+          contract,
+          charityAddress: normalizedCharityAddress,
+          tokenAddress,
+          amount: parseEther(toTokenDecimal(amount, 18)),
+          causeId,
+          token: { symbol: tokenSymbol, decimals: 18 },
+          chainName: getChainName(chainId),
+        };
+        await assertDonationV3Accepts(request);
+        await sendDonationV3(request);
+      } else {
+        await donateToken({
+          contract,
+          charityAddress: normalizedCharityAddress,
+          tokenAddress,
+          tokenSymbol,
+          causeId,
+          amount,
+          isV3,
+          wrapNativeIfNeeded,
+          signer,
+          provider,
+          chainId,
+          address,
+          setWrapping,
+          setApproving,
+        });
       }
 
-      Logger.info("Token donation successful", {
+      Logger.info("Donation successful", {
         amount,
         charity: charityAddress,
-        tokenAddress: _tokenAddress,
-        type: "token",
+        tokenAddress,
+        type,
         poolType,
       });
 

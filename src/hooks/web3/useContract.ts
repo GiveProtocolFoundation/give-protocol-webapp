@@ -1,13 +1,23 @@
 import { useState, useEffect, useCallback } from "react";
-import { Contract, ContractInterface } from "ethers";
+import { Contract, type InterfaceAbi } from "ethers";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { Logger } from "@/utils/logger";
-import { getContractAddress } from "@/config/contracts";
+import {
+  getDonationDeployment,
+  type ChainId,
+  type DonationContractVersion,
+  type DonationDeployment,
+} from "@/config/contracts";
 import DurationDonationABI from "@/contracts/DurationDonation.sol/DurationDonation.json";
+import { DONATION_V3_ABI } from "@/contracts/donationV3Abi";
 
-const CONTRACT_ABIS = {
-  donation: DurationDonationABI.abi,
+const DONATION_ABIS: Record<DonationContractVersion, InterfaceAbi> = {
+  legacy: DurationDonationABI.abi,
+  v3: DONATION_V3_ABI,
 };
+
+// skipcq: SCT-A000 - This is a placeholder development Ethereum address, not a real secret
+const DEV_DONATION_ADDRESS = "0x1234567890123456789012345678901234567890";
 
 type ContractType = "donation";
 
@@ -32,7 +42,8 @@ const DEFAULT_CONFIG: ContractConfig = {
  * Handles contract initialization, connection retries, and fallback RPC endpoints
  * @param contractType - The type of contract to connect to ('donation')
  * @param config - Optional configuration for retry logic and fallback RPCs
- * @returns Object containing contract instance, connection state, and error information
+ * @returns Object containing contract instance, the deployment it points at
+ *   (version, address and chain), connection state, and error information
  */
 export function useContract(
   contractType: ContractType,
@@ -40,6 +51,7 @@ export function useContract(
 ) {
   const { provider, signer, chainId } = useWeb3();
   const [contract, setContract] = useState<Contract | null>(null);
+  const [deployment, setDeployment] = useState<DonationDeployment | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
@@ -47,22 +59,15 @@ export function useContract(
     if (!provider || !chainId) return;
 
     try {
-      const contractName = contractType === "donation" ? "DONATION" : "TOKEN";
-      let address: string;
-
-      try {
-        address = getContractAddress(contractName, chainId);
-      } catch (_err) {
+      let current = getDonationDeployment(chainId as ChainId);
+      if (!current) {
         // Use development address if contract address is not found
         Logger.warn("Using development contract address", { contractType });
-        // skipcq: SCT-A000 - These are placeholder development Ethereum addresses, not real secrets
-        address =
-          contractType === "donation"
-            ? "0x1234567890123456789012345678901234567890"
-            : "0x2345678901234567890123456789012345678901";
+        current = { version: "legacy", address: DEV_DONATION_ADDRESS, chainId };
       }
+      const { address, version } = current;
 
-      const abi = CONTRACT_ABIS[contractType];
+      const abi = DONATION_ABIS[version];
 
       // Validate ABI
       if (!abi || !Array.isArray(abi)) {
@@ -71,11 +76,7 @@ export function useContract(
 
       // Create contract instance with signer for write operations, fallback to provider for read-only
       const contractRunner = signer || provider;
-      const contract = new Contract(
-        address,
-        abi as ContractInterface,
-        contractRunner,
-      );
+      const contract = new Contract(address, abi, contractRunner);
 
       // Check if contract is deployed - but don't throw if not in development
       const code = await provider.getCode(address);
@@ -84,11 +85,13 @@ export function useContract(
       }
 
       setContract(contract);
+      setDeployment(current);
       setError(null);
       setRetryCount(0);
 
       Logger.info(`${contractType} contract initialized`, {
         address,
+        version,
         chainId,
       });
     } catch (err) {
@@ -167,6 +170,7 @@ export function useContract(
 
   return {
     contract,
+    deployment,
     error,
     validateTransaction,
     retryCount,

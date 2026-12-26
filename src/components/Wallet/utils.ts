@@ -58,6 +58,10 @@ const EXPLORER_URLS: Record<string, string> = {
   "base-sepolia": "https://sepolia.basescan.org/address/",
   optimism: "https://optimistic.etherscan.io/address/",
   "optimism-sepolia": "https://sepolia-optimistic.etherscan.io/address/",
+  "ethereum-sepolia": "https://sepolia.etherscan.io/address/",
+  "arbitrum-sepolia": "https://sepolia.arbiscan.io/address/",
+  "polygon-amoy": "https://amoy.polygonscan.com/address/",
+  "avalanche-fuji": "https://testnet.snowtrace.io/address/",
   "solana-mainnet": "https://explorer.solana.com/address/",
 };
 
@@ -80,6 +84,10 @@ export const NETWORK_NAMES: Record<string, string> = {
   "base-sepolia": "Base Sepolia",
   optimism: "Optimism",
   "optimism-sepolia": "OP Sepolia",
+  "ethereum-sepolia": "ETH Sepolia",
+  "arbitrum-sepolia": "ARB Sepolia",
+  "polygon-amoy": "Polygon Amoy",
+  "avalanche-fuji": "Avalanche Fuji",
   "solana-mainnet": "Solana",
 };
 
@@ -91,6 +99,10 @@ export const NETWORK_TOKENS: Record<string, string> = {
   "base-sepolia": "ETH",
   optimism: "ETH",
   "optimism-sepolia": "ETH",
+  "ethereum-sepolia": "ETH",
+  "arbitrum-sepolia": "ETH",
+  "polygon-amoy": "POL",
+  "avalanche-fuji": "AVAX",
   "solana-mainnet": "SOL",
 };
 

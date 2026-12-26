@@ -4,6 +4,7 @@
  */
 
 import { CHAIN_IDS, type ChainId } from "./contracts";
+import { getChainContractAddresses } from "./env";
 
 /** Configuration for a single supported token on a given chain. */
 export interface TokenConfig {
@@ -47,6 +48,24 @@ const ETH_METADATA = {
   isNative: true,
 } as const;
 
+const POL_METADATA = {
+  symbol: "POL",
+  name: "POL",
+  decimals: 18,
+  coingeckoId: "matic-network",
+  icon: "https://assets.coingecko.com/coins/images/4713/small/polygon.png",
+  isNative: true,
+} as const;
+
+const AVAX_METADATA = {
+  symbol: "AVAX",
+  name: "Avalanche",
+  decimals: 18,
+  coingeckoId: "avalanche-2",
+  icon: "https://assets.coingecko.com/coins/images/12559/small/Avalanche_Circle_RedWhite_Trans.png",
+  isNative: true,
+} as const;
+
 const WETH_METADATA = {
   symbol: "WETH",
   name: "Wrapped Ether",
@@ -82,6 +101,36 @@ const DAI_METADATA = {
   icon: "https://assets.coingecko.com/coins/images/9956/small/4943.png",
   isNative: false,
 } as const;
+
+/**
+ * Test tokens deployed next to DonationV3 on each testnet. They have no market
+ * price, so they borrow USD Coin's to keep the quick amounts usable.
+ * @param chainId - Testnet chain ID
+ * @returns The test tokens whose addresses are configured
+ */
+function getTestTokens(chainId: number): TokenConfig[] {
+  const { TOKEN, TEST_USDC } = getChainContractAddresses(chainId);
+  const tokens: TokenConfig[] = [];
+  if (TOKEN) {
+    tokens.push({
+      ...USDC_METADATA,
+      symbol: "GIVE",
+      name: "Test token (18 decimals)",
+      decimals: 18,
+      address: TOKEN,
+    });
+  }
+  if (TEST_USDC) {
+    tokens.push({
+      ...USDC_METADATA,
+      symbol: "tUSDC",
+      name: "Test USD Coin (6 decimals)",
+      address: TEST_USDC,
+      minDonation: 1,
+    });
+  }
+  return tokens;
+}
 
 /**
  * Supported tokens on Base mainnet
@@ -126,6 +175,7 @@ export const BASE_SEPOLIA_TOKENS: TokenConfig[] = [
     name: "Wrapped Ether (Testnet)",
     address: "0x4200000000000000000000000000000000000006",
   },
+  ...getTestTokens(CHAIN_IDS.BASE_SEPOLIA),
 ];
 
 /**
@@ -188,6 +238,7 @@ export const OPTIMISM_SEPOLIA_TOKENS: TokenConfig[] = [
     name: "Wrapped Ether (Testnet)",
     address: "0x4200000000000000000000000000000000000006",
   },
+  ...getTestTokens(CHAIN_IDS.OPTIMISM_SEPOLIA),
 ];
 
 /**
@@ -263,13 +314,8 @@ export const ARBITRUM_TOKENS: TokenConfig[] = [
  */
 export const POLYGON_TOKENS: TokenConfig[] = [
   {
-    symbol: "POL",
-    name: "POL",
+    ...POL_METADATA,
     address: "0x0000000000000000000000000000000000000000",
-    decimals: 18,
-    coingeckoId: "matic-network",
-    icon: "https://assets.coingecko.com/coins/images/4713/small/polygon.png",
-    isNative: true,
   },
   {
     ...WETH_METADATA,
@@ -297,13 +343,8 @@ export const POLYGON_TOKENS: TokenConfig[] = [
  */
 export const AVALANCHE_TOKENS: TokenConfig[] = [
   {
-    symbol: "AVAX",
-    name: "Avalanche",
+    ...AVAX_METADATA,
     address: "0x0000000000000000000000000000000000000000",
-    decimals: 18,
-    coingeckoId: "avalanche-2",
-    icon: "https://assets.coingecko.com/coins/images/12559/small/Avalanche_Circle_RedWhite_Trans.png",
-    isNative: true,
   },
   {
     symbol: "WAVAX",
@@ -333,6 +374,33 @@ export const AVALANCHE_TOKENS: TokenConfig[] = [
   },
 ];
 
+/** Native coin address used by DonationV3 and the token lists. */
+const NATIVE_ADDRESS = "0x0000000000000000000000000000000000000000";
+
+/** Supported tokens on Ethereum Sepolia testnet */
+export const ETHEREUM_SEPOLIA_TOKENS: TokenConfig[] = [
+  { ...ETH_METADATA, name: "Ethereum (Testnet)", address: NATIVE_ADDRESS },
+  ...getTestTokens(CHAIN_IDS.ETHEREUM_SEPOLIA),
+];
+
+/** Supported tokens on Arbitrum Sepolia testnet */
+export const ARBITRUM_SEPOLIA_TOKENS: TokenConfig[] = [
+  { ...ETH_METADATA, name: "Ethereum (Testnet)", address: NATIVE_ADDRESS },
+  ...getTestTokens(CHAIN_IDS.ARBITRUM_SEPOLIA),
+];
+
+/** Supported tokens on Polygon Amoy testnet */
+export const POLYGON_AMOY_TOKENS: TokenConfig[] = [
+  { ...POL_METADATA, name: "POL (Testnet)", address: NATIVE_ADDRESS },
+  ...getTestTokens(CHAIN_IDS.POLYGON_AMOY),
+];
+
+/** Supported tokens on Avalanche Fuji testnet */
+export const AVALANCHE_FUJI_TOKENS: TokenConfig[] = [
+  { ...AVAX_METADATA, name: "Avalanche (Testnet)", address: NATIVE_ADDRESS },
+  ...getTestTokens(CHAIN_IDS.AVALANCHE_FUJI),
+];
+
 /**
  * Chain-indexed token configurations
  * Maps each supported chain to its available tokens
@@ -348,6 +416,10 @@ export const CHAIN_TOKENS: Partial<Record<ChainId, TokenConfig[]>> = {
   // Testnets
   [CHAIN_IDS.BASE_SEPOLIA]: BASE_SEPOLIA_TOKENS,
   [CHAIN_IDS.OPTIMISM_SEPOLIA]: OPTIMISM_SEPOLIA_TOKENS,
+  [CHAIN_IDS.ETHEREUM_SEPOLIA]: ETHEREUM_SEPOLIA_TOKENS,
+  [CHAIN_IDS.ARBITRUM_SEPOLIA]: ARBITRUM_SEPOLIA_TOKENS,
+  [CHAIN_IDS.POLYGON_AMOY]: POLYGON_AMOY_TOKENS,
+  [CHAIN_IDS.AVALANCHE_FUJI]: AVALANCHE_FUJI_TOKENS,
 };
 
 /**

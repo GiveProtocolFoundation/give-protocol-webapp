@@ -1548,6 +1548,20 @@ export default {
     "donation.networkFunds.switchTo": "切換到 {{network}}",
     "donation.networkFunds.switchFailed":
       "您的錢包未切換網路。您可以在錢包應用程式中手動切換。",
+
+    // Limits set by the donation contract (DonationV3)
+    "donation.limits.range":
+      "每次捐款最低 {{min}} {{token}}，最高 {{max}} {{token}}。",
+    "donation.limits.belowMinimum": "最低捐款額為 {{limit}} {{token}}。",
+    "donation.limits.aboveMaximum": "每次捐款上限為 {{limit}} {{token}}。",
+    "donation.limits.daily":
+      "此網路設有 24 小時捐款限額，剩餘 {{limit}} {{token}}。請嘗試較小的金額、其他幣種或其他網路。",
+    "donation.limits.notAccepted":
+      "此網路不接受 {{token}} 捐款。請選擇其他幣種。",
+    "donation.limits.paused":
+      "加密貨幣捐款目前已暫停。請稍後再試，或使用信用卡捐款。",
+    "donation.limits.noCurrencies":
+      "此網路目前沒有可用於捐款的幣種。請嘗試其他網路，或使用信用卡捐款。",
     "donation.walletNetwork.current": "您的錢包目前在 {{network}} 上。",
     "donation.walletNetwork.differs":
       "您的錢包目前在 {{current}} 上，但您連接時選擇了 {{picked}}。",

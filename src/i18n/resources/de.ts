@@ -1714,6 +1714,22 @@ export default {
     "donation.networkFunds.switchTo": "Zu {{network}} wechseln",
     "donation.networkFunds.switchFailed":
       "Deine Wallet hat das Netzwerk nicht gewechselt. Du kannst stattdessen in deiner Wallet-App wechseln.",
+
+    // Limits set by the donation contract (DonationV3)
+    "donation.limits.range":
+      "Mindestens {{min}} {{token}}, höchstens {{max}} {{token}} pro Spende.",
+    "donation.limits.belowMinimum":
+      "Die Mindestspende beträgt {{limit}} {{token}}.",
+    "donation.limits.aboveMaximum":
+      "Der Höchstbetrag pro Spende ist {{limit}} {{token}}.",
+    "donation.limits.daily":
+      "Dieses Netzwerk hat ein 24-Stunden-Spendenlimit, davon sind noch {{limit}} {{token}} übrig. Versuche es mit einem kleineren Betrag, einer anderen Währung oder einem anderen Netzwerk.",
+    "donation.limits.notAccepted":
+      "Spenden in {{token}} werden in diesem Netzwerk nicht angenommen. Wähle eine andere Währung.",
+    "donation.limits.paused":
+      "Krypto-Spenden sind derzeit pausiert. Versuche es später erneut oder spende per Karte.",
+    "donation.limits.noCurrencies":
+      "In diesem Netzwerk sind keine Währungen für Spenden verfügbar. Versuche ein anderes Netzwerk oder spende per Karte.",
     "donation.walletNetwork.current":
       "Deine Wallet ist mit {{network}} verbunden.",
     "donation.walletNetwork.differs":

@@ -1647,6 +1647,22 @@ export default {
     "donation.networkFunds.switchTo": "Chuyển sang {{network}}",
     "donation.networkFunds.switchFailed":
       "Ví của bạn chưa chuyển mạng. Bạn có thể chuyển trong ứng dụng ví.",
+
+    // Limits set by the donation contract (DonationV3)
+    "donation.limits.range":
+      "Tối thiểu {{min}} {{token}}, tối đa {{max}} {{token}} cho mỗi lần quyên góp.",
+    "donation.limits.belowMinimum":
+      "Mức quyên góp tối thiểu là {{limit}} {{token}}.",
+    "donation.limits.aboveMaximum":
+      "Mức tối đa cho mỗi lần quyên góp là {{limit}} {{token}}.",
+    "donation.limits.daily":
+      "Mạng này có hạn mức quyên góp trong 24 giờ và còn lại {{limit}} {{token}}. Hãy thử số tiền nhỏ hơn, loại tiền khác hoặc mạng khác.",
+    "donation.limits.notAccepted":
+      "Mạng này không nhận quyên góp bằng {{token}}. Hãy chọn loại tiền khác.",
+    "donation.limits.paused":
+      "Quyên góp bằng tiền mã hóa hiện đang tạm dừng. Vui lòng thử lại sau hoặc quyên góp bằng thẻ.",
+    "donation.limits.noCurrencies":
+      "Không có loại tiền nào đang nhận quyên góp trên mạng này. Hãy thử mạng khác hoặc quyên góp bằng thẻ.",
     "donation.walletNetwork.current": "Ví của bạn đang ở mạng {{network}}.",
     "donation.walletNetwork.differs":
       "Ví của bạn đang ở mạng {{current}}, nhưng bạn đã chọn {{picked}} khi kết nối.",

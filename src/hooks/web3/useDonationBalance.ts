@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 import { useWeb3 } from "@/contexts/Web3Context";
+import { getDonationDeployment, type ChainId } from "@/config/contracts";
 import type { TokenConfig } from "@/config/tokens";
 import { useTokenBalance } from "@/hooks/web3/useTokenBalance";
 import { Logger } from "@/utils/logger";
@@ -15,13 +16,19 @@ import {
  */
 export const WRAP_FLOW_GAS_UNITS = 300000n;
 
+/**
+ * The same for DonationV3, which also stores the receipt on-chain: a donation
+ * uses up to ~360k gas, so wrap + approve + donate needs ~450k.
+ */
+export const V3_FLOW_GAS_UNITS = 500000n;
+
 /** Balance available for a donation in the selected token. */
 export interface DonationBalance {
   /** Amount the donor can give: token balance, plus wrappable native coin */
   balance: number | null;
   /** Balance of the token itself (WETH for the ETH option) */
   tokenBalance: number | null;
-  /** Native coin balance when the option can wrap it, otherwise null */
+  /** Native coin balance when the option uses or can wrap it, otherwise null */
   nativeBalance: number | null;
   /** Native coin held back for fees */
   gasReserve: number;
@@ -33,7 +40,8 @@ export interface DonationBalance {
 /**
  * Balance a donor can give in the selected token. For the ETH option (WETH
  * under the hood) this adds the native ETH that can be wrapped, minus a gas
- * reserve; for every other token it is the token balance.
+ * reserve. For the native coin itself it is the native balance minus the
+ * reserve, and for every other token the token balance.
  * @param token - Selected donation token
  * @returns Spendable balance and its parts
  */
@@ -42,12 +50,14 @@ export function useDonationBalance(token: TokenConfig | null): DonationBalance {
   const { balance: tokenBalance, isLoading: isLoadingToken } =
     useTokenBalance(token);
   const canWrapNative = isWrappedNativeToken(token, chainId);
+  const isNative = token?.isNative === true;
+  const usesNative = canWrapNative || isNative;
   const [nativeBalance, setNativeBalance] = useState<number | null>(null);
   const [gasReserve, setGasReserve] = useState(0);
   const [isLoadingNative, setIsLoadingNative] = useState(false);
 
   useEffect(() => {
-    if (!canWrapNative || !provider || !address || !isConnected) {
+    if (!usesNative || !provider || !address || !isConnected) {
       setNativeBalance(null);
       setGasReserve(0);
       return undefined;
@@ -63,11 +73,13 @@ export function useDonationBalance(token: TokenConfig | null): DonationBalance {
         ]);
         if (cancelled) return;
         const gasPrice = feeData?.maxFeePerGas ?? feeData?.gasPrice ?? null;
+        const gasUnits =
+          getDonationDeployment(chainId as ChainId)?.version === "v3"
+            ? V3_FLOW_GAS_UNITS
+            : WRAP_FLOW_GAS_UNITS;
         setNativeBalance(Number(ethers.formatEther(wei)));
         setGasReserve(
-          gasPrice
-            ? Number(ethers.formatEther(gasPrice * WRAP_FLOW_GAS_UNITS))
-            : 0,
+          gasPrice ? Number(ethers.formatEther(gasPrice * gasUnits)) : 0,
         );
       } catch (err) {
         if (cancelled) return;
@@ -89,18 +101,21 @@ export function useDonationBalance(token: TokenConfig | null): DonationBalance {
     return () => {
       cancelled = true;
     };
-  }, [canWrapNative, provider, address, isConnected, chainId]);
+  }, [usesNative, provider, address, isConnected, chainId]);
+
+  // The native coin's own balance is the native balance; count it once.
+  const ownBalance = isNative && nativeBalance !== null ? 0 : tokenBalance;
 
   return {
     balance: computeSpendableBalance(
-      tokenBalance,
-      canWrapNative ? nativeBalance : null,
+      ownBalance,
+      usesNative ? nativeBalance : null,
       gasReserve,
     ),
     tokenBalance,
-    nativeBalance: canWrapNative ? nativeBalance : null,
+    nativeBalance: usesNative ? nativeBalance : null,
     gasReserve,
     canWrapNative,
-    isLoading: isLoadingToken || (canWrapNative && isLoadingNative),
+    isLoading: isLoadingToken || (usesNative && isLoadingNative),
   };
 }

@@ -19,6 +19,10 @@ const CHAIN_ICONS: Partial<Record<NetworkType, string>> = {
   avalanche: "/chains/avalanche.svg",
   "base-sepolia": "/chains/base.svg",
   "optimism-sepolia": "/chains/optimism.svg",
+  "ethereum-sepolia": "/chains/ethereum.svg",
+  "arbitrum-sepolia": "/chains/arbitrum.svg",
+  "polygon-amoy": "/chains/polygon.svg",
+  "avalanche-fuji": "/chains/avalanche.svg",
   "solana-mainnet": "/chains/solana.svg",
 };
 

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "@jest/globals";
+import { describe, it, expect, jest } from "@jest/globals";
 import {
   computeSpendableBalance,
   getDisplaySymbol,
@@ -6,11 +6,12 @@ import {
   getNativeToken,
   getWrapShortfall,
   getWrappedNativeToken,
+  hideWrappedNative,
   isDonatableBalance,
   isWrappedNativeToken,
   toDisplayToken,
 } from "./donationTokens";
-import { CHAIN_IDS } from "@/config/contracts";
+import { CHAIN_IDS, getDonationDeployment } from "@/config/contracts";
 import { ETHEREUM_TOKENS, POLYGON_TOKENS } from "@/config/tokens";
 
 const ETH_WETH = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2";
@@ -164,5 +165,28 @@ describe("isDonatableBalance", () => {
     expect(isDonatableBalance({}, 0, 1)).toBe(false);
     expect(isDonatableBalance({}, -1, 1)).toBe(false);
     expect(isDonatableBalance({}, Number.NaN, 1)).toBe(false);
+  });
+});
+
+describe("native coin on DonationV3", () => {
+  it("hides WETH only when ETH itself is offered", () => {
+    const symbols = hideWrappedNative(ETHEREUM_TOKENS, CHAIN_IDS.ETHEREUM).map(
+      (token) => token.symbol,
+    );
+    expect(symbols).toContain("ETH");
+    expect(symbols).not.toContain("WETH");
+    const erc20 = ETHEREUM_TOKENS.filter((token) => !token.isNative);
+    expect(hideWrappedNative(erc20, CHAIN_IDS.ETHEREUM)).toEqual(erc20);
+  });
+
+  it("offers POL on Polygon, which has no wrapped version configured", () => {
+    jest.mocked(getDonationDeployment).mockReturnValueOnce({
+      version: "v3",
+      address: ETH_WETH,
+      chainId: CHAIN_IDS.POLYGON,
+    });
+    expect(getDonatableTokens(CHAIN_IDS.POLYGON, ["USDC"])[0].symbol).toBe(
+      "POL",
+    );
   });
 });

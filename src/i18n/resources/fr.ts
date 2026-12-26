@@ -1719,6 +1719,22 @@ export default {
     "donation.networkFunds.switchTo": "Passer à {{network}}",
     "donation.networkFunds.switchFailed":
       "Votre portefeuille n'a pas changé de réseau. Vous pouvez le changer dans l'application de votre portefeuille.",
+
+    // Limits set by the donation contract (DonationV3)
+    "donation.limits.range":
+      "Minimum {{min}} {{token}}, maximum {{max}} {{token}} par don.",
+    "donation.limits.belowMinimum":
+      "Le don minimum est de {{limit}} {{token}}.",
+    "donation.limits.aboveMaximum":
+      "Le maximum par don est de {{limit}} {{token}}.",
+    "donation.limits.daily":
+      "Ce réseau a une limite de dons sur 24 heures, et il en reste {{limit}} {{token}}. Essayez un montant plus petit, une autre devise ou un autre réseau.",
+    "donation.limits.notAccepted":
+      "Les dons en {{token}} ne sont pas acceptés sur ce réseau. Choisissez une autre devise.",
+    "donation.limits.paused":
+      "Les dons en crypto sont suspendus pour le moment. Réessayez plus tard ou donnez par carte.",
+    "donation.limits.noCurrencies":
+      "Aucune devise n'est ouverte aux dons sur ce réseau. Essayez un autre réseau ou donnez par carte.",
     "donation.walletNetwork.current": "Votre portefeuille est sur {{network}}.",
     "donation.walletNetwork.differs":
       "Votre portefeuille est sur {{current}}, mais vous avez choisi {{picked}} lors de la connexion.",

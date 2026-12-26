@@ -21,6 +21,10 @@ export type NetworkType =
   | "avalanche"
   | "base-sepolia"
   | "optimism-sepolia"
+  | "ethereum-sepolia"
+  | "arbitrum-sepolia"
+  | "polygon-amoy"
+  | "avalanche-fuji"
   | "solana-mainnet";
 
 /**
@@ -205,6 +209,34 @@ export const NETWORKS: NetworkConfig[] = [
     name: "OP Sepolia",
     token: "ETH",
     color: "#FF0420",
+    chainType: "evm",
+  },
+  {
+    id: "ethereum-sepolia",
+    name: "ETH Sepolia",
+    token: "ETH",
+    color: "#627EEA",
+    chainType: "evm",
+  },
+  {
+    id: "arbitrum-sepolia",
+    name: "ARB Sepolia",
+    token: "ETH",
+    color: "#28A0F0",
+    chainType: "evm",
+  },
+  {
+    id: "polygon-amoy",
+    name: "Polygon Amoy",
+    token: "POL",
+    color: "#8247E5",
+    chainType: "evm",
+  },
+  {
+    id: "avalanche-fuji",
+    name: "Avalanche Fuji",
+    token: "AVAX",
+    color: "#E84142",
     chainType: "evm",
   },
   // Solana

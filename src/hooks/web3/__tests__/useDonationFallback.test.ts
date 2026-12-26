@@ -60,6 +60,63 @@ describe("tryAtomicDonation fallback (wallets without EIP-5792)", () => {
     );
   });
 
+  /**
+   * Provider that supports batching and answers the batch itself as given.
+   * @param sendCalls - Answer to wallet_sendCalls
+   * @param status - Answer to wallet_getCallsStatus
+   * @returns Provider stub
+   */
+  function batchingProvider(
+    sendCalls: () => Promise<unknown>,
+    status: unknown = null,
+  ): Provider {
+    return providerWith((method) => {
+      if (method === "wallet_getCapabilities") {
+        return Promise.resolve({ "0x2105": { atomicBatch: true } });
+      }
+      return method === "wallet_sendCalls"
+        ? sendCalls()
+        : Promise.resolve({ status });
+    }).provider;
+  }
+
+  it("stops, without a second attempt, when the donor declines", async () => {
+    const provider = batchingProvider(() =>
+      Promise.reject(Object.assign(new Error("denied"), { code: 4001 })),
+    );
+    await expect(
+      tryAtomicDonation(provider, 8453, DONOR, CALLS),
+    ).rejects.toThrow("You declined");
+  });
+
+  it("stops when the batch may have been sent", async () => {
+    const lost = batchingProvider(() => Promise.reject(new Error("timeout")));
+    await expect(tryAtomicDonation(lost, 8453, DONOR, CALLS)).rejects.toThrow(
+      "Check your wallet's activity",
+    );
+    const noId = batchingProvider(() => Promise.resolve(null));
+    await expect(tryAtomicDonation(noId, 8453, DONOR, CALLS)).rejects.toThrow(
+      "Check your wallet's activity",
+    );
+  });
+
+  /**
+   * A wallet that accepts the batch, in the final EIP-5792 format.
+   * @returns The bundle id object
+   */
+  function accepted(): Promise<unknown> {
+    return Promise.resolve({ id: "0xabc" });
+  }
+
+  it("follows a batch in the final EIP-5792 format", async () => {
+    await expect(
+      tryAtomicDonation(batchingProvider(accepted, 200), 8453, DONOR, CALLS),
+    ).resolves.toBe(true);
+    await expect(
+      tryAtomicDonation(batchingProvider(accepted, 500), 8453, DONOR, CALLS),
+    ).rejects.toThrow("rejected the batched donation");
+  });
+
   it("falls back when there is no provider", async () => {
     await expect(tryAtomicDonation(null, 8453, DONOR, CALLS)).resolves.toBe(
       false,
