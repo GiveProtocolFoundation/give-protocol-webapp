@@ -151,7 +151,11 @@ serve(async (req: Request) => {
       }
     }
 
-    prune = await pruneStaleEntries(client, snapshotAt, entries.length);
+    prune = await pruneStaleEntries(
+      client,
+      snapshotAt,
+      entries.map((entry) => entry.entityNumber),
+    );
     if (prune.error) {
       // Not fatal: the new entries are saved. Entries that left the list can
       // still cause a false match until a later run removes them.
