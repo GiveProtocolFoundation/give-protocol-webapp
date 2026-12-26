@@ -47,9 +47,7 @@ function claimLookupKeys(ein: string): string[] {
  * @param eins - EINs to look up, in any format
  * @returns Set of normalized (hyphen-free) EINs whose profile has a claimant
  */
-export async function fetchClaimedEins(
-  eins: string[],
-): Promise<Set<string>> {
+export async function fetchClaimedEins(eins: string[]): Promise<Set<string>> {
   const claimed = new Set<string>();
   const lookupKeys = Array.from(
     new Set(eins.filter(Boolean).flatMap((ein) => claimLookupKeys(ein))),

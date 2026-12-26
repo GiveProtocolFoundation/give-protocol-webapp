@@ -346,8 +346,16 @@ describe("charityOrganizationService", () => {
         supabase.rpc as ReturnType<typeof import("@jest/globals").jest.fn>
       ).mockResolvedValue({
         data: [
-          { ein: "12-3456789", name: "Hyphenated Registry EIN", is_on_platform: true },
-          { ein: "987654321", name: "Stripped Registry EIN", is_on_platform: true },
+          {
+            ein: "12-3456789",
+            name: "Hyphenated Registry EIN",
+            is_on_platform: true,
+          },
+          {
+            ein: "987654321",
+            name: "Stripped Registry EIN",
+            is_on_platform: true,
+          },
         ],
         error: null,
       });
@@ -377,7 +385,9 @@ describe("charityOrganizationService", () => {
       (
         supabase.rpc as ReturnType<typeof import("@jest/globals").jest.fn>
       ).mockResolvedValue({
-        data: [{ ein: "12-3456789", name: "Test Charity", is_on_platform: true }],
+        data: [
+          { ein: "12-3456789", name: "Test Charity", is_on_platform: true },
+        ],
         error: null,
       });
       setMockResult("charity_profiles", {
