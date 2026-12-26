@@ -1,5 +1,5 @@
 -- =============================================================================
--- TEOS refresh checks (migration 20261226180000)
+-- TEOS refresh checks (migration 20261226210000)
 --
 -- One transaction, rolled back; nothing persists. Run as the database owner on
 -- a non-production project with no refresh running and empty teos_* tables.

@@ -8,7 +8,7 @@
  * One call does one part of the download. The database job
  * teos-refresh-worker calls it every minute while a refresh is running and
  * publishes the lists when both files are in; see the migration
- * 20261226180000_teos_resumable_refresh.sql. With no refresh running, a call
+ * 20261226210000_teos_resumable_refresh.sql. With no refresh running, a call
  * does nothing. To start one by hand: SELECT public.teos_refresh_start();
  *
  * Accepts x-cron-secret equal to CRON_SHARED_SECRET, or the service-role key
