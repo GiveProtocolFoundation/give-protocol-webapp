@@ -47,9 +47,15 @@ COMMENT ON COLUMN public.teos_refresh_log.lines_skipped IS 'Lines of the IRS fil
 CREATE UNIQUE INDEX IF NOT EXISTS idx_teos_refresh_log_one_running
   ON public.teos_refresh_log ((TRUE)) WHERE status = 'running';
 
--- The primary keys already index ein; the copies only slow the load down.
+-- Lookups are by ein, which the primary keys index. Nothing reads the other
+-- indexes, and they add half again to the write-ahead log of a full load.
 DROP INDEX IF EXISTS public.idx_teos_pub78_ein;
+DROP INDEX IF EXISTS public.idx_teos_pub78_state;
+DROP INDEX IF EXISTS public.idx_teos_pub78_updated;
 DROP INDEX IF EXISTS public.idx_teos_revocations_ein;
+DROP INDEX IF EXISTS public.idx_teos_revocations_date;
+DROP INDEX IF EXISTS public.idx_teos_revocations_reinstatement;
+DROP INDEX IF EXISTS public.idx_teos_revocations_updated;
 
 -- ============================================================================
 -- 2. Staging tables
@@ -427,7 +433,10 @@ BEGIN
     PERFORM teos_refresh_close(v_run.id, 'failed',
       COALESCE(v_run.error_message, format('Not finished after 3 hours (stage %s)', v_run.stage)));
   ELSIF FOUND AND v_run.stage = 'apply' THEN
-    PERFORM teos_refresh_apply(v_run.id, 40);
+    -- 10 seconds of every minute: the first load writes about 800 MB of
+    -- write-ahead log, and a slow pace lets the server clear it as it goes. At
+    -- full speed it filled the disk of a small test project.
+    PERFORM teos_refresh_apply(v_run.id, 10);
   ELSIF FOUND AND (v_run.lease_until IS NULL OR v_run.lease_until < NOW()) THEN
     PERFORM invoke_teos_refresh();
   END IF;
