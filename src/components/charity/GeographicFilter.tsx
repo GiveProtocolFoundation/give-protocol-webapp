@@ -49,13 +49,13 @@ function FilterPill({ location, category, onRemove }: FilterPillProps) {
   const prefix = category === "impact" ? "Impact" : "HQ";
 
   return (
-    <span className="inline-flex items-center gap-1 min-h-[36px] pl-3 pr-1 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+    <span className="inline-flex items-center gap-1 min-h-[44px] pl-3 pr-0.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
       {prefix}: {location.displayLabel}
       <button
         type="button"
         onClick={handleRemove}
         aria-label={`Remove ${location.displayLabel}`}
-        className="h-8 w-8 inline-flex items-center justify-center rounded-full hover:bg-emerald-100 hover:text-emerald-900 transition-colors"
+        className="h-11 w-11 inline-flex items-center justify-center rounded-full hover:bg-emerald-100 hover:text-emerald-900 transition-colors"
       >
         <X className="h-3.5 w-3.5" aria-hidden="true" />
       </button>

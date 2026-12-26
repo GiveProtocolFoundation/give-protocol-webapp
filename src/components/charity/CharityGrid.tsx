@@ -50,7 +50,8 @@ export const CharityGrid: React.FC<CharityGridProps> = ({
   const hasInput =
     searchTerm.trim().length >= 2 ||
     Boolean(filterState) ||
-    Boolean(filterCountry);
+    Boolean(filterCountry) ||
+    onPlatformOnly;
 
   if (!hasInput && !loading) {
     return (

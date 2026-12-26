@@ -190,10 +190,50 @@ describe("PublicDiscoveryView", () => {
       expect(screen.getByLabelText("Charity results")).toBeInTheDocument();
     });
 
-    it("activates filtered results immediately when On Platform is toggled", () => {
+    it("activates filtered results and renders fetched platform charities when On Platform is toggled alone", () => {
+      mockSearch.mockImplementation((params) => ({
+        organizations: params.onPlatformOnly
+          ? [
+              {
+                id: "org-1",
+                ein: "12-3456789",
+                name: "Clean Water Foundation",
+                city: "Austin",
+                state: "TX",
+                zip: "73301",
+                ntee_cd: "C30",
+                deductibility: "1",
+                is_on_platform: true,
+                platform_charity_id: "profile-1",
+                rank: 0,
+                country: "US",
+                registry_source: "IRS_BMF",
+                data_source: null,
+                data_vintage: null,
+                last_synced_at: null,
+                is_claimed: true,
+              },
+            ]
+          : [],
+        loading: false,
+        hasMore: false,
+        error: null,
+        loadMore,
+      }));
       renderView();
+
       fireEvent.click(screen.getByRole("checkbox", { name: /On Platform/i }));
+
+      expect(mockSearch).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          searchTerm: "",
+          filterState: "",
+          filterCountry: "",
+          onPlatformOnly: true,
+        }),
+      );
       expect(screen.getByLabelText("Charity results")).toBeInTheDocument();
+      expect(screen.getByText("Clean Water Foundation")).toBeInTheDocument();
     });
   });
 });

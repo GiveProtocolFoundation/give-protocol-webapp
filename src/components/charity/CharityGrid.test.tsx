@@ -46,6 +46,28 @@ describe("CharityGrid", () => {
     expect(screen.getByText(/Enter a search term/)).toBeTruthy();
   });
 
+  it("should render results when onPlatformOnly is true without search term or location", () => {
+    mockSearch.mockReturnValue({
+      organizations: [
+        {
+          ein: "12-3456789",
+          name: "Platform Charity",
+          city: "NYC",
+          state: "NY",
+        },
+      ],
+      loading: false,
+      hasMore: false,
+      error: null,
+      loadMore: () => {
+        // Empty mock
+      },
+    });
+    renderGrid({ searchTerm: "", onPlatformOnly: true });
+    expect(screen.queryByText(/Enter a search term/)).toBeNull();
+    expect(screen.queryByText(/No charities found/)).toBeNull();
+  });
+
   it("should show loading spinner when loading with no results", () => {
     mockSearch.mockReturnValue({
       organizations: [],

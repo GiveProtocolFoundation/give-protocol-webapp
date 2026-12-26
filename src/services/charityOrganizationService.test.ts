@@ -397,6 +397,68 @@ describe("charityOrganizationService", () => {
       expect(result.organizations).toHaveLength(1);
       expect(result.organizations[0].is_claimed).toBe(false);
     });
+
+    it("should query charity_organizations directly when filter_on_platform is true without a text query", async () => {
+      setMockResult("charity_organizations", {
+        data: [
+          {
+            id: "uuid-1",
+            ein: "12-3456789",
+            name: "Platform Charity",
+            city: "San Francisco",
+            state: "CA",
+            zip: "94105",
+            ntee_cd: "B20",
+            deductibility: "1",
+            is_on_platform: true,
+            platform_charity_id: "profile-1",
+            country: "US",
+            registry_source: "IRS_BMF",
+          },
+        ],
+        error: null,
+      });
+      setMockResult("charity_profiles", {
+        data: [{ ein: "12-3456789", claimed_by: "user-1" }],
+        error: null,
+      });
+
+      const result = await searchCharityOrganizations({
+        search_query: null,
+        filter_state: null,
+        filter_ntee: null,
+        filter_country: null,
+        filter_on_platform: true,
+        result_limit: 20,
+        result_offset: 0,
+      });
+
+      expect(supabase.rpc).not.toHaveBeenCalled();
+      expect(result.hasMore).toBe(false);
+      expect(result.organizations).toHaveLength(1);
+      expect(result.organizations[0].name).toBe("Platform Charity");
+      expect(result.organizations[0].rank).toBe(0);
+      expect(result.organizations[0].is_claimed).toBe(true);
+    });
+
+    it("should throw when direct on-platform query returns an error", async () => {
+      setMockResult("charity_organizations", {
+        data: null,
+        error: { message: "On-platform query error" },
+      });
+
+      await expect(
+        searchCharityOrganizations({
+          search_query: null,
+          filter_state: "CA",
+          filter_ntee: null,
+          filter_country: "US",
+          filter_on_platform: true,
+          result_limit: 20,
+          result_offset: 0,
+        }),
+      ).rejects.toThrow("On-platform query error");
+    });
   });
 
   describe("fetchClaimedEins", () => {

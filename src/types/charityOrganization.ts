@@ -30,6 +30,7 @@ export interface CharitySearchParams {
   filter_state: string | null;
   filter_ntee: string | null;
   filter_country: string | null;
+  filter_on_platform?: boolean;
   result_limit: number;
   result_offset: number;
 }
