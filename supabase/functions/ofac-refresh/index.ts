@@ -16,9 +16,9 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { parseSdnCsv, type SdnEntry } from "../_shared/ofac.ts";
+import { pruneStaleEntries, type PruneResult } from "./prune.ts";
 
-const DEFAULT_SDN_CSV_URL =
-  "https://www.treasury.gov/ofac/downloads/sdn.csv";
+const DEFAULT_SDN_CSV_URL = "https://www.treasury.gov/ofac/downloads/sdn.csv";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -105,7 +105,10 @@ serve(async (req: Request) => {
 
   if (entries.length === 0) {
     return jsonResponse(
-      { success: false, error: "Parsed zero SDN entries; refusing to clear cache" },
+      {
+        success: false,
+        error: "Parsed zero SDN entries; refusing to clear cache",
+      },
       500,
     );
   }
@@ -116,12 +119,14 @@ serve(async (req: Request) => {
 
   const snapshotAt = new Date().toISOString();
 
-  // Insert/refresh in batches (and prune any stale entity numbers that are no
-  // longer present in the list, so removed designations age out).
+  // Insert/refresh in batches, then remove the entries that are no longer on
+  // the list.
+  let prune: PruneResult;
   try {
     for (let offset = 0; offset < entries.length; offset += UPSERT_BATCH_SIZE) {
-      const batch = entries.slice(offset, offset + UPSERT_BATCH_SIZE).map(
-        (entry) => ({
+      const batch = entries
+        .slice(offset, offset + UPSERT_BATCH_SIZE)
+        .map((entry) => ({
           entity_number: entry.entityNumber,
           name: entry.name,
           entry_type: entry.entryType,
@@ -132,8 +137,7 @@ serve(async (req: Request) => {
           source: "ofac_sdn_csv",
           snapshot_at: snapshotAt,
           updated_at: new Date().toISOString(),
-        }),
-      );
+        }));
 
       const { error } = await client
         .from("ofac_sdn_entries")
@@ -147,15 +151,11 @@ serve(async (req: Request) => {
       }
     }
 
-    const currentNumbers = entries.map((entry) => entry.entityNumber);
-    const { error: pruneError } = await client
-      .from("ofac_sdn_entries")
-      .delete()
-      .not("entity_number", "in", `(${currentNumbers.join(",")})`);
-    if (pruneError) {
-      // Non-fatal: stale rows will be ignored by screening anyway since the
-      // engine compares against exact addresses/names; log and continue.
-      console.warn("Failed to prune stale SDN entries:", pruneError);
+    prune = await pruneStaleEntries(client, snapshotAt, entries.length);
+    if (prune.error) {
+      // Not fatal: the new entries are saved. Entries that left the list can
+      // still cause a false match until a later run removes them.
+      console.error("Failed to prune stale SDN entries:", prune.error);
     }
   } catch (error) {
     console.error("OFAC SDN store error:", error);
@@ -170,6 +170,8 @@ serve(async (req: Request) => {
       success: true,
       entries: entries.length,
       snapshotAt,
+      pruned: prune.pruned,
+      ...(prune.error ? { pruneError: prune.error } : {}),
     },
     200,
   );
