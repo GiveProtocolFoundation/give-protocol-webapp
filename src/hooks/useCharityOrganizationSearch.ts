@@ -49,7 +49,7 @@ export function useCharityOrganizationSearch({
     setAllOrganizations([]);
     setHasMore(false);
     setError(null);
-  }, [searchTerm, filterState, filterCountry]);
+  }, [searchTerm, filterState, filterCountry, onPlatformOnly]);
 
   // Debounced search effect
   useEffect(() => {
@@ -59,7 +59,8 @@ export function useCharityOrganizationSearch({
 
     const query = searchTerm.trim();
     const hasQuery = query.length >= 2;
-    const hasFilter = Boolean(filterState) || Boolean(filterCountry);
+    const hasFilter =
+      Boolean(filterState) || Boolean(filterCountry) || onPlatformOnly;
 
     if (!hasQuery && !hasFilter) {
       setAllOrganizations([]);
@@ -79,6 +80,7 @@ export function useCharityOrganizationSearch({
           filter_state: filterState || null,
           filter_ntee: null,
           filter_country: filterCountry || null,
+          filter_on_platform: onPlatformOnly,
           result_limit: PAGE_SIZE,
           result_offset: offset,
         });
@@ -107,7 +109,7 @@ export function useCharityOrganizationSearch({
         clearTimeout(debounceTimerRef.current);
       }
     };
-  }, [searchTerm, filterState, filterCountry, offset]);
+  }, [searchTerm, filterState, filterCountry, onPlatformOnly, offset]);
 
   // Cleanup on unmount
   useEffect(() => {

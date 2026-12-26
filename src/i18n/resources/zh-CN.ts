@@ -1896,5 +1896,16 @@ export default {
     "monthlyGifts.loadError": "无法加载您的每月捐款。请重新加载页面。",
     "monthlyGifts.linkError":
       "此链接无效。请打开有关您捐款的最新邮件，或发送邮件至 info@giveprotocol.io。",
+
+    // Mobile UX signup, vetting, and filter labels
+    "auth.signup.roleDonor": "捐赠者",
+    "auth.signup.roleCharity": "慈善机构",
+    "auth.signup.findOrganization": "查找您的机构",
+    "auth.signup.claimOrganization": "认领您的机构",
+    "auth.signup.registerOrganization": "注册慈善机构",
+    "charity.vetting.categoryLabel": "机构类别",
+    "charity.vetting.selectCategory": "选择类别",
+    "browse.filter.servingIn": "服务地区",
+    "browse.filter.registeredIn": "注册地区",
   },
 };

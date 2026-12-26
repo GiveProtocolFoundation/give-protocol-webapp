@@ -1900,5 +1900,16 @@ export default {
     "monthlyGifts.loadError": "無法載入您的每月捐款。請重新載入頁面。",
     "monthlyGifts.linkError":
       "此連結無效。請開啟有關您捐款的最新電子郵件，或寫信至 info@giveprotocol.io。",
+
+    // Mobile UX signup, vetting, and filter labels
+    "auth.signup.roleDonor": "捐贈者",
+    "auth.signup.roleCharity": "慈善機構",
+    "auth.signup.findOrganization": "尋找您的機構",
+    "auth.signup.claimOrganization": "認領您的機構",
+    "auth.signup.registerOrganization": "註冊慈善機構",
+    "charity.vetting.categoryLabel": "機構類別",
+    "charity.vetting.selectCategory": "選擇類別",
+    "browse.filter.servingIn": "服務地區",
+    "browse.filter.registeredIn": "註冊地區",
   },
 };

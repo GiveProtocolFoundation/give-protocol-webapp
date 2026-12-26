@@ -33,7 +33,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-dvh flex flex-col bg-gray-50">
       {/* Skip-to-content link for keyboard users (WCAG 2.4.1) */}
       <a
         href="#main-content"

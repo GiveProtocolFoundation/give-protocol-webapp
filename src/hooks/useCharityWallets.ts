@@ -121,7 +121,7 @@ export const useCharityWallets = () => {
           .eq("charity_profile_id", charityProfileId)
           .eq("chain_id", chainId)
           .eq("is_primary", true)
-          .single();
+          .maybeSingle();
 
         if (fetchError) {
           if (fetchError.code === "PGRST116") return null;

@@ -1981,5 +1981,16 @@ export default {
       "매월 기부를 불러오지 못했습니다. 페이지를 새로고침해 주세요.",
     "monthlyGifts.linkError":
       "이 링크는 사용할 수 없습니다. 기부에 관한 최신 이메일을 열거나 info@giveprotocol.io로 문의해 주세요.",
+
+    // Mobile UX signup, vetting, and filter labels
+    "auth.signup.roleDonor": "기부자",
+    "auth.signup.roleCharity": "자선 단체",
+    "auth.signup.findOrganization": "단체 찾기",
+    "auth.signup.claimOrganization": "단체 소유권 신청",
+    "auth.signup.registerOrganization": "자선 단체 등록",
+    "charity.vetting.categoryLabel": "단체 유형",
+    "charity.vetting.selectCategory": "유형 선택",
+    "browse.filter.servingIn": "활동 지역",
+    "browse.filter.registeredIn": "등록 지역",
   },
 };

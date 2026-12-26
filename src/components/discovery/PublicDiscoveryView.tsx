@@ -43,11 +43,12 @@ export const PublicDiscoveryView: React.FC = () => {
     filters.impactLocations,
   );
 
-  // Only filters the backend actually applies count as "active": a search term
-  // or an HQ location. Results are never silently restricted to one country.
+  // Only filters the backend actually applies count as "active": a search term,
+  // an HQ location, or the On Platform toggle. Results are never silently restricted to one country.
   const hasActiveFilter =
     filters.searchTerm.trim().length >= MIN_SEARCH_CHARS ||
-    filters.hqLocations.length > 0;
+    filters.hqLocations.length > 0 ||
+    filters.onPlatformOnly;
 
   const { organizations, loading, hasMore, error, loadMore } =
     useCharityOrganizationSearch({
@@ -94,7 +95,7 @@ export const PublicDiscoveryView: React.FC = () => {
 
       {hasActiveFilter ? (
         <section aria-label={t("browse.results.ariaLabel", "Charity results")}>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 md:gap-8">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-6 md:gap-8">
             {loading && organizations.length === 0 ? (
               <Skeleton className="h-72" count={6} />
             ) : (
@@ -131,7 +132,7 @@ export const PublicDiscoveryView: React.FC = () => {
                 type="button"
                 onClick={loadMore}
                 disabled={loading}
-                className="inline-flex items-center justify-center rounded-[10px] border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 text-sm font-medium px-6 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 text-sm font-medium px-6 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
               >
                 {loading
                   ? t("browse.charity.loading", "Loading\u2026")

@@ -33,35 +33,44 @@ const CategorySelect: React.FC<CategorySelectProps> = ({
   value,
   onChange,
   error,
-}) => (
-  <label className="block">
-    <span className="text-sm font-medium text-gray-700 mb-1 block">
-      Category of Entity
-    </span>
-    <select
-      id="category"
-      name="category"
-      value={value}
-      onChange={onChange}
-      className="block w-full min-h-[44px] border border-slate-200 dark:border-gray-600 shadow-none bg-white dark:bg-gray-700 rounded-lg px-4 py-2.5 text-base sm:text-sm focus:border-emerald-600 focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100"
-      required
-      aria-describedby={error ? "category-error" : undefined}
-      aria-invalid={Boolean(error)}
-    >
-      <option value="">Select Category</option>
-      {(Object.values(CharityCategory) as CharityCategory[]).map((cat) => (
-        <option key={cat} value={cat}>
-          {CHARITY_CATEGORY_LABELS[cat]}
+}) => {
+  const { t } = useTranslation();
+  return (
+    <label className="block">
+      <span className="text-sm font-medium text-gray-700 mb-1 block">
+        {t("charity.vetting.categoryLabel", "Category of Entity")}
+      </span>
+      <select
+        id="category"
+        name="category"
+        value={value}
+        onChange={onChange}
+        className="block w-full min-h-[44px] border border-slate-200 dark:border-gray-600 shadow-none bg-white dark:bg-gray-700 rounded-lg px-4 py-2.5 text-base sm:text-sm focus:border-emerald-600 focus:ring-0 focus:outline-none text-gray-900 dark:text-gray-100"
+        required
+        aria-describedby={error ? "category-error" : undefined}
+        aria-invalid={Boolean(error)}
+      >
+        <option value="">
+          {t("charity.vetting.selectCategory", "Select Category")}
         </option>
-      ))}
-    </select>
-    {error && (
-      <p id="category-error" className="mt-1 text-sm text-red-600" role="alert">
-        {error}
-      </p>
-    )}
-  </label>
-);
+        {(Object.values(CharityCategory) as CharityCategory[]).map((cat) => (
+          <option key={cat} value={cat}>
+            {CHARITY_CATEGORY_LABELS[cat]}
+          </option>
+        ))}
+      </select>
+      {error && (
+        <p
+          id="category-error"
+          className="mt-1 text-sm text-red-600"
+          role="alert"
+        >
+          {error}
+        </p>
+      )}
+    </label>
+  );
+};
 
 /** Country dropdown selector with validation error display. */
 function CountrySelect({

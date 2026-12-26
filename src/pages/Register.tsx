@@ -7,8 +7,8 @@ import { CharityClaimForm } from "../components/auth/CharityClaimForm";
 import { AuthViewTabs } from "@/components/auth/AuthViewTabs";
 import { ShieldCheck, Link as LinkIcon } from "lucide-react";
 import { useWeb3 } from "@/contexts/Web3Context";
+import { useTranslation } from "@/hooks/useTranslation";
 import { formatAddress } from "@/components/Wallet/utils";
-import { Logo } from "@/components/Logo";
 import type { CharityOrganization } from "@/types/charityOrganization";
 
 type CharityStep = "search" | "claim-form" | "manual-form";
@@ -18,16 +18,25 @@ type CharityStep = "search" | "claim-form" | "manual-form";
  * @param step - The current charity registration step
  * @returns The heading string
  */
-function getCharityHeading(step: CharityStep): string {
+function getCharityHeading(
+  step: CharityStep,
+  t: (_key: string, _fallback: string) => string,
+): string {
   switch (step) {
     case "search":
-      return "Find Your Organization";
+      return t("auth.signup.findOrganization", "Find Your Organization");
     case "claim-form":
-      return "Claim Your Organization";
+      return t("auth.signup.claimOrganization", "Claim Your Organization");
     case "manual-form":
-      return "Register Charity Organization";
+      return t(
+        "auth.signup.registerOrganization",
+        "Register Charity Organization",
+      );
     default:
-      return "Register Charity Organization";
+      return t(
+        "auth.signup.registerOrganization",
+        "Register Charity Organization",
+      );
   }
 }
 
@@ -242,91 +251,93 @@ const RoleToggle: React.FC<{
   userType: "donor" | "charity";
   onDonorClick: () => void;
   onCharityClick: () => void;
-}> = ({ userType, onDonorClick, onCharityClick }) => (
-  <div
-    className="grid grid-cols-2 bg-white dark:bg-gray-800 rounded-[12px] p-1"
-    style={{
-      border: "1.5px solid var(--slate-300)",
-      gap: 4,
-      marginBottom: "1.75rem",
-    }}
-    role="radiogroup"
-    aria-label="Account type"
-  >
-    <button
-      type="button"
-      role="radio"
-      aria-checked={userType === "donor"}
-      onClick={onDonorClick}
-      className={`flex items-center justify-center gap-1.5 rounded-[9px] transition-all duration-200 ${
-        userType === "donor"
-          ? "bg-emerald-700 text-white shadow-[0_2px_8px_rgba(4,120,87,0.3)]"
-          : "text-slate-500 dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-700"
-      }`}
-      style={{ padding: "0.65rem", fontSize: "0.875rem", fontWeight: 500 }}
+}> = ({ userType, onDonorClick, onCharityClick }) => {
+  const { t } = useTranslation();
+  return (
+    <div
+      className="grid grid-cols-2 gap-2 bg-white dark:bg-gray-800 rounded-[12px] p-1"
+      style={{
+        border: "1.5px solid var(--slate-300)",
+        marginBottom: "1.75rem",
+      }}
+      role="radiogroup"
+      aria-label="Account type"
     >
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 14 14"
-        fill="none"
-        aria-hidden="true"
+      <button
+        type="button"
+        role="radio"
+        aria-checked={userType === "donor"}
+        onClick={onDonorClick}
+        className={`min-h-[44px] flex items-center justify-center gap-1.5 rounded-[9px] transition-all duration-200 ${
+          userType === "donor"
+            ? "bg-emerald-700 text-white shadow-[0_2px_8px_rgba(4,120,87,0.3)]"
+            : "text-slate-500 dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-700"
+        }`}
+        style={{ padding: "0.65rem", fontSize: "0.875rem", fontWeight: 500 }}
       >
-        <circle
-          cx="7"
-          cy="4.5"
-          r="2.5"
-          stroke="currentColor"
-          strokeWidth="1.4"
-        />
-        <path
-          d="M2 11.5c0-2.485 2.239-4.5 5-4.5s5 2.015 5 4.5"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-        />
-      </svg>
-      Donor
-    </button>
-    <button
-      type="button"
-      role="radio"
-      aria-checked={userType === "charity"}
-      onClick={onCharityClick}
-      className={`flex items-center justify-center gap-1.5 rounded-[9px] transition-all duration-200 ${
-        userType === "charity"
-          ? "bg-emerald-700 text-white shadow-[0_2px_8px_rgba(4,120,87,0.3)]"
-          : "text-slate-500 dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-700"
-      }`}
-      style={{ padding: "0.65rem", fontSize: "0.875rem", fontWeight: 500 }}
-    >
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 14 14"
-        fill="none"
-        aria-hidden="true"
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 14 14"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle
+            cx="7"
+            cy="4.5"
+            r="2.5"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M2 11.5c0-2.485 2.239-4.5 5-4.5s5 2.015 5 4.5"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </svg>
+        {t("auth.signup.roleDonor", "Donor")}
+      </button>
+      <button
+        type="button"
+        role="radio"
+        aria-checked={userType === "charity"}
+        onClick={onCharityClick}
+        className={`min-h-[44px] flex items-center justify-center gap-1.5 rounded-[9px] transition-all duration-200 ${
+          userType === "charity"
+            ? "bg-emerald-700 text-white shadow-[0_2px_8px_rgba(4,120,87,0.3)]"
+            : "text-slate-500 dark:text-gray-400 hover:bg-slate-100 dark:hover:bg-gray-700 hover:text-slate-700"
+        }`}
+        style={{ padding: "0.65rem", fontSize: "0.875rem", fontWeight: 500 }}
       >
-        <rect
-          x="1.5"
-          y="2.5"
-          width="11"
-          height="9"
-          rx="1.5"
-          stroke="currentColor"
-          strokeWidth="1.4"
-        />
-        <path
-          d="M5 5.5h4M5 8h2.5"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-        />
-      </svg>
-      Charity
-    </button>
-  </div>
-);
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 14 14"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="1.5"
+            y="2.5"
+            width="11"
+            height="9"
+            rx="1.5"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M5 5.5h4M5 8h2.5"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </svg>
+        {t("auth.signup.roleCharity", "Charity")}
+      </button>
+    </div>
+  );
+};
 
 /** Dark left panel content for the registration page with branding and protocol status. */
 const RegisterLeftPanel: React.FC<{
@@ -563,6 +574,7 @@ const RegisterRightPanel: React.FC = () => {
   );
   const [linkWallet, setLinkWallet] = useState(true);
 
+  const { t } = useTranslation();
   const { address, isConnected } = useWeb3();
   const truncatedAddress = address ? formatAddress(address, "short") : "";
 
@@ -628,28 +640,13 @@ const RegisterRightPanel: React.FC = () => {
   };
 
   return (
-    <div
-      className="flex items-center justify-center bg-slate-50 dark:bg-[#050A09]"
-      style={{ padding: "3rem 2rem" }}
-    >
+    <div className="flex items-center justify-center bg-slate-50 dark:bg-[#050A09] px-4 py-6 sm:px-8 sm:py-12">
       <div
         className="w-full animate-fadeUp"
         style={{ maxWidth: 440, animationDelay: "0.1s" }}
       >
-        {/* Mobile-only logo */}
-        <Link
-          to="/"
-          className="lg:hidden mb-8 inline-flex items-center gap-3"
-          aria-label="Go to homepage"
-        >
-          <Logo className="h-10 w-10" />
-          <span className="text-gray-900 dark:text-white text-lg font-semibold tracking-tight">
-            Give Protocol
-          </span>
-        </Link>
-
         {/* Elevated Form Card */}
-        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xl shadow-emerald-950/5 p-6 sm:p-8">
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200/80 dark:border-gray-800 shadow-xl shadow-emerald-950/5 p-5 sm:p-8">
           <AuthViewTabs activeTab="signup" />
 
           <h1
@@ -660,7 +657,7 @@ const RegisterRightPanel: React.FC = () => {
               lineHeight: 1.15,
             }}
           >
-            Create your account
+            {t("auth.signup.heading", "Create your account")}
           </h1>
 
           <RoleToggle
@@ -683,7 +680,7 @@ const RegisterRightPanel: React.FC = () => {
           {/* Form content */}
           {userType !== "donor" && (
             <h2 className="font-serif text-xl font-semibold mb-6 text-gray-900 dark:text-white">
-              {getCharityHeading(charityStep)}
+              {getCharityHeading(charityStep, t)}
             </h2>
           )}
           {userType === "donor" ? (
@@ -694,32 +691,22 @@ const RegisterRightPanel: React.FC = () => {
         </div>
 
         {/* Terms / trust signal */}
-        <p
-          className="text-center"
-          style={{
-            marginTop: "1.25rem",
-            fontSize: "0.72rem",
-            color: "var(--slate-400)",
-            lineHeight: 1.5,
-          }}
-        >
+        <p className="text-center mt-5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
           <ShieldCheck
             aria-hidden="true"
-            className="inline h-3 w-3 mr-1 align-text-bottom"
+            className="inline h-3.5 w-3.5 mr-1 align-text-bottom text-emerald-600 dark:text-emerald-400"
           />
           256-bit SSL encrypted. By creating an account you agree to our{" "}
           <Link
             to="/legal"
-            className="underline"
-            style={{ color: "var(--slate-500)", textUnderlineOffset: 2 }}
+            className="inline-block py-1 underline text-slate-600 dark:text-slate-300"
           >
             Terms
           </Link>{" "}
           and{" "}
           <Link
             to="/privacy"
-            className="underline"
-            style={{ color: "var(--slate-500)", textUnderlineOffset: 2 }}
+            className="inline-block py-1 underline text-slate-600 dark:text-slate-300"
           >
             Privacy Policy
           </Link>
@@ -739,7 +726,7 @@ export const Register: React.FC = () => {
   const truncatedAddress = address ? formatAddress(address, "short") : "";
 
   return (
-    <div className="min-h-[calc(100vh-60px)] grid grid-cols-1 lg:grid-cols-[5fr_6fr]">
+    <div className="min-h-[calc(100dvh-60px)] grid grid-cols-1 lg:grid-cols-[5fr_6fr]">
       <RegisterLeftPanel
         isConnected={isConnected}
         address={address}

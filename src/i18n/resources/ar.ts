@@ -1967,5 +1967,16 @@ export default {
       "تعذّر تحميل تبرعاتك الشهرية. يُرجى إعادة تحميل الصفحة.",
     "monthlyGifts.linkError":
       "هذا الرابط لا يعمل. يُرجى فتح أحدث رسالة بخصوص تبرعك أو مراسلة info@giveprotocol.io.",
+
+    // Mobile UX signup, vetting, and filter labels
+    "auth.signup.roleDonor": "متبرع",
+    "auth.signup.roleCharity": "منظمة خيرية",
+    "auth.signup.findOrganization": "ابحث عن منظمتك",
+    "auth.signup.claimOrganization": "المطالبة بمنظمتك",
+    "auth.signup.registerOrganization": "تسجيل منظمة خيرية",
+    "charity.vetting.categoryLabel": "فئة الكيان",
+    "charity.vetting.selectCategory": "اختر الفئة",
+    "browse.filter.servingIn": "تعمل في",
+    "browse.filter.registeredIn": "مسجلة في",
   },
 };

@@ -23,7 +23,7 @@ const RemovalModalContent: React.FC<{
       onChange={onReasonChange}
       placeholder="Please describe your reason..."
       rows={4}
-      className="w-full px-3 py-2 bg-surface-raised text-content-primary placeholder:text-content-muted border border-line-strong dark:border-line-subtle/15 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent-base/30 focus:border-accent-base resize-none"
+      className="w-full px-3 py-2 bg-surface-raised text-content-primary placeholder:text-content-muted border border-line-strong dark:border-line-subtle/15 rounded-lg text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-accent-base/30 focus:border-accent-base resize-none"
     />
     <div className="flex justify-end gap-2">
       <Button variant="secondary" size="sm" onClick={onClose}>
@@ -50,10 +50,15 @@ const BannerActions: React.FC<{
   onOpenRemoval: () => void;
 }> = ({ onClaim, onOpenRemoval }) => (
   <div className="flex flex-col sm:flex-row gap-2 mt-3">
-    <Button size="sm" onClick={onClaim}>
+    <Button size="sm" className="min-h-[44px] sm:min-h-0" onClick={onClaim}>
       Claim this profile
     </Button>
-    <Button variant="ghost" size="sm" onClick={onOpenRemoval}>
+    <Button
+      variant="ghost"
+      size="sm"
+      className="min-h-[44px] sm:min-h-0"
+      onClick={onOpenRemoval}
+    >
       Request removal
     </Button>
   </div>
@@ -69,12 +74,12 @@ const BannerContent: React.FC<{
     <button
       type="button"
       onClick={onDismiss}
-      className="absolute top-3 right-3 text-content-muted hover:text-content-primary transition-colors"
+      className="absolute top-1.5 right-1.5 h-11 w-11 inline-flex items-center justify-center rounded-lg text-content-muted hover:text-content-primary hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
       aria-label="Dismiss"
     >
       <X className="h-4 w-4" />
     </button>
-    <div className="flex items-start gap-3 pr-6">
+    <div className="flex items-start gap-3 pr-9">
       <Building2
         aria-hidden="true"
         className="h-5 w-5 text-accent-base shrink-0 mt-0.5"

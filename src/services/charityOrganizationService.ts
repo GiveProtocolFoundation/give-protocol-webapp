@@ -47,9 +47,7 @@ function claimLookupKeys(ein: string): string[] {
  * @param eins - EINs to look up, in any format
  * @returns Set of normalized (hyphen-free) EINs whose profile has a claimant
  */
-export async function fetchClaimedEins(
-  eins: string[],
-): Promise<Set<string>> {
+export async function fetchClaimedEins(eins: string[]): Promise<Set<string>> {
   const claimed = new Set<string>();
   const lookupKeys = Array.from(
     new Set(eins.filter(Boolean).flatMap((ein) => claimLookupKeys(ein))),
@@ -109,9 +107,57 @@ export async function getFeaturedCharities(): Promise<CharityOrganization[]> {
   }
 }
 
+const ON_PLATFORM_SELECT =
+  "id,ein,name,city,state,zip,ntee_cd,deductibility,is_on_platform,platform_charity_id,country,registry_source,data_source,data_vintage,last_synced_at";
+
 /**
- * Searches the charity organizations database via the search_charity_organizations RPC.
- * Requires at least a 2-character query OR an active state/country filter.
+ * Queries on-platform organizations directly via the `is_on_platform` B-tree index
+ * when no full-text/EIN query is supplied, preserving accurate pagination.
+ * @param params - Search parameters including optional state, NTEE, and country filters
+ * @param fetchLimit - Number of rows to fetch (`result_limit + 1` to detect `hasMore`)
+ * @returns Matching on-platform organization rows ordered alphabetically by name
+ */
+async function queryOnPlatformOrganizations(
+  params: CharitySearchParams,
+  fetchLimit: number,
+): Promise<CharityOrganization[]> {
+  let queryBuilder = supabase
+    .from("charity_organizations")
+    .select(ON_PLATFORM_SELECT)
+    .eq("is_on_platform", true);
+
+  if (params.filter_state) {
+    queryBuilder = queryBuilder.eq("state", params.filter_state);
+  }
+  if (params.filter_ntee) {
+    queryBuilder = queryBuilder.like("ntee_cd", `${params.filter_ntee}%`);
+  }
+  if (params.filter_country) {
+    queryBuilder = queryBuilder.eq("country", params.filter_country);
+  }
+
+  const { data, error } = await queryBuilder
+    .order("name", { ascending: true })
+    .range(params.result_offset, params.result_offset + fetchLimit - 1);
+
+  if (error) {
+    Logger.error("Error searching on-platform charity organizations", {
+      error,
+      params,
+    });
+    throw new Error(error.message ?? "On-platform charity query failed");
+  }
+
+  return ((data || []) as Omit<CharityOrganization, "rank">[]).map((row) => ({
+    ...row,
+    rank: 0,
+  }));
+}
+
+/**
+ * Searches the charity organizations database via the search_charity_organizations RPC,
+ * or directly by `is_on_platform` index when filtering on-platform organizations without a text query.
+ * Requires at least a 2-character query OR an active state, country, or on-platform filter.
  * @param params - Search parameters
  * @returns Paginated search results
  */
@@ -122,28 +168,34 @@ export async function searchCharityOrganizations(
   const hasQuery = query.length >= 2;
   const hasStateFilter = Boolean(params.filter_state);
   const hasCountryFilter = Boolean(params.filter_country);
+  const onPlatformOnly = Boolean(params.filter_on_platform);
 
-  if (!hasQuery && !hasStateFilter && !hasCountryFilter) {
+  if (!hasQuery && !hasStateFilter && !hasCountryFilter && !onPlatformOnly) {
     return EMPTY_RESULT;
   }
 
   const fetchLimit = params.result_limit + 1;
+  let rows: CharityOrganization[];
 
-  const { data, error } = await supabase.rpc("search_charity_organizations", {
-    search_query: hasQuery ? query : null,
-    filter_state: params.filter_state || null,
-    filter_ntee: params.filter_ntee || null,
-    filter_country: params.filter_country || null,
-    result_limit: fetchLimit,
-    result_offset: params.result_offset,
-  });
+  if (!hasQuery && onPlatformOnly) {
+    rows = await queryOnPlatformOrganizations(params, fetchLimit);
+  } else {
+    const { data, error } = await supabase.rpc("search_charity_organizations", {
+      search_query: hasQuery ? query : null,
+      filter_state: params.filter_state || null,
+      filter_ntee: params.filter_ntee || null,
+      filter_country: params.filter_country || null,
+      result_limit: fetchLimit,
+      result_offset: params.result_offset,
+    });
 
-  if (error) {
-    Logger.error("Error searching charity organizations", { error, params });
-    throw new Error(error.message ?? "Search RPC failed");
+    if (error) {
+      Logger.error("Error searching charity organizations", { error, params });
+      throw new Error(error.message ?? "Search RPC failed");
+    }
+
+    rows = (data || []) as CharityOrganization[];
   }
-
-  const rows = (data || []) as CharityOrganization[];
   const hasMore = rows.length > params.result_limit;
   const organizations = hasMore ? rows.slice(0, params.result_limit) : rows;
 

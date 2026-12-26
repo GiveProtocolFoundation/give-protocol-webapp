@@ -2411,5 +2411,16 @@ export default {
       "We could not load your monthly gifts. Please reload the page.",
     "monthlyGifts.linkError":
       "This link does not work. Please open the newest email about your gift, or write to info@giveprotocol.io.",
+
+    // Mobile UX signup, vetting, and filter labels
+    "auth.signup.roleDonor": "Donor",
+    "auth.signup.roleCharity": "Charity",
+    "auth.signup.findOrganization": "Find Your Organization",
+    "auth.signup.claimOrganization": "Claim Your Organization",
+    "auth.signup.registerOrganization": "Register Charity Organization",
+    "charity.vetting.categoryLabel": "Category of Entity",
+    "charity.vetting.selectCategory": "Select Category",
+    "browse.filter.servingIn": "Serving In",
+    "browse.filter.registeredIn": "Registered In",
   },
 };

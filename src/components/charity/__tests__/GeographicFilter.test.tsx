@@ -126,4 +126,19 @@ describe("GeographicFilter", () => {
     const divider = container.querySelector("span.w-px");
     expect(divider).toBeInTheDocument();
   });
+
+  it("enforces >= 44x44px touch targets on mode toggles, On Platform label, and pill remove buttons", () => {
+    const hq = [makeLocation("state", "CA", "California")];
+    render(<GeographicFilter {...defaultProps} hqLocations={hq} />);
+
+    const removeButton = screen.getByLabelText("Remove California");
+    expect(removeButton.className).toContain("h-11");
+    expect(removeButton.className).toContain("w-11");
+    expect(screen.getByText("Serving In").className).toContain("min-h-[44px]");
+    expect(screen.getByText("Registered In").className).toContain(
+      "min-h-[44px]",
+    );
+    const onPlatformLabel = screen.getByText("On Platform").closest("label");
+    expect(onPlatformLabel?.className).toContain("min-h-[44px]");
+  });
 });

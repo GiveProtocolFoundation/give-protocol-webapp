@@ -156,6 +156,51 @@ describe("useCharityOrganizationSearch", () => {
 
   // ---------- On-platform filtering ----------
 
+  it("fetches on-platform organizations when onPlatformOnly is true without a search term or location", async () => {
+    const orgs = [
+      makeOrg({ id: "1", name: "Platform Only Org", is_on_platform: true }),
+    ];
+    mockSearch.mockResolvedValue({ organizations: orgs, hasMore: false });
+
+    const { result, rerender } = renderHook(
+      (props: { onPlatformOnly: boolean }) =>
+        useCharityOrganizationSearch({
+          ...defaultParams,
+          onPlatformOnly: props.onPlatformOnly,
+        }),
+      { initialProps: { onPlatformOnly: true } },
+    );
+
+    expect(result.current.loading).toBe(true);
+
+    await act(() => {
+      jest.advanceTimersByTime(400);
+    });
+
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false);
+    });
+
+    expect(mockSearch).toHaveBeenCalledWith({
+      search_query: null,
+      filter_state: null,
+      filter_ntee: null,
+      filter_country: null,
+      filter_on_platform: true,
+      result_limit: 20,
+      result_offset: 0,
+    });
+    expect(result.current.organizations).toHaveLength(1);
+    expect(result.current.organizations[0].name).toBe("Platform Only Org");
+
+    // Toggling On Platform back off with no search/location clears results
+    rerender({ onPlatformOnly: false });
+    await waitFor(() => {
+      expect(result.current.organizations).toEqual([]);
+      expect(result.current.loading).toBe(false);
+    });
+  });
+
   it("filters to on-platform organizations when onPlatformOnly is true", async () => {
     const orgs = [
       makeOrg({ id: "1", name: "On Platform", is_on_platform: true }),

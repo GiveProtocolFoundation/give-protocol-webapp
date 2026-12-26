@@ -2117,5 +2117,16 @@ export default {
       "Nous n'avons pas pu charger vos dons mensuels. Veuillez recharger la page.",
     "monthlyGifts.linkError":
       "Ce lien ne fonctionne pas. Ouvrez l'e-mail le plus récent concernant votre don ou écrivez à info@giveprotocol.io.",
+
+    // Mobile UX signup, vetting, and filter labels
+    "auth.signup.roleDonor": "Donateur",
+    "auth.signup.roleCharity": "Organisation",
+    "auth.signup.findOrganization": "Trouver votre organisation",
+    "auth.signup.claimOrganization": "Revendiquer votre organisation",
+    "auth.signup.registerOrganization": "Enregistrer une organisation",
+    "charity.vetting.categoryLabel": "Catégorie de l’entité",
+    "charity.vetting.selectCategory": "Sélectionner une catégorie",
+    "browse.filter.servingIn": "Agit en",
+    "browse.filter.registeredIn": "Enregistrée en",
   },
 };

@@ -2,6 +2,7 @@ import React, { useCallback } from "react";
 import { CheckCircle, X } from "lucide-react";
 import type { LocationFilter } from "@/utils/locationResolver";
 import { cn } from "@/utils/cn";
+import { useTranslation } from "@/hooks/useTranslation";
 
 type FilterCategory = "impact" | "hq";
 
@@ -48,15 +49,15 @@ function FilterPill({ location, category, onRemove }: FilterPillProps) {
   const prefix = category === "impact" ? "Impact" : "HQ";
 
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+    <span className="inline-flex items-center gap-1 min-h-[44px] pl-3 pr-0.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
       {prefix}: {location.displayLabel}
       <button
         type="button"
         onClick={handleRemove}
         aria-label={`Remove ${location.displayLabel}`}
-        className="ml-0.5 hover:text-emerald-900 transition-colors"
+        className="h-11 w-11 inline-flex items-center justify-center rounded-full hover:bg-emerald-100 hover:text-emerald-900 transition-colors"
       >
-        <X className="h-3 w-3" aria-hidden="true" />
+        <X className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
     </span>
   );
@@ -102,12 +103,13 @@ export const GeographicFilter: React.FC<GeographicFilterProps> = ({
     [hqLocations, onHqLocationsChange],
   );
 
+  const { t } = useTranslation();
   const hasPills = impactLocations.length > 0 || hqLocations.length > 0;
 
   return (
     <div className={cn("flex items-center flex-wrap gap-2", className)}>
       <div
-        className="inline-flex rounded-full bg-gray-100 p-0.5 border border-gray-200"
+        className="inline-flex gap-1 rounded-full bg-gray-100 dark:bg-gray-800 p-1 border border-gray-200 dark:border-gray-700"
         role="radiogroup"
         aria-label="Location filter mode"
       >
@@ -117,13 +119,13 @@ export const GeographicFilter: React.FC<GeographicFilterProps> = ({
           aria-checked={activeCategory === "impact"}
           onClick={handleImpactClick}
           className={cn(
-            "px-2.5 py-1 text-xs font-medium rounded-full transition-all",
+            "min-h-[44px] sm:min-h-[32px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-all",
             activeCategory === "impact"
-              ? "bg-white text-emerald-700 shadow-sm"
-              : "text-gray-600 hover:text-gray-800",
+              ? "bg-white dark:bg-gray-900 text-emerald-700 dark:text-emerald-400 shadow-sm"
+              : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white",
           )}
         >
-          Serving In
+          {t("browse.filter.servingIn", "Serving In")}
         </button>
         <button
           type="button"
@@ -131,32 +133,32 @@ export const GeographicFilter: React.FC<GeographicFilterProps> = ({
           aria-checked={activeCategory === "hq"}
           onClick={handleHqClick}
           className={cn(
-            "px-2.5 py-1 text-xs font-medium rounded-full transition-all",
+            "min-h-[44px] sm:min-h-[32px] px-3.5 py-1.5 text-xs font-medium rounded-full transition-all",
             activeCategory === "hq"
-              ? "bg-white text-emerald-700 shadow-sm"
-              : "text-gray-600 hover:text-gray-800",
+              ? "bg-white dark:bg-gray-900 text-emerald-700 dark:text-emerald-400 shadow-sm"
+              : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white",
           )}
         >
-          Registered In
+          {t("browse.filter.registeredIn", "Registered In")}
         </button>
       </div>
 
       <label
         htmlFor="onPlatform"
-        className="inline-flex items-center gap-1 text-xs text-gray-600 cursor-pointer select-none"
+        className="inline-flex items-center min-h-[44px] sm:min-h-[32px] px-2 gap-1.5 text-xs text-gray-600 dark:text-gray-300 cursor-pointer select-none"
       >
         <input
           type="checkbox"
           id="onPlatform"
           checked={onPlatformOnly}
           onChange={onPlatformOnlyChange}
-          className="h-3.5 w-3.5 text-emerald-600 rounded border-gray-300"
+          className="h-4 w-4 text-emerald-600 rounded border-gray-300"
         />
         <CheckCircle
           aria-hidden="true"
           className="h-3.5 w-3.5 text-emerald-500"
         />
-        On Platform
+        {t("browse.charity.onPlatform", "On Platform")}
       </label>
 
       {hasPills && (

@@ -1934,5 +1934,16 @@ export default {
       "ไม่สามารถโหลดการบริจาครายเดือนของคุณได้ โปรดโหลดหน้านี้ใหม่",
     "monthlyGifts.linkError":
       "ลิงก์นี้ใช้ไม่ได้ โปรดเปิดอีเมลล่าสุดเกี่ยวกับการบริจาคของคุณ หรือเขียนถึง info@giveprotocol.io",
+
+    // Mobile UX signup, vetting, and filter labels
+    "auth.signup.roleDonor": "ผู้บริจาค",
+    "auth.signup.roleCharity": "องค์กรการกุศล",
+    "auth.signup.findOrganization": "ค้นหาองค์กรของคุณ",
+    "auth.signup.claimOrganization": "ยืนยันสิทธิ์องค์กรของคุณ",
+    "auth.signup.registerOrganization": "ลงทะเบียนองค์กรการกุศล",
+    "charity.vetting.categoryLabel": "ประเภทองค์กร",
+    "charity.vetting.selectCategory": "เลือกประเภท",
+    "browse.filter.servingIn": "พื้นที่ดำเนินการ",
+    "browse.filter.registeredIn": "จดทะเบียนใน",
   },
 };
