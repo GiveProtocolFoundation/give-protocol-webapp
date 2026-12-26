@@ -7,6 +7,7 @@ import {
   fetchCharityProfileAssetsByEin,
   claimCharityProfileBySignerEmail,
   claimCharityProfileForUser,
+  readPendingClaim,
 } from "./charityProfileService";
 
 describe("charityProfileService", () => {
@@ -475,6 +476,33 @@ describe("charityProfileService", () => {
 
       const result = await claimCharityProfileBySignerEmail();
       expect(result).toBeNull();
+    });
+  });
+
+  describe("readPendingClaim", () => {
+    const claim = {
+      ein: "123456789",
+      signerName: "Jane Doe",
+      signerEmail: "jane@example.com",
+      publicContactEmail: null,
+      secondContactName: "John Smith",
+      secondContactEmail: "john@example.com",
+    };
+
+    it("returns the claim saved at sign-up", () => {
+      expect(readPendingClaim({ pending_claim: claim })).toEqual(claim);
+    });
+
+    it("returns null when nothing is saved", () => {
+      expect(readPendingClaim(null)).toBeNull();
+      expect(readPendingClaim({})).toBeNull();
+      expect(readPendingClaim({ pending_claim: null })).toBeNull();
+    });
+
+    it("returns null when a required field is missing", () => {
+      expect(
+        readPendingClaim({ pending_claim: { ...claim, signerName: " " } }),
+      ).toBeNull();
     });
   });
 

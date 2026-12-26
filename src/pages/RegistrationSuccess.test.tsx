@@ -56,10 +56,10 @@ describe("RegistrationSuccess", () => {
 
   it("shows charity-claim guidance", () => {
     renderWithParams("?type=charity-claim&email=claim@example.com");
-    expect(screen.getByText("Claim Submitted")).toBeInTheDocument();
     expect(
-      screen.getByText(/Your claim has been submitted/),
+      screen.getByText("Confirm Your Email to Finish Your Claim"),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Your claim is saved/)).toBeInTheDocument();
   });
 
   it("defaults to donor when type param is missing", () => {

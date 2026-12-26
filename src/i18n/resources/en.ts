@@ -1606,6 +1606,17 @@ export default {
       "Second contact email must be different from the primary email",
     "charity.claim.error.creation": "Account creation failed",
     "charity.claim.error.generic": "Failed to create account",
+    "charity.claim.notFound":
+      "We couldn't load an organization with this tax ID. Check the link, or try again later.",
+    "charity.claim.haveAccount": "Already have a charity account?",
+    "charity.claim.signIn": "Sign in",
+    "charity.claim.alreadyClaimed":
+      "This organization has already been claimed. If you represent it, contact support@giveprotocol.io.",
+    "charity.claim.charityAccountOnly":
+      "Only a charity account can claim an organization. Sign out, then open this page again to create one with a different email address.",
+    "charity.claim.pendingSubmitting": "Submitting your claim...",
+    "charity.claim.pendingFailed": "Your claim was not submitted: {{reason}}",
+    "charity.claim.retry": "Try again",
     "charity.claim.yourFullName": "Your full name",
     "charity.claim.secondContactNamePlaceholder":
       "A different person at your organization",

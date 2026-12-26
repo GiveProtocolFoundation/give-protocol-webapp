@@ -1264,6 +1264,17 @@ export default {
       "第2連絡先のメールアドレスはプライマリメールアドレスと異なる必要があります",
     "charity.claim.error.creation": "アカウントの作成に失敗しました",
     "charity.claim.error.generic": "アカウントを作成できませんでした",
+    "charity.claim.notFound":
+      "この税務IDの団体を読み込めませんでした。リンクを確認するか、後でもう一度お試しください。",
+    "charity.claim.haveAccount": "すでに慈善団体アカウントをお持ちですか？",
+    "charity.claim.signIn": "サインイン",
+    "charity.claim.alreadyClaimed":
+      "この団体はすでに登録申請されています。団体の代表者の方は support@giveprotocol.io までご連絡ください。",
+    "charity.claim.charityAccountOnly":
+      "団体の登録申請ができるのは慈善団体アカウントのみです。サインアウトしてからこのページを再度開き、別のメールアドレスで作成してください。",
+    "charity.claim.pendingSubmitting": "申請を送信しています...",
+    "charity.claim.pendingFailed": "申請は送信されませんでした：{{reason}}",
+    "charity.claim.retry": "再試行",
     "charity.vetting.orgDetails": "団体情報",
     "charity.vetting.orgName": "団体名",
     "charity.vetting.description": "説明",

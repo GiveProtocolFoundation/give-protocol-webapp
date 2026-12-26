@@ -13,7 +13,7 @@ import {
 import { FOUNDATION_NAME, withRecommendation } from "../_shared/foundation.ts";
 import type { FunctionContext } from "../_shared/function-context.ts";
 import {
-  assertRecipientExists,
+  assertRecipientAcceptsGifts,
   type Consent,
   type GiftAmount,
   readConsent,
@@ -111,7 +111,7 @@ async function readWebGift(
   const recipient = readRecipient(body);
   const amount = readGiftAmount(body);
   const donor = await identifyDonor(context.supabase, req);
-  await assertRecipientExists(context.supabase, recipient);
+  await assertRecipientAcceptsGifts(context.supabase, recipient);
   return {
     donor,
     recipient,
@@ -175,7 +175,7 @@ async function readAppGift(
     fundId: handoff.fund_id,
   };
   // A fund or cause may have closed since the app made the link.
-  await assertRecipientExists(supabase, recipient);
+  await assertRecipientAcceptsGifts(supabase, recipient);
 
   return {
     donor: handoff.donor_id

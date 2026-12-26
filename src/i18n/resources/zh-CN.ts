@@ -1184,6 +1184,17 @@ export default {
       "第二联系人电子邮件必须与主电子邮件不同",
     "charity.claim.error.creation": "账户创建失败",
     "charity.claim.error.generic": "创建账户失败",
+    "charity.claim.notFound":
+      "无法加载使用此税号的组织。请检查链接，或稍后重试。",
+    "charity.claim.haveAccount": "已有慈善组织账户？",
+    "charity.claim.signIn": "登录",
+    "charity.claim.alreadyClaimed":
+      "该组织已被认领。如果您是其代表，请联系 support@giveprotocol.io。",
+    "charity.claim.charityAccountOnly":
+      "只有慈善组织账户才能认领组织。请退出登录，然后重新打开此页面，使用其他邮箱地址创建账户。",
+    "charity.claim.pendingSubmitting": "正在提交您的认领申请...",
+    "charity.claim.pendingFailed": "您的认领申请未提交：{{reason}}",
+    "charity.claim.retry": "重试",
     "charity.vetting.orgDetails": "组织详情",
     "charity.vetting.orgName": "组织名称",
     "charity.vetting.description": "描述",

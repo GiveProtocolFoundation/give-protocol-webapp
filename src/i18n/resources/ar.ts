@@ -1227,6 +1227,17 @@ export default {
       "يجب أن يكون البريد الإلكتروني لجهة الاتصال الثانية مختلفًا عن البريد الإلكتروني الأساسي",
     "charity.claim.error.creation": "فشل إنشاء الحساب",
     "charity.claim.error.generic": "تعذّر إنشاء الحساب",
+    "charity.claim.notFound":
+      "تعذّر تحميل منظمة بهذا الرقم الضريبي. تحقق من الرابط أو حاول مرة أخرى لاحقًا.",
+    "charity.claim.haveAccount": "هل لديك حساب منظمة خيرية بالفعل؟",
+    "charity.claim.signIn": "تسجيل الدخول",
+    "charity.claim.alreadyClaimed":
+      "تمت المطالبة بهذه المنظمة بالفعل. إذا كنت تمثلها، فتواصل مع support@giveprotocol.io.",
+    "charity.claim.charityAccountOnly":
+      "لا يمكن المطالبة بمنظمة إلا من حساب منظمة خيرية. سجّل الخروج، ثم افتح هذه الصفحة مجددًا لإنشاء حساب ببريد إلكتروني مختلف.",
+    "charity.claim.pendingSubmitting": "جارٍ إرسال مطالبتك...",
+    "charity.claim.pendingFailed": "لم يتم إرسال مطالبتك: {{reason}}",
+    "charity.claim.retry": "حاول مرة أخرى",
     "charity.vetting.orgDetails": "تفاصيل المنظمة",
     "charity.vetting.orgName": "اسم المنظمة",
     "charity.vetting.description": "الوصف",

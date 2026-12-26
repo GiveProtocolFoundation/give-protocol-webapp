@@ -1209,6 +1209,17 @@ export default {
       "อีเมลของผู้ติดต่อสำรองต้องแตกต่างจากอีเมลหลัก",
     "charity.claim.error.creation": "การสร้างบัญชีล้มเหลว",
     "charity.claim.error.generic": "ไม่สามารถสร้างบัญชีได้",
+    "charity.claim.notFound":
+      "โหลดองค์กรที่มีหมายเลขภาษีนี้ไม่ได้ โปรดตรวจสอบลิงก์หรือลองอีกครั้งภายหลัง",
+    "charity.claim.haveAccount": "มีบัญชีองค์กรการกุศลอยู่แล้วใช่ไหม",
+    "charity.claim.signIn": "เข้าสู่ระบบ",
+    "charity.claim.alreadyClaimed":
+      "องค์กรนี้ถูกอ้างสิทธิ์แล้ว หากคุณเป็นตัวแทน โปรดติดต่อ support@giveprotocol.io",
+    "charity.claim.charityAccountOnly":
+      "เฉพาะบัญชีองค์กรการกุศลเท่านั้นที่อ้างสิทธิ์องค์กรได้ ออกจากระบบ แล้วเปิดหน้านี้อีกครั้งเพื่อสร้างบัญชีด้วยอีเมลอื่น",
+    "charity.claim.pendingSubmitting": "กำลังส่งคำขออ้างสิทธิ์ของคุณ...",
+    "charity.claim.pendingFailed": "ยังไม่ได้ส่งคำขออ้างสิทธิ์ของคุณ: {{reason}}",
+    "charity.claim.retry": "ลองอีกครั้ง",
     "charity.vetting.orgDetails": "รายละเอียดองค์กร",
     "charity.vetting.orgName": "ชื่อองค์กร",
     "charity.vetting.description": "รายละเอียด",

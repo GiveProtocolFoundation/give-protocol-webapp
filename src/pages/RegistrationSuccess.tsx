@@ -21,11 +21,10 @@ const ROLE_GUIDANCE: Record<RegistrationType, RoleGuidance> = {
       "Our team will review your application and reach out via email with next steps.",
   },
   "charity-claim": {
-    heading: "Claim Submitted",
+    heading: "Confirm Your Email to Finish Your Claim",
     message:
-      "Your claim has been submitted. Once verified, you will receive access to manage your organization.",
-    nextSteps:
-      "Our team will verify your claim and grant you access once confirmed.",
+      "Your claim is saved. It is submitted when you confirm your email and sign in for the first time.",
+    nextSteps: "Our team will then review your claim.",
   },
   donor: {
     heading: "Welcome to Give Protocol",
