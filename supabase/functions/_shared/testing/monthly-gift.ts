@@ -9,6 +9,7 @@ import {
   type FakeDatabase,
   type FakeOptions,
   type Row,
+  verifiedCharity,
 } from "./fake-supabase.ts";
 
 export const GIFT_ID = "aaaaaaaa-0000-4000-8000-000000000001";
@@ -44,6 +45,7 @@ export function setUpMonthlyGift(
   charge: Row = {},
   options: FakeOptions = {},
 ): FakeDatabase {
+  const charity = verifiedCharity("charity-1");
   const db = createFakeDatabase({
     users: options.users,
     tables: {
@@ -83,10 +85,12 @@ export function setUpMonthlyGift(
           ...charge,
         },
       ],
-      charity_profiles: [{ id: "charity-1", name: "Test Charity" }],
+      charity_profiles: [charity.page],
+      profiles: [charity.account],
       ...options.tables,
     },
     rpc: {
+      ...charity.rpc,
       start_monthly_capture: (args) => startCapture(db, args),
       record_paypal_monthly_charge: () => ({
         donation_id: "gift-1",

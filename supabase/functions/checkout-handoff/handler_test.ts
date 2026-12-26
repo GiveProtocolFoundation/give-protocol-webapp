@@ -11,6 +11,7 @@ import {
   type FakeDatabase,
   fakeRequest,
   fakeToken,
+  verifiedCharity,
 } from "../_shared/testing/fake-supabase.ts";
 import { handleHandoff } from "./handler.ts";
 
@@ -32,11 +33,16 @@ const GIFT: JsonBody = {
  * @returns Fake database
  */
 function setUp(): FakeDatabase {
+  const charity = verifiedCharity(CHARITY);
   return createFakeDatabase({
     tables: {
-      charity_profiles: [{ id: CHARITY, name: "Test Charity" }],
-      profiles: [{ id: "donor-1", user_id: "user-1", name: "Donor" }],
+      charity_profiles: [charity.page],
+      profiles: [
+        { id: "donor-1", user_id: "user-1", name: "Donor" },
+        charity.account,
+      ],
     },
+    rpc: charity.rpc,
     users: { [USER_TOKEN]: { id: "user-1", email: "rosa@example.com" } },
   });
 }

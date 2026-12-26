@@ -11,7 +11,7 @@ import {
   rejectClientDonorId,
 } from "../_shared/donor-identity.ts";
 import {
-  assertRecipientExists,
+  assertRecipientAcceptsGifts,
   readConsent,
   readGiftAmount,
   readRecipient,
@@ -68,7 +68,7 @@ async function createHandoff(
   const recipient = readRecipient(body);
   const prefill = readPrefill(body);
   const donor = await identifyDonor(context.supabase, req);
-  await assertRecipientExists(context.supabase, recipient);
+  await assertRecipientAcceptsGifts(context.supabase, recipient);
 
   const token = createToken();
   const { data, error } = await context.supabase

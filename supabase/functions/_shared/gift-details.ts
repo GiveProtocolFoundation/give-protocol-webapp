@@ -81,57 +81,88 @@ export function readRecipient(body: JsonBody): Recipient {
 }
 
 /**
- * Whether an id is a public charity page or a charity account
+ * Find the account behind a public charity page or a charity account id
  * @param supabase - Service-role client
  * @param charityId - charity_profiles.id, or profiles.id of a charity
- * @returns True when either exists
+ * @returns profiles.id, or null when the page is not verified and claimed
  */
-async function charityExists(
+async function findCharityAccount(
   supabase: SupabaseClient,
   charityId: string,
-): Promise<boolean> {
+): Promise<string | null> {
   const { data: page, error } = await supabase
     .from("charity_profiles")
-    .select("id")
+    .select("status, claimed_by")
     .eq("id", charityId)
     .maybeSingle();
   if (error) throw error;
-  if (page) return true;
+  if (page && (page.status !== "verified" || !page.claimed_by)) return null;
 
   const { data: account, error: accountError } = await supabase
     .from("profiles")
     .select("id")
-    .eq("id", charityId)
+    .eq(page ? "user_id" : "id", page ? page.claimed_by : charityId)
     .eq("type", "charity")
     .maybeSingle();
   if (accountError) throw accountError;
-  return account !== null;
+  return account?.id ?? null;
 }
 
 /**
- * Check that the named charity, cause and fund exist
+ * Whether a charity may receive gifts. A suspended or rejected charity keeps
+ * its "verified" page, so the account's own standing is checked as well.
+ * @param supabase - Service-role client
+ * @param charityId - charity_profiles.id, or profiles.id of a charity
+ * @returns True when the charity is claimed, verified and active
+ */
+async function canReceiveGifts(
+  supabase: SupabaseClient,
+  charityId: string,
+): Promise<boolean> {
+  const accountId = await findCharityAccount(supabase, charityId);
+  if (!accountId) return false;
+  const { data, error } = await supabase.rpc("is_verified_charity_profile", {
+    p_profile_id: accountId,
+  });
+  if (error) throw error;
+  return data === true;
+}
+
+/**
+ * Check that a cause is open and return its charity
+ * @param supabase - Service-role client
+ * @param causeId - causes.id
+ * @returns The id of the charity that runs the cause
+ */
+async function readCauseCharity(
+  supabase: SupabaseClient,
+  causeId: string,
+): Promise<string> {
+  const { data, error } = await supabase
+    .from("causes")
+    .select("charity_id")
+    .eq("id", causeId)
+    .eq("status", "active")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new HttpError(400, "Cause not found");
+  return data.charity_id;
+}
+
+/**
+ * Check that the named charity, cause or fund can receive gifts now
  * @param supabase - Service-role client
  * @param recipient - Recipient from the request
  */
-export async function assertRecipientExists(
+export async function assertRecipientAcceptsGifts(
   supabase: SupabaseClient,
   recipient: Recipient,
 ): Promise<void> {
-  if (
-    recipient.charityId &&
-    !(await charityExists(supabase, recipient.charityId))
-  ) {
-    throw new HttpError(400, "Charity not found");
-  }
-  if (recipient.causeId) {
-    const { data, error } = await supabase
-      .from("causes")
-      .select("id")
-      .eq("id", recipient.causeId)
-      .eq("status", "active")
-      .maybeSingle();
-    if (error) throw error;
-    if (!data) throw new HttpError(400, "Cause not found");
+  const charityId = recipient.causeId
+    ? await readCauseCharity(supabase, recipient.causeId)
+    : recipient.charityId;
+  if (charityId && !(await canReceiveGifts(supabase, charityId))) {
+    throw new HttpError(400, "This charity cannot receive gifts yet");
   }
   if (recipient.fundId) {
     const { data, error } = await supabase

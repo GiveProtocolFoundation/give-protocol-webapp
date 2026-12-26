@@ -193,6 +193,28 @@ export function createFakeDatabase(options: FakeOptions = {}): FakeDatabase {
 }
 
 /**
+ * Build the rows of a claimed, verified charity
+ * @param id - charity_profiles.id
+ * @returns Its page, its account, and the database's check of that account
+ */
+export function verifiedCharity(id: string) {
+  const accountId = `account-of-${id}`;
+  return {
+    page: {
+      id,
+      name: "Test Charity",
+      status: "verified",
+      claimed_by: "charity-user",
+    },
+    account: { id: accountId, user_id: "charity-user", type: "charity" },
+    rpc: {
+      is_verified_charity_profile: (args: Row): boolean =>
+        args.p_profile_id === accountId,
+    },
+  };
+}
+
+/**
  * Build a sign-in token with the shape of a real one
  * @param role - Role claim: "authenticated" for a user, "anon" for the public key
  * @returns Unsigned token

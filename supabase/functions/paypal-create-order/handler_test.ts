@@ -14,6 +14,7 @@ import {
   fakeRequest,
   fakeToken,
   type Row,
+  verifiedCharity,
 } from "../_shared/testing/fake-supabase.ts";
 import { handleCreateOrder } from "./handler.ts";
 
@@ -23,6 +24,8 @@ const CLOSED_FUND = "44444444-4444-4444-8444-444444444444";
 const DONOR = "22222222-2222-4222-8222-222222222222";
 const USER_TOKEN = fakeToken("authenticated");
 const APP_TOKEN = "a".repeat(64);
+
+const CAUSE = "77777777-7777-4777-8777-777777777777";
 
 const GUEST_GIFT: JsonBody = {
   method: "card",
@@ -48,17 +51,22 @@ const FUND_GIFT: JsonBody = {
  * @returns Fake database
  */
 function setUp(handoffs: Row[] = [], waitSeconds = 0): FakeDatabase {
+  const charity = verifiedCharity(CHARITY);
   return createFakeDatabase({
     tables: {
-      charity_profiles: [{ id: CHARITY, name: "Test Charity" }],
+      charity_profiles: [charity.page],
       portfolio_funds: [
         { id: FUND, name: "Test Fund", status: "active" },
         { id: CLOSED_FUND, name: "Closed Fund", status: "paused" },
       ],
-      profiles: [{ id: DONOR, user_id: "user-1", name: "Signed In" }],
+      profiles: [
+        { id: DONOR, user_id: "user-1", name: "Signed In" },
+        charity.account,
+      ],
+      causes: [{ id: CAUSE, charity_id: CHARITY, status: "active" }],
       checkout_handoffs: handoffs,
     },
-    rpc: { hit_payment_rate_limit: () => waitSeconds },
+    rpc: { hit_payment_rate_limit: () => waitSeconds, ...charity.rpc },
     users: { [USER_TOKEN]: { id: "user-1", email: "donor@example.com" } },
   });
 }
@@ -156,6 +164,56 @@ Deno.test(
 Deno.test("a gift to an unknown or closed fund is refused", async () => {
   await assertRefused(400, { ...FUND_GIFT, fundId: DONOR });
   await assertRefused(400, { ...FUND_GIFT, fundId: CLOSED_FUND });
+});
+
+const CAUSE_GIFT: JsonBody = {
+  ...GUEST_GIFT,
+  givingType: "cif",
+  charityId: undefined,
+  causeId: CAUSE,
+};
+
+/**
+ * Check that gifts to the charity and to its cause are both refused
+ * @param change - Puts the charity in a state that may not receive gifts
+ */
+async function assertCharityRefused(
+  change: (db: FakeDatabase) => void,
+): Promise<void> {
+  const db = setUp();
+  change(db);
+  await assertRefused(400, GUEST_GIFT, db);
+  await assertRefused(400, CAUSE_GIFT, db);
+}
+
+Deno.test("a charity that is not verified gets no gifts", async () => {
+  await assertCharityRefused((db) => {
+    db.tables.charity_profiles[0].status = "unclaimed";
+  });
+  await assertCharityRefused((db) => {
+    db.tables.charity_profiles[0].status = "claimed-pending";
+  });
+});
+
+Deno.test("a verified page that nobody claimed gets no gifts", async () => {
+  await assertCharityRefused((db) => {
+    db.tables.charity_profiles[0].claimed_by = null;
+  });
+});
+
+Deno.test(
+  "a charity whose account is not in good standing gets no gifts",
+  async () => {
+    await assertCharityRefused((db) => {
+      // The page keeps "verified"; the database's check answers for the account.
+      db.tables.profiles[1].id = "suspended-account";
+    });
+  },
+);
+
+Deno.test("a gift to a verified charity's cause is accepted", async () => {
+  const { orders } = await send(setUp(), CAUSE_GIFT);
+  assertEquals(orders.length, 1);
 });
 
 Deno.test("a gift with two recipients is refused", async () => {

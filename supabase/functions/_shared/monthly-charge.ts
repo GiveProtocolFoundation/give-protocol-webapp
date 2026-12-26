@@ -14,7 +14,7 @@ import {
   withRecommendation,
 } from "./foundation.ts";
 import type { FunctionContext } from "./function-context.ts";
-import { assertRecipientExists } from "./gift-details.ts";
+import { assertRecipientAcceptsGifts } from "./gift-details.ts";
 import { callFunction } from "./internal-functions.ts";
 import { HttpError } from "./json-endpoint.ts";
 import { toPayPalValue } from "./money.ts";
@@ -80,11 +80,7 @@ export interface MonthlyDeps {
 
 /** What became of a charge */
 export type ChargeOutcome =
-  | "recorded"
-  | "pending"
-  | "retry"
-  | "paused"
-  | "ignored";
+  "recorded" | "pending" | "retry" | "paused" | "ignored";
 
 /** Capture statuses in which the donor has paid */
 const PAID_STATUSES = ["COMPLETED", "PARTIALLY_REFUNDED", "REFUNDED"];
@@ -210,7 +206,7 @@ class ChargeWorker {
    */
   private async hasRecipient(): Promise<boolean> {
     try {
-      await assertRecipientExists(this.deps.context.supabase, {
+      await assertRecipientAcceptsGifts(this.deps.context.supabase, {
         givingType: this.gift.giving_type,
         charityId: this.gift.charity_id,
         causeId: this.gift.cause_id,
