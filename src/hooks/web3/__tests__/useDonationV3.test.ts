@@ -212,6 +212,12 @@ describe("useDonation with DonationV3", () => {
     expect(processDonation).not.toHaveBeenCalled();
   });
 
+  it("refuses an amount the token cannot represent", async () => {
+    const { approve } = setup({ version: "legacy" });
+    expect(await donate({ amount: "0.0000001" })).toContain("too small");
+    expect(approve).not.toHaveBeenCalled();
+  });
+
   it("stops while the contract is paused", async () => {
     const { approve } = setup({ paused: true });
     expect(await donate()).toContain("paused");

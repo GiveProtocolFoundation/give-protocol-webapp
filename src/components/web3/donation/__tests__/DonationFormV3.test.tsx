@@ -40,11 +40,16 @@ const refresh = jest.fn();
  * Render the form for a contract in the given state.
  * @param tokens - Currencies the contract takes
  * @param paused - Whether it is paused
+ * @param limits - Limits for every currency
  */
-function renderForm(tokens: TokenConfig[], paused = false): void {
+function renderForm(
+  tokens: TokenConfig[],
+  paused = false,
+  limits = LIMITS,
+): void {
   mockUseDonationTokens.mockReturnValue({
     tokens,
-    getLimits: () => (tokens.length > 0 ? LIMITS : null),
+    getLimits: () => (tokens.length > 0 ? limits : null),
     usesV3: true,
     paused,
     refresh,
@@ -122,6 +127,19 @@ describe("DonationForm on DonationV3", () => {
         type: DonationType._NATIVE,
         tokenSymbol: "ETH",
       }),
+    );
+  });
+
+  it("reports the amount sent, without decimals the token cannot carry", async () => {
+    const usdc = ETHEREUM_TOKENS.filter((token) => token.symbol === "USDC");
+    renderForm(usdc, false, { ...LIMITS, minDonation: 1n });
+    typeAmount("10.12345678");
+    fireEvent.click(submitButton());
+    expect(
+      await screen.findAllByText("Successfully donated 10.123456 USDC!"),
+    ).not.toHaveLength(0);
+    expect(donate).toHaveBeenCalledWith(
+      expect.objectContaining({ amount: "10.123456" }),
     );
   });
 

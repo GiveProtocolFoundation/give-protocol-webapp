@@ -27,6 +27,11 @@ import {
 } from "@/utils/wrapNative";
 import { toTokenDecimal } from "@/utils/donationV3";
 import {
+  BATCH_DECLINED_MESSAGE,
+  BATCH_UNCERTAIN_MESSAGE,
+  classifyBatchFailure,
+} from "@/utils/walletBatchError";
+import {
   GENERAL_CAUSE_ID,
   assertDonationV3Accepts,
   encodeDonationV3,
@@ -88,7 +93,7 @@ interface Eip5792Provider {
 
 /** Shape returned by EIP-5792 `wallet_getCallsStatus`. */
 interface Eip5792CallsStatus {
-  status?: string;
+  status?: string | number;
 }
 
 /**
@@ -106,15 +111,35 @@ function toEip5792Provider(value: unknown): Eip5792Provider | undefined {
 }
 
 /**
- * Narrow an unknown value to a calls-status result with a string `status`.
+ * Narrow an unknown value to a calls-status result with a `status`: text in
+ * the first version of EIP-5792, a number in the final one.
  * @param value - The value returned by `wallet_getCallsStatus`.
  * @returns A calls-status object, or undefined when the shape is unexpected.
  */
 function toCallsStatus(value: unknown): Eip5792CallsStatus | undefined {
   if (typeof value !== "object" || value === null) return undefined;
   const candidate = value as { status?: unknown };
-  if (typeof candidate.status !== "string") return undefined;
+  if (
+    typeof candidate.status !== "string" &&
+    typeof candidate.status !== "number"
+  ) {
+    return undefined;
+  }
   return candidate as Eip5792CallsStatus;
+}
+
+/**
+ * Read the bundle id: plain text in the first version of EIP-5792, an object
+ * with an `id` in the final one.
+ * @param result - The value returned by `wallet_sendCalls`.
+ * @returns The bundle id, or undefined when the shape is unexpected.
+ */
+function toBundleId(result: unknown): string | undefined {
+  const id =
+    typeof result === "object" && result !== null
+      ? (result as { id?: unknown }).id
+      : result;
+  return typeof id === "string" ? id : undefined;
 }
 
 /**
@@ -154,13 +179,14 @@ async function supportsAtomicBatch(
 
 /**
  * Submit a batch of calls atomically via EIP-5792 `wallet_sendCalls`.
- * Returns null when the wallet rejects the send itself (safe to fall back),
+ * Returns null only when the wallet says it cannot batch (safe to fall back),
  * or the bundle id when the batch was accepted and must be confirmed.
  * @param provider - The connected ethers provider.
  * @param from - The sender address.
  * @param chainId - The chain id the batch targets.
  * @param calls - The ordered calls to execute in one transaction.
- * @returns The bundle id, or null when nothing was submitted.
+ * @returns The bundle id, or null when the wallet cannot batch.
+ * @throws When the donor declines, or when the batch may have been sent.
  */
 async function submitAtomicBatch(
   provider: Provider,
@@ -170,8 +196,9 @@ async function submitAtomicBatch(
 ): Promise<string | null> {
   const walletProvider = toEip5792Provider(provider);
   if (!walletProvider) return null;
+  let result: unknown;
   try {
-    const result = await walletProvider.send("wallet_sendCalls", [
+    result = await walletProvider.send("wallet_sendCalls", [
       {
         version: "1.0",
         chainId: `0x${chainId.toString(16)}`,
@@ -179,10 +206,17 @@ async function submitAtomicBatch(
         calls,
       },
     ]);
-    return typeof result === "string" ? result : null;
-  } catch {
-    return null;
+  } catch (err) {
+    const failure = classifyBatchFailure(err);
+    if (failure === "cannotBatch") return null;
+    throw new Error(
+      failure === "declined" ? BATCH_DECLINED_MESSAGE : BATCH_UNCERTAIN_MESSAGE,
+    );
   }
+  const bundleId = toBundleId(result);
+  // The wallet accepted the batch but gave no id to follow it with
+  if (!bundleId) throw new Error(BATCH_UNCERTAIN_MESSAGE);
+  return bundleId;
 }
 
 /**
@@ -205,9 +239,14 @@ async function confirmAtomicBatch(
     const status = toCallsStatus(
       await walletProvider.send("wallet_getCallsStatus", [bundleId]),
     );
-    if (status?.status === "CONFIRMED") {
+    const code = status?.status;
+    if (code === "CONFIRMED" || code === 200) {
       confirmed = true;
-    } else if (status?.status === "FAILED" || status?.status === "REJECTED") {
+    } else if (
+      code === "FAILED" ||
+      code === "REJECTED" ||
+      (typeof code === "number" && code >= 400)
+    ) {
       throw new Error("Wallet rejected the batched donation.");
     } else {
       if (Date.now() >= deadline) {
@@ -223,7 +262,7 @@ async function confirmAtomicBatch(
 /**
  * Attempt to submit approve + donate in a single EIP-5792 atomic batch.
  * Returns true only after the batch is confirmed; returns false when the
- * wallet does not support atomic batching or the batch was not submitted,
+ * wallet does not support atomic batching,
  * in which case the caller must fall back to the two-step approval flow.
  * @param provider - The connected ethers provider.
  * @param chainId - The connected chain id.
@@ -576,6 +615,9 @@ async function donateToken({
   // scale correctly instead of being parsed as 18-decimal amounts.
   const decimals = Number(await tokenContract.decimals());
   const parsedAmount = parseUnits(toTokenDecimal(amount, decimals), decimals);
+  if (parsedAmount === 0n) {
+    throw new Error(`This amount is too small to send in ${tokenSymbol}.`);
+  }
 
   const request: DonationV3Request = {
     contract,

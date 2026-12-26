@@ -571,11 +571,17 @@ export function DonationForm({
       });
       pendingToastIdRef.current = toastId;
 
+      // What reaches the contract: the token cannot carry more decimals
+      const sentAmount = toTokenDecimal(
+        amount.toString(),
+        selectedToken.decimals,
+      );
+
       try {
         // The native coin is only offered where DonationV3 accepts it
         await donate({
           charityAddress,
-          amount: amount.toString(),
+          amount: sentAmount,
           type: selectedToken.isNative
             ? DonationType._NATIVE
             : DonationType._TOKEN,
@@ -594,18 +600,23 @@ export function DonationForm({
           message: "Your contribution is recorded on-chain.",
         });
 
-        setSuccessMessage(`Successfully donated ${amount} ${displaySymbol}!`);
+        setSuccessMessage(
+          `Successfully donated ${sentAmount} ${displaySymbol}!`,
+        );
         setAmount(0);
         refreshLimits();
 
         setTimeout(() => {
           setSuccessMessage("");
-          onSuccess?.({ amount, currency: displaySymbol });
+          onSuccess?.({
+            amount: Number(sentAmount),
+            currency: displaySymbol,
+          });
         }, 3000);
 
         Logger.info("Donation submitted", {
           charity: charityAddress,
-          amount,
+          amount: sentAmount,
           token: selectedToken.symbol,
         });
       } catch (err) {
