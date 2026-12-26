@@ -401,6 +401,10 @@ export const AppNavbar: React.FC = () => {
       43114: "avalanche",
       84532: "base-sepolia",
       11155420: "optimism-sepolia",
+      11155111: "ethereum-sepolia",
+      421614: "arbitrum-sepolia",
+      80002: "polygon-amoy",
+      43113: "avalanche-fuji",
     }),
     [],
   );
@@ -431,6 +435,10 @@ export const AppNavbar: React.FC = () => {
       avalanche: 43114,
       "base-sepolia": 84532,
       "optimism-sepolia": 11155420,
+      "ethereum-sepolia": 11155111,
+      "arbitrum-sepolia": 421614,
+      "polygon-amoy": 80002,
+      "avalanche-fuji": 43113,
     }),
     [],
   );

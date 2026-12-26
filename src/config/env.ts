@@ -30,12 +30,18 @@ export const getEnv = (key: string): string | undefined => {
  * Contract address set for a single chain
  */
 export interface ChainContractAddresses {
+  /** Current donation contract (DurationDonation) */
   DONATION: string | undefined;
+  /** New donation contract (DonationV3). When set, it replaces DONATION on that chain. */
+  DONATION_V3: string | undefined;
   VERIFICATION: string | undefined;
   DISTRIBUTION: string | undefined;
   PORTFOLIO_FUNDS: string | undefined;
   EXECUTOR: string | undefined;
+  /** 18-decimal test token (testnets) */
   TOKEN: string | undefined;
+  /** 6-decimal test token (testnets) */
+  TEST_USDC: string | undefined;
 }
 
 // Env var prefix for each supported chain ID
@@ -43,6 +49,10 @@ const CHAIN_ENV_PREFIX: Record<number, string> = {
   // Testnets
   84532: "VITE_BASE_SEPOLIA",
   11155420: "VITE_OPTIMISM_SEPOLIA",
+  11155111: "VITE_ETHEREUM_SEPOLIA",
+  421614: "VITE_ARBITRUM_SEPOLIA",
+  80002: "VITE_POLYGON_AMOY",
+  43113: "VITE_AVALANCHE_FUJI",
   // Mainnets
   1: "VITE_ETHEREUM",
   8453: "VITE_BASE",
@@ -64,11 +74,13 @@ export function getChainContractAddresses(
 
   const empty: ChainContractAddresses = {
     DONATION: undefined,
+    DONATION_V3: undefined,
     VERIFICATION: undefined,
     DISTRIBUTION: undefined,
     PORTFOLIO_FUNDS: undefined,
     EXECUTOR: undefined,
     TOKEN: undefined,
+    TEST_USDC: undefined,
   };
 
   if (!prefix) {
@@ -81,11 +93,13 @@ export function getChainContractAddresses(
 
   return {
     DONATION: getAddr("DONATION"),
+    DONATION_V3: getAddr("DONATION_V3"),
     VERIFICATION: getAddr("VERIFICATION"),
     DISTRIBUTION: getAddr("DISTRIBUTION"),
     PORTFOLIO_FUNDS: getAddr("PORTFOLIO_FUNDS"),
     EXECUTOR: getAddr("EXECUTOR"),
     TOKEN: getAddr("TOKEN"),
+    TEST_USDC: getAddr("TEST_USDC"),
   };
 }
 

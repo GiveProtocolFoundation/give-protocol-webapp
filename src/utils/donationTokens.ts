@@ -1,16 +1,17 @@
 /**
  * Donor-facing token helpers.
  *
- * The donation contracts accept ERC-20 tokens only, so on chains whose native
+ * The current donation contract accepts ERC-20 tokens only, so on chains whose native
  * coin is ETH (or AVAX) the app offers the canonical wrapped token (WETH,
  * WAVAX). Donors think in ETH, not WETH, so the UI labels that option with the
  * native symbol and wraps the donor's native coin on their behalf, in a step
  * they see and sign, when their wrapped balance does not cover the amount.
- * The contract call itself always uses the wrapped token's address.
+ * That contract call always uses the wrapped token's address. DonationV3 takes
+ * the native coin directly; where it does, the wrapped option is hidden.
  */
 
 import { CHAIN_TOKENS, type TokenConfig } from "@/config/tokens";
-import type { ChainId } from "@/config/contracts";
+import { getDonationDeployment, type ChainId } from "@/config/contracts";
 
 /** Wrapped-token symbols that donors should see under the underlying coin's symbol. */
 const DISPLAY_SYMBOL_OVERRIDES: Readonly<Record<string, string>> = {
@@ -84,6 +85,21 @@ export function isWrappedNativeToken(
 }
 
 /**
+ * Drop the wrapped-native option when the native coin itself is offered, so
+ * donors do not see "ETH" twice.
+ * @param tokens - Tokens to offer
+ * @param chainId - Chain they belong to
+ * @returns The tokens without a duplicate native option
+ */
+export function hideWrappedNative(
+  tokens: TokenConfig[],
+  chainId: number | null | undefined,
+): TokenConfig[] {
+  if (!tokens.some((token) => token.isNative)) return tokens;
+  return tokens.filter((token) => !isWrappedNativeToken(token, chainId));
+}
+
+/**
  * The symbol to show donors for a token (ETH for WETH, AVAX for WAVAX).
  * @param token - Token to label
  * @returns Display symbol
@@ -140,7 +156,7 @@ export function computeSpendableBalance(
 /**
  * Tokens a donor can give on a chain: the ERC-20 tokens the contracts accept
  * (narrowed by the admin-enabled list when it has loaded), plus the native
- * coin when it can be wrapped into one of them.
+ * coin when it can be wrapped into one of them or DonationV3 takes it directly.
  * @param chainId - Chain to look up
  * @param supportedSymbols - Admin-enabled token symbols, or null to allow all
  * @returns Donatable tokens for the chain
@@ -156,6 +172,9 @@ export function getDonatableTokens(
   );
   const wrapped = getWrappedNativeToken(chainId);
   const native = getNativeToken(chainId);
+  if (native && getDonationDeployment(chainId as ChainId)?.version === "v3") {
+    return [native, ...erc20];
+  }
   const canWrap =
     wrapped !== undefined &&
     native !== undefined &&

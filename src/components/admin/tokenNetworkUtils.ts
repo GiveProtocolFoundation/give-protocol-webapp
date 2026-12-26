@@ -26,12 +26,12 @@ export interface AdminNetworkOption {
 /**
  * Check if a chain has a donation contract address configured (non-empty env var).
  * @param chainId - The chain ID to check
- * @returns True if the DONATION contract address is set
+ * @returns True if a donation contract address (current or new) is set
  */
 function hasDeployedContracts(chainId: number): boolean {
   const addresses =
     CONTRACT_ADDRESSES[chainId as keyof typeof CONTRACT_ADDRESSES];
-  return Boolean(addresses?.DONATION);
+  return Boolean(addresses?.DONATION || addresses?.DONATION_V3);
 }
 
 /**

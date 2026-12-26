@@ -83,6 +83,10 @@ interface ImportMetaEnv {
   readonly VITE_OPTIMISM_RPC_URL?: string;
   readonly VITE_BASE_SEPOLIA_RPC_URL?: string;
   readonly VITE_OPTIMISM_SEPOLIA_RPC_URL?: string;
+  readonly VITE_ETHEREUM_SEPOLIA_RPC_URL?: string;
+  readonly VITE_ARBITRUM_SEPOLIA_RPC_URL?: string;
+  readonly VITE_POLYGON_AMOY_RPC_URL?: string;
+  readonly VITE_AVALANCHE_FUJI_RPC_URL?: string;
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
   /** "true" opens the checkout page */
   readonly VITE_PAYPAL_CHECKOUT_ENABLED?: string;

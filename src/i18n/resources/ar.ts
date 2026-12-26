@@ -1602,6 +1602,22 @@ export default {
     "donation.networkFunds.switchTo": "التبديل إلى {{network}}",
     "donation.networkFunds.switchFailed":
       "لم تبدّل محفظتك الشبكة. يمكنك التبديل من تطبيق المحفظة بدلاً من ذلك.",
+
+    // Limits set by the donation contract (DonationV3)
+    "donation.limits.range":
+      "الحد الأدنى {{min}} {{token}} والحد الأقصى {{max}} {{token}} لكل تبرع.",
+    "donation.limits.belowMinimum":
+      "الحد الأدنى للتبرع هو {{limit}} {{token}}.",
+    "donation.limits.aboveMaximum":
+      "الحد الأقصى لكل تبرع هو {{limit}} {{token}}.",
+    "donation.limits.daily":
+      "لهذه الشبكة حد للتبرعات خلال 24 ساعة، والمتبقي منه {{limit}} {{token}}. جرّب مبلغًا أصغر أو عملة أخرى أو شبكة أخرى.",
+    "donation.limits.notAccepted":
+      "لا تُقبل التبرعات بعملة {{token}} على هذه الشبكة. اختر عملة أخرى.",
+    "donation.limits.paused":
+      "التبرعات بالعملات المشفرة متوقفة مؤقتًا الآن. حاول مرة أخرى لاحقًا أو تبرع بالبطاقة.",
+    "donation.limits.noCurrencies":
+      "لا توجد عملات متاحة للتبرع على هذه الشبكة. جرّب شبكة أخرى أو تبرع بالبطاقة.",
     "donation.walletNetwork.current": "محفظتك على شبكة {{network}}.",
     "donation.walletNetwork.differs":
       "محفظتك على شبكة {{current}}، لكنك اخترت {{picked}} عند الاتصال.",

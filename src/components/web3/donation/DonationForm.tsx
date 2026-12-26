@@ -3,6 +3,7 @@ import { useWeb3 } from "@/contexts/Web3Context";
 import { Button } from "@/components/ui/Button";
 import { getDonationAmountError, validateAmount } from "@/utils/validation";
 import { useDonation, DonationType } from "@/hooks/web3/useDonation";
+import { useDonationTokens } from "@/hooks/web3/useDonationTokens";
 import { useDonationBalance } from "@/hooks/web3/useDonationBalance";
 import { useGasEstimate } from "@/hooks/web3/useGasEstimate";
 import { useToast } from "@/contexts/ToastContext";
@@ -21,13 +22,164 @@ import { useCurrencyContext } from "@/contexts/CurrencyContext";
 import { Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { ART9_DONATION_CONSENT } from "@/constants/donationConsent";
 import { useTranslation } from "@/hooks/useTranslation";
-import { usePlatformConfig } from "@/hooks/usePlatformConfig";
 import { supabase } from "@/lib/supabase";
+import {
+  findLimitProblem,
+  formatLimit,
+  toTokenDecimal,
+  type DonationLimits,
+  type LimitProblem,
+} from "@/utils/donationV3";
+import { parseUnits } from "ethers";
+import type { TFunction } from "i18next";
 
 interface DonationFormProps {
   charityAddress: string;
   charityName: string;
-  onSuccess?: () => void;
+  onSuccess?: (_gift: DonatedAmount) => void;
+}
+
+/** What the donor gave, for the confirmation screen. */
+export interface DonatedAmount {
+  amount: number;
+  currency: string;
+}
+
+type Translate = TFunction;
+
+/**
+ * Explain which of the contract's limits an amount breaks.
+ * @param problem - The broken limit
+ * @param decimals - Token decimals
+ * @param symbol - Symbol shown to the donor
+ * @param t - Translation function
+ * @returns Message for the donor
+ */
+function getLimitMessage(
+  problem: LimitProblem,
+  decimals: number,
+  symbol: string,
+  t: Translate,
+): string {
+  if (problem.reason === "notAccepted") {
+    return t(
+      "donation.limits.notAccepted",
+      "{{token}} donations aren't accepted on this network. Choose another currency.",
+      { token: symbol },
+    );
+  }
+  const vars = { limit: formatLimit(problem.limit, decimals), token: symbol };
+  if (problem.reason === "belowMinimum") {
+    return t(
+      "donation.limits.belowMinimum",
+      "The minimum donation is {{limit}} {{token}}.",
+      vars,
+    );
+  }
+  if (problem.reason === "aboveMaximum") {
+    return t(
+      "donation.limits.aboveMaximum",
+      "The maximum per donation is {{limit}} {{token}}.",
+      vars,
+    );
+  }
+  return t(
+    "donation.limits.daily",
+    "This network has a 24-hour donation limit, and {{limit}} {{token}} of it is left. Try a smaller amount, another currency or another network.",
+    vars,
+  );
+}
+
+interface LimitCheckParams {
+  amount: number;
+  token: TokenConfig;
+  limits: DonationLimits | null;
+  symbol: string;
+  t: Translate;
+}
+
+/**
+ * Check the typed amount against the contract's limits.
+ * @param params - Amount, currency and its limits (null when unknown)
+ * @returns Message for the donor, or null when there is nothing to report
+ */
+function getLimitError({
+  amount,
+  token,
+  limits,
+  symbol,
+  t,
+}: LimitCheckParams): string | null {
+  if (!limits || !validateAmount(amount)) return null;
+  const units = parseUnits(
+    toTokenDecimal(amount.toString(), token.decimals),
+    token.decimals,
+  );
+  const problem = findLimitProblem(units, limits);
+  return problem ? getLimitMessage(problem, token.decimals, symbol, t) : null;
+}
+
+interface ContractNoticeProps {
+  paused: boolean;
+  noCurrencies: boolean;
+  limits: DonationLimits | null;
+  limitError: string | null;
+  decimals: number;
+  symbol: string;
+  t: Translate;
+}
+
+/**
+ * What the donation contract allows right now: that it is paused, that it
+ * takes no currency here, or the minimum and maximum for the chosen currency.
+ * @param props - Contract state and the chosen currency
+ * @returns The notice, or null when there is nothing to say
+ */
+function ContractNotice({
+  paused,
+  noCurrencies,
+  limits,
+  limitError,
+  decimals,
+  symbol,
+  t,
+}: ContractNoticeProps): React.ReactElement | null {
+  if (paused || noCurrencies) {
+    return (
+      <p role="alert" className="text-sm font-medium text-amber-600">
+        {paused
+          ? t(
+              "donation.limits.paused",
+              "Crypto donations are paused right now. Please try again later, or donate by card.",
+            )
+          : t(
+              "donation.limits.noCurrencies",
+              "No currencies are open for donations on this network. Try another network, or donate by card.",
+            )}
+      </p>
+    );
+  }
+  if (limitError) {
+    return (
+      <p role="alert" className="text-sm font-medium text-red-600">
+        {limitError}
+      </p>
+    );
+  }
+  if (!limits) return null;
+  return (
+    <p className="text-xs text-gray-500 dark:text-gray-400">
+      {t(
+        "donation.limits.range",
+        "Minimum {{min}} {{token}}, maximum {{max}} {{token}} per donation.",
+        {
+          min: formatLimit(limits.minDonation, decimals),
+          max: formatLimit(limits.perTxCap, decimals),
+          token: symbol,
+        },
+      )}
+    </p>
+  );
 }
 
 interface ValidationParams {
@@ -36,7 +188,8 @@ interface ValidationParams {
   art9Consented: boolean;
   balance: number | null;
   displaySymbol: string;
-  t: (key: string, fallback: string, vars?: Record<string, string>) => string;
+  limitError: string | null;
+  t: Translate;
 }
 
 /**
@@ -50,6 +203,7 @@ function validateDonationSubmission({
   art9Consented,
   balance,
   displaySymbol,
+  limitError,
   t,
 }: ValidationParams): string | null {
   if (!charityAddress) {
@@ -68,6 +222,10 @@ function validateDonationSubmission({
       "donation.art9Consent.required",
       "You must consent to donation data processing to proceed.",
     );
+  }
+
+  if (limitError) {
+    return limitError;
   }
 
   if (balance !== null && amount > balance) {
@@ -112,7 +270,7 @@ interface SubmitLabelParams {
   successMessage: string;
   isLoadingBalance: boolean;
   displaySymbol: string;
-  t: (key: string, fallback: string, vars?: Record<string, string>) => string;
+  t: Translate;
 }
 
 /**
@@ -147,6 +305,8 @@ interface SubmitDisabledParams {
   art9Consented: boolean;
   isLoadingBalance: boolean;
   balance: number | null;
+  /** The contract is paused, takes no currency here, or refuses this amount */
+  contractRefuses: boolean;
 }
 
 /**
@@ -160,7 +320,9 @@ function isDonationSubmitDisabled({
   art9Consented,
   isLoadingBalance,
   balance,
+  contractRefuses,
 }: SubmitDisabledParams): boolean {
+  if (contractRefuses) return true;
   if (isBusy || isLoadingBalance || !art9Consented || !validateAmount(amount)) {
     return true;
   }
@@ -169,6 +331,8 @@ function isDonationSubmitDisabled({
 
 interface DonationProgressStepsProps {
   needsWrap: boolean;
+  /** The native coin needs no approval, so there is one step */
+  isNative: boolean;
   wrapping: boolean;
   approving: boolean;
   loading: boolean;
@@ -176,7 +340,7 @@ interface DonationProgressStepsProps {
   amount: number;
   selectedSymbol: string;
   displaySymbol: string;
-  t: (key: string, fallback: string, vars?: Record<string, string>) => string;
+  t: Translate;
 }
 
 const ACTIVE_STEP_CLASS = "text-emerald-600 dark:text-emerald-400";
@@ -189,6 +353,7 @@ const INACTIVE_STEP_CLASS = "text-gray-500 dark:text-gray-400";
  */
 function DonationProgressSteps({
   needsWrap,
+  isNative,
   wrapping,
   approving,
   loading,
@@ -197,7 +362,8 @@ function DonationProgressSteps({
   selectedSymbol,
   displaySymbol,
   t,
-}: DonationProgressStepsProps): React.ReactElement {
+}: DonationProgressStepsProps): React.ReactElement | null {
+  if (isNative) return null;
   return (
     <>
       {/* Two-step approval/donation progress (MVP-SEC-04), plus a wrap step
@@ -285,22 +451,22 @@ export function DonationForm({
   const { showToast, dismissToast } = useToast();
   const { user } = useAuth();
   const { t, language } = useTranslation();
-  const { supportedTokens } = usePlatformConfig();
   const { convertToFiat } = useCurrencyContext();
   const pendingToastIdRef = useRef<string | null>(null);
   const [art9Consented, setArt9Consented] = useState(false);
 
-  // Get ERC20 tokens for the current chain, filtered by admin-enabled tokens.
-  // supportedTokens is null while loading or on fetch error — show all.
-  const availableTokens = useMemo(() => {
-    const tokens = getERC20TokensForChain(chainId ?? CHAIN_IDS.BASE);
-    if (!supportedTokens) return tokens;
-    return tokens.filter((tk) => supportedTokens.includes(tk.symbol));
-  }, [chainId, supportedTokens]);
+  // Currencies the donation contract takes on the current chain
+  const {
+    tokens: availableTokens,
+    getLimits,
+    usesV3,
+    paused,
+    refresh: refreshLimits,
+  } = useDonationTokens();
 
   const [amount, setAmount] = useState(0);
   const [selectedToken, setSelectedToken] = useState<TokenConfig>(
-    availableTokens[0],
+    availableTokens[0] ?? getERC20TokensForChain(chainId ?? CHAIN_IDS.BASE)[0],
   );
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -315,6 +481,15 @@ export function DonationForm({
     () => toDisplayToken(selectedToken),
     [selectedToken],
   );
+  const limits = getLimits(selectedToken);
+  const limitError = getLimitError({
+    amount,
+    token: selectedToken,
+    limits,
+    symbol: displaySymbol,
+    t,
+  });
+  const noCurrencies = usesV3 && availableTokens.length === 0;
   // ETH option: the part of the amount not covered by WETH is wrapped first.
   const needsWrap =
     canWrapNative &&
@@ -380,6 +555,7 @@ export function DonationForm({
         art9Consented,
         balance,
         displaySymbol,
+        limitError,
         t,
       });
       if (validationError) {
@@ -396,12 +572,15 @@ export function DonationForm({
       pendingToastIdRef.current = toastId;
 
       try {
-        // All donations are ERC20 tokens (native tokens not supported by contract)
+        // The native coin is only offered where DonationV3 accepts it
         await donate({
           charityAddress,
           amount: amount.toString(),
-          type: DonationType._TOKEN,
+          type: selectedToken.isNative
+            ? DonationType._NATIVE
+            : DonationType._TOKEN,
           _tokenAddress: selectedToken.address,
+          tokenSymbol: displaySymbol,
           wrapNativeIfNeeded: canWrapNative,
         });
 
@@ -417,10 +596,11 @@ export function DonationForm({
 
         setSuccessMessage(`Successfully donated ${amount} ${displaySymbol}!`);
         setAmount(0);
+        refreshLimits();
 
         setTimeout(() => {
           setSuccessMessage("");
-          onSuccess?.();
+          onSuccess?.({ amount, currency: displaySymbol });
         }, 3000);
 
         Logger.info("Donation submitted", {
@@ -444,6 +624,8 @@ export function DonationForm({
       charityAddress,
       selectedToken,
       displaySymbol,
+      limitError,
+      refreshLimits,
       canWrapNative,
       donate,
       onSuccess,
@@ -480,6 +662,7 @@ export function DonationForm({
     art9Consented,
     isLoadingBalance,
     balance,
+    contractRefuses: paused || noCurrencies || limitError !== null,
   });
 
   return (
@@ -522,6 +705,16 @@ export function DonationForm({
         maxBalance={balance ?? undefined}
       />
 
+      <ContractNotice
+        paused={paused}
+        noCurrencies={noCurrencies}
+        limits={limits}
+        limitError={limitError}
+        decimals={selectedToken.decimals}
+        symbol={displaySymbol}
+        t={t}
+      />
+
       <GasEstimateDisplay
         gasEstimate={gasEstimate}
         isLoading={isLoadingGas}
@@ -553,6 +746,7 @@ export function DonationForm({
 
       <DonationProgressSteps
         needsWrap={needsWrap}
+        isNative={selectedToken.isNative}
         wrapping={wrapping}
         approving={approving}
         loading={loading}
@@ -564,12 +758,14 @@ export function DonationForm({
       />
 
       {/* Exact-amount approval security note (MVP-SEC-04) */}
-      <p className="text-xs text-gray-500 dark:text-gray-400">
-        {t(
-          "donation.approval.securityNote",
-          "For your security, only the exact donation amount is approved — never unlimited token access.",
-        )}
-      </p>
+      {!selectedToken.isNative && (
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          {t(
+            "donation.approval.securityNote",
+            "For your security, only the exact donation amount is approved — never unlimited token access.",
+          )}
+        </p>
+      )}
 
       <Button
         type="submit"

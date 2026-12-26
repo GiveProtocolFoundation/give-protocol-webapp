@@ -1648,6 +1648,21 @@ export default {
     "donation.networkFunds.switchTo": "{{network}}に切り替える",
     "donation.networkFunds.switchFailed":
       "ウォレットがネットワークを切り替えませんでした。ウォレットアプリで切り替えてください。",
+
+    // Limits set by the donation contract (DonationV3)
+    "donation.limits.range":
+      "1回の寄付につき最小 {{min}} {{token}}、最大 {{max}} {{token}} です。",
+    "donation.limits.belowMinimum": "最小寄付額は {{limit}} {{token}} です。",
+    "donation.limits.aboveMaximum":
+      "1回の寄付の上限は {{limit}} {{token}} です。",
+    "donation.limits.daily":
+      "このネットワークには24時間の寄付上限があり、残りは {{limit}} {{token}} です。金額を減らすか、別の通貨または別のネットワークをお試しください。",
+    "donation.limits.notAccepted":
+      "このネットワークでは {{token}} での寄付を受け付けていません。別の通貨を選んでください。",
+    "donation.limits.paused":
+      "現在、暗号資産での寄付は一時停止中です。後でもう一度お試しいただくか、カードで寄付してください。",
+    "donation.limits.noCurrencies":
+      "このネットワークで寄付できる通貨はありません。別のネットワークを試すか、カードで寄付してください。",
     "donation.walletNetwork.current":
       "ウォレットは{{network}}に接続されています。",
     "donation.walletNetwork.differs":

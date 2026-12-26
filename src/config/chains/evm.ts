@@ -14,6 +14,9 @@ export const EVM_CHAIN_IDS = {
   BASE_SEPOLIA: 84532,
   OPTIMISM_SEPOLIA: 11155420,
   AVALANCHE_FUJI: 43113,
+  ETHEREUM_SEPOLIA: 11155111,
+  ARBITRUM_SEPOLIA: 421614,
+  POLYGON_AMOY: 80002,
   // Mainnets
   ETHEREUM: 1,
   BASE: 8453,
@@ -72,6 +75,48 @@ export const EVM_CHAIN_CONFIGS: Record<EVMChainId, EVMChainConfig> = {
     ecosystem: "Avalanche",
     isTestnet: true,
     description: "Avalanche testnet for development and testing.",
+  },
+  [EVM_CHAIN_IDS.ETHEREUM_SEPOLIA]: {
+    type: "evm",
+    id: EVM_CHAIN_IDS.ETHEREUM_SEPOLIA,
+    name: "Ethereum Sepolia",
+    shortName: "eth-sepolia",
+    nativeCurrency: { name: "Ethereum", symbol: "ETH", decimals: 18 },
+    rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"],
+    blockExplorerUrls: ["https://sepolia.etherscan.io"],
+    iconPath: "/chains/ethereum.svg",
+    color: "#627EEA",
+    ecosystem: "Ethereum",
+    isTestnet: true,
+    description: "Ethereum testnet for development and testing.",
+  },
+  [EVM_CHAIN_IDS.ARBITRUM_SEPOLIA]: {
+    type: "evm",
+    id: EVM_CHAIN_IDS.ARBITRUM_SEPOLIA,
+    name: "Arbitrum Sepolia",
+    shortName: "arb-sepolia",
+    nativeCurrency: { name: "Ethereum", symbol: "ETH", decimals: 18 },
+    rpcUrls: ["https://sepolia-rollup.arbitrum.io/rpc"],
+    blockExplorerUrls: ["https://sepolia.arbiscan.io"],
+    iconPath: "/chains/arbitrum.svg",
+    color: "#28A0F0",
+    ecosystem: "Ethereum L2",
+    isTestnet: true,
+    description: "Arbitrum testnet for development and testing.",
+  },
+  [EVM_CHAIN_IDS.POLYGON_AMOY]: {
+    type: "evm",
+    id: EVM_CHAIN_IDS.POLYGON_AMOY,
+    name: "Polygon Amoy",
+    shortName: "amoy",
+    nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
+    rpcUrls: ["https://polygon-amoy-bor-rpc.publicnode.com"],
+    blockExplorerUrls: ["https://amoy.polygonscan.com"],
+    iconPath: "/chains/polygon.svg",
+    color: "#8247E5",
+    ecosystem: "Ethereum L2",
+    isTestnet: true,
+    description: "Polygon testnet for development and testing.",
   },
 
   // ========== MAINNETS ==========
@@ -180,6 +225,9 @@ export const TESTNET_EVM_CHAIN_IDS: EVMChainId[] = [
   EVM_CHAIN_IDS.BASE_SEPOLIA,
   EVM_CHAIN_IDS.OPTIMISM_SEPOLIA,
   EVM_CHAIN_IDS.AVALANCHE_FUJI,
+  EVM_CHAIN_IDS.ETHEREUM_SEPOLIA,
+  EVM_CHAIN_IDS.ARBITRUM_SEPOLIA,
+  EVM_CHAIN_IDS.POLYGON_AMOY,
 ];
 
 /**
@@ -213,9 +261,10 @@ export function isEVMChainSupported(chainId: number): boolean {
  * @returns Array of chain configs with deployed contracts
  */
 export function getAvailableEVMChains(showTestnets: boolean): EVMChainConfig[] {
-  const mainnetChains = SUPPORTED_EVM_CHAIN_IDS.filter((id) =>
-    Boolean(getChainContractAddresses(id).DONATION),
-  ).map((id) => EVM_CHAIN_CONFIGS[id]);
+  const mainnetChains = SUPPORTED_EVM_CHAIN_IDS.filter((id) => {
+    const addresses = getChainContractAddresses(id);
+    return Boolean(addresses.DONATION || addresses.DONATION_V3);
+  }).map((id) => EVM_CHAIN_CONFIGS[id]);
   if (showTestnets) {
     const testnetChains = TESTNET_EVM_CHAIN_IDS.map(
       (id) => EVM_CHAIN_CONFIGS[id],

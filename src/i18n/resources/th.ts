@@ -1577,6 +1577,21 @@ export default {
     "donation.networkFunds.switchTo": "สลับไปที่ {{network}}",
     "donation.networkFunds.switchFailed":
       "กระเป๋าเงินของคุณไม่ได้สลับเครือข่าย คุณสามารถสลับในแอปกระเป๋าเงินแทนได้",
+
+    // Limits set by the donation contract (DonationV3)
+    "donation.limits.range":
+      "ขั้นต่ำ {{min}} {{token}} สูงสุด {{max}} {{token}} ต่อการบริจาคหนึ่งครั้ง",
+    "donation.limits.belowMinimum": "ยอดบริจาคขั้นต่ำคือ {{limit}} {{token}}",
+    "donation.limits.aboveMaximum":
+      "ยอดสูงสุดต่อการบริจาคหนึ่งครั้งคือ {{limit}} {{token}}",
+    "donation.limits.daily":
+      "เครือข่ายนี้มีวงเงินบริจาคในรอบ 24 ชั่วโมง และเหลืออยู่ {{limit}} {{token}} ลองใช้จำนวนที่น้อยลง สกุลเงินอื่น หรือเครือข่ายอื่น",
+    "donation.limits.notAccepted":
+      "เครือข่ายนี้ไม่รับบริจาคเป็น {{token}} โปรดเลือกสกุลเงินอื่น",
+    "donation.limits.paused":
+      "ขณะนี้หยุดรับบริจาคคริปโตชั่วคราว โปรดลองอีกครั้งในภายหลัง หรือบริจาคด้วยบัตร",
+    "donation.limits.noCurrencies":
+      "ไม่มีสกุลเงินที่เปิดรับบริจาคบนเครือข่ายนี้ ลองใช้เครือข่ายอื่น หรือบริจาคด้วยบัตร",
     "donation.walletNetwork.current": "กระเป๋าเงินของคุณอยู่บน {{network}}",
     "donation.walletNetwork.differs":
       "กระเป๋าเงินของคุณอยู่บน {{current}} แต่คุณเลือก {{picked}} ตอนเชื่อมต่อ",

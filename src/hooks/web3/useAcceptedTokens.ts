@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useContract } from "./useContract";
 import { getAddress, isAddress, ZeroAddress } from "ethers";
+import { readDonationLimits } from "@/utils/donationV3";
 import { Logger } from "@/utils/logger";
 
 /**
@@ -9,7 +10,7 @@ import { Logger } from "@/utils/logger";
  * @returns Whether the token is accepted and loading state
  */
 export function useAcceptedTokens(tokenAddress: string = ZeroAddress) {
-  const { contract } = useContract("donation");
+  const { contract, deployment } = useContract("donation");
   const [isAccepted, setIsAccepted] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -33,8 +34,10 @@ export function useAcceptedTokens(tokenAddress: string = ZeroAddress) {
 
         const normalizedToken = getAddress(tokenAddress);
 
-        const acceptedTokensFunction = contract.getFunction("acceptedTokens");
-        const accepted = await acceptedTokensFunction(normalizedToken);
+        const accepted =
+          deployment?.version === "v3"
+            ? (await readDonationLimits(contract, normalizedToken)).enabled
+            : await contract.getFunction("acceptedTokens")(normalizedToken);
 
         setIsAccepted(accepted);
 
@@ -55,7 +58,7 @@ export function useAcceptedTokens(tokenAddress: string = ZeroAddress) {
     };
 
     checkToken();
-  }, [contract, tokenAddress]);
+  }, [contract, deployment, tokenAddress]);
 
   return { isAccepted, isLoading, error };
 }

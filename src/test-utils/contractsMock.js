@@ -5,6 +5,10 @@ export const CHAIN_IDS = {
   // Testnets
   BASE_SEPOLIA: 84532,
   OPTIMISM_SEPOLIA: 11155420,
+  ETHEREUM_SEPOLIA: 11155111,
+  ARBITRUM_SEPOLIA: 421614,
+  POLYGON_AMOY: 80002,
+  AVALANCHE_FUJI: 43113,
   // EVM Mainnets
   ETHEREUM: 1,
   BASE: 8453,
@@ -44,6 +48,62 @@ export const CHAIN_CONFIGS = {
     ecosystem: "Ethereum L2",
     isTestnet: true,
     description: "Optimism testnet.",
+  },
+  [CHAIN_IDS.ETHEREUM_SEPOLIA]: {
+    id: CHAIN_IDS.ETHEREUM_SEPOLIA,
+    name: "Ethereum Sepolia",
+    shortName: "eth-sepolia",
+    chainType: "evm",
+    nativeCurrency: { name: "Ethereum", symbol: "ETH", decimals: 18 },
+    rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"],
+    blockExplorerUrls: ["https://sepolia.etherscan.io"],
+    iconPath: "/chains/ethereum.svg",
+    color: "#627EEA",
+    ecosystem: "Ethereum",
+    isTestnet: true,
+    description: "Ethereum testnet for development and testing.",
+  },
+  [CHAIN_IDS.ARBITRUM_SEPOLIA]: {
+    id: CHAIN_IDS.ARBITRUM_SEPOLIA,
+    name: "Arbitrum Sepolia",
+    shortName: "arb-sepolia",
+    chainType: "evm",
+    nativeCurrency: { name: "Ethereum", symbol: "ETH", decimals: 18 },
+    rpcUrls: ["https://sepolia-rollup.arbitrum.io/rpc"],
+    blockExplorerUrls: ["https://sepolia.arbiscan.io"],
+    iconPath: "/chains/arbitrum.svg",
+    color: "#28A0F0",
+    ecosystem: "Ethereum L2",
+    isTestnet: true,
+    description: "Arbitrum testnet for development and testing.",
+  },
+  [CHAIN_IDS.POLYGON_AMOY]: {
+    id: CHAIN_IDS.POLYGON_AMOY,
+    name: "Polygon Amoy",
+    shortName: "amoy",
+    chainType: "evm",
+    nativeCurrency: { name: "POL", symbol: "POL", decimals: 18 },
+    rpcUrls: ["https://polygon-amoy-bor-rpc.publicnode.com"],
+    blockExplorerUrls: ["https://amoy.polygonscan.com"],
+    iconPath: "/chains/polygon.svg",
+    color: "#8247E5",
+    ecosystem: "Ethereum L2",
+    isTestnet: true,
+    description: "Polygon testnet for development and testing.",
+  },
+  [CHAIN_IDS.AVALANCHE_FUJI]: {
+    id: CHAIN_IDS.AVALANCHE_FUJI,
+    name: "Avalanche Fuji",
+    shortName: "fuji",
+    chainType: "evm",
+    nativeCurrency: { name: "AVAX", symbol: "AVAX", decimals: 18 },
+    rpcUrls: ["https://api.avax-test.network/ext/bc/C/rpc"],
+    blockExplorerUrls: ["https://testnet.snowtrace.io"],
+    iconPath: "/chains/avalanche.svg",
+    color: "#E84142",
+    ecosystem: "Avalanche",
+    isTestnet: true,
+    description: "Avalanche testnet for development and testing.",
   },
   [CHAIN_IDS.ETHEREUM]: {
     id: CHAIN_IDS.ETHEREUM,
@@ -156,6 +216,10 @@ export const SUPPORTED_CHAIN_IDS = [
 export const TESTNET_CHAIN_IDS = [
   CHAIN_IDS.BASE_SEPOLIA,
   CHAIN_IDS.OPTIMISM_SEPOLIA,
+  CHAIN_IDS.ETHEREUM_SEPOLIA,
+  CHAIN_IDS.ARBITRUM_SEPOLIA,
+  CHAIN_IDS.POLYGON_AMOY,
+  CHAIN_IDS.AVALANCHE_FUJI,
 ];
 
 export const DEFAULT_CHAIN_ID = CHAIN_IDS.BASE;
@@ -204,6 +268,12 @@ export function hasDeployedContracts(chainId) {
 import { jest } from "@jest/globals";
 export const getContractAddress = jest.fn().mockReturnValue(DUMMY_ADDRESS);
 export const tryGetContractAddress = jest.fn().mockReturnValue(DUMMY_ADDRESS);
+/** Mock: the current contract on every chain; override per test for DonationV3. */
+export const getDonationDeployment = jest.fn((chainId = CHAIN_IDS.BASE) => ({
+  version: "legacy",
+  address: DUMMY_ADDRESS,
+  chainId,
+}));
 
 // Re-export network constants (used by some tests)
 export const SUPPORTED_NETWORKS = {

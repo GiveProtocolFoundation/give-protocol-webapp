@@ -45,6 +45,26 @@ const NETWORK_CONFIG: Partial<
     chainId: CHAIN_IDS.OPTIMISM_SEPOLIA,
     decimals: 18,
   },
+  "ethereum-sepolia": {
+    symbol: "ETH",
+    chainId: CHAIN_IDS.ETHEREUM_SEPOLIA,
+    decimals: 18,
+  },
+  "arbitrum-sepolia": {
+    symbol: "ETH",
+    chainId: CHAIN_IDS.ARBITRUM_SEPOLIA,
+    decimals: 18,
+  },
+  "polygon-amoy": {
+    symbol: "POL",
+    chainId: CHAIN_IDS.POLYGON_AMOY,
+    decimals: 18,
+  },
+  "avalanche-fuji": {
+    symbol: "AVAX",
+    chainId: CHAIN_IDS.AVALANCHE_FUJI,
+    decimals: 18,
+  },
 };
 
 /** Cache for token prices */

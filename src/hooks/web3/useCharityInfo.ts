@@ -49,10 +49,7 @@ export function useCharityInfo(
         const normalizedToken = getAddress(tokenAddress);
 
         const getCharityInfoFunction = contract.getFunction("getCharityInfo");
-        const info = await getCharityInfoFunction(
-          normalizedCharity,
-          normalizedToken,
-        );
+        const info = await getCharityInfoFunction(normalizedCharity);
 
         setCharityInfo({
           isRegistered: info.isRegistered,

@@ -8,7 +8,7 @@ import { Logger } from "@/utils/logger";
  * @returns Object containing registerCharity function, loading state, and error
  */
 export function useCharityRegistration() {
-  const { contract } = useContract("donation");
+  const { contract, deployment } = useContract("donation");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,6 +25,12 @@ export function useCharityRegistration() {
     try {
       setLoading(true);
       setError(null);
+
+      if (deployment?.version === "v3") {
+        throw new Error(
+          "This network uses the separate CharityRegistry contract. Registrations there go through its 72-hour timelock, not this form.",
+        );
+      }
 
       // Validate and normalize the charity address
       if (!isAddress(charityAddress)) {

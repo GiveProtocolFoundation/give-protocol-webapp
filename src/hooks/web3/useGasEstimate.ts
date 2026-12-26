@@ -1,7 +1,12 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ethers } from "ethers";
 import { useWeb3 } from "@/contexts/Web3Context";
-import { CHAIN_IDS, CHAIN_CONFIGS, type ChainId } from "@/config/contracts";
+import {
+  CHAIN_IDS,
+  CHAIN_CONFIGS,
+  getDonationDeployment,
+  type ChainId,
+} from "@/config/contracts";
 import { chainlinkPriceFeedService } from "@/services/chainlinkPriceFeed";
 import { Logger } from "@/utils/logger";
 
@@ -11,6 +16,8 @@ const APPROVAL_GAS = 46000n;
 const DONATION_CONTRACT_GAS = 80000n;
 const ESTIMATED_DONATION_GAS =
   ERC20_TRANSFER_GAS + APPROVAL_GAS + DONATION_CONTRACT_GAS;
+/** Measured first donation through DonationV3 (~359k), plus the approval */
+const V3_DONATION_GAS = 360000n + APPROVAL_GAS;
 
 export interface GasEstimate {
   gasEstimateUsd: number;
@@ -64,7 +71,11 @@ export function useGasEstimate(
         return;
       }
 
-      const gasCostWei = gasPrice * ESTIMATED_DONATION_GAS;
+      const gasUnits =
+        getDonationDeployment(chainId as ChainId)?.version === "v3"
+          ? V3_DONATION_GAS
+          : ESTIMATED_DONATION_GAS;
+      const gasCostWei = gasPrice * gasUnits;
       const gasCostNative = Number(ethers.formatEther(gasCostWei));
       const gasPriceGwei = Number(ethers.formatUnits(gasPrice, "gwei"));
 
@@ -94,7 +105,7 @@ export function useGasEstimate(
       setGasEstimate({
         gasEstimateUsd,
         gasPriceGwei,
-        gasUnits: ESTIMATED_DONATION_GAS,
+        gasUnits,
         nativeCurrencySymbol: nativeSymbol,
         gasEstimateNative: gasCostNative,
         isHighGasChain,

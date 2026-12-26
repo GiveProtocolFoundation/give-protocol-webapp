@@ -53,10 +53,12 @@ const TEST_ADDRESS = "0x1234567890123456789012345678901234567890";
 export function getChainContractAddresses(_chainId) {
   return {
     DONATION: TEST_ADDRESS,
+    DONATION_V3: undefined,
     VERIFICATION: TEST_ADDRESS,
     DISTRIBUTION: undefined,
     PORTFOLIO_FUNDS: undefined,
     EXECUTOR: undefined,
     TOKEN: TEST_ADDRESS,
+    TEST_USDC: undefined,
   };
 }
