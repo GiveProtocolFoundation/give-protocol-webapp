@@ -214,6 +214,8 @@ export default {
     "volunteer.allCaughtUp": "Tout est à jour !",
     "volunteer.noPendingLoggedHours":
       "Aucune heure enregistrée en attente de vérification.",
+    "volunteer.loggedHoursLoadError":
+      "Impossible de charger les heures enregistrées. Actualisez les données pour réessayer.",
     "volunteer.selfReportedHours": "Heures Auto-déclarées",
 
     // Volunteer - OpportunitiesTab
@@ -1620,6 +1622,7 @@ export default {
     "common.saveChanges": "Enregistrer les Modifications",
     "dashboard.thisMonth": "Ce mois-ci",
     "dashboard.verified": "Bénévoles vérifiés",
+    "dashboard.couldNotLoad": "Échec du chargement",
     "dashboard.hoursLogged": "Heures enregistrées",
     "dashboard.endorsements": "Recommandations",
     "dashboard.organizationsHelped": "Organisations Aidées",

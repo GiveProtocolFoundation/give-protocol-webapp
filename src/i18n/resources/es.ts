@@ -213,6 +213,8 @@ export default {
     "volunteer.allCaughtUp": "¡Todo al día!",
     "volunteer.noPendingLoggedHours":
       "No hay horas registradas pendientes por verificar.",
+    "volunteer.loggedHoursLoadError":
+      "No se pudieron cargar las horas registradas. Actualice los datos para volver a intentarlo.",
     "volunteer.selfReportedHours": "Horas Auto-reportadas",
 
     // Volunteer - OpportunitiesTab
@@ -1595,6 +1597,7 @@ export default {
     "common.saveChanges": "Guardar Cambios",
     "dashboard.thisMonth": "Este mes",
     "dashboard.verified": "Voluntarios verificados",
+    "dashboard.couldNotLoad": "No se pudo cargar",
     "dashboard.hoursLogged": "Horas registradas",
     "dashboard.endorsements": "Avales",
     "dashboard.organizationsHelped": "Organizaciones Ayudadas",

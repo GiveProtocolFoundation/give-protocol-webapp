@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback } from "react";
 import { Clock, Download, CheckCircle, X, ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { formatDate } from "@/utils/date";
@@ -15,7 +15,8 @@ interface VolunteerHours {
 }
 
 interface HoursVerificationTabProps {
-  pendingHours: VolunteerHours[];
+  /** Null when the hours could not be loaded. */
+  pendingHours: VolunteerHours[] | null;
   profileId: string;
   onVerify: (_hoursId: string) => void;
   onReject: (_hoursId: string) => void;
@@ -133,10 +134,7 @@ export const HoursVerificationTab: React.FC<HoursVerificationTabProps> = ({
     [viewMode],
   );
 
-  const totalPending = useMemo(
-    () => pendingHours.length,
-    [pendingHours.length],
-  );
+  const totalPending = pendingHours?.length ?? 0;
 
   return (
     <div className="space-y-6">
@@ -204,25 +202,22 @@ export const HoursVerificationTab: React.FC<HoursVerificationTabProps> = ({
                 variant="secondary"
                 className="flex items-center gap-2 border border-gray-300 hover:bg-gray-50 transition-all"
                 onClick={onExport}
+                disabled={pendingHours === null}
               >
                 <Download className="h-4 w-4 text-emerald-600" />
                 {t("contributions.export", "Export")}
               </Button>
             </div>
             <div className="p-4 sm:p-6 space-y-4">
-              {pendingHours.length > 0 ? (
-                pendingHours.map((hours) => (
-                  <VolunteerHourCard
-                    key={hours.id}
-                    hours={hours}
-                    hoursLabel={t("volunteer.hours", "hours")}
-                    verifyLabel={t("volunteer.verify", "Verify")}
-                    rejectLabel={t("volunteer.reject", "Reject")}
-                    onVerify={onVerify}
-                    onReject={onReject}
-                  />
-                ))
-              ) : (
+              {pendingHours === null && (
+                <p role="alert" className="py-12 text-center text-red-600">
+                  {t(
+                    "volunteer.loggedHoursLoadError",
+                    "Couldn't load logged hours. Refresh the data to try again.",
+                  )}
+                </p>
+              )}
+              {pendingHours?.length === 0 && (
                 <div className="py-12 text-center">
                   <span className="mx-auto w-14 h-14 bg-emerald-100 dark:bg-emerald-900 rounded-full flex items-center justify-center mb-4">
                     <Clock
@@ -241,6 +236,17 @@ export const HoursVerificationTab: React.FC<HoursVerificationTabProps> = ({
                   </p>
                 </div>
               )}
+              {pendingHours?.map((hours) => (
+                <VolunteerHourCard
+                  key={hours.id}
+                  hours={hours}
+                  hoursLabel={t("volunteer.hours", "hours")}
+                  verifyLabel={t("volunteer.verify", "Verify")}
+                  rejectLabel={t("volunteer.reject", "Reject")}
+                  onVerify={onVerify}
+                  onReject={onReject}
+                />
+              ))}
             </div>
           </div>
         </section>

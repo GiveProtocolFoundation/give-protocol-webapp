@@ -84,17 +84,22 @@ interface FiatDonationData {
   status?: string;
 }
 
+type QueryError = { code: string; message: string } | null;
+
+/** Volunteer data is null when it could not be loaded. */
 interface BasicStatsData {
   donations: DonationData[];
   fiatDonations: FiatDonationData[];
-  hours: HourData[];
-  validatedSelfReportedHours: {
-    hours?: string | number;
-    approved_hours?: string | number | null;
-    volunteer_id?: string;
-  }[];
+  hours: HourData[] | null;
+  validatedSelfReportedHours:
+    | {
+        hours?: string | number;
+        approved_hours?: string | number | null;
+        volunteer_id?: string;
+      }[]
+    | null;
   endorsements: EndorsementData[];
-  volunteers: VolunteerData[];
+  volunteers: VolunteerData[] | null;
 }
 
 interface VolunteerApplication {
@@ -445,6 +450,7 @@ function ConfirmDeleteModal({
 }
 
 type TransactionsTabProps = React.ComponentProps<typeof TransactionsTab>;
+type StatsCardsProps = React.ComponentProps<typeof StatsCards>;
 type HoursTabProps = React.ComponentProps<typeof HoursVerificationTab>;
 type OrganizationTabProps = React.ComponentProps<typeof OrganizationProfileTab>;
 
@@ -455,7 +461,7 @@ interface CharityTabPanelProps {
   sortConfig: TransactionsTabProps["sortConfig"];
   onSort: TransactionsTabProps["onSort"];
   onShowExportModal: () => void;
-  pendingHours: VolunteerHours[];
+  pendingHours: VolunteerHours[] | null;
   onVerifyHours: HoursTabProps["onVerify"];
   onRejectHours: HoursTabProps["onReject"];
   onExportHours: HoursTabProps["onExport"];
@@ -628,7 +634,7 @@ export const CharityPortal: React.FC = () => {
   const { t } = useTranslation();
 
   // State for charity statistics
-  const [charityStats, setCharityStats] = useState({
+  const [charityStats, setCharityStats] = useState<StatsCardsProps["stats"]>({
     totalDonated: 0,
     volunteerHours: 0,
     skillsEndorsed: 0,
@@ -646,7 +652,7 @@ export const CharityPortal: React.FC = () => {
   const [processingApplicationId, setProcessingApplicationId] = useState<
     string | null
   >(null);
-  const [pendingHours, setPendingHours] = useState<VolunteerHours[]>([]);
+  const [pendingHours, setPendingHours] = useState<VolunteerHours[] | null>([]);
   const [opportunities, setOpportunities] = useState<CharityOpportunity[]>([]);
   const [causes, setCauses] = useState<CharityCause[]>([]);
   const [loading, setLoading] = useState(true);
@@ -707,8 +713,14 @@ export const CharityPortal: React.FC = () => {
         }
 
         // Fetch volunteer hours with better error handling
-        let hoursResult = { data: [], error: null };
-        let volunteersResult = { data: [], error: null };
+        let hoursResult: { data: HourData[] | null; error: QueryError } = {
+          data: null,
+          error: null,
+        };
+        let volunteersResult: {
+          data: VolunteerData[] | null;
+          error: QueryError;
+        } = { data: null, error: null };
 
         try {
           hoursResult = await supabase
@@ -724,14 +736,14 @@ export const CharityPortal: React.FC = () => {
               errorCode: hoursResult.error.code,
               errorMessage: hoursResult.error.message,
             });
-            hoursResult = { data: [], error: null }; // Use empty data instead of failing
+            hoursResult = { data: null, error: null }; // Shown as not loaded
           }
         } catch (err) {
           Logger.warn("Exception fetching volunteer hours:", {
             error: err,
             charityId,
           });
-          hoursResult = { data: [], error: null };
+          hoursResult = { data: null, error: null };
         }
 
         try {
@@ -748,14 +760,14 @@ export const CharityPortal: React.FC = () => {
               errorCode: volunteersResult.error.code,
               errorMessage: volunteersResult.error.message,
             });
-            volunteersResult = { data: [], error: null }; // Use empty data instead of failing
+            volunteersResult = { data: null, error: null }; // Shown as not loaded
           }
         } catch (err) {
           Logger.warn("Exception fetching volunteers list:", {
             error: err,
             charityId,
           });
-          volunteersResult = { data: [], error: null };
+          volunteersResult = { data: null, error: null };
         }
 
         // Fetch skill endorsements with error handling
@@ -828,14 +840,14 @@ export const CharityPortal: React.FC = () => {
               error: validatedSelfReportedResult.error,
               charityId,
             });
-            validatedSelfReportedResult = { data: [], error: null };
+            validatedSelfReportedResult = { data: null, error: null };
           }
         } catch (err) {
           Logger.warn("Exception fetching validated self-reported hours:", {
             error: err,
             charityId,
           });
-          validatedSelfReportedResult = { data: [], error: null };
+          validatedSelfReportedResult = { data: null, error: null };
         }
 
         return {
@@ -845,18 +857,18 @@ export const CharityPortal: React.FC = () => {
           fiatDonations: Array.isArray(fiatDonationsResult.data)
             ? fiatDonationsResult.data
             : [],
-          hours: Array.isArray(hoursResult.data) ? hoursResult.data : [],
+          hours: Array.isArray(hoursResult.data) ? hoursResult.data : null,
           validatedSelfReportedHours: Array.isArray(
             validatedSelfReportedResult.data,
           )
             ? validatedSelfReportedResult.data
-            : [],
+            : null,
           endorsements: Array.isArray(endorsementsResult.data)
             ? endorsementsResult.data
             : [],
           volunteers: Array.isArray(volunteersResult.data)
             ? volunteersResult.data
-            : [],
+            : null,
         };
       } catch (err) {
         Logger.error("Critical error in fetchBasicStats:", {
@@ -882,6 +894,16 @@ export const CharityPortal: React.FC = () => {
     }, 0);
 
     const fiatDonated = sumFiatUsd(data.fiatDonations);
+
+    const donationStats = {
+      totalDonated: cryptoDonated + fiatDonated,
+      skillsEndorsed: data.endorsements.length,
+    };
+
+    // A total with a missing part would look complete, so show none at all.
+    if (!data.hours || !data.volunteers || !data.validatedSelfReportedHours) {
+      return { ...donationStats, volunteerHours: null, activeVolunteers: null };
+    }
 
     const formalHours = data.hours.reduce((sum, hour) => {
       const hourCount = hour?.hours ? Number(hour.hours) : 0;
@@ -911,9 +933,8 @@ export const CharityPortal: React.FC = () => {
     });
 
     return {
-      totalDonated: cryptoDonated + fiatDonated,
+      ...donationStats,
       volunteerHours: formalHours + selfReportedValidatedHours,
-      skillsEndorsed: data.endorsements.length,
       activeVolunteers: uniqueVolunteers.size,
     };
   }, []);
@@ -1078,7 +1099,7 @@ export const CharityPortal: React.FC = () => {
     return Array.isArray(applications) ? applications : [];
   }, []);
 
-  // Helper function to fetch and format pending volunteer hours
+  // Helper function to fetch and format pending volunteer hours (null on failure)
   const fetchPendingHours = useCallback(async (charityId: string) => {
     try {
       const { data: pendingHoursData, error } = await supabase
@@ -1095,7 +1116,7 @@ export const CharityPortal: React.FC = () => {
           errorCode: error.code,
           errorMessage: error.message,
         });
-        return [];
+        return null;
       }
 
       const pendingHoursList = Array.isArray(pendingHoursData)
@@ -1134,7 +1155,7 @@ export const CharityPortal: React.FC = () => {
         error: err,
         charityId,
       });
-      return [];
+      return null;
     }
   }, []);
 
@@ -1507,7 +1528,7 @@ export const CharityPortal: React.FC = () => {
         );
         return;
       }
-      setPendingHours((prev) => prev.filter((h) => h.id !== hoursId));
+      setPendingHours((prev) => prev?.filter((h) => h.id !== hoursId) ?? null);
       showToast(
         "success",
         t("volunteer.hoursVerifiedToast", "Volunteer hours verified."),
@@ -1533,7 +1554,7 @@ export const CharityPortal: React.FC = () => {
         );
         return;
       }
-      setPendingHours((prev) => prev.filter((h) => h.id !== hoursId));
+      setPendingHours((prev) => prev?.filter((h) => h.id !== hoursId) ?? null);
       showToast(
         "success",
         t("volunteer.hoursRejectedToast", "Volunteer hours rejected."),
@@ -1543,6 +1564,7 @@ export const CharityPortal: React.FC = () => {
   );
 
   const handleExportHours = useCallback(() => {
+    if (!pendingHours) return;
     /**
      * Quote a CSV cell and neutralise spreadsheet formula prefixes.
      * @param val - Cell text
@@ -1598,7 +1620,7 @@ export const CharityPortal: React.FC = () => {
 
   // Get pending counts for tab badges
   const pendingApplicationsCount = pendingApplications.length;
-  const pendingHoursCount = pendingHours.length;
+  const pendingHoursCount = pendingHours?.length;
 
   return (
     <main className="min-h-screen bg-surface-base">

@@ -206,6 +206,8 @@ export default {
       "Giờ được ghi nhận bởi tình nguyện viên thông qua các cơ hội của bạn",
     "volunteer.allCaughtUp": "Đã cập nhật hết!",
     "volunteer.noPendingLoggedHours": "Không có giờ ghi nhận chờ xác minh.",
+    "volunteer.loggedHoursLoadError":
+      "Không thể tải giờ đã ghi nhận. Hãy làm mới dữ liệu để thử lại.",
     "volunteer.selfReportedHours": "Giờ tự khai báo",
 
     // Volunteer - OpportunitiesTab
@@ -1548,6 +1550,7 @@ export default {
     "common.saveChanges": "Lưu thay đổi",
     "dashboard.thisMonth": "Tháng này",
     "dashboard.verified": "Tình nguyện viên đã xác minh",
+    "dashboard.couldNotLoad": "Không tải được",
     "dashboard.hoursLogged": "Giờ đã ghi nhận",
     "dashboard.endorsements": "Xác nhận",
     "dashboard.organizationsHelped": "Tổ chức đã hỗ trợ",

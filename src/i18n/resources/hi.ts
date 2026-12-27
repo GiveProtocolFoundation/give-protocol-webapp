@@ -202,6 +202,8 @@ export default {
       "आपके अवसरों के माध्यम से स्वयंसेवकों द्वारा दर्ज किए गए घंटे",
     "volunteer.allCaughtUp": "सब अद्यतन है!",
     "volunteer.noPendingLoggedHours": "सत्यापन के लिए कोई लंबित दर्ज घंटे नहीं हैं।",
+    "volunteer.loggedHoursLoadError":
+      "दर्ज घंटे लोड नहीं हो सके। पुनः प्रयास करने के लिए डेटा रीफ़्रेश करें।",
     "volunteer.selfReportedHours": "स्व-रिपोर्टेड घंटे",
 
     // Volunteer - OpportunitiesTab
@@ -1507,6 +1509,7 @@ export default {
     "common.saveChanges": "परिवर्तन सहेजें",
     "dashboard.thisMonth": "इस माह",
     "dashboard.verified": "सत्यापित स्वयंसेवक",
+    "dashboard.couldNotLoad": "लोड नहीं हो सका",
     "dashboard.hoursLogged": "दर्ज किए गए घंटे",
     "dashboard.endorsements": "अनुमोदन",
     "dashboard.organizationsHelped": "सहायता प्राप्त संगठन",

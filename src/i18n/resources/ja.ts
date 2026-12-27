@@ -204,6 +204,8 @@ export default {
       "ボランティアが機会を通じて記録した時間",
     "volunteer.allCaughtUp": "すべて対応済みです！",
     "volunteer.noPendingLoggedHours": "検証待ちの記録済み時間はありません。",
+    "volunteer.loggedHoursLoadError":
+      "記録済み時間を読み込めませんでした。データを更新してもう一度お試しください。",
     "volunteer.selfReportedHours": "自己申告時間",
 
     // Volunteer - OpportunitiesTab
@@ -1551,6 +1553,7 @@ export default {
     "common.saveChanges": "変更を保存",
     "dashboard.thisMonth": "今月",
     "dashboard.verified": "認証済みボランティア",
+    "dashboard.couldNotLoad": "読み込めませんでした",
     "dashboard.hoursLogged": "記録された時間",
     "dashboard.endorsements": "推薦",
     "dashboard.organizationsHelped": "支援した団体",

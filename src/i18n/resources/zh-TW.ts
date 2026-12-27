@@ -192,6 +192,8 @@ export default {
     "volunteer.loggedHoursDescription": "志工透過您的機會記錄的時數",
     "volunteer.allCaughtUp": "全部處理完畢！",
     "volunteer.noPendingLoggedHours": "沒有待驗證的已記錄時數。",
+    "volunteer.loggedHoursLoadError":
+      "無法載入已記錄的時數。請重新整理資料後再試一次。",
     "volunteer.selfReportedHours": "自行回報時數",
 
     // Volunteer - OpportunitiesTab
@@ -1455,6 +1457,7 @@ export default {
     "common.saveChanges": "儲存變更",
     "dashboard.thisMonth": "本月",
     "dashboard.verified": "已驗證志工",
+    "dashboard.couldNotLoad": "無法載入",
     "dashboard.hoursLogged": "已記錄時數",
     "dashboard.endorsements": "推薦",
     "dashboard.organizationsHelped": "受助組織",

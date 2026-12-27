@@ -192,6 +192,8 @@ export default {
     "volunteer.loggedHoursDescription": "志愿者通过您的机会记录的时长",
     "volunteer.allCaughtUp": "全部处理完毕！",
     "volunteer.noPendingLoggedHours": "没有待验证的已记录时长。",
+    "volunteer.loggedHoursLoadError":
+      "无法加载已记录的时长。请刷新数据后重试。",
     "volunteer.selfReportedHours": "自行报告时长",
 
     // Volunteer - OpportunitiesTab
@@ -1453,6 +1455,7 @@ export default {
     "common.saveChanges": "保存更改",
     "dashboard.thisMonth": "本月",
     "dashboard.verified": "已认证志愿者",
+    "dashboard.couldNotLoad": "无法加载",
     "dashboard.hoursLogged": "已记录工时",
     "dashboard.endorsements": "推荐认可",
     "dashboard.organizationsHelped": "受助组织",
