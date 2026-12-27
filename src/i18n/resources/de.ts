@@ -212,6 +212,8 @@ export default {
     "volunteer.allCaughtUp": "Alles erledigt!",
     "volunteer.noPendingLoggedHours":
       "Keine ausstehenden erfassten Stunden zur Verifizierung.",
+    "volunteer.loggedHoursLoadError":
+      "Erfasste Stunden konnten nicht geladen werden. Aktualisieren Sie die Daten, um es erneut zu versuchen.",
     "volunteer.selfReportedHours": "Selbst gemeldete Stunden",
 
     // Volunteer - OpportunitiesTab
@@ -1616,6 +1618,7 @@ export default {
     "common.saveChanges": "Änderungen speichern",
     "dashboard.thisMonth": "Dieser Monat",
     "dashboard.verified": "Verifizierte Freiwillige",
+    "dashboard.couldNotLoad": "Nicht geladen",
     "dashboard.hoursLogged": "Erfasste Stunden",
     "dashboard.endorsements": "Empfehlungen",
     "dashboard.organizationsHelped": "Unterstützte Organisationen",

@@ -106,6 +106,17 @@ describe("HoursVerificationTab", () => {
     expect(screen.getByText("All caught up!")).toBeTruthy();
   });
 
+  it("says so when logged hours could not be loaded", () => {
+    render(<HoursVerificationTab {...baseProps} pendingHours={null} />);
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Couldn't load logged hours",
+    );
+    expect(screen.queryByText("All caught up!")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Export" }).hasAttribute("disabled"),
+    ).toBe(true);
+  });
+
   it("renders self-reported section heading in all view mode", () => {
     render(<HoursVerificationTab {...baseProps} pendingHours={[]} />);
     expect(screen.getByText("Self-Reported Hours")).toBeTruthy();

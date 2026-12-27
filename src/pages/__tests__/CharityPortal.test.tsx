@@ -1,6 +1,12 @@
 import type React from "react";
 import { jest } from "@jest/globals";
-import { render, screen, waitFor, act } from "@testing-library/react";
+import {
+  render,
+  screen,
+  waitFor,
+  act,
+  fireEvent,
+} from "@testing-library/react";
 import { CharityPortal } from "../CharityPortal";
 import {
   createMockAuth,
@@ -363,6 +369,64 @@ describe("CharityPortal", () => {
         renderWithRouter();
         await new Promise<void>((resolve) => setTimeout(resolve, 0));
       });
+    });
+  });
+
+  describe("Volunteer hours", () => {
+    const refused = {
+      data: null,
+      error: { code: "42P17", message: "infinite recursion" },
+    };
+
+    afterEach(() => {
+      resetMockState();
+    });
+
+    it("does not show a failed load as zero", async () => {
+      setMockResult("volunteer_hours", refused);
+      renderWithRouter();
+
+      const stats = await screen.findByTestId("stats-cards");
+      expect(stats).toHaveAttribute("data-hours", "null");
+      expect(stats).toHaveAttribute("data-volunteers", "null");
+
+      fireEvent.click(screen.getByRole("tab", { name: /hours/i }));
+      expect(screen.getByTestId("hours-tab")).toHaveAttribute(
+        "data-pending",
+        "null",
+      );
+    });
+
+    it("shows no total when only the self-reported part fails", async () => {
+      setMockResult("self_reported_hours", refused);
+      renderWithRouter();
+
+      expect(await screen.findByTestId("stats-cards")).toHaveAttribute(
+        "data-hours",
+        "null",
+      );
+    });
+
+    it("adds up the hours that load", async () => {
+      setMockResult("volunteer_hours", {
+        data: [
+          { id: "h1", volunteer_id: "vol-1", hours: 2 },
+          { id: "h2", volunteer_id: "vol-1", hours: 3 },
+        ],
+        error: null,
+      });
+      setMockResult("self_reported_hours", {
+        data: [
+          { volunteer_id: "vol-1", hours: 4, approved_hours: 1 },
+          { volunteer_id: "vol-2", hours: 4, approved_hours: null },
+        ],
+        error: null,
+      });
+      renderWithRouter();
+
+      const stats = await screen.findByTestId("stats-cards");
+      expect(stats).toHaveAttribute("data-hours", "10");
+      expect(stats).toHaveAttribute("data-volunteers", "2");
     });
   });
 

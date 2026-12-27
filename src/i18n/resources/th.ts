@@ -197,6 +197,8 @@ export default {
     "volunteer.loggedHoursDescription": "ชั่วโมงที่บันทึกโดยอาสาสมัครผ่านโอกาสของคุณ",
     "volunteer.allCaughtUp": "อัปเดตครบถ้วนแล้ว!",
     "volunteer.noPendingLoggedHours": "ไม่มีชั่วโมงที่บันทึกรอการตรวจสอบ",
+    "volunteer.loggedHoursLoadError":
+      "ไม่สามารถโหลดชั่วโมงที่บันทึกได้ กรุณารีเฟรชข้อมูลแล้วลองอีกครั้ง",
     "volunteer.selfReportedHours": "ชั่วโมงที่รายงานด้วยตนเอง",
 
     // Volunteer - OpportunitiesTab
@@ -1482,6 +1484,7 @@ export default {
     "common.saveChanges": "บันทึกการเปลี่ยนแปลง",
     "dashboard.thisMonth": "เดือนนี้",
     "dashboard.verified": "อาสาสมัครที่ผ่านการตรวจสอบ",
+    "dashboard.couldNotLoad": "โหลดไม่สำเร็จ",
     "dashboard.hoursLogged": "ชั่วโมงที่บันทึก",
     "dashboard.endorsements": "การรับรอง",
     "dashboard.organizationsHelped": "องค์กรที่ช่วยเหลือ",

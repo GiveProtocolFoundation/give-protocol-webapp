@@ -207,6 +207,8 @@ export default {
       "Hours logged by volunteers through your opportunities",
     "volunteer.allCaughtUp": "All caught up!",
     "volunteer.noPendingLoggedHours": "No pending logged hours to verify.",
+    "volunteer.loggedHoursLoadError":
+      "Couldn't load logged hours. Refresh the data to try again.",
     "volunteer.selfReportedHours": "Self-Reported Hours",
 
     // Volunteer - OpportunitiesTab
@@ -1928,6 +1930,7 @@ export default {
     // Dashboard - additional stats (GIV-264)
     "dashboard.thisMonth": "This month",
     "dashboard.verified": "Verified volunteers",
+    "dashboard.couldNotLoad": "Couldn't load",
     "dashboard.hoursLogged": "Hours logged",
     "dashboard.endorsements": "Endorsements",
     "dashboard.organizationsHelped": "Organizations Helped",

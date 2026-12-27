@@ -199,6 +199,8 @@ export default {
       "الساعات المسجلة من قبل المتطوعين عبر فرصك",
     "volunteer.allCaughtUp": "تم الانتهاء من الكل!",
     "volunteer.noPendingLoggedHours": "لا توجد ساعات مسجلة معلقة للتحقق منها.",
+    "volunteer.loggedHoursLoadError":
+      "تعذر تحميل الساعات المسجلة. حدّث البيانات للمحاولة مرة أخرى.",
     "volunteer.selfReportedHours": "الساعات المُبلَّغة ذاتيًا",
 
     // Volunteer - OpportunitiesTab
@@ -1505,6 +1507,7 @@ export default {
     "common.saveChanges": "حفظ التغييرات",
     "dashboard.thisMonth": "هذا الشهر",
     "dashboard.verified": "متطوعون معتمدون",
+    "dashboard.couldNotLoad": "تعذر التحميل",
     "dashboard.hoursLogged": "ساعات مسجلة",
     "dashboard.endorsements": "التزكيات",
     "dashboard.organizationsHelped": "المنظمات التي تم مساعدتها",

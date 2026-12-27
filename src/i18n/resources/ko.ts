@@ -201,6 +201,8 @@ export default {
     "volunteer.loggedHoursDescription": "봉사자가 기회를 통해 기록한 시간",
     "volunteer.allCaughtUp": "모두 처리 완료!",
     "volunteer.noPendingLoggedHours": "검증할 대기 중인 기록 시간이 없습니다.",
+    "volunteer.loggedHoursLoadError":
+      "기록된 시간을 불러오지 못했습니다. 데이터를 새로 고친 후 다시 시도해 주세요.",
     "volunteer.selfReportedHours": "자체 보고 시간",
 
     // Volunteer - OpportunitiesTab
@@ -1515,6 +1517,7 @@ export default {
     "common.saveChanges": "변경 사항 저장",
     "dashboard.thisMonth": "이번 달",
     "dashboard.verified": "인증된 봉사자",
+    "dashboard.couldNotLoad": "불러오지 못함",
     "dashboard.hoursLogged": "기록된 시간",
     "dashboard.endorsements": "추천",
     "dashboard.organizationsHelped": "지원한 단체",
