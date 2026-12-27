@@ -100,8 +100,7 @@ describe("WalletConnectPrompt and disconnected DonationForm (P0-2)", () => {
 
     await act(async () => {
       const onConnect = __walletModalRef.onConnect as
-        | ((wallet: unknown, chainType: string) => Promise<void>)
-        | null;
+        ((wallet: unknown, chainType: string) => Promise<void>) | null;
       await expect(onConnect?.({ name: "MetaMask" }, "evm")).rejects.toThrow(
         "WalletConnect session timed out",
       );
