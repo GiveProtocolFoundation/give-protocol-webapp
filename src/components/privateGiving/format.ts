@@ -33,7 +33,10 @@ export function formatMoney(
  * @param language - UI language
  * @returns The localized date, or "" when missing
  */
-export function formatIsoDate(iso: string | null | undefined, language: string): string {
+export function formatIsoDate(
+  iso: string | null | undefined,
+  language: string,
+): string {
   if (!iso) return "";
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   try {
@@ -50,4 +53,5 @@ export function formatIsoDate(iso: string | null | undefined, language: string):
 
 export const inputClass =
   "w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500";
-export const labelClass = "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1";
+export const labelClass =
+  "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1";

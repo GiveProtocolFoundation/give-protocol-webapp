@@ -79,8 +79,7 @@ const privateGivingZhTW = {
     "沒有復原碼，任何人（包括 Give Protocol）都無法開啟儲存在您帳戶中的紀錄。您可以使用新的復原碼重新開始，並還原備份檔案。",
   "privateGiving.reset.warnDeleted":
     "儲存在您帳戶中的紀錄將被刪除，因為已沒有人能開啟它們。",
-  "privateGiving.reset.warnSinceBackup":
-    "您在上次備份後新增的紀錄將永久遺失。",
+  "privateGiving.reset.warnSinceBackup": "您在上次備份後新增的紀錄將永久遺失。",
   "privateGiving.reset.warnRestore":
     "完成後，請還原您最新的備份檔案以找回紀錄。",
   "privateGiving.reset.checkbox":
@@ -125,8 +124,7 @@ const privateGivingZhTW = {
   "privateGiving.form.notSet": "未設定",
   "privateGiving.form.amountsFound": "收據中的金額（選擇一個即可使用）：",
   "privateGiving.form.deductible": "載明的可扣除金額",
-  "privateGiving.form.deductibleHelp":
-    "僅在收據有載明時填寫，否則請留空。",
+  "privateGiving.form.deductibleHelp": "僅在收據有載明時填寫，否則請留空。",
   "privateGiving.form.date": "捐款日期",
   "privateGiving.form.datesFound": "收據中的日期（選擇一個即可使用）：",
   "privateGiving.form.goods": "收到的商品或服務",
@@ -148,11 +146,14 @@ const privateGivingZhTW = {
   "privateGiving.form.saving": "儲存中…",
   "privateGiving.form.saveAndAddAnother": "儲存並從此收據新增另一筆捐款",
   "privateGiving.form.doneWithReceipt": "完成此收據",
-  "privateGiving.form.invalid.charity_tax_id": "請輸入有效的稅務識別編號或慈善機構登記編號。",
-  "privateGiving.form.invalid.charity_tax_id_us": "美國 EIN 有九位數字，例如 12-3456789。",
+  "privateGiving.form.invalid.charity_tax_id":
+    "請輸入有效的稅務識別編號或慈善機構登記編號。",
+  "privateGiving.form.invalid.charity_tax_id_us":
+    "美國 EIN 有九位數字，例如 12-3456789。",
   "privateGiving.form.invalid.charity_country": "請選擇有效的國家。",
   "privateGiving.form.invalid.amount_minor": "請輸入金額，例如 50 或 50.00。",
-  "privateGiving.form.invalid.deductible_amount_minor": "請輸入金額，例如 50 或 50.00。",
+  "privateGiving.form.invalid.deductible_amount_minor":
+    "請輸入金額，例如 50 或 50.00。",
   "privateGiving.form.invalid.currency": "請選擇貨幣。",
   "privateGiving.form.invalid.donated_at": "請輸入有效的日期。",
 
@@ -182,7 +183,8 @@ const privateGivingZhTW = {
   "privateGiving.list.allYears": "所有年度",
   "privateGiving.list.undated": "無日期",
   "privateGiving.list.search": "搜尋紀錄",
-  "privateGiving.list.searchPlaceholder": "依慈善機構、稅務識別編號、國家、捐款管道或備註搜尋",
+  "privateGiving.list.searchPlaceholder":
+    "依慈善機構、稅務識別編號、國家、捐款管道或備註搜尋",
   "privateGiving.list.totalsHeading": "顯示的紀錄：{{count}} 筆",
   "privateGiving.list.totalLine":
     "已支付 {{amount}}，載明可扣除 {{deductible}}（{{count}} 筆捐款）",
@@ -222,7 +224,8 @@ const privateGivingZhTW = {
   "privateGiving.backup.print": "列印或另存為 PDF",
   "privateGiving.backup.unencryptedWarning":
     "備份檔案未加密，因此即使沒有復原碼也能還原。任何取得此檔案的人都能讀取其中的每筆紀錄。請將它存放在安全的地方。",
-  "privateGiving.backup.understand": "我了解任何持有備份檔案的人都能讀取其內容。",
+  "privateGiving.backup.understand":
+    "我了解任何持有備份檔案的人都能讀取其內容。",
   "privateGiving.backup.popupBlocked":
     "您的瀏覽器封鎖了列印視窗。請允許此網站顯示彈出式視窗，然後再試一次。",
 
@@ -236,7 +239,8 @@ const privateGivingZhTW = {
     "您已有的紀錄會被略過，因此重複還原同一個檔案不會新增任何內容。",
   "privateGiving.restore.confirm": "還原",
   "privateGiving.restore.restoring": "還原中…",
-  "privateGiving.restore.done": "已還原 {{added}} 筆紀錄。已存在：{{present}} 筆。",
+  "privateGiving.restore.done":
+    "已還原 {{added}} 筆紀錄。已存在：{{present}} 筆。",
 
   "privateGiving.print.title": "私人捐款紀錄",
   "privateGiving.print.subtitle": "列印於 {{date}}。紀錄：{{count}} 筆。",
@@ -254,15 +258,18 @@ const privateGivingZhTW = {
 
   "privateGiving.error.crypto_unavailable":
     "此瀏覽器無法加密您的紀錄。請使用最新版本的瀏覽器。",
-  "privateGiving.error.wrong_recovery_code": "此復原碼無法開啟您的紀錄。請檢查後再試一次。",
-  "privateGiving.error.invalid_recovery_code": "與復原碼不符。請檢查後再試一次。",
+  "privateGiving.error.wrong_recovery_code":
+    "此復原碼無法開啟您的紀錄。請檢查後再試一次。",
+  "privateGiving.error.invalid_recovery_code":
+    "與復原碼不符。請檢查後再試一次。",
   "privateGiving.error.vault_missing": "您的私人紀錄尚未設定。",
   "privateGiving.error.vault_locked": "您的紀錄已鎖定。請輸入復原碼以開啟。",
   "privateGiving.error.vault_changed":
     "您的金鑰已在另一部裝置上變更。請重新載入頁面，並使用您目前的復原碼解鎖。",
   "privateGiving.error.record_unreadable": "無法開啟此紀錄。",
   "privateGiving.error.record_invalid": "部分欄位無效。請查看醒目標示的訊息。",
-  "privateGiving.error.backup_invalid": "這不是 Give Protocol 的私人捐款備份檔案。",
+  "privateGiving.error.backup_invalid":
+    "這不是 Give Protocol 的私人捐款備份檔案。",
   "privateGiving.error.file_too_large": "此檔案超過 10 MB。",
   "privateGiving.error.file_unreadable": "無法在此開啟這種類型的檔案。",
   "privateGiving.error.lookup_failed": "目前無法查詢慈善機構名單。請稍後再試。",

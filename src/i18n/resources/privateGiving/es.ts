@@ -55,14 +55,17 @@ const privateGivingEs = {
   "privateGiving.recovery.download": "Descargar como archivo de texto",
   "privateGiving.recovery.warning":
     "Give Protocol no tiene este código y no puede restablecerlo por ti. Tu contraseña no abre tus registros.",
-  "privateGiving.recovery.storedCheckbox": "He guardado mi código de recuperación en un lugar seguro.",
+  "privateGiving.recovery.storedCheckbox":
+    "He guardado mi código de recuperación en un lugar seguro.",
   "privateGiving.recovery.next": "Siguiente",
-  "privateGiving.recovery.confirmLabel": "Escribe o pega tu código de recuperación para confirmar",
+  "privateGiving.recovery.confirmLabel":
+    "Escribe o pega tu código de recuperación para confirmar",
   "privateGiving.recovery.confirmHelp": "Los guiones y espacios no importan.",
   "privateGiving.recovery.confirm": "Confirmar y continuar",
   "privateGiving.recovery.creating": "Configurando…",
   "privateGiving.recovery.back": "Atrás",
-  "privateGiving.recovery.fileHeading": "Give Protocol: código de recuperación de tus registros privados de donaciones",
+  "privateGiving.recovery.fileHeading":
+    "Give Protocol: código de recuperación de tus registros privados de donaciones",
   "privateGiving.recovery.fileWarning":
     "Cualquier persona con este código y acceso a tu cuenta puede abrir tus registros privados de donaciones. Mantenlo en privado.",
 
@@ -118,17 +121,20 @@ const privateGivingEs = {
   "privateGiving.form.country": "País",
   "privateGiving.form.countryUnset": "Seleccionar país",
   "privateGiving.form.taxId": "Número de identificación fiscal",
-  "privateGiving.form.taxIdPlaceholder": "Número de identificación fiscal o de registro",
+  "privateGiving.form.taxIdPlaceholder":
+    "Número de identificación fiscal o de registro",
   "privateGiving.form.taxIdPlaceholderUs": "12-3456789",
   "privateGiving.form.amount": "Importe pagado",
   "privateGiving.form.currency": "Moneda",
   "privateGiving.form.notSet": "Sin indicar",
-  "privateGiving.form.amountsFound": "Importes del recibo (selecciona uno para usarlo):",
+  "privateGiving.form.amountsFound":
+    "Importes del recibo (selecciona uno para usarlo):",
   "privateGiving.form.deductible": "Importe deducible indicado",
   "privateGiving.form.deductibleHelp":
     "Solo si el recibo lo indica. Si no, déjalo en blanco.",
   "privateGiving.form.date": "Fecha de la donación",
-  "privateGiving.form.datesFound": "Fechas del recibo (selecciona una para usarla):",
+  "privateGiving.form.datesFound":
+    "Fechas del recibo (selecciona una para usarla):",
   "privateGiving.form.goods": "Bienes o servicios recibidos",
   "privateGiving.form.goodsNo": "No recibí nada",
   "privateGiving.form.goodsYes": "Recibí algo",
@@ -146,13 +152,18 @@ const privateGivingEs = {
     "El archivo del recibo no se guarda. Solo se conservan los datos de arriba, cifrados.",
   "privateGiving.form.save": "Guardar",
   "privateGiving.form.saving": "Guardando…",
-  "privateGiving.form.saveAndAddAnother": "Guardar y añadir otra donación de este recibo",
+  "privateGiving.form.saveAndAddAnother":
+    "Guardar y añadir otra donación de este recibo",
   "privateGiving.form.doneWithReceipt": "Terminar con este recibo",
-  "privateGiving.form.invalid.charity_tax_id": "Introduce un número de identificación fiscal o de registro benéfico válido.",
-  "privateGiving.form.invalid.charity_tax_id_us": "Un EIN de EE. UU. tiene nueve dígitos, por ejemplo 12-3456789.",
+  "privateGiving.form.invalid.charity_tax_id":
+    "Introduce un número de identificación fiscal o de registro benéfico válido.",
+  "privateGiving.form.invalid.charity_tax_id_us":
+    "Un EIN de EE. UU. tiene nueve dígitos, por ejemplo 12-3456789.",
   "privateGiving.form.invalid.charity_country": "Selecciona un país válido.",
-  "privateGiving.form.invalid.amount_minor": "Introduce un importe como 50 o 50.00.",
-  "privateGiving.form.invalid.deductible_amount_minor": "Introduce un importe como 50 o 50.00.",
+  "privateGiving.form.invalid.amount_minor":
+    "Introduce un importe como 50 o 50.00.",
+  "privateGiving.form.invalid.deductible_amount_minor":
+    "Introduce un importe como 50 o 50.00.",
   "privateGiving.form.invalid.currency": "Elige una moneda.",
   "privateGiving.form.invalid.donated_at": "Introduce una fecha válida.",
 
@@ -171,7 +182,8 @@ const privateGivingEs = {
     "Selecciona el país de la organización benéfica para consultar una lista publicada.",
   "privateGiving.registry.unavailable":
     "Todavía no hay una lista publicada de organizaciones benéficas disponible para {{country}}. Aun así, puedes introducir el número de identificación fiscal y guardar el registro.",
-  "privateGiving.registry.onList": "En la lista de {{registry}} a fecha de {{date}}",
+  "privateGiving.registry.onList":
+    "En la lista de {{registry}} a fecha de {{date}}",
   "privateGiving.registry.onListUndated": "En la lista de {{registry}}",
   "privateGiving.registry.notFound": "No aparece en la lista de {{registry}}",
   "privateGiving.registry.devSampleNote":
@@ -182,15 +194,18 @@ const privateGivingEs = {
   "privateGiving.list.allYears": "Todos los años",
   "privateGiving.list.undated": "Sin fecha",
   "privateGiving.list.search": "Buscar registros",
-  "privateGiving.list.searchPlaceholder": "Busca por organización benéfica, identificación fiscal, país, plataforma o notas",
+  "privateGiving.list.searchPlaceholder":
+    "Busca por organización benéfica, identificación fiscal, país, plataforma o notas",
   "privateGiving.list.totalsHeading": "Registros mostrados: {{count}}",
   "privateGiving.list.totalLine":
     "{{amount}} pagado, {{deductible}} indicado como deducible ({{count}} donaciones)",
   "privateGiving.list.noTotals": "Todavía no hay importes que sumar.",
-  "privateGiving.list.missingAmount": "Registros sin importe o moneda: {{count}}",
+  "privateGiving.list.missingAmount":
+    "Registros sin importe o moneda: {{count}}",
   "privateGiving.list.totalsNote":
     "Los totales se calculan en tu dispositivo a partir de tus propios datos. No son una declaración fiscal.",
-  "privateGiving.list.empty": "Todavía no hay registros. Añade tu primera donación arriba.",
+  "privateGiving.list.empty":
+    "Todavía no hay registros. Añade tu primera donación arriba.",
   "privateGiving.list.noMatches": "Ningún registro coincide.",
   "privateGiving.list.noCharity": "Organización benéfica sin indicar",
   "privateGiving.list.noDate": "Sin fecha",
@@ -212,7 +227,8 @@ const privateGivingEs = {
   "privateGiving.banner.hide": "Ocultar",
 
   "privateGiving.backup.title": "Copia de seguridad",
-  "privateGiving.backup.never": "Todavía no has descargado ninguna copia de seguridad.",
+  "privateGiving.backup.never":
+    "Todavía no has descargado ninguna copia de seguridad.",
   "privateGiving.backup.lastBackup":
     "Última copia de seguridad: {{date}}. Registros añadidos o modificados desde entonces: {{count}}.",
   "privateGiving.backup.why":
@@ -222,7 +238,8 @@ const privateGivingEs = {
   "privateGiving.backup.print": "Imprimir o guardar como PDF",
   "privateGiving.backup.unencryptedWarning":
     "El archivo de copia de seguridad no está cifrado, así que puedes restaurarlo incluso sin tu código de recuperación. Cualquiera que consiga el archivo puede leer todos los registros que contiene. Guárdalo en un lugar seguro.",
-  "privateGiving.backup.understand": "Entiendo que cualquiera que tenga el archivo de copia de seguridad puede leerlo.",
+  "privateGiving.backup.understand":
+    "Entiendo que cualquiera que tenga el archivo de copia de seguridad puede leerlo.",
   "privateGiving.backup.popupBlocked":
     "Tu navegador bloqueó la ventana de impresión. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.",
 
@@ -231,12 +248,14 @@ const privateGivingEs = {
     "Elige un archivo de copia de seguridad que hayas descargado antes. Se lee en tu dispositivo y sus registros se cifran antes de guardarse.",
   "privateGiving.restore.pick": "Elegir archivo de copia de seguridad",
   "privateGiving.restore.summary": "Registros en este archivo: {{count}}.",
-  "privateGiving.restore.invalid": "Entradas que no se pudieron leer y se omitirán: {{count}}.",
+  "privateGiving.restore.invalid":
+    "Entradas que no se pudieron leer y se omitirán: {{count}}.",
   "privateGiving.restore.noDuplicates":
     "Los registros que ya tienes se omiten, así que restaurar el mismo archivo dos veces no añade nada.",
   "privateGiving.restore.confirm": "Restaurar",
   "privateGiving.restore.restoring": "Restaurando…",
-  "privateGiving.restore.done": "Se restauraron {{added}} registros. Ya existentes: {{present}}.",
+  "privateGiving.restore.done":
+    "Se restauraron {{added}} registros. Ya existentes: {{present}}.",
 
   "privateGiving.print.title": "Registros privados de donaciones",
   "privateGiving.print.subtitle": "Impreso el {{date}}. Registros: {{count}}.",
@@ -254,18 +273,26 @@ const privateGivingEs = {
 
   "privateGiving.error.crypto_unavailable":
     "Este navegador no puede cifrar tus registros. Usa un navegador actualizado.",
-  "privateGiving.error.wrong_recovery_code": "Ese código de recuperación no abre tus registros. Revísalo e inténtalo de nuevo.",
-  "privateGiving.error.invalid_recovery_code": "No coincide con el código de recuperación. Revísalo e inténtalo de nuevo.",
-  "privateGiving.error.vault_missing": "Tus registros privados aún no están configurados.",
-  "privateGiving.error.vault_locked": "Tus registros están bloqueados. Introduce tu código de recuperación para abrirlos.",
+  "privateGiving.error.wrong_recovery_code":
+    "Ese código de recuperación no abre tus registros. Revísalo e inténtalo de nuevo.",
+  "privateGiving.error.invalid_recovery_code":
+    "No coincide con el código de recuperación. Revísalo e inténtalo de nuevo.",
+  "privateGiving.error.vault_missing":
+    "Tus registros privados aún no están configurados.",
+  "privateGiving.error.vault_locked":
+    "Tus registros están bloqueados. Introduce tu código de recuperación para abrirlos.",
   "privateGiving.error.vault_changed":
     "Tu clave se cambió en otro dispositivo. Recarga la página y desbloquea con tu código de recuperación actual.",
   "privateGiving.error.record_unreadable": "No se pudo abrir este registro.",
-  "privateGiving.error.record_invalid": "Algunos campos no son válidos. Revisa los mensajes resaltados.",
-  "privateGiving.error.backup_invalid": "Este no es un archivo de copia de seguridad de registros privados de donaciones de Give Protocol.",
+  "privateGiving.error.record_invalid":
+    "Algunos campos no son válidos. Revisa los mensajes resaltados.",
+  "privateGiving.error.backup_invalid":
+    "Este no es un archivo de copia de seguridad de registros privados de donaciones de Give Protocol.",
   "privateGiving.error.file_too_large": "Este archivo supera los 10 MB.",
-  "privateGiving.error.file_unreadable": "Este tipo de archivo no se puede abrir aquí.",
-  "privateGiving.error.lookup_failed": "No se pudo consultar la lista de organizaciones benéficas en este momento. Inténtalo de nuevo más tarde.",
+  "privateGiving.error.file_unreadable":
+    "Este tipo de archivo no se puede abrir aquí.",
+  "privateGiving.error.lookup_failed":
+    "No se pudo consultar la lista de organizaciones benéficas en este momento. Inténtalo de nuevo más tarde.",
   "privateGiving.error.storage_failed": "No ha funcionado. Inténtalo de nuevo.",
 } as const;
 

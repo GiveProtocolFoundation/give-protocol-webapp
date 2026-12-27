@@ -52,43 +52,43 @@ File name: `give-protocol-private-giving-YYYY-MM-DD.json`
 
 ### Top level
 
-| Field | Type | Meaning |
-|---|---|---|
-| `format` | string | Always `give-protocol-private-giving-backup` |
-| `backup_version` | integer | Version of this file format; `1` |
-| `exported_at` | ISO 8601 timestamp | When the file was made |
-| `record_schema_version` | integer | Version of the record fields; `1` |
-| `notice` | string | Reminder that the file is not encrypted |
-| `records` | array | The records |
+| Field                   | Type               | Meaning                                      |
+| ----------------------- | ------------------ | -------------------------------------------- |
+| `format`                | string             | Always `give-protocol-private-giving-backup` |
+| `backup_version`        | integer            | Version of this file format; `1`             |
+| `exported_at`           | ISO 8601 timestamp | When the file was made                       |
+| `record_schema_version` | integer            | Version of the record fields; `1`            |
+| `notice`                | string             | Reminder that the file is not encrypted      |
+| `records`               | array              | The records                                  |
 
 ### Each record
 
-| Field | Type | Meaning |
-|---|---|---|
-| `id` | UUID | Record id. Restoring matches on it, so restoring the same file twice adds nothing |
-| `created_at`, `updated_at` | ISO 8601 timestamp | When the record was added and last changed |
-| `data` | object | The record fields below |
+| Field                      | Type               | Meaning                                                                           |
+| -------------------------- | ------------------ | --------------------------------------------------------------------------------- |
+| `id`                       | UUID               | Record id. Restoring matches on it, so restoring the same file twice adds nothing |
+| `created_at`, `updated_at` | ISO 8601 timestamp | When the record was added and last changed                                        |
+| `data`                     | object             | The record fields below                                                           |
 
 ### Record fields (`data`, schema version 1)
 
 Every field except `schema_version` is optional and may be absent or `null`.
 
-| Field | Type | Meaning |
-|---|---|---|
-| `schema_version` | integer | `1` |
-| `charity_name` | string, ≤ 200 | Organization as the donor entered it |
-| `charity_country` | string | ISO 3166-1 alpha-2 country code, e.g. `US`, `CA`, `GB`, `MX` |
-| `charity_tax_id` | string, ≤ 40 | National tax ID or charity registration number (9 digits for US EIN; legacy `charity_ein` is still accepted on restore) |
-| `amount_minor` | integer ≥ 0 | Amount paid, in minor units (cents) |
-| `deductible_amount_minor` | integer ≥ 0 | Deductible amount the receipt states, in minor units |
-| `currency` | string | ISO 4217 code, e.g. `USD` |
-| `donated_at` | string | Date of the gift, `YYYY-MM-DD` |
-| `goods_or_services_provided` | boolean | `false` when the receipt says none were provided |
-| `is_recurring` | boolean | Part of a recurring gift |
-| `vendor_platform` | string, ≤ 200 | Where the gift was made |
-| `external_receipt_ref` | string, ≤ 100 | Receipt or confirmation number |
-| `registry_lookup_result` | object | Result of a published national charity registry lookup, as a dated fact: `registry_name`, `country`, `on_list` (boolean), `list_date` (`YYYY-MM-DD` or null), `listed_name`, `listed_tax_id` (legacy `irs_list_result` is still accepted on restore) |
-| `notes` | string, ≤ 2000 | The donor's notes |
+| Field                        | Type           | Meaning                                                                                                                                                                                                                                              |
+| ---------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schema_version`             | integer        | `1`                                                                                                                                                                                                                                                  |
+| `charity_name`               | string, ≤ 200  | Organization as the donor entered it                                                                                                                                                                                                                 |
+| `charity_country`            | string         | ISO 3166-1 alpha-2 country code, e.g. `US`, `CA`, `GB`, `MX`                                                                                                                                                                                         |
+| `charity_tax_id`             | string, ≤ 40   | National tax ID or charity registration number (9 digits for US EIN; legacy `charity_ein` is still accepted on restore)                                                                                                                              |
+| `amount_minor`               | integer ≥ 0    | Amount paid, in minor units (cents)                                                                                                                                                                                                                  |
+| `deductible_amount_minor`    | integer ≥ 0    | Deductible amount the receipt states, in minor units                                                                                                                                                                                                 |
+| `currency`                   | string         | ISO 4217 code, e.g. `USD`                                                                                                                                                                                                                            |
+| `donated_at`                 | string         | Date of the gift, `YYYY-MM-DD`                                                                                                                                                                                                                       |
+| `goods_or_services_provided` | boolean        | `false` when the receipt says none were provided                                                                                                                                                                                                     |
+| `is_recurring`               | boolean        | Part of a recurring gift                                                                                                                                                                                                                             |
+| `vendor_platform`            | string, ≤ 200  | Where the gift was made                                                                                                                                                                                                                              |
+| `external_receipt_ref`       | string, ≤ 100  | Receipt or confirmation number                                                                                                                                                                                                                       |
+| `registry_lookup_result`     | object         | Result of a published national charity registry lookup, as a dated fact: `registry_name`, `country`, `on_list` (boolean), `list_date` (`YYYY-MM-DD` or null), `listed_name`, `listed_tax_id` (legacy `irs_list_result` is still accepted on restore) |
+| `notes`                      | string, ≤ 2000 | The donor's notes                                                                                                                                                                                                                                    |
 
 `registry_lookup_result` records only whether the organization appeared on the
 published list (for example, IRS Publication 78 in the US, CRA in Canada, the

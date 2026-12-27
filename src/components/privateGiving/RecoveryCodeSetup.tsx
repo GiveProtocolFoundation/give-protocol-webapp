@@ -9,8 +9,14 @@ import { Copy, Download, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "@/hooks/useTranslation";
 import { downloadTextFile } from "@/lib/privateGiving/backup";
-import { toPrivateGivingError, type PrivateGivingErrorCode } from "@/lib/privateGiving/errors";
-import { generateRecoveryCode, sameRecoveryCode } from "@/lib/privateGiving/recoveryCode";
+import {
+  toPrivateGivingError,
+  type PrivateGivingErrorCode,
+} from "@/lib/privateGiving/errors";
+import {
+  generateRecoveryCode,
+  sameRecoveryCode,
+} from "@/lib/privateGiving/recoveryCode";
 import { ErrorMessage, Section } from "./shared";
 import { inputClass, labelClass } from "./format";
 
@@ -22,7 +28,11 @@ interface Props {
 }
 
 /** Recovery code display and confirmation */
-export const RecoveryCodeSetup: React.FC<Props> = ({ title, onConfirmed, onCancel }) => {
+export const RecoveryCodeSetup: React.FC<Props> = ({
+  title,
+  onConfirmed,
+  onCancel,
+}) => {
   const { t } = useTranslation();
   const code = useMemo(() => generateRecoveryCode(), []);
   const [step, setStep] = useState<"show" | "confirm">("show");
@@ -96,10 +106,22 @@ export const RecoveryCodeSetup: React.FC<Props> = ({ title, onConfirmed, onCance
             </code>
           </div>
           <div className="flex flex-wrap gap-2 mb-4">
-            <Button variant="secondary" size="sm" icon={<Copy className="h-4 w-4" />} onClick={copy}>
-              {copied ? t("privateGiving.recovery.copied") : t("privateGiving.recovery.copy")}
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Copy className="h-4 w-4" />}
+              onClick={copy}
+            >
+              {copied
+                ? t("privateGiving.recovery.copied")
+                : t("privateGiving.recovery.copy")}
             </Button>
-            <Button variant="secondary" size="sm" icon={<Download className="h-4 w-4" />} onClick={download}>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Download className="h-4 w-4" />}
+              onClick={download}
+            >
               {t("privateGiving.recovery.download")}
             </Button>
           </div>
@@ -107,7 +129,12 @@ export const RecoveryCodeSetup: React.FC<Props> = ({ title, onConfirmed, onCance
             {t("privateGiving.recovery.warning")}
           </p>
           <label className="flex items-start gap-2 text-sm text-gray-900 dark:text-white mb-4">
-            <input type="checkbox" className="mt-1" checked={stored} onChange={toggleStored} />
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={stored}
+              onChange={toggleStored}
+            />
             <span>{t("privateGiving.recovery.storedCheckbox")}</span>
           </label>
           <div className="flex gap-2">
@@ -140,9 +167,16 @@ export const RecoveryCodeSetup: React.FC<Props> = ({ title, onConfirmed, onCance
           </p>
           <div className="flex gap-2">
             <Button type="submit" disabled={busy || typed.trim() === ""}>
-              {busy ? t("privateGiving.recovery.creating") : t("privateGiving.recovery.confirm")}
+              {busy
+                ? t("privateGiving.recovery.creating")
+                : t("privateGiving.recovery.confirm")}
             </Button>
-            <Button type="button" variant="ghost" onClick={goBack} disabled={busy}>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={goBack}
+              disabled={busy}
+            >
               {t("privateGiving.recovery.back")}
             </Button>
           </div>

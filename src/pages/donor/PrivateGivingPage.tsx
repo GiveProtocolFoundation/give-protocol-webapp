@@ -28,8 +28,14 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { usePrivateGiving } from "@/hooks/usePrivateGiving";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useRegisterDonationActive } from "@/lib/consent/DonationActiveContext";
-import { backupPromptReason, recordsSinceBackup } from "@/lib/privateGiving/analysis";
-import { toPrivateGivingError, type PrivateGivingErrorCode } from "@/lib/privateGiving/errors";
+import {
+  backupPromptReason,
+  recordsSinceBackup,
+} from "@/lib/privateGiving/analysis";
+import {
+  toPrivateGivingError,
+  type PrivateGivingErrorCode,
+} from "@/lib/privateGiving/errors";
 import {
   RECEIPT_ACCEPT,
   readReceiptFile,
@@ -79,17 +85,31 @@ const PrivateGivingPage: React.FC = () => {
   const [consented, setConsented] = useState(false);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [reading, setReading] = useState(false);
-  const [readError, setReadError] = useState<PrivateGivingErrorCode | null>(null);
+  const [readError, setReadError] = useState<PrivateGivingErrorCode | null>(
+    null,
+  );
   const [justReset, setJustReset] = useState(false);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
   const [deleteAllChecked, setDeleteAllChecked] = useState(false);
-  const [actionError, setActionError] = useState<PrivateGivingErrorCode | null>(null);
-  const [dismissedBanner, setDismissedBanner] = useState<string | null>(readDismissedBanner);
+  const [actionError, setActionError] = useState<PrivateGivingErrorCode | null>(
+    null,
+  );
+  const [dismissedBanner, setDismissedBanner] = useState<string | null>(
+    readDismissedBanner,
+  );
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const changed = recordsSinceBackup(pg.records, pg.vault?.last_backup_at ?? null);
+  const changed = recordsSinceBackup(
+    pg.records,
+    pg.vault?.last_backup_at ?? null,
+  );
   const backupReason = useMemo(
-    () => backupPromptReason(pg.records.length, pg.vault?.last_backup_at ?? null, changed),
+    () =>
+      backupPromptReason(
+        pg.records.length,
+        pg.vault?.last_backup_at ?? null,
+        changed,
+      ),
     [pg.records.length, pg.vault?.last_backup_at, changed],
   );
   const backupBannerKey = useMemo(() => {
@@ -132,7 +152,13 @@ const PrivateGivingPage: React.FC = () => {
     try {
       const read = await readReceiptFile(file);
       const { record, prefilled } = suggestRecord(read.findings);
-      setEditor({ mode: "receipt", initial: record, prefilled, findings: read.findings, kind: read.kind });
+      setEditor({
+        mode: "receipt",
+        initial: record,
+        prefilled,
+        findings: read.findings,
+        kind: read.kind,
+      });
     } catch (err) {
       setReadError(toPrivateGivingError(err, "file_unreadable").code);
     } finally {
@@ -148,7 +174,10 @@ const PrivateGivingPage: React.FC = () => {
     },
     [pg, editor],
   );
-  const onEdit = useCallback((record: StoredGiftRecord) => setEditor({ mode: "edit", record }), []);
+  const onEdit = useCallback(
+    (record: StoredGiftRecord) => setEditor({ mode: "edit", record }),
+    [],
+  );
 
   const lock = useCallback(async () => {
     setEditor(null);
@@ -160,7 +189,8 @@ const PrivateGivingPage: React.FC = () => {
     setDeleteAllChecked(false);
   }, []);
   const toggleDeleteAll = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setDeleteAllChecked(e.target.checked),
+    (e: React.ChangeEvent<HTMLInputElement>) =>
+      setDeleteAllChecked(e.target.checked),
     [],
   );
   const deleteAll = useCallback(async () => {
@@ -194,7 +224,10 @@ const PrivateGivingPage: React.FC = () => {
     );
   } else if (pg.status === "no-vault") {
     body = consented ? (
-      <RecoveryCodeSetup title={t("privateGiving.recovery.title")} onConfirmed={pg.createVault} />
+      <RecoveryCodeSetup
+        title={t("privateGiving.recovery.title")}
+        onConfirmed={pg.createVault}
+      />
     ) : (
       <PrivateGivingConsent onAccept={accept} />
     );
@@ -204,7 +237,10 @@ const PrivateGivingPage: React.FC = () => {
     body = (
       <>
         {justReset && (
-          <p className="rounded-lg bg-green-50 dark:bg-green-900/20 p-4 mb-6 text-sm text-green-900 dark:text-green-100" role="status">
+          <p
+            className="rounded-lg bg-green-50 dark:bg-green-900/20 p-4 mb-6 text-sm text-green-900 dark:text-green-100"
+            role="status"
+          >
             {t("privateGiving.reset.done")}
           </p>
         )}
@@ -213,31 +249,44 @@ const PrivateGivingPage: React.FC = () => {
             {t("privateGiving.page.unreadable", { count: pg.unreadable })}
           </p>
         )}
-        {backupReason && backupBannerKey && dismissedBanner !== backupBannerKey && (
-          <div className="flex gap-3 items-start rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 p-4 mb-6 text-sm text-amber-900 dark:text-amber-100" role="status">
-            <div className="flex-1 min-w-0">
-              <p>{t(`privateGiving.banner.${backupReason}`, { count: changed })}</p>
-              <a href="#pg-backup" className="underline font-medium">
-                {t("privateGiving.banner.action")}
-              </a>
-            </div>
-            <button
-              type="button"
-              onClick={dismissBackupBanner}
-              aria-label={t("privateGiving.banner.hide")}
-              title={t("privateGiving.banner.hide")}
-              className="self-start inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+        {backupReason &&
+          backupBannerKey &&
+          dismissedBanner !== backupBannerKey && (
+            <div
+              className="flex gap-3 items-start rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 p-4 mb-6 text-sm text-amber-900 dark:text-amber-100"
+              role="status"
             >
-              <X className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">{t("privateGiving.banner.hide")}</span>
-            </button>
-          </div>
-        )}
+              <div className="flex-1 min-w-0">
+                <p>
+                  {t(`privateGiving.banner.${backupReason}`, {
+                    count: changed,
+                  })}
+                </p>
+                <a href="#pg-backup" className="underline font-medium">
+                  {t("privateGiving.banner.action")}
+                </a>
+              </div>
+              <button
+                type="button"
+                onClick={dismissBackupBanner}
+                aria-label={t("privateGiving.banner.hide")}
+                title={t("privateGiving.banner.hide")}
+                className="self-start inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">
+                  {t("privateGiving.banner.hide")}
+                </span>
+              </button>
+            </div>
+          )}
 
         {editor ? (
           <GiftRecordForm
             key={editor.mode === "edit" ? editor.record.id : editor.mode}
-            initial={editor.mode === "edit" ? editor.record.data : editor.initial}
+            initial={
+              editor.mode === "edit" ? editor.record.data : editor.initial
+            }
             prefilled={editor.mode === "receipt" ? editor.prefilled : undefined}
             findings={editor.mode === "receipt" ? editor.findings : null}
             receiptKind={editor.mode === "receipt" ? editor.kind : null}
@@ -248,22 +297,48 @@ const PrivateGivingPage: React.FC = () => {
           />
         ) : (
           <Section id="pg-add" title={t("privateGiving.add.title")}>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{t("privateGiving.add.explain")}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+              {t("privateGiving.add.explain")}
+            </p>
             <div className="flex flex-wrap gap-2">
-              <Button onClick={pickFile} disabled={reading} icon={<FileUp className="h-4 w-4" />}>
-                {reading ? t("privateGiving.add.reading") : t("privateGiving.add.readReceipt")}
+              <Button
+                onClick={pickFile}
+                disabled={reading}
+                icon={<FileUp className="h-4 w-4" />}
+              >
+                {reading
+                  ? t("privateGiving.add.reading")
+                  : t("privateGiving.add.readReceipt")}
               </Button>
-              <Button variant="secondary" onClick={addManual} icon={<FilePlus2 className="h-4 w-4" />}>
+              <Button
+                variant="secondary"
+                onClick={addManual}
+                icon={<FilePlus2 className="h-4 w-4" />}
+              >
                 {t("privateGiving.add.manual")}
               </Button>
             </div>
-            <input ref={fileInput} type="file" accept={RECEIPT_ACCEPT} className="sr-only" onChange={onFile} aria-label={t("privateGiving.add.readReceipt")} tabIndex={-1} />
-            <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">{t("privateGiving.add.fileTypes")}</p>
+            <input
+              ref={fileInput}
+              type="file"
+              accept={RECEIPT_ACCEPT}
+              className="sr-only"
+              onChange={onFile}
+              aria-label={t("privateGiving.add.readReceipt")}
+              tabIndex={-1}
+            />
+            <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+              {t("privateGiving.add.fileTypes")}
+            </p>
             <ErrorMessage code={readError} />
           </Section>
         )}
 
-        <GiftRecordList records={pg.records} onEdit={onEdit} onDelete={pg.remove} />
+        <GiftRecordList
+          records={pg.records}
+          onEdit={onEdit}
+          onDelete={pg.remove}
+        />
 
         <BackupPanel
           records={pg.records}
@@ -273,27 +348,54 @@ const PrivateGivingPage: React.FC = () => {
         />
 
         <Section id="pg-device" title={t("privateGiving.device.title")}>
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{t("privateGiving.device.lockExplain")}</p>
-          <Button variant="secondary" onClick={lock} icon={<Lock className="h-4 w-4" />}>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+            {t("privateGiving.device.lockExplain")}
+          </p>
+          <Button
+            variant="secondary"
+            onClick={lock}
+            icon={<Lock className="h-4 w-4" />}
+          >
             {t("privateGiving.device.lock")}
           </Button>
           <hr className="my-5 border-gray-200 dark:border-gray-700" />
-          <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{t("privateGiving.device.deleteExplain")}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+            {t("privateGiving.device.deleteExplain")}
+          </p>
           {confirmDeleteAll ? (
             <div className="rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4">
               <label className="flex items-start gap-2 text-sm text-gray-900 dark:text-white mb-3">
-                <input type="checkbox" className="mt-1" checked={deleteAllChecked} onChange={toggleDeleteAll} />
-                <span>{t("privateGiving.device.deleteCheckbox", { count: pg.records.length })}</span>
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={deleteAllChecked}
+                  onChange={toggleDeleteAll}
+                />
+                <span>
+                  {t("privateGiving.device.deleteCheckbox", {
+                    count: pg.records.length,
+                  })}
+                </span>
               </label>
               <div className="flex gap-2">
-                <Button variant="danger" onClick={deleteAll} disabled={!deleteAllChecked}>
+                <Button
+                  variant="danger"
+                  onClick={deleteAll}
+                  disabled={!deleteAllChecked}
+                >
                   {t("privateGiving.device.deleteConfirm")}
                 </Button>
-                <Button variant="ghost" onClick={cancelDeleteAll}>{t("common.cancel")}</Button>
+                <Button variant="ghost" onClick={cancelDeleteAll}>
+                  {t("common.cancel")}
+                </Button>
               </div>
             </div>
           ) : (
-            <Button variant="danger" onClick={askDeleteAll} icon={<Trash2 className="h-4 w-4" />}>
+            <Button
+              variant="danger"
+              onClick={askDeleteAll}
+              icon={<Trash2 className="h-4 w-4" />}
+            >
               {t("privateGiving.device.delete")}
             </Button>
           )}
@@ -305,14 +407,19 @@ const PrivateGivingPage: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
-      <Link to="/give-dashboard" className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 mb-4">
+      <Link
+        to="/give-dashboard"
+        className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 mb-4"
+      >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         {t("privateGiving.page.back")}
       </Link>
       <h1 className="text-2xl font-semibold text-gray-900 dark:text-white mb-1">
         {t("privateGiving.page.title")}
       </h1>
-      <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">{t("privateGiving.page.subtitle")}</p>
+      <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
+        {t("privateGiving.page.subtitle")}
+      </p>
       <PrivateRecordsNotice />
       {body}
     </div>

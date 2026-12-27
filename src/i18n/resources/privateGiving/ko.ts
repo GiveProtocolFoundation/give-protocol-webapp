@@ -55,14 +55,17 @@ const privateGivingKo = {
   "privateGiving.recovery.download": "텍스트 파일로 다운로드",
   "privateGiving.recovery.warning":
     "Give Protocol은 이 코드를 가지고 있지 않으며 재설정해 드릴 수 없습니다. 비밀번호로는 기록을 열 수 없습니다.",
-  "privateGiving.recovery.storedCheckbox": "복구 코드를 안전한 곳에 보관했습니다.",
+  "privateGiving.recovery.storedCheckbox":
+    "복구 코드를 안전한 곳에 보관했습니다.",
   "privateGiving.recovery.next": "다음",
-  "privateGiving.recovery.confirmLabel": "확인을 위해 복구 코드를 입력하거나 붙여넣으세요",
+  "privateGiving.recovery.confirmLabel":
+    "확인을 위해 복구 코드를 입력하거나 붙여넣으세요",
   "privateGiving.recovery.confirmHelp": "하이픈과 공백은 상관없습니다.",
   "privateGiving.recovery.confirm": "확인하고 계속",
   "privateGiving.recovery.creating": "설정 중…",
   "privateGiving.recovery.back": "뒤로",
-  "privateGiving.recovery.fileHeading": "Give Protocol: 개인 기부 기록 복구 코드",
+  "privateGiving.recovery.fileHeading":
+    "Give Protocol: 개인 기부 기록 복구 코드",
   "privateGiving.recovery.fileWarning":
     "이 코드와 회원님 계정에 대한 접근 권한이 있는 사람은 누구나 개인 기부 기록을 열 수 있습니다. 다른 사람에게 알리지 마세요.",
 
@@ -146,13 +149,18 @@ const privateGivingKo = {
     "영수증 파일은 저장되지 않습니다. 위의 세부 정보만 암호화되어 보관됩니다.",
   "privateGiving.form.save": "저장",
   "privateGiving.form.saving": "저장 중…",
-  "privateGiving.form.saveAndAddAnother": "저장하고 이 영수증에서 다른 기부 추가",
+  "privateGiving.form.saveAndAddAnother":
+    "저장하고 이 영수증에서 다른 기부 추가",
   "privateGiving.form.doneWithReceipt": "이 영수증 완료",
-  "privateGiving.form.invalid.charity_tax_id": "유효한 납세자 번호 또는 단체 등록 번호를 입력하세요.",
-  "privateGiving.form.invalid.charity_tax_id_us": "미국 EIN은 9자리입니다(예: 12-3456789).",
+  "privateGiving.form.invalid.charity_tax_id":
+    "유효한 납세자 번호 또는 단체 등록 번호를 입력하세요.",
+  "privateGiving.form.invalid.charity_tax_id_us":
+    "미국 EIN은 9자리입니다(예: 12-3456789).",
   "privateGiving.form.invalid.charity_country": "유효한 국가를 선택하세요.",
-  "privateGiving.form.invalid.amount_minor": "50 또는 50.00과 같이 금액을 입력하세요.",
-  "privateGiving.form.invalid.deductible_amount_minor": "50 또는 50.00과 같이 금액을 입력하세요.",
+  "privateGiving.form.invalid.amount_minor":
+    "50 또는 50.00과 같이 금액을 입력하세요.",
+  "privateGiving.form.invalid.deductible_amount_minor":
+    "50 또는 50.00과 같이 금액을 입력하세요.",
   "privateGiving.form.invalid.currency": "통화를 선택하세요.",
   "privateGiving.form.invalid.donated_at": "올바른 날짜를 입력하세요.",
 
@@ -182,7 +190,8 @@ const privateGivingKo = {
   "privateGiving.list.allYears": "모든 연도",
   "privateGiving.list.undated": "날짜 없음",
   "privateGiving.list.search": "기록 검색",
-  "privateGiving.list.searchPlaceholder": "단체, 납세자 번호, 국가, 플랫폼 또는 메모로 검색",
+  "privateGiving.list.searchPlaceholder":
+    "단체, 납세자 번호, 국가, 플랫폼 또는 메모로 검색",
   "privateGiving.list.totalsHeading": "표시된 기록: {{count}}건",
   "privateGiving.list.totalLine":
     "지불 {{amount}}, 명시된 공제 가능 금액 {{deductible}}(기부 {{count}}건)",
@@ -190,7 +199,8 @@ const privateGivingKo = {
   "privateGiving.list.missingAmount": "금액 또는 통화가 없는 기록: {{count}}건",
   "privateGiving.list.totalsNote":
     "합계는 회원님이 직접 입력한 내용을 바탕으로 기기에서 계산됩니다. 세금 명세서가 아닙니다.",
-  "privateGiving.list.empty": "아직 기록이 없습니다. 위에서 첫 기부를 추가하세요.",
+  "privateGiving.list.empty":
+    "아직 기록이 없습니다. 위에서 첫 기부를 추가하세요.",
   "privateGiving.list.noMatches": "일치하는 기록이 없습니다.",
   "privateGiving.list.noCharity": "단체 미입력",
   "privateGiving.list.noDate": "날짜 없음",
@@ -222,7 +232,8 @@ const privateGivingKo = {
   "privateGiving.backup.print": "인쇄 또는 PDF로 저장",
   "privateGiving.backup.unencryptedWarning":
     "백업 파일은 암호화되지 않으므로 복구 코드 없이도 복원할 수 있습니다. 파일을 얻은 사람은 누구나 그 안의 모든 기록을 읽을 수 있습니다. 안전한 곳에 보관하세요.",
-  "privateGiving.backup.understand": "백업 파일은 그 파일을 가진 누구나 읽을 수 있다는 것을 이해합니다.",
+  "privateGiving.backup.understand":
+    "백업 파일은 그 파일을 가진 누구나 읽을 수 있다는 것을 이해합니다.",
   "privateGiving.backup.popupBlocked":
     "브라우저가 인쇄 창을 차단했습니다. 이 사이트의 팝업을 허용하고 다시 시도하세요.",
 
@@ -236,7 +247,8 @@ const privateGivingKo = {
     "이미 있는 기록은 건너뛰므로 같은 파일을 두 번 복원해도 추가되는 것이 없습니다.",
   "privateGiving.restore.confirm": "복원",
   "privateGiving.restore.restoring": "복원 중…",
-  "privateGiving.restore.done": "기록 {{added}}건을 복원했습니다. 이미 있음: {{present}}건.",
+  "privateGiving.restore.done":
+    "기록 {{added}}건을 복원했습니다. 이미 있음: {{present}}건.",
 
   "privateGiving.print.title": "개인 기부 기록",
   "privateGiving.print.subtitle": "인쇄일: {{date}}. 기록: {{count}}건.",
@@ -254,19 +266,27 @@ const privateGivingKo = {
 
   "privateGiving.error.crypto_unavailable":
     "이 브라우저에서는 기록을 암호화할 수 없습니다. 최신 브라우저를 사용해 주세요.",
-  "privateGiving.error.wrong_recovery_code": "이 복구 코드로는 기록을 열 수 없습니다. 확인 후 다시 시도해 주세요.",
-  "privateGiving.error.invalid_recovery_code": "복구 코드와 일치하지 않습니다. 확인 후 다시 시도해 주세요.",
+  "privateGiving.error.wrong_recovery_code":
+    "이 복구 코드로는 기록을 열 수 없습니다. 확인 후 다시 시도해 주세요.",
+  "privateGiving.error.invalid_recovery_code":
+    "복구 코드와 일치하지 않습니다. 확인 후 다시 시도해 주세요.",
   "privateGiving.error.vault_missing": "개인 기록이 아직 설정되지 않았습니다.",
-  "privateGiving.error.vault_locked": "기록이 잠겨 있습니다. 열려면 복구 코드를 입력하세요.",
+  "privateGiving.error.vault_locked":
+    "기록이 잠겨 있습니다. 열려면 복구 코드를 입력하세요.",
   "privateGiving.error.vault_changed":
     "다른 기기에서 키가 변경되었습니다. 페이지를 새로 고치고 현재 복구 코드로 잠금을 해제하세요.",
   "privateGiving.error.record_unreadable": "이 기록을 열 수 없습니다.",
-  "privateGiving.error.record_invalid": "일부 항목이 올바르지 않습니다. 강조 표시된 메시지를 확인해 주세요.",
-  "privateGiving.error.backup_invalid": "Give Protocol 개인 기부 백업 파일이 아닙니다.",
+  "privateGiving.error.record_invalid":
+    "일부 항목이 올바르지 않습니다. 강조 표시된 메시지를 확인해 주세요.",
+  "privateGiving.error.backup_invalid":
+    "Give Protocol 개인 기부 백업 파일이 아닙니다.",
   "privateGiving.error.file_too_large": "이 파일은 10 MB보다 큽니다.",
-  "privateGiving.error.file_unreadable": "이 유형의 파일은 여기에서 열 수 없습니다.",
-  "privateGiving.error.lookup_failed": "지금은 자선단체 목록을 확인할 수 없습니다. 나중에 다시 시도해 주세요.",
-  "privateGiving.error.storage_failed": "처리하지 못했습니다. 다시 시도해 주세요.",
+  "privateGiving.error.file_unreadable":
+    "이 유형의 파일은 여기에서 열 수 없습니다.",
+  "privateGiving.error.lookup_failed":
+    "지금은 자선단체 목록을 확인할 수 없습니다. 나중에 다시 시도해 주세요.",
+  "privateGiving.error.storage_failed":
+    "처리하지 못했습니다. 다시 시도해 주세요.",
 } as const;
 
 export default privateGivingKo;

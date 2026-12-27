@@ -48,8 +48,14 @@ function fakeDatabase() {
       return vaults.get(id) ?? null;
     },
     async createVault(row) {
-      if (row.user_id !== userId || vaults.has(row.user_id)) throw new PrivateGivingError("storage_failed");
-      const vault: VaultRow = { ...row, last_backup_at: null, created_at: now(), updated_at: now() };
+      if (row.user_id !== userId || vaults.has(row.user_id))
+        throw new PrivateGivingError("storage_failed");
+      const vault: VaultRow = {
+        ...row,
+        last_backup_at: null,
+        created_at: now(),
+        updated_at: now(),
+      };
       vaults.set(row.user_id, vault);
       return vault;
     },
@@ -63,19 +69,24 @@ function fakeDatabase() {
     },
     async resetVault(publicKey, wrapped, expected) {
       const v = vaults.get(userId);
-      if (!v || v.key_version !== expected) throw new PrivateGivingError("vault_changed");
+      if (!v || v.key_version !== expected)
+        throw new PrivateGivingError("vault_changed");
       v.public_key = publicKey;
       v.wrapped_private_key = wrapped;
       v.key_version += 1;
-      for (const [id, r] of records) if (r.user_id === userId) records.delete(id);
+      for (const [id, r] of records)
+        if (r.user_id === userId) records.delete(id);
       return v.key_version;
     },
     async deleteAll() {
-      for (const [id, r] of records) if (r.user_id === userId) records.delete(id);
+      for (const [id, r] of records)
+        if (r.user_id === userId) records.delete(id);
       vaults.delete(userId);
     },
     async listRecords(id) {
-      return [...records.values()].filter((r) => r.user_id === id && id === userId);
+      return [...records.values()].filter(
+        (r) => r.user_id === id && id === userId,
+      );
     },
     async insertRecords(rows: EncryptedRecordWrite[]) {
       for (const row of rows) {
@@ -93,14 +104,16 @@ function fakeDatabase() {
     },
     async updateRecord(row) {
       const existing = records.get(row.id);
-      if (!existing || existing.user_id !== userId) throw new PrivateGivingError("storage_failed");
+      if (!existing || existing.user_id !== userId)
+        throw new PrivateGivingError("storage_failed");
       const updated = { ...existing, ...row, updated_at: now() };
       records.set(row.id, updated);
       return updated;
     },
     async deleteRecord(id, recordId) {
       const existing = records.get(recordId);
-      if (existing && existing.user_id === id && id === userId) records.delete(recordId);
+      if (existing && existing.user_id === id && id === userId)
+        records.delete(recordId);
     },
   });
   return { vaults, records, repoFor };
@@ -162,34 +175,68 @@ describe("private giving records", () => {
   it("fails cleanly with a wrong recovery code and leaves everything as it was", async () => {
     const db = fakeDatabase();
     const repo = db.repoFor(USER);
-    const { key } = await createVault(repo, USER, generateRecoveryCode(), null, ITERATIONS);
+    const { key } = await createVault(
+      repo,
+      USER,
+      generateRecoveryCode(),
+      null,
+      ITERATIONS,
+    );
     await saveRecord(repo, key, GIFT);
     await clearAllVaultKeys();
     const vault = (await repo.getVault(USER)) as VaultRow;
     const before = JSON.stringify([...db.records.values()]);
 
     const wrong = generateRecoveryCode();
-    await expect(unlockVault(vault, wrong)).rejects.toMatchObject({ code: "wrong_recovery_code" });
-    await expect(unlockVault(vault, "not a code")).rejects.toMatchObject({ code: "invalid_recovery_code" });
+    await expect(unlockVault(vault, wrong)).rejects.toMatchObject({
+      code: "wrong_recovery_code",
+    });
+    await expect(unlockVault(vault, "not a code")).rejects.toMatchObject({
+      code: "invalid_recovery_code",
+    });
     expect(JSON.stringify([...db.records.values()])).toBe(before);
     expect(await getDeviceKey(vault)).toBeNull();
   });
 
   it("keeps the unlocked private key non-extractable", async () => {
     const db = fakeDatabase();
-    const { key } = await createVault(db.repoFor(USER), USER, generateRecoveryCode(), null, ITERATIONS);
+    const { key } = await createVault(
+      db.repoFor(USER),
+      USER,
+      generateRecoveryCode(),
+      null,
+      ITERATIONS,
+    );
     expect(key.keyPair.privateKey.extractable).toBe(false);
-    await expect(crypto.subtle.exportKey("pkcs8", key.keyPair.privateKey)).rejects.toBeTruthy();
+    await expect(
+      crypto.subtle.exportKey("pkcs8", key.keyPair.privateKey),
+    ).rejects.toBeTruthy();
   });
 
   it("stores no readable record content", async () => {
     const db = fakeDatabase();
     const repo = db.repoFor(USER);
-    const { key } = await createVault(repo, USER, generateRecoveryCode(), null, ITERATIONS);
+    const { key } = await createVault(
+      repo,
+      USER,
+      generateRecoveryCode(),
+      null,
+      ITERATIONS,
+    );
     await saveRecord(repo, key, GIFT);
-    const stored = JSON.stringify({ vaults: [...db.vaults.values()], records: [...db.records.values()] });
+    const stored = JSON.stringify({
+      vaults: [...db.vaults.values()],
+      records: [...db.records.values()],
+    });
     // Long enough that random ciphertext cannot contain them by chance
-    for (const secret of ["Hope Kitchen", "123456789", "123.45", "2026-12-15", "shelter", "charity_name"]) {
+    for (const secret of [
+      "Hope Kitchen",
+      "123456789",
+      "123.45",
+      "2026-12-15",
+      "shelter",
+      "charity_name",
+    ]) {
       expect(stored).not.toContain(secret);
     }
   });
@@ -197,11 +244,23 @@ describe("private giving records", () => {
   it("cannot open a payload moved to another row or account", async () => {
     const db = fakeDatabase();
     const repo = db.repoFor(USER);
-    const { key } = await createVault(repo, USER, generateRecoveryCode(), null, ITERATIONS);
+    const { key } = await createVault(
+      repo,
+      USER,
+      generateRecoveryCode(),
+      null,
+      ITERATIONS,
+    );
     const a = await saveRecord(repo, key, GIFT);
-    const b = await saveRecord(repo, key, { schema_version: 1, notes: "second" });
+    const b = await saveRecord(repo, key, {
+      schema_version: 1,
+      notes: "second",
+    });
     const rowA = db.records.get(a.id) as EncryptedRecordRow;
-    db.records.set(b.id, { ...(db.records.get(b.id) as EncryptedRecordRow), encrypted_payload: rowA.encrypted_payload });
+    db.records.set(b.id, {
+      ...(db.records.get(b.id) as EncryptedRecordRow),
+      encrypted_payload: rowA.encrypted_payload,
+    });
     const { records, unreadable } = await loadRecords(repo, key);
     expect(unreadable).toBe(1);
     expect(records.map((r) => r.id)).toEqual([a.id]);
@@ -210,7 +269,13 @@ describe("private giving records", () => {
   it("saves a gift with every field blank, as from a scanned receipt", async () => {
     const db = fakeDatabase();
     const repo = db.repoFor(USER);
-    const { key } = await createVault(repo, USER, generateRecoveryCode(), null, ITERATIONS);
+    const { key } = await createVault(
+      repo,
+      USER,
+      generateRecoveryCode(),
+      null,
+      ITERATIONS,
+    );
     await saveRecord(repo, key, { schema_version: RECORD_SCHEMA_VERSION });
     const { records } = await loadRecords(repo, key);
     expect(records).toHaveLength(1);
@@ -222,27 +287,57 @@ describe("private giving records", () => {
   it("lets the donor edit any field of a record", async () => {
     const db = fakeDatabase();
     const repo = db.repoFor(USER);
-    const { key } = await createVault(repo, USER, generateRecoveryCode(), null, ITERATIONS);
+    const { key } = await createVault(
+      repo,
+      USER,
+      generateRecoveryCode(),
+      null,
+      ITERATIONS,
+    );
     const saved = await saveRecord(repo, key, GIFT);
-    await saveRecord(repo, key, { ...GIFT, charity_name: "Renamed", amount_minor: 999, currency: "EUR" }, saved);
+    await saveRecord(
+      repo,
+      key,
+      { ...GIFT, charity_name: "Renamed", amount_minor: 999, currency: "EUR" },
+      saved,
+    );
     const { records } = await loadRecords(repo, key);
     expect(records).toHaveLength(1);
-    expect(records[0].data).toMatchObject({ charity_name: "Renamed", amount_minor: 999, currency: "EUR" });
+    expect(records[0].data).toMatchObject({
+      charity_name: "Renamed",
+      amount_minor: 999,
+      currency: "EUR",
+    });
   });
 
   it("restores every record from a backup after losing both device and code, and adds nothing on a second restore", async () => {
     const db = fakeDatabase();
     const repo = db.repoFor(USER);
-    const { key } = await createVault(repo, USER, generateRecoveryCode(), null, ITERATIONS);
+    const { key } = await createVault(
+      repo,
+      USER,
+      generateRecoveryCode(),
+      null,
+      ITERATIONS,
+    );
     await saveRecord(repo, key, GIFT);
-    await saveRecord(repo, key, { ...GIFT, donated_at: "2026-11-02", amount_minor: 5000 });
+    await saveRecord(repo, key, {
+      ...GIFT,
+      donated_at: "2026-11-02",
+      amount_minor: 5000,
+    });
     await saveRecord(repo, key, { schema_version: 1, notes: "incomplete" });
     const backupText = buildBackupJson((await loadRecords(repo, key)).records);
 
     // Device and code are gone
     await clearAllVaultKeys();
     const vault = (await repo.getVault(USER)) as VaultRow;
-    const newKey = await resetVault(repo, vault, generateRecoveryCode(), ITERATIONS);
+    const newKey = await resetVault(
+      repo,
+      vault,
+      generateRecoveryCode(),
+      ITERATIONS,
+    );
     expect(newKey.keyVersion).toBe(2);
     expect((await loadRecords(repo, newKey)).records).toHaveLength(0);
 
@@ -252,7 +347,12 @@ describe("private giving records", () => {
     const afterFirst = (await loadRecords(repo, newKey)).records;
     expect(afterFirst).toHaveLength(3);
 
-    const second = await restoreRecords(repo, newKey, parsed.records, new Set(afterFirst.map((r) => r.id)));
+    const second = await restoreRecords(
+      repo,
+      newKey,
+      parsed.records,
+      new Set(afterFirst.map((r) => r.id)),
+    );
     expect(second).toEqual({ added: 0, alreadyPresent: 3 });
     // Even without knowing existing ids, the database ignores repeated ids
     await restoreRecords(repo, newKey, parsed.records, new Set());
@@ -262,16 +362,30 @@ describe("private giving records", () => {
   it("refuses records sealed to an old key after a reset on another device", async () => {
     const db = fakeDatabase();
     const repo = db.repoFor(USER);
-    const { key: oldKey } = await createVault(repo, USER, generateRecoveryCode(), null, ITERATIONS);
+    const { key: oldKey } = await createVault(
+      repo,
+      USER,
+      generateRecoveryCode(),
+      null,
+      ITERATIONS,
+    );
     const vault = (await repo.getVault(USER)) as VaultRow;
     await resetVault(repo, { ...vault }, generateRecoveryCode(), ITERATIONS);
-    await expect(saveRecord(repo, oldKey, GIFT)).rejects.toMatchObject({ code: "vault_changed" });
+    await expect(saveRecord(repo, oldKey, GIFT)).rejects.toMatchObject({
+      code: "vault_changed",
+    });
   });
 
   it("does not let one donor read or change another donor's records", async () => {
     const db = fakeDatabase();
     const repo = db.repoFor(USER);
-    const { key } = await createVault(repo, USER, generateRecoveryCode(), null, ITERATIONS);
+    const { key } = await createVault(
+      repo,
+      USER,
+      generateRecoveryCode(),
+      null,
+      ITERATIONS,
+    );
     const saved = await saveRecord(repo, key, GIFT);
 
     const otherRepo = db.repoFor(OTHER_USER);
@@ -284,7 +398,13 @@ describe("private giving records", () => {
   it("deletes every record and the vault when the donor stops using the feature", async () => {
     const db = fakeDatabase();
     const repo = db.repoFor(USER);
-    const { key } = await createVault(repo, USER, generateRecoveryCode(), null, ITERATIONS);
+    const { key } = await createVault(
+      repo,
+      USER,
+      generateRecoveryCode(),
+      null,
+      ITERATIONS,
+    );
     await saveRecord(repo, key, GIFT);
     await deleteAllPrivateGiving(repo, USER);
     expect(db.records.size).toBe(0);

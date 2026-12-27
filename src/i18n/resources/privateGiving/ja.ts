@@ -55,14 +55,17 @@ const privateGivingJa = {
   "privateGiving.recovery.download": "テキストファイルとしてダウンロード",
   "privateGiving.recovery.warning":
     "Give Protocol はこのコードを保持しておらず、リセットすることもできません。パスワードでは記録を開けません。",
-  "privateGiving.recovery.storedCheckbox": "復元コードを安全な場所に保管しました。",
+  "privateGiving.recovery.storedCheckbox":
+    "復元コードを安全な場所に保管しました。",
   "privateGiving.recovery.next": "次へ",
-  "privateGiving.recovery.confirmLabel": "確認のため、復元コードを入力または貼り付けてください",
+  "privateGiving.recovery.confirmLabel":
+    "確認のため、復元コードを入力または貼り付けてください",
   "privateGiving.recovery.confirmHelp": "ハイフンやスペースは区別されません。",
   "privateGiving.recovery.confirm": "確認して続行",
   "privateGiving.recovery.creating": "設定中…",
   "privateGiving.recovery.back": "戻る",
-  "privateGiving.recovery.fileHeading": "Give Protocol：個人の寄付記録の復元コード",
+  "privateGiving.recovery.fileHeading":
+    "Give Protocol：個人の寄付記録の復元コード",
   "privateGiving.recovery.fileWarning":
     "このコードとあなたのアカウントへのアクセス権があれば、誰でもあなたの個人の寄付記録を開けます。他人に知られないようにしてください。",
 
@@ -123,7 +126,8 @@ const privateGivingJa = {
   "privateGiving.form.amount": "支払額",
   "privateGiving.form.currency": "通貨",
   "privateGiving.form.notSet": "未設定",
-  "privateGiving.form.amountsFound": "領収書内の金額（選択すると使用されます）：",
+  "privateGiving.form.amountsFound":
+    "領収書内の金額（選択すると使用されます）：",
   "privateGiving.form.deductible": "記載された控除対象額",
   "privateGiving.form.deductibleHelp":
     "領収書に記載がある場合のみ入力してください。記載がなければ空欄のままにしてください。",
@@ -146,13 +150,18 @@ const privateGivingJa = {
     "領収書ファイルは保存されません。上記の詳細のみが暗号化されて保存されます。",
   "privateGiving.form.save": "保存",
   "privateGiving.form.saving": "保存中…",
-  "privateGiving.form.saveAndAddAnother": "保存して、この領収書から別の寄付を追加",
+  "privateGiving.form.saveAndAddAnother":
+    "保存して、この領収書から別の寄付を追加",
   "privateGiving.form.doneWithReceipt": "この領収書の入力を完了",
-  "privateGiving.form.invalid.charity_tax_id": "有効な納税者番号または団体登録番号を入力してください。",
-  "privateGiving.form.invalid.charity_tax_id_us": "米国の EIN は 9 桁です（例：12-3456789）。",
+  "privateGiving.form.invalid.charity_tax_id":
+    "有効な納税者番号または団体登録番号を入力してください。",
+  "privateGiving.form.invalid.charity_tax_id_us":
+    "米国の EIN は 9 桁です（例：12-3456789）。",
   "privateGiving.form.invalid.charity_country": "有効な国を選択してください。",
-  "privateGiving.form.invalid.amount_minor": "50 や 50.00 のように金額を入力してください。",
-  "privateGiving.form.invalid.deductible_amount_minor": "50 や 50.00 のように金額を入力してください。",
+  "privateGiving.form.invalid.amount_minor":
+    "50 や 50.00 のように金額を入力してください。",
+  "privateGiving.form.invalid.deductible_amount_minor":
+    "50 や 50.00 のように金額を入力してください。",
   "privateGiving.form.invalid.currency": "通貨を選択してください。",
   "privateGiving.form.invalid.donated_at": "有効な日付を入力してください。",
 
@@ -182,7 +191,8 @@ const privateGivingJa = {
   "privateGiving.list.allYears": "すべての年",
   "privateGiving.list.undated": "日付なし",
   "privateGiving.list.search": "記録を検索",
-  "privateGiving.list.searchPlaceholder": "団体、納税者番号、国、プラットフォーム、メモで検索",
+  "privateGiving.list.searchPlaceholder":
+    "団体、納税者番号、国、プラットフォーム、メモで検索",
   "privateGiving.list.totalsHeading": "表示中の記録：{{count}} 件",
   "privateGiving.list.totalLine":
     "支払額 {{amount}}、記載された控除対象額 {{deductible}}（寄付 {{count}} 件）",
@@ -190,7 +200,8 @@ const privateGivingJa = {
   "privateGiving.list.missingAmount": "金額または通貨のない記録：{{count}} 件",
   "privateGiving.list.totalsNote":
     "合計額は、あなた自身の入力内容をもとにお使いの端末上で計算されます。税務上の証明書ではありません。",
-  "privateGiving.list.empty": "まだ記録がありません。上から最初の寄付を追加してください。",
+  "privateGiving.list.empty":
+    "まだ記録がありません。上から最初の寄付を追加してください。",
   "privateGiving.list.noMatches": "一致する記録はありません。",
   "privateGiving.list.noCharity": "団体が未入力",
   "privateGiving.list.noDate": "日付なし",
@@ -222,7 +233,8 @@ const privateGivingJa = {
   "privateGiving.backup.print": "印刷または PDF として保存",
   "privateGiving.backup.unencryptedWarning":
     "バックアップファイルは暗号化されていないため、復元コードがなくても復元できます。ファイルを入手した人は誰でも、その中のすべての記録を読むことができます。安全な場所に保管してください。",
-  "privateGiving.backup.understand": "バックアップファイルは、それを持っている人なら誰でも読めることを理解しました。",
+  "privateGiving.backup.understand":
+    "バックアップファイルは、それを持っている人なら誰でも読めることを理解しました。",
   "privateGiving.backup.popupBlocked":
     "ブラウザが印刷ウィンドウをブロックしました。このサイトのポップアップを許可して、もう一度お試しください。",
 
@@ -231,12 +243,14 @@ const privateGivingJa = {
     "以前ダウンロードしたバックアップファイルを選択してください。ファイルはお使いの端末上で読み取られ、記録は保存される前に暗号化されます。",
   "privateGiving.restore.pick": "バックアップファイルを選択",
   "privateGiving.restore.summary": "このファイル内の記録：{{count}} 件。",
-  "privateGiving.restore.invalid": "読み取れずスキップされる項目：{{count}} 件。",
+  "privateGiving.restore.invalid":
+    "読み取れずスキップされる項目：{{count}} 件。",
   "privateGiving.restore.noDuplicates":
     "すでにある記録はスキップされるため、同じファイルを 2 回復元しても何も追加されません。",
   "privateGiving.restore.confirm": "復元",
   "privateGiving.restore.restoring": "復元中…",
-  "privateGiving.restore.done": "{{added}} 件の記録を復元しました。既存：{{present}} 件。",
+  "privateGiving.restore.done":
+    "{{added}} 件の記録を復元しました。既存：{{present}} 件。",
 
   "privateGiving.print.title": "個人の寄付記録",
   "privateGiving.print.subtitle": "印刷日：{{date}}。記録：{{count}} 件。",
@@ -254,19 +268,27 @@ const privateGivingJa = {
 
   "privateGiving.error.crypto_unavailable":
     "このブラウザでは記録を暗号化できません。最新のブラウザをお使いください。",
-  "privateGiving.error.wrong_recovery_code": "その復元コードでは記録を開けません。確認して、もう一度お試しください。",
-  "privateGiving.error.invalid_recovery_code": "復元コードと一致しません。確認して、もう一度お試しください。",
+  "privateGiving.error.wrong_recovery_code":
+    "その復元コードでは記録を開けません。確認して、もう一度お試しください。",
+  "privateGiving.error.invalid_recovery_code":
+    "復元コードと一致しません。確認して、もう一度お試しください。",
   "privateGiving.error.vault_missing": "個人の記録はまだ設定されていません。",
-  "privateGiving.error.vault_locked": "記録はロックされています。開くには復元コードを入力してください。",
+  "privateGiving.error.vault_locked":
+    "記録はロックされています。開くには復元コードを入力してください。",
   "privateGiving.error.vault_changed":
     "別の端末でキーが変更されました。ページを再読み込みし、現在の復元コードでロックを解除してください。",
   "privateGiving.error.record_unreadable": "この記録を開けませんでした。",
-  "privateGiving.error.record_invalid": "一部の項目が無効です。強調表示されたメッセージを確認してください。",
-  "privateGiving.error.backup_invalid": "これは Give Protocol の個人の寄付記録のバックアップファイルではありません。",
+  "privateGiving.error.record_invalid":
+    "一部の項目が無効です。強調表示されたメッセージを確認してください。",
+  "privateGiving.error.backup_invalid":
+    "これは Give Protocol の個人の寄付記録のバックアップファイルではありません。",
   "privateGiving.error.file_too_large": "このファイルは 10 MB を超えています。",
-  "privateGiving.error.file_unreadable": "この種類のファイルはここでは開けません。",
-  "privateGiving.error.lookup_failed": "現在、慈善団体リストを確認できません。しばらくしてから、もう一度お試しください。",
-  "privateGiving.error.storage_failed": "うまくいきませんでした。もう一度お試しください。",
+  "privateGiving.error.file_unreadable":
+    "この種類のファイルはここでは開けません。",
+  "privateGiving.error.lookup_failed":
+    "現在、慈善団体リストを確認できません。しばらくしてから、もう一度お試しください。",
+  "privateGiving.error.storage_failed":
+    "うまくいきませんでした。もう一度お試しください。",
 } as const;
 
 export default privateGivingJa;

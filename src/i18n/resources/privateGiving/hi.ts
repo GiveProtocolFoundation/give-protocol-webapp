@@ -55,14 +55,17 @@ const privateGivingHi = {
   "privateGiving.recovery.download": "टेक्स्ट फ़ाइल के रूप में डाउनलोड करें",
   "privateGiving.recovery.warning":
     "Give Protocol के पास यह कोड नहीं है और वह इसे आपके लिए रीसेट नहीं कर सकता। आपका पासवर्ड आपके रिकॉर्ड नहीं खोलता।",
-  "privateGiving.recovery.storedCheckbox": "मैंने अपना रिकवरी कोड किसी सुरक्षित जगह रख लिया है।",
+  "privateGiving.recovery.storedCheckbox":
+    "मैंने अपना रिकवरी कोड किसी सुरक्षित जगह रख लिया है।",
   "privateGiving.recovery.next": "आगे",
-  "privateGiving.recovery.confirmLabel": "पुष्टि के लिए अपना रिकवरी कोड टाइप या पेस्ट करें",
+  "privateGiving.recovery.confirmLabel":
+    "पुष्टि के लिए अपना रिकवरी कोड टाइप या पेस्ट करें",
   "privateGiving.recovery.confirmHelp": "डैश और स्पेस से कोई फ़र्क नहीं पड़ता।",
   "privateGiving.recovery.confirm": "पुष्टि करें और जारी रखें",
   "privateGiving.recovery.creating": "सेट अप किया जा रहा है…",
   "privateGiving.recovery.back": "वापस",
-  "privateGiving.recovery.fileHeading": "Give Protocol: आपके निजी दान रिकॉर्ड का रिकवरी कोड",
+  "privateGiving.recovery.fileHeading":
+    "Give Protocol: आपके निजी दान रिकॉर्ड का रिकवरी कोड",
   "privateGiving.recovery.fileWarning":
     "जिस किसी के पास यह कोड और आपके खाते तक पहुँच है, वह आपके निजी दान रिकॉर्ड खोल सकता है। इसे गोपनीय रखें।",
 
@@ -123,7 +126,8 @@ const privateGivingHi = {
   "privateGiving.form.amount": "भुगतान की गई राशि",
   "privateGiving.form.currency": "मुद्रा",
   "privateGiving.form.notSet": "सेट नहीं है",
-  "privateGiving.form.amountsFound": "रसीद में मौजूद राशियाँ (उपयोग करने के लिए एक चुनें):",
+  "privateGiving.form.amountsFound":
+    "रसीद में मौजूद राशियाँ (उपयोग करने के लिए एक चुनें):",
   "privateGiving.form.deductible": "बताई गई कटौती योग्य राशि",
   "privateGiving.form.deductibleHelp":
     "केवल तभी जब रसीद में बताई गई हो। अन्यथा खाली छोड़ दें।",
@@ -148,11 +152,14 @@ const privateGivingHi = {
   "privateGiving.form.saving": "सहेजा जा रहा है…",
   "privateGiving.form.saveAndAddAnother": "सहेजें और इस रसीद से एक और दान जोड़ें",
   "privateGiving.form.doneWithReceipt": "इस रसीद का काम पूरा हुआ",
-  "privateGiving.form.invalid.charity_tax_id": "एक मान्य कर पहचान संख्या या चैरिटी पंजीकरण संख्या दर्ज करें।",
-  "privateGiving.form.invalid.charity_tax_id_us": "अमेरिकी EIN में नौ अंक होते हैं, जैसे 12-3456789।",
+  "privateGiving.form.invalid.charity_tax_id":
+    "एक मान्य कर पहचान संख्या या चैरिटी पंजीकरण संख्या दर्ज करें।",
+  "privateGiving.form.invalid.charity_tax_id_us":
+    "अमेरिकी EIN में नौ अंक होते हैं, जैसे 12-3456789।",
   "privateGiving.form.invalid.charity_country": "एक मान्य देश चुनें।",
   "privateGiving.form.invalid.amount_minor": "50 या 50.00 जैसी राशि दर्ज करें।",
-  "privateGiving.form.invalid.deductible_amount_minor": "50 या 50.00 जैसी राशि दर्ज करें।",
+  "privateGiving.form.invalid.deductible_amount_minor":
+    "50 या 50.00 जैसी राशि दर्ज करें।",
   "privateGiving.form.invalid.currency": "कोई मुद्रा चुनें।",
   "privateGiving.form.invalid.donated_at": "कोई मान्य तारीख दर्ज करें।",
 
@@ -182,7 +189,8 @@ const privateGivingHi = {
   "privateGiving.list.allYears": "सभी वर्ष",
   "privateGiving.list.undated": "कोई तारीख नहीं",
   "privateGiving.list.search": "रिकॉर्ड खोजें",
-  "privateGiving.list.searchPlaceholder": "चैरिटी, कर पहचान संख्या, देश, प्लेटफ़ॉर्म या नोट्स से खोजें",
+  "privateGiving.list.searchPlaceholder":
+    "चैरिटी, कर पहचान संख्या, देश, प्लेटफ़ॉर्म या नोट्स से खोजें",
   "privateGiving.list.totalsHeading": "दिखाए गए रिकॉर्ड: {{count}}",
   "privateGiving.list.totalLine":
     "{{amount}} भुगतान किया, {{deductible}} कटौती योग्य बताया गया (दानों की संख्या: {{count}})",
@@ -222,7 +230,8 @@ const privateGivingHi = {
   "privateGiving.backup.print": "प्रिंट करें या PDF के रूप में सहेजें",
   "privateGiving.backup.unencryptedWarning":
     "बैकअप फ़ाइल एन्क्रिप्टेड नहीं है, इसलिए आप इसे रिकवरी कोड के बिना भी पुनर्स्थापित कर सकते हैं। जिस किसी को भी यह फ़ाइल मिलेगी, वह इसका हर रिकॉर्ड पढ़ सकता है। इसे किसी सुरक्षित जगह रखें।",
-  "privateGiving.backup.understand": "मैं समझता/समझती हूँ कि बैकअप फ़ाइल को कोई भी पढ़ सकता है जिसके पास वह हो।",
+  "privateGiving.backup.understand":
+    "मैं समझता/समझती हूँ कि बैकअप फ़ाइल को कोई भी पढ़ सकता है जिसके पास वह हो।",
   "privateGiving.backup.popupBlocked":
     "आपके ब्राउज़र ने प्रिंट विंडो को ब्लॉक कर दिया। इस साइट के लिए पॉप-अप की अनुमति दें और फिर से कोशिश करें।",
 
@@ -231,15 +240,18 @@ const privateGivingHi = {
     "पहले डाउनलोड की गई कोई बैकअप फ़ाइल चुनें। यह आपके डिवाइस पर पढ़ी जाती है, और इसके रिकॉर्ड सहेजे जाने से पहले एन्क्रिप्ट किए जाते हैं।",
   "privateGiving.restore.pick": "बैकअप फ़ाइल चुनें",
   "privateGiving.restore.summary": "इस फ़ाइल में रिकॉर्ड: {{count}}।",
-  "privateGiving.restore.invalid": "ऐसी प्रविष्टियाँ जिन्हें पढ़ा नहीं जा सका और छोड़ दिया जाएगा: {{count}}।",
+  "privateGiving.restore.invalid":
+    "ऐसी प्रविष्टियाँ जिन्हें पढ़ा नहीं जा सका और छोड़ दिया जाएगा: {{count}}।",
   "privateGiving.restore.noDuplicates":
     "जो रिकॉर्ड आपके पास पहले से हैं उन्हें छोड़ दिया जाता है, इसलिए एक ही फ़ाइल को दो बार पुनर्स्थापित करने से कुछ नहीं जुड़ता।",
   "privateGiving.restore.confirm": "पुनर्स्थापित करें",
   "privateGiving.restore.restoring": "पुनर्स्थापित किया जा रहा है…",
-  "privateGiving.restore.done": "{{added}} रिकॉर्ड पुनर्स्थापित किए गए। पहले से मौजूद: {{present}}।",
+  "privateGiving.restore.done":
+    "{{added}} रिकॉर्ड पुनर्स्थापित किए गए। पहले से मौजूद: {{present}}।",
 
   "privateGiving.print.title": "निजी दान रिकॉर्ड",
-  "privateGiving.print.subtitle": "{{date}} को प्रिंट किया गया। रिकॉर्ड: {{count}}।",
+  "privateGiving.print.subtitle":
+    "{{date}} को प्रिंट किया गया। रिकॉर्ड: {{count}}।",
 
   "privateGiving.device.title": "यह डिवाइस और आपका डेटा",
   "privateGiving.device.lockExplain":
@@ -254,18 +266,26 @@ const privateGivingHi = {
 
   "privateGiving.error.crypto_unavailable":
     "यह ब्राउज़र आपके रिकॉर्ड एन्क्रिप्ट नहीं कर सकता। कृपया अप-टू-डेट ब्राउज़र का उपयोग करें।",
-  "privateGiving.error.wrong_recovery_code": "यह रिकवरी कोड आपके रिकॉर्ड नहीं खोलता। कृपया इसे जाँचें और फिर से कोशिश करें।",
-  "privateGiving.error.invalid_recovery_code": "यह रिकवरी कोड से मेल नहीं खाता। कृपया इसे जाँचें और फिर से कोशिश करें।",
-  "privateGiving.error.vault_missing": "आपके निजी रिकॉर्ड अभी सेट अप नहीं किए गए हैं।",
-  "privateGiving.error.vault_locked": "आपके रिकॉर्ड लॉक हैं। उन्हें खोलने के लिए अपना रिकवरी कोड दर्ज करें।",
+  "privateGiving.error.wrong_recovery_code":
+    "यह रिकवरी कोड आपके रिकॉर्ड नहीं खोलता। कृपया इसे जाँचें और फिर से कोशिश करें।",
+  "privateGiving.error.invalid_recovery_code":
+    "यह रिकवरी कोड से मेल नहीं खाता। कृपया इसे जाँचें और फिर से कोशिश करें।",
+  "privateGiving.error.vault_missing":
+    "आपके निजी रिकॉर्ड अभी सेट अप नहीं किए गए हैं।",
+  "privateGiving.error.vault_locked":
+    "आपके रिकॉर्ड लॉक हैं। उन्हें खोलने के लिए अपना रिकवरी कोड दर्ज करें।",
   "privateGiving.error.vault_changed":
     "आपकी कुंजी किसी दूसरे डिवाइस पर बदली गई थी। पेज को फिर से लोड करें और अपने मौजूदा रिकवरी कोड से अनलॉक करें।",
   "privateGiving.error.record_unreadable": "यह रिकॉर्ड खोला नहीं जा सका।",
-  "privateGiving.error.record_invalid": "कुछ फ़ील्ड मान्य नहीं हैं। कृपया हाइलाइट किए गए संदेश जाँचें।",
-  "privateGiving.error.backup_invalid": "यह Give Protocol की निजी दान बैकअप फ़ाइल नहीं है।",
+  "privateGiving.error.record_invalid":
+    "कुछ फ़ील्ड मान्य नहीं हैं। कृपया हाइलाइट किए गए संदेश जाँचें।",
+  "privateGiving.error.backup_invalid":
+    "यह Give Protocol की निजी दान बैकअप फ़ाइल नहीं है।",
   "privateGiving.error.file_too_large": "यह फ़ाइल 10 MB से बड़ी है।",
-  "privateGiving.error.file_unreadable": "इस प्रकार की फ़ाइल यहाँ नहीं खोली जा सकती।",
-  "privateGiving.error.lookup_failed": "अभी चैरिटी सूची की जाँच नहीं की जा सकी। कृपया बाद में फिर से कोशिश करें।",
+  "privateGiving.error.file_unreadable":
+    "इस प्रकार की फ़ाइल यहाँ नहीं खोली जा सकती।",
+  "privateGiving.error.lookup_failed":
+    "अभी चैरिटी सूची की जाँच नहीं की जा सकी। कृपया बाद में फिर से कोशिश करें।",
   "privateGiving.error.storage_failed": "यह काम नहीं हुआ। कृपया फिर से कोशिश करें।",
 } as const;
 

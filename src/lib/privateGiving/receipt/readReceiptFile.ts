@@ -46,7 +46,8 @@ function kindOf(file: File): ReadReceipt["kind"] | null {
   const type = file.type.toLowerCase();
   if (type === "application/pdf" || name.endsWith(".pdf")) return "pdf";
   if (type === "message/rfc822" || name.endsWith(".eml")) return "email";
-  if (type.startsWith("image/") || /\.(png|jpe?g|webp|heic)$/.test(name)) return "image";
+  if (type.startsWith("image/") || /\.(png|jpe?g|webp|heic)$/.test(name))
+    return "image";
   if (type.startsWith("text/") || /\.(txt|html?)$/.test(name)) return "text";
   return null;
 }
@@ -57,7 +58,10 @@ function kindOf(file: File): ReadReceipt["kind"] | null {
  * @param readPdf - PDF reader
  * @returns The text, possibly empty
  */
-async function safePdfText(bytes: Uint8Array, readPdf: PdfReader): Promise<string> {
+async function safePdfText(
+  bytes: Uint8Array,
+  readPdf: PdfReader,
+): Promise<string> {
   try {
     return await readPdf(bytes);
   } catch {
@@ -76,7 +80,8 @@ export async function readReceiptFile(
   file: File,
   readPdf: PdfReader = defaultPdfReader,
 ): Promise<ReadReceipt> {
-  if (file.size > MAX_RECEIPT_BYTES) throw new PrivateGivingError("file_too_large");
+  if (file.size > MAX_RECEIPT_BYTES)
+    throw new PrivateGivingError("file_too_large");
   const kind = kindOf(file);
   if (!kind) throw new PrivateGivingError("file_unreadable");
 
@@ -111,7 +116,10 @@ export async function readReceiptFile(
     };
   }
   const raw = new TextDecoder("utf-8").decode(bytes);
-  const isHtml = /\.html?$/i.test(file.name) || file.type === "text/html" || /^\s*<(!doctype|html)/i.test(raw);
+  const isHtml =
+    /\.html?$/i.test(file.name) ||
+    file.type === "text/html" ||
+    /^\s*<(!doctype|html)/i.test(raw);
   const text = isHtml ? htmlToText(raw) : tidy(raw);
   return { kind, text, findings: analyzeReceipt(text) };
 }

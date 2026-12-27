@@ -15,7 +15,11 @@ import {
   type StoredGiftRecord,
 } from "../recordSchema";
 
-const record = (id: string, data: Record<string, unknown>, created = "2026-12-01T00:00:00.000Z"): StoredGiftRecord => ({
+const record = (
+  id: string,
+  data: Record<string, unknown>,
+  created = "2026-12-01T00:00:00.000Z",
+): StoredGiftRecord => ({
   id,
   created_at: created,
   updated_at: created,
@@ -28,7 +32,9 @@ const C = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 
 describe("record schema", () => {
   it("accepts a record with only the version", () => {
-    expect(parseGiftRecord({ schema_version: 1 })).toMatchObject({ errors: [] });
+    expect(parseGiftRecord({ schema_version: 1 })).toMatchObject({
+      errors: [],
+    });
   });
 
   it("normalizes US EINs, accepts non-US alphanumeric tax IDs, and keeps legacy compatibility", () => {
@@ -103,9 +109,16 @@ describe("record schema", () => {
       donated_at: "2026-13-01",
       amount_minor: -5,
     });
-    expect(badUs.errors.sort()).toEqual(["amount_minor", "charity_tax_id", "donated_at"]);
+    expect(badUs.errors.sort()).toEqual([
+      "amount_minor",
+      "charity_tax_id",
+      "donated_at",
+    ]);
 
-    const badCountry = parseGiftRecord({ schema_version: 1, charity_country: "USA" });
+    const badCountry = parseGiftRecord({
+      schema_version: 1,
+      charity_country: "USA",
+    });
     expect(badCountry.errors).toContain("charity_country");
 
     expect(parseGiftRecord({ schema_version: 2 }).record).toBeNull();
@@ -121,7 +134,12 @@ describe("record schema", () => {
 
 describe("backup file", () => {
   const records = [
-    record(A, { charity_name: "Food Bank", amount_minor: 5000, currency: "USD", donated_at: "2026-02-01" }),
+    record(A, {
+      charity_name: "Food Bank",
+      amount_minor: 5000,
+      currency: "USD",
+      donated_at: "2026-02-01",
+    }),
     record(B, { notes: "incomplete" }),
   ];
 
@@ -142,28 +160,55 @@ describe("backup file", () => {
   it("skips invalid entries and repeated ids, and rejects other files", () => {
     const file = JSON.parse(buildBackupJson(records));
     file.records.push({ id: "not-a-uuid", data: { schema_version: 1 } });
-    file.records.push({ id: C, data: { schema_version: 1, charity_country: "US", charity_tax_id: "12" } });
+    file.records.push({
+      id: C,
+      data: { schema_version: 1, charity_country: "US", charity_tax_id: "12" },
+    });
     file.records.push(file.records[0]);
     const parsed = parseBackupJson(JSON.stringify(file));
     expect(parsed.records).toHaveLength(2);
     expect(parsed.invalid).toBe(2);
-    expect(() => parseBackupJson("{}")).toThrow("private_giving:backup_invalid");
-    expect(() => parseBackupJson("not json")).toThrow("private_giving:backup_invalid");
+    expect(() => parseBackupJson("{}")).toThrow(
+      "private_giving:backup_invalid",
+    );
+    expect(() => parseBackupJson("not json")).toThrow(
+      "private_giving:backup_invalid",
+    );
   });
 
   it("writes a CSV that spreadsheets will not run as formulas", () => {
-    const csv = buildCsv([record(A, { charity_name: "=HYPERLINK(\"x\")", notes: "a, b" })]);
-    expect(csv).toContain("\"'=HYPERLINK(\"\"x\"\")\"");
-    expect(csv).toContain("\"a, b\"");
+    const csv = buildCsv([
+      record(A, { charity_name: '=HYPERLINK("x")', notes: "a, b" }),
+    ]);
+    expect(csv).toContain('"\'=HYPERLINK(""x"")"');
+    expect(csv).toContain('"a, b"');
     expect(csv.split("\r\n")[0]).toContain("charity_name");
   });
 });
 
 describe("analysis", () => {
   const gifts = [
-    record(A, { charity_country: "US", charity_tax_id: "123456789", donated_at: "2026-02-01", amount_minor: 5000, currency: "USD", deductible_amount_minor: 5000 }),
-    record(B, { charity_country: "US", charity_tax_id: "123456789", donated_at: "2026-02-01", amount_minor: 5000, currency: "USD" }),
-    record(C, { charity_name: "Shelter", donated_at: "2025-07-01", amount_minor: 2000, currency: "EUR" }),
+    record(A, {
+      charity_country: "US",
+      charity_tax_id: "123456789",
+      donated_at: "2026-02-01",
+      amount_minor: 5000,
+      currency: "USD",
+      deductible_amount_minor: 5000,
+    }),
+    record(B, {
+      charity_country: "US",
+      charity_tax_id: "123456789",
+      donated_at: "2026-02-01",
+      amount_minor: 5000,
+      currency: "USD",
+    }),
+    record(C, {
+      charity_name: "Shelter",
+      donated_at: "2025-07-01",
+      amount_minor: 2000,
+      currency: "EUR",
+    }),
     record("dddddddd-dddd-4ddd-8ddd-dddddddddddd", { notes: "no details yet" }),
   ];
 
@@ -186,19 +231,45 @@ describe("analysis", () => {
     expect(filterRecords(gifts, "2025", "").map((r) => r.id)).toEqual([C]);
     expect(filterRecords(gifts, "", "shelter").map((r) => r.id)).toEqual([C]);
     expect(filterRecords(gifts, "undated", "")).toHaveLength(1);
-    expect(filterRecords(gifts, "", "").at(-1)?.data.notes).toBe("no details yet");
+    expect(filterRecords(gifts, "", "").at(-1)?.data.notes).toBe(
+      "no details yet",
+    );
   });
 
   it("asks for a backup after the first records, when records changed, and each January", () => {
     expect(backupPromptReason(0, null, 0)).toBeNull();
     expect(backupPromptReason(2, null, 2)).toBe("first");
-    expect(backupPromptReason(2, "2026-06-01T00:00:00Z", 1, new Date("2026-07-01T00:00:00Z"))).toBe("changed");
-    expect(backupPromptReason(2, "2026-06-01T00:00:00Z", 0, new Date("2027-01-10T12:00:00Z"))).toBe("yearly");
-    expect(backupPromptReason(2, "2027-01-02T00:00:00Z", 0, new Date("2027-01-10T12:00:00Z"))).toBeNull();
+    expect(
+      backupPromptReason(
+        2,
+        "2026-06-01T00:00:00Z",
+        1,
+        new Date("2026-07-01T00:00:00Z"),
+      ),
+    ).toBe("changed");
+    expect(
+      backupPromptReason(
+        2,
+        "2026-06-01T00:00:00Z",
+        0,
+        new Date("2027-01-10T12:00:00Z"),
+      ),
+    ).toBe("yearly");
+    expect(
+      backupPromptReason(
+        2,
+        "2027-01-02T00:00:00Z",
+        0,
+        new Date("2027-01-10T12:00:00Z"),
+      ),
+    ).toBeNull();
   });
 
   it("counts records added or changed after the last backup", () => {
-    const list = [record(A, {}, "2026-01-01T00:00:00.000Z"), record(B, {}, "2026-03-01T00:00:00.000Z")];
+    const list = [
+      record(A, {}, "2026-01-01T00:00:00.000Z"),
+      record(B, {}, "2026-03-01T00:00:00.000Z"),
+    ];
     expect(recordsSinceBackup(list, null)).toBe(2);
     expect(recordsSinceBackup(list, "2026-02-01T00:00:00.000Z")).toBe(1);
   });

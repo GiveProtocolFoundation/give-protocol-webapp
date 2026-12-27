@@ -81,9 +81,7 @@ const MonthlyGiftPage = lazy(() => import("@/pages/MonthlyGiftPage"));
 const ScheduledDonationsPage = lazy(
   () => import("@/pages/donor/ScheduledDonationsPage"),
 );
-const PrivateGivingPage = lazy(
-  () => import("@/pages/donor/PrivateGivingPage"),
-);
+const PrivateGivingPage = lazy(() => import("@/pages/donor/PrivateGivingPage"));
 const Documentation = lazy(() => import("@/pages/Documentation"));
 const DashboardSettings = lazy(() => import("@/pages/DashboardSettings"));
 

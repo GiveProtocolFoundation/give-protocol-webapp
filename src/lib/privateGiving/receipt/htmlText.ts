@@ -7,10 +7,34 @@
  */
 
 const BLOCK_TAGS = new Set([
-  "P", "DIV", "BR", "TR", "LI", "H1", "H2", "H3", "H4", "H5", "H6",
-  "TABLE", "SECTION", "ARTICLE", "HEADER", "FOOTER", "BLOCKQUOTE", "PRE", "HR",
+  "P",
+  "DIV",
+  "BR",
+  "TR",
+  "LI",
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "TABLE",
+  "SECTION",
+  "ARTICLE",
+  "HEADER",
+  "FOOTER",
+  "BLOCKQUOTE",
+  "PRE",
+  "HR",
 ]);
-const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "HEAD", "TITLE", "NOSCRIPT", "TEMPLATE"]);
+const SKIP_TAGS = new Set([
+  "SCRIPT",
+  "STYLE",
+  "HEAD",
+  "TITLE",
+  "NOSCRIPT",
+  "TEMPLATE",
+]);
 
 /**
  * Fallback without DOMParser: strip tags with patterns

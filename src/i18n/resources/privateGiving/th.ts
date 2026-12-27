@@ -62,7 +62,8 @@ const privateGivingTh = {
   "privateGiving.recovery.confirm": "ยืนยันและดำเนินการต่อ",
   "privateGiving.recovery.creating": "กำลังตั้งค่า…",
   "privateGiving.recovery.back": "ย้อนกลับ",
-  "privateGiving.recovery.fileHeading": "Give Protocol: รหัสกู้คืนสำหรับบันทึกการบริจาคส่วนตัวของคุณ",
+  "privateGiving.recovery.fileHeading":
+    "Give Protocol: รหัสกู้คืนสำหรับบันทึกการบริจาคส่วนตัวของคุณ",
   "privateGiving.recovery.fileWarning":
     "ใครก็ตามที่มีรหัสนี้และเข้าถึงบัญชีของคุณได้ จะสามารถเปิดบันทึกการบริจาคส่วนตัวของคุณได้ โปรดเก็บเป็นความลับ",
 
@@ -88,7 +89,7 @@ const privateGivingTh = {
   "privateGiving.reset.continue": "สร้างรหัสกู้คืนใหม่",
   "privateGiving.reset.newCodeTitle": "รหัสกู้คืนใหม่ของคุณ",
   "privateGiving.reset.done":
-    "ตั้งค่ารหัสกู้คืนใหม่เรียบร้อยแล้ว ตอนนี้โปรดกู้คืนไฟล์สำรองของคุณในส่วน \"การสำรองข้อมูล\" ด้านล่าง",
+    'ตั้งค่ารหัสกู้คืนใหม่เรียบร้อยแล้ว ตอนนี้โปรดกู้คืนไฟล์สำรองของคุณในส่วน "การสำรองข้อมูล" ด้านล่าง',
 
   "privateGiving.add.title": "เพิ่มการบริจาค",
   "privateGiving.add.explain":
@@ -104,8 +105,7 @@ const privateGivingTh = {
   "privateGiving.form.receiptTitle": "ตรวจสอบรายละเอียดจากใบเสร็จของคุณ",
   "privateGiving.form.checkHighlighted":
     "ช่องที่ไฮไลต์ไว้ถูกกรอกจากใบเสร็จ โปรดตรวจสอบ ส่วนที่เหลือไม่ชัดเจนจึงเว้นว่างไว้",
-  "privateGiving.form.nothingFound":
-    "เราไม่พบรายละเอียดในใบเสร็จนี้ โปรดพิมพ์เอง",
+  "privateGiving.form.nothingFound": "เราไม่พบรายละเอียดในใบเสร็จนี้ โปรดพิมพ์เอง",
   "privateGiving.form.notReadable":
     "ไฟล์นี้ไม่มีข้อความที่อ่านได้ เช่น PDF ที่สแกนมา คุณสามารถพิมพ์รายละเอียดเอง หรือบันทึกการบริจาคตอนนี้แล้วกรอกให้ครบภายหลัง",
   "privateGiving.form.imageNotRead":
@@ -125,8 +125,7 @@ const privateGivingTh = {
   "privateGiving.form.notSet": "ไม่ได้ระบุ",
   "privateGiving.form.amountsFound": "จำนวนเงินในใบเสร็จ (เลือกหนึ่งรายการเพื่อใช้):",
   "privateGiving.form.deductible": "จำนวนเงินที่ระบุว่าหักลดหย่อนได้",
-  "privateGiving.form.deductibleHelp":
-    "กรอกเฉพาะเมื่อใบเสร็จระบุไว้ หากไม่มีให้เว้นว่าง",
+  "privateGiving.form.deductibleHelp": "กรอกเฉพาะเมื่อใบเสร็จระบุไว้ หากไม่มีให้เว้นว่าง",
   "privateGiving.form.date": "วันที่บริจาค",
   "privateGiving.form.datesFound": "วันที่ในใบเสร็จ (เลือกหนึ่งรายการเพื่อใช้):",
   "privateGiving.form.goods": "สินค้าหรือบริการที่ได้รับ",
@@ -148,11 +147,14 @@ const privateGivingTh = {
   "privateGiving.form.saving": "กำลังบันทึก…",
   "privateGiving.form.saveAndAddAnother": "บันทึกและเพิ่มการบริจาคอื่นจากใบเสร็จนี้",
   "privateGiving.form.doneWithReceipt": "เสร็จสิ้นกับใบเสร็จนี้",
-  "privateGiving.form.invalid.charity_tax_id": "ป้อนเลขประจำตัวผู้เสียภาษีหรือเลขทะเบียนองค์กรการกุศลที่ถูกต้อง",
-  "privateGiving.form.invalid.charity_tax_id_us": "EIN ของสหรัฐฯ มีเก้าหลัก เช่น 12-3456789",
+  "privateGiving.form.invalid.charity_tax_id":
+    "ป้อนเลขประจำตัวผู้เสียภาษีหรือเลขทะเบียนองค์กรการกุศลที่ถูกต้อง",
+  "privateGiving.form.invalid.charity_tax_id_us":
+    "EIN ของสหรัฐฯ มีเก้าหลัก เช่น 12-3456789",
   "privateGiving.form.invalid.charity_country": "เลือกประเทศที่ถูกต้อง",
   "privateGiving.form.invalid.amount_minor": "ป้อนจำนวนเงิน เช่น 50 หรือ 50.00",
-  "privateGiving.form.invalid.deductible_amount_minor": "ป้อนจำนวนเงิน เช่น 50 หรือ 50.00",
+  "privateGiving.form.invalid.deductible_amount_minor":
+    "ป้อนจำนวนเงิน เช่น 50 หรือ 50.00",
   "privateGiving.form.invalid.currency": "เลือกสกุลเงิน",
   "privateGiving.form.invalid.donated_at": "ป้อนวันที่ที่ถูกต้อง",
 
@@ -182,12 +184,14 @@ const privateGivingTh = {
   "privateGiving.list.allYears": "ทุกปี",
   "privateGiving.list.undated": "ไม่มีวันที่",
   "privateGiving.list.search": "ค้นหาบันทึก",
-  "privateGiving.list.searchPlaceholder": "ค้นหาตามองค์กรการกุศล, เลขประจำตัวผู้เสียภาษี, ประเทศ, ช่องทาง หรือหมายเหตุ",
+  "privateGiving.list.searchPlaceholder":
+    "ค้นหาตามองค์กรการกุศล, เลขประจำตัวผู้เสียภาษี, ประเทศ, ช่องทาง หรือหมายเหตุ",
   "privateGiving.list.totalsHeading": "บันทึกที่แสดง: {{count}} รายการ",
   "privateGiving.list.totalLine":
     "จ่ายแล้ว {{amount}} ระบุว่าหักลดหย่อนได้ {{deductible}} ({{count}} การบริจาค)",
   "privateGiving.list.noTotals": "ยังไม่มีจำนวนเงินให้รวม",
-  "privateGiving.list.missingAmount": "บันทึกที่ไม่มีจำนวนเงินหรือสกุลเงิน: {{count}} รายการ",
+  "privateGiving.list.missingAmount":
+    "บันทึกที่ไม่มีจำนวนเงินหรือสกุลเงิน: {{count}} รายการ",
   "privateGiving.list.totalsNote":
     "ยอดรวมคำนวณบนอุปกรณ์ของคุณจากข้อมูลที่คุณกรอกเอง ไม่ใช่เอกสารทางภาษี",
   "privateGiving.list.empty": "ยังไม่มีบันทึก เพิ่มการบริจาคแรกของคุณด้านบน",
@@ -236,7 +240,8 @@ const privateGivingTh = {
     "บันทึกที่คุณมีอยู่แล้วจะถูกข้าม ดังนั้นการกู้คืนไฟล์เดิมซ้ำจะไม่เพิ่มอะไร",
   "privateGiving.restore.confirm": "กู้คืน",
   "privateGiving.restore.restoring": "กำลังกู้คืน…",
-  "privateGiving.restore.done": "กู้คืน {{added}} รายการแล้ว มีอยู่แล้ว: {{present}} รายการ",
+  "privateGiving.restore.done":
+    "กู้คืน {{added}} รายการแล้ว มีอยู่แล้ว: {{present}} รายการ",
 
   "privateGiving.print.title": "บันทึกการบริจาคส่วนตัว",
   "privateGiving.print.subtitle": "พิมพ์เมื่อ {{date}} บันทึก: {{count}} รายการ",
@@ -254,18 +259,23 @@ const privateGivingTh = {
 
   "privateGiving.error.crypto_unavailable":
     "เบราว์เซอร์นี้เข้ารหัสบันทึกของคุณไม่ได้ โปรดใช้เบราว์เซอร์เวอร์ชันล่าสุด",
-  "privateGiving.error.wrong_recovery_code": "รหัสกู้คืนนี้เปิดบันทึกของคุณไม่ได้ โปรดตรวจสอบแล้วลองอีกครั้ง",
-  "privateGiving.error.invalid_recovery_code": "ไม่ตรงกับรหัสกู้คืน โปรดตรวจสอบแล้วลองอีกครั้ง",
+  "privateGiving.error.wrong_recovery_code":
+    "รหัสกู้คืนนี้เปิดบันทึกของคุณไม่ได้ โปรดตรวจสอบแล้วลองอีกครั้ง",
+  "privateGiving.error.invalid_recovery_code":
+    "ไม่ตรงกับรหัสกู้คืน โปรดตรวจสอบแล้วลองอีกครั้ง",
   "privateGiving.error.vault_missing": "ยังไม่ได้ตั้งค่าบันทึกส่วนตัวของคุณ",
   "privateGiving.error.vault_locked": "บันทึกของคุณถูกล็อกอยู่ ป้อนรหัสกู้คืนเพื่อเปิด",
   "privateGiving.error.vault_changed":
     "คีย์ของคุณถูกเปลี่ยนบนอุปกรณ์อื่น โปรดโหลดหน้านี้ใหม่และปลดล็อกด้วยรหัสกู้คืนปัจจุบันของคุณ",
   "privateGiving.error.record_unreadable": "เปิดบันทึกนี้ไม่ได้",
-  "privateGiving.error.record_invalid": "บางช่องไม่ถูกต้อง โปรดตรวจสอบข้อความที่ไฮไลต์ไว้",
-  "privateGiving.error.backup_invalid": "นี่ไม่ใช่ไฟล์สำรองบันทึกการบริจาคส่วนตัวของ Give Protocol",
+  "privateGiving.error.record_invalid":
+    "บางช่องไม่ถูกต้อง โปรดตรวจสอบข้อความที่ไฮไลต์ไว้",
+  "privateGiving.error.backup_invalid":
+    "นี่ไม่ใช่ไฟล์สำรองบันทึกการบริจาคส่วนตัวของ Give Protocol",
   "privateGiving.error.file_too_large": "ไฟล์นี้มีขนาดใหญ่กว่า 10 MB",
   "privateGiving.error.file_unreadable": "ไม่สามารถเปิดไฟล์ประเภทนี้ที่นี่ได้",
-  "privateGiving.error.lookup_failed": "ไม่สามารถตรวจสอบรายชื่อองค์กรการกุศลได้ในขณะนี้ โปรดลองอีกครั้งภายหลัง",
+  "privateGiving.error.lookup_failed":
+    "ไม่สามารถตรวจสอบรายชื่อองค์กรการกุศลได้ในขณะนี้ โปรดลองอีกครั้งภายหลัง",
   "privateGiving.error.storage_failed": "ดำเนินการไม่สำเร็จ โปรดลองอีกครั้ง",
 } as const;
 

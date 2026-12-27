@@ -6,21 +6,36 @@ import { MemoryRouter } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { resetMockState, setMockResult } from "@/lib/supabase";
 import { clearAllVaultKeys } from "@/lib/privateGiving/keyStore";
-import { createVault, saveRecord } from "@/lib/privateGiving/privateGivingService";
+import {
+  createVault,
+  saveRecord,
+} from "@/lib/privateGiving/privateGivingService";
 import { generateRecoveryCode } from "@/lib/privateGiving/recoveryCode";
-import type { PrivateGivingRepository, VaultRow } from "@/lib/privateGiving/vaultRepository";
+import type {
+  PrivateGivingRepository,
+  VaultRow,
+} from "@/lib/privateGiving/vaultRepository";
 import PrivateGivingPage from "../PrivateGivingPage";
 
 const mockUseAuth = jest.mocked(useAuth);
 
 if (!globalThis.crypto?.subtle) {
-  Object.defineProperty(globalThis, "crypto", { value: webcrypto, configurable: true });
+  Object.defineProperty(globalThis, "crypto", {
+    value: webcrypto,
+    configurable: true,
+  });
 }
 if (typeof globalThis.TextEncoder === "undefined") {
-  Object.defineProperty(globalThis, "TextEncoder", { value: TextEncoder, configurable: true });
+  Object.defineProperty(globalThis, "TextEncoder", {
+    value: TextEncoder,
+    configurable: true,
+  });
 }
 if (typeof globalThis.TextDecoder === "undefined") {
-  Object.defineProperty(globalThis, "TextDecoder", { value: TextDecoder, configurable: true });
+  Object.defineProperty(globalThis, "TextDecoder", {
+    value: TextDecoder,
+    configurable: true,
+  });
 }
 
 const renderPage = () =>
@@ -56,7 +71,9 @@ describe("PrivateGivingPage", () => {
         "These are your private records. Give Protocol doesn't check them and makes no statement about them to any tax authority.",
       ),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show privacy notice" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Show privacy notice" }),
+    ).toBeInTheDocument();
 
     // Persists across remount / reload
     first.unmount();
@@ -67,7 +84,9 @@ describe("PrivateGivingPage", () => {
       ),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Show privacy notice" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Show privacy notice" }),
+    );
     expect(
       screen.getByText(
         "These are your private records. Give Protocol doesn't check them and makes no statement about them to any tax authority.",
@@ -75,7 +94,9 @@ describe("PrivateGivingPage", () => {
     ).toBeInTheDocument();
 
     expect(await screen.findByText("Before you start")).toBeInTheDocument();
-    expect(screen.getByText(/Receipts can reveal sensitive information/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Receipts can reveal sensitive information/),
+    ).toBeInTheDocument();
 
     const continueButton = screen.getByRole("button", { name: "Continue" });
     expect(continueButton).toBeDisabled();
@@ -109,7 +130,12 @@ describe("PrivateGivingPage", () => {
       },
       async createVault(row) {
         const now = new Date().toISOString();
-        vaultRow = { ...row, last_backup_at: null, created_at: now, updated_at: now };
+        vaultRow = {
+          ...row,
+          last_backup_at: null,
+          created_at: now,
+          updated_at: now,
+        };
         return vaultRow;
       },
       async setLocale() {},
@@ -124,24 +150,43 @@ describe("PrivateGivingPage", () => {
       async insertRecords(rows) {
         const now = new Date().toISOString();
         for (const r of rows) {
-          records.push({ ...r, created_at: r.created_at ?? now, updated_at: now });
+          records.push({
+            ...r,
+            created_at: r.created_at ?? now,
+            updated_at: now,
+          });
         }
       },
       async updateRecord(r) {
-        const updated = { ...r, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+        const updated = {
+          ...r,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
         return updated;
       },
       async deleteRecord() {},
     };
 
-    const { key } = await createVault(repo, userId, generateRecoveryCode(), "en", 1000);
-    await saveRecord(repo, key, { schema_version: 1, charity_name: "Hope Kitchen" });
+    const { key } = await createVault(
+      repo,
+      userId,
+      generateRecoveryCode(),
+      "en",
+      1000,
+    );
+    await saveRecord(repo, key, {
+      schema_version: 1,
+      charity_name: "Hope Kitchen",
+    });
 
     setMockResult("donor_vaults", { data: vaultRow, error: null });
     setMockResult("external_giving_records", { data: records, error: null });
 
     const first = renderPage();
-    expect(await screen.findByText(/You have records that are not backed up yet/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/You have records that are not backed up yet/),
+    ).toBeInTheDocument();
 
     // Hide the backup banner (standing notice is also visible; the backup banner is the second Hide button)
     const hideButtons = screen.getAllByRole("button", { name: "Hide" });
@@ -176,7 +221,13 @@ describe("PrivateGivingPage", () => {
     });
     renderPage();
     expect(await screen.findByText("Unlock your records")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "I lost my recovery code" }));
-    expect(screen.getByText(/Records you added after your last backup will be lost for good/)).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "I lost my recovery code" }),
+    );
+    expect(
+      screen.getByText(
+        /Records you added after your last backup will be lost for good/,
+      ),
+    ).toBeInTheDocument();
   });
 });

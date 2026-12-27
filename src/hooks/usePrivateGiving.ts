@@ -42,7 +42,8 @@ import {
   type VaultRow,
 } from "@/lib/privateGiving/vaultRepository";
 
-export type VaultStatus = "loading" | "no-vault" | "locked" | "unlocked" | "error";
+export type VaultStatus =
+  "loading" | "no-vault" | "locked" | "unlocked" | "error";
 
 /** What the page reads and does */
 export interface PrivateGivingState {
@@ -55,7 +56,10 @@ export interface PrivateGivingState {
   unlock: (recoveryCode: string) => Promise<void>;
   lock: () => Promise<void>;
   resetVault: (recoveryCode: string) => Promise<void>;
-  save: (data: GiftRecordV1, existing?: StoredGiftRecord) => Promise<StoredGiftRecord>;
+  save: (
+    data: GiftRecordV1,
+    existing?: StoredGiftRecord,
+  ) => Promise<StoredGiftRecord>;
   remove: (id: string) => Promise<void>;
   restore: (records: StoredGiftRecord[]) => Promise<RestoreResult>;
   markBackedUp: () => Promise<void>;
@@ -86,12 +90,15 @@ export function usePrivateGiving(
 ): PrivateGivingState {
   const { user } = useAuth();
   const { language } = useTranslation();
-  const userId = user?.id ?? (IS_PRIVATE_GIVING_DEV_PREVIEW ? DEV_PREVIEW_USER_ID : null);
+  const userId =
+    user?.id ?? (IS_PRIVATE_GIVING_DEV_PREVIEW ? DEV_PREVIEW_USER_ID : null);
   const [status, setStatus] = useState<VaultStatus>("loading");
   const [vault, setVault] = useState<VaultRow | null>(null);
   const [records, setRecords] = useState<StoredGiftRecord[]>([]);
   const [unreadable, setUnreadable] = useState(0);
-  const [errorCode, setErrorCode] = useState<PrivateGivingErrorCode | null>(null);
+  const [errorCode, setErrorCode] = useState<PrivateGivingErrorCode | null>(
+    null,
+  );
   const keyRef = useRef<StoredVaultKey | null>(null);
 
   const requireKey = useCallback((): StoredVaultKey => {
@@ -144,7 +151,8 @@ export function usePrivateGiving(
   // Keep the reminder email in the donor's language
   useEffect(() => {
     const locale = reminderLocale(language);
-    if (status !== "unlocked" || !vault || !locale || vault.locale === locale) return;
+    if (status !== "unlocked" || !vault || !locale || vault.locale === locale)
+      return;
     repo
       .setLocale(vault.user_id, locale)
       .then(() => setVault((v) => (v ? { ...v, locale } : v)))

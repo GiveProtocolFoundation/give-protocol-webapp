@@ -24,7 +24,10 @@ function duplicateKey(record: GiftRecordV1): string | null {
     (record.charity_tax_id
       ? `${record.charity_country ?? ""}:${record.charity_tax_id.toUpperCase().replace(/[\s-]+/g, "")}`
       : null) ??
-    record.charity_name?.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    record.charity_name
+      ?.toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
   if (!charity || !record.donated_at || record.amount_minor == null) {
     return null;
   }
@@ -179,9 +182,8 @@ export function recordsSinceBackup(
 ): number {
   if (!lastBackupAt) return records.length;
   const cutoff = Date.parse(lastBackupAt);
-  return records.filter(
-    (record) => Date.parse(record.updated_at) > cutoff,
-  ).length;
+  return records.filter((record) => Date.parse(record.updated_at) > cutoff)
+    .length;
 }
 
 /**

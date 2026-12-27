@@ -25,6 +25,8 @@ export const DEV_PREVIEW_USER_ID = "00000000-0000-4000-8000-000000000001";
  * @param pathname - Path to check
  * @returns True on the private giving page
  */
-export function isPrivateGivingPath(pathname: string | null | undefined): boolean {
+export function isPrivateGivingPath(
+  pathname: string | null | undefined,
+): boolean {
   return Boolean(pathname?.startsWith(PRIVATE_GIVING_PATH));
 }

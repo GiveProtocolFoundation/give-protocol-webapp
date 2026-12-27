@@ -25,21 +25,37 @@ describe("Sentry on the private giving page", () => {
     const event: Event = {
       message: "Hope Kitchen $100",
       breadcrumbs: [{ message: "receipt.pdf" }],
-      request: { url: "https://giveprotocol.io/give-dashboard/private-records?x=1" },
+      request: {
+        url: "https://giveprotocol.io/give-dashboard/private-records?x=1",
+      },
       extra: { fileName: "my-church-receipt.pdf" },
       contexts: { custom: { charity: "Grace Chapel" } },
       exception: {
         values: [
-          { type: "TypeError", value: "Cannot read 'Grace Chapel' of undefined" },
-          { type: "PrivateGivingError", value: "private_giving:record_invalid" },
+          {
+            type: "TypeError",
+            value: "Cannot read 'Grace Chapel' of undefined",
+          },
+          {
+            type: "PrivateGivingError",
+            value: "private_giving:record_invalid",
+          },
         ],
       },
     };
     const scrubbed = scrubPrivateGivingEvent(event);
     const text = JSON.stringify(scrubbed);
-    for (const secret of ["Hope Kitchen", "receipt.pdf", "my-church-receipt", "Grace Chapel", "x=1"]) {
+    for (const secret of [
+      "Hope Kitchen",
+      "receipt.pdf",
+      "my-church-receipt",
+      "Grace Chapel",
+      "x=1",
+    ]) {
       expect(text).not.toContain(secret);
     }
-    expect(scrubbed.exception?.values?.[1].value).toBe("private_giving:record_invalid");
+    expect(scrubbed.exception?.values?.[1].value).toBe(
+      "private_giving:record_invalid",
+    );
   });
 });

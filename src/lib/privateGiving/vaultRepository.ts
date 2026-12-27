@@ -46,10 +46,16 @@ export interface EncryptedRecordWrite {
 /** What the service needs from storage; replaced by a fake in tests */
 export interface PrivateGivingRepository {
   getVault(userId: string): Promise<VaultRow | null>;
-  createVault(row: Omit<VaultRow, "created_at" | "updated_at" | "last_backup_at">): Promise<VaultRow>;
+  createVault(
+    row: Omit<VaultRow, "created_at" | "updated_at" | "last_backup_at">,
+  ): Promise<VaultRow>;
   setLocale(userId: string, locale: string): Promise<void>;
   markBackedUp(userId: string, at: string): Promise<void>;
-  resetVault(publicKey: string, wrapped: WrappedPrivateKeyV1, expectedKeyVersion: number): Promise<number>;
+  resetVault(
+    publicKey: string,
+    wrapped: WrappedPrivateKeyV1,
+    expectedKeyVersion: number,
+  ): Promise<number>;
   deleteAll(): Promise<void>;
   listRecords(userId: string): Promise<EncryptedRecordRow[]>;
   insertRecords(rows: EncryptedRecordWrite[]): Promise<void>;
@@ -67,7 +73,10 @@ const RECORD_COLUMNS =
  * @param error - Error from supabase-js, if any
  * @param code - Code to throw; the database message is dropped
  */
-function check(error: { code?: string } | null, code: "storage_failed" | "vault_changed" = "storage_failed"): void {
+function check(
+  error: { code?: string } | null,
+  code: "storage_failed" | "vault_changed" = "storage_failed",
+): void {
   if (!error) return;
   // 40001: the key changed on another device; 42501: a policy refused the
   // write, which for records means the key version is stale

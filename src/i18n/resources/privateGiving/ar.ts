@@ -55,14 +55,16 @@ const privateGivingAr = {
   "privateGiving.recovery.download": "تنزيل كملف نصي",
   "privateGiving.recovery.warning":
     "لا يملك Give Protocol هذا الرمز ولا يستطيع إعادة تعيينه لك. كلمة المرور الخاصة بك لا تفتح سجلاتك.",
-  "privateGiving.recovery.storedCheckbox": "لقد حفظت رمز الاسترداد في مكان آمن.",
+  "privateGiving.recovery.storedCheckbox":
+    "لقد حفظت رمز الاسترداد في مكان آمن.",
   "privateGiving.recovery.next": "التالي",
   "privateGiving.recovery.confirmLabel": "اكتب رمز الاسترداد أو الصقه للتأكيد",
   "privateGiving.recovery.confirmHelp": "لا تهم الشرطات والمسافات.",
   "privateGiving.recovery.confirm": "تأكيد ومتابعة",
   "privateGiving.recovery.creating": "جارٍ الإعداد…",
   "privateGiving.recovery.back": "رجوع",
-  "privateGiving.recovery.fileHeading": "Give Protocol: رمز الاسترداد لسجلات تبرعاتك الخاصة",
+  "privateGiving.recovery.fileHeading":
+    "Give Protocol: رمز الاسترداد لسجلات تبرعاتك الخاصة",
   "privateGiving.recovery.fileWarning":
     "يستطيع أي شخص يملك هذا الرمز ويمكنه الوصول إلى حسابك أن يفتح سجلات تبرعاتك الخاصة. احتفظ به سرًّا.",
 
@@ -123,12 +125,14 @@ const privateGivingAr = {
   "privateGiving.form.amount": "المبلغ المدفوع",
   "privateGiving.form.currency": "العملة",
   "privateGiving.form.notSet": "غير محدد",
-  "privateGiving.form.amountsFound": "المبالغ الواردة في الإيصال (اختر واحدًا لاستخدامه):",
+  "privateGiving.form.amountsFound":
+    "المبالغ الواردة في الإيصال (اختر واحدًا لاستخدامه):",
   "privateGiving.form.deductible": "المبلغ القابل للخصم المذكور",
   "privateGiving.form.deductibleHelp":
     "فقط إذا ذكره الإيصال. وإلا فاتركه فارغًا.",
   "privateGiving.form.date": "تاريخ التبرع",
-  "privateGiving.form.datesFound": "التواريخ الواردة في الإيصال (اختر واحدًا لاستخدامه):",
+  "privateGiving.form.datesFound":
+    "التواريخ الواردة في الإيصال (اختر واحدًا لاستخدامه):",
   "privateGiving.form.goods": "السلع أو الخدمات المستلمة",
   "privateGiving.form.goodsNo": "لم يُستلم شيء",
   "privateGiving.form.goodsYes": "استُلم بعضها",
@@ -148,11 +152,14 @@ const privateGivingAr = {
   "privateGiving.form.saving": "جارٍ الحفظ…",
   "privateGiving.form.saveAndAddAnother": "حفظ وإضافة تبرع آخر من هذا الإيصال",
   "privateGiving.form.doneWithReceipt": "الانتهاء من هذا الإيصال",
-  "privateGiving.form.invalid.charity_tax_id": "أدخل رقم معرّف ضريبي أو رقم تسجيل جمعية خيرية صالحًا.",
-  "privateGiving.form.invalid.charity_tax_id_us": "يتكون رقم EIN الأمريكي من تسعة أرقام، مثل 12-3456789.",
+  "privateGiving.form.invalid.charity_tax_id":
+    "أدخل رقم معرّف ضريبي أو رقم تسجيل جمعية خيرية صالحًا.",
+  "privateGiving.form.invalid.charity_tax_id_us":
+    "يتكون رقم EIN الأمريكي من تسعة أرقام، مثل 12-3456789.",
   "privateGiving.form.invalid.charity_country": "اختر بلدًا صالحًا.",
   "privateGiving.form.invalid.amount_minor": "أدخل مبلغًا مثل 50 أو 50.00.",
-  "privateGiving.form.invalid.deductible_amount_minor": "أدخل مبلغًا مثل 50 أو 50.00.",
+  "privateGiving.form.invalid.deductible_amount_minor":
+    "أدخل مبلغًا مثل 50 أو 50.00.",
   "privateGiving.form.invalid.currency": "اختر عملة.",
   "privateGiving.form.invalid.donated_at": "أدخل تاريخًا صالحًا.",
 
@@ -182,7 +189,8 @@ const privateGivingAr = {
   "privateGiving.list.allYears": "كل السنوات",
   "privateGiving.list.undated": "بلا تاريخ",
   "privateGiving.list.search": "البحث في السجلات",
-  "privateGiving.list.searchPlaceholder": "ابحث حسب الجمعية الخيرية أو المعرّف الضريبي أو البلد أو المنصة أو الملاحظات",
+  "privateGiving.list.searchPlaceholder":
+    "ابحث حسب الجمعية الخيرية أو المعرّف الضريبي أو البلد أو المنصة أو الملاحظات",
   "privateGiving.list.totalsHeading": "السجلات المعروضة: {{count}}",
   "privateGiving.list.totalLine":
     "{{amount}} مدفوع، و{{deductible}} مذكور كقابل للخصم (عدد التبرعات: {{count}})",
@@ -222,7 +230,8 @@ const privateGivingAr = {
   "privateGiving.backup.print": "طباعة أو حفظ بصيغة PDF",
   "privateGiving.backup.unencryptedWarning":
     "ملف النسخة الاحتياطية غير مشفّر، لذا يمكنك استعادته حتى من دون رمز الاسترداد. يستطيع أي شخص يحصل على الملف قراءة كل سجل فيه. احفظه في مكان آمن.",
-  "privateGiving.backup.understand": "أفهم أن ملف النسخة الاحتياطية يمكن لأي شخص يملكه أن يقرأه.",
+  "privateGiving.backup.understand":
+    "أفهم أن ملف النسخة الاحتياطية يمكن لأي شخص يملكه أن يقرأه.",
   "privateGiving.backup.popupBlocked":
     "حظر متصفحك نافذة الطباعة. اسمح بالنوافذ المنبثقة لهذا الموقع وحاول مرة أخرى.",
 
@@ -231,12 +240,14 @@ const privateGivingAr = {
     "اختر ملف نسخة احتياطية نزّلته سابقًا. يُقرأ على جهازك، وتُشفَّر سجلاته قبل حفظها.",
   "privateGiving.restore.pick": "اختيار ملف النسخة الاحتياطية",
   "privateGiving.restore.summary": "السجلات في هذا الملف: {{count}}.",
-  "privateGiving.restore.invalid": "الإدخالات التي تعذّرت قراءتها وسيتم تخطيها: {{count}}.",
+  "privateGiving.restore.invalid":
+    "الإدخالات التي تعذّرت قراءتها وسيتم تخطيها: {{count}}.",
   "privateGiving.restore.noDuplicates":
     "يتم تخطي السجلات الموجودة لديك بالفعل، لذا فإن استعادة الملف نفسه مرتين لا تضيف شيئًا.",
   "privateGiving.restore.confirm": "استعادة",
   "privateGiving.restore.restoring": "جارٍ الاستعادة…",
-  "privateGiving.restore.done": "تمت استعادة {{added}} من السجلات. الموجودة مسبقًا: {{present}}.",
+  "privateGiving.restore.done":
+    "تمت استعادة {{added}} من السجلات. الموجودة مسبقًا: {{present}}.",
 
   "privateGiving.print.title": "سجلات التبرعات الخاصة",
   "privateGiving.print.subtitle": "طُبع في {{date}}. السجلات: {{count}}.",
@@ -254,19 +265,27 @@ const privateGivingAr = {
 
   "privateGiving.error.crypto_unavailable":
     "لا يستطيع هذا المتصفح تشفير سجلاتك. يُرجى استخدام متصفح محدَّث.",
-  "privateGiving.error.wrong_recovery_code": "رمز الاسترداد هذا لا يفتح سجلاتك. يُرجى التحقق منه والمحاولة مرة أخرى.",
-  "privateGiving.error.invalid_recovery_code": "هذا لا يطابق رمز الاسترداد. يُرجى التحقق منه والمحاولة مرة أخرى.",
+  "privateGiving.error.wrong_recovery_code":
+    "رمز الاسترداد هذا لا يفتح سجلاتك. يُرجى التحقق منه والمحاولة مرة أخرى.",
+  "privateGiving.error.invalid_recovery_code":
+    "هذا لا يطابق رمز الاسترداد. يُرجى التحقق منه والمحاولة مرة أخرى.",
   "privateGiving.error.vault_missing": "لم يتم إعداد سجلاتك الخاصة بعد.",
-  "privateGiving.error.vault_locked": "سجلاتك مقفلة. أدخل رمز الاسترداد لفتحها.",
+  "privateGiving.error.vault_locked":
+    "سجلاتك مقفلة. أدخل رمز الاسترداد لفتحها.",
   "privateGiving.error.vault_changed":
     "تم تغيير مفتاحك على جهاز آخر. أعد تحميل الصفحة وافتح القفل برمز الاسترداد الحالي.",
   "privateGiving.error.record_unreadable": "تعذّر فتح هذا السجل.",
-  "privateGiving.error.record_invalid": "بعض الحقول غير صالحة. يُرجى مراجعة الرسائل المميّزة.",
-  "privateGiving.error.backup_invalid": "هذا ليس ملف نسخة احتياطية للتبرعات الخاصة من Give Protocol.",
+  "privateGiving.error.record_invalid":
+    "بعض الحقول غير صالحة. يُرجى مراجعة الرسائل المميّزة.",
+  "privateGiving.error.backup_invalid":
+    "هذا ليس ملف نسخة احتياطية للتبرعات الخاصة من Give Protocol.",
   "privateGiving.error.file_too_large": "حجم هذا الملف أكبر من 10 MB.",
-  "privateGiving.error.file_unreadable": "لا يمكن فتح هذا النوع من الملفات هنا.",
-  "privateGiving.error.lookup_failed": "تعذّر التحقق من قائمة الجمعيات الخيرية الآن. يُرجى المحاولة مرة أخرى لاحقًا.",
-  "privateGiving.error.storage_failed": "لم تنجح العملية. يُرجى المحاولة مرة أخرى.",
+  "privateGiving.error.file_unreadable":
+    "لا يمكن فتح هذا النوع من الملفات هنا.",
+  "privateGiving.error.lookup_failed":
+    "تعذّر التحقق من قائمة الجمعيات الخيرية الآن. يُرجى المحاولة مرة أخرى لاحقًا.",
+  "privateGiving.error.storage_failed":
+    "لم تنجح العملية. يُرجى المحاولة مرة أخرى.",
 } as const;
 
 export default privateGivingAr;

@@ -80,16 +80,47 @@ export interface EmailMeta {
 const MIN_READABLE_CHARS = 40;
 
 const MONTHS: Record<string, number> = {
-  jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4,
-  may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8, sep: 9, sept: 9,
-  september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
+  jan: 1,
+  january: 1,
+  feb: 2,
+  february: 2,
+  mar: 3,
+  march: 3,
+  apr: 4,
+  april: 4,
+  may: 5,
+  jun: 6,
+  june: 6,
+  jul: 7,
+  july: 7,
+  aug: 8,
+  august: 8,
+  sep: 9,
+  sept: 9,
+  september: 9,
+  oct: 10,
+  october: 10,
+  nov: 11,
+  november: 11,
+  dec: 12,
+  december: 12,
 };
 const MONTH_NAMES =
   "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
-  "US$": "USD", USD: "USD", $: "USD", "C$": "CAD", CAD: "CAD", "CA$": "CAD",
-  "A$": "AUD", AUD: "AUD", "€": "EUR", EUR: "EUR", "£": "GBP", GBP: "GBP",
+  US$: "USD",
+  USD: "USD",
+  $: "USD",
+  C$: "CAD",
+  CAD: "CAD",
+  CA$: "CAD",
+  A$: "AUD",
+  AUD: "AUD",
+  "€": "EUR",
+  EUR: "EUR",
+  "£": "GBP",
+  GBP: "GBP",
 };
 
 /** Donor-advised funds and giving platforms that issue receipts in their own name */
@@ -197,18 +228,26 @@ export function datesInLine(line: string): string[] {
  * @param line - A line of text
  * @returns Amounts with their currency
  */
-export function amountsInLine(line: string): Array<{ minor: number; currency: string }> {
+export function amountsInLine(
+  line: string,
+): Array<{ minor: number; currency: string }> {
   const found: Array<{ minor: number; currency: string }> = [];
   const number = "(\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.(\\d{2}))?";
   const before = new RegExp(
     `(US\\$|CA\\$|C\\$|A\\$|USD|CAD|AUD|EUR|GBP|\\$|€|£)\\s?${number}(?![\\d.,]*\\d)`,
     "g",
   );
-  const after = new RegExp(`(?<![$€£\\d.,])${number}\\s?(USD|CAD|AUD|EUR|GBP)\\b`, "g");
+  const after = new RegExp(
+    `(?<![$€£\\d.,])${number}\\s?(USD|CAD|AUD|EUR|GBP)\\b`,
+    "g",
+  );
   const toMinor = (whole: string, cents?: string) =>
     Number(whole.replace(/,/g, "")) * 100 + Number(cents ?? "0");
   for (const m of line.matchAll(before)) {
-    found.push({ minor: toMinor(m[2], m[3]), currency: CURRENCY_SYMBOLS[m[1]] ?? "USD" });
+    found.push({
+      minor: toMinor(m[2], m[3]),
+      currency: CURRENCY_SYMBOLS[m[1]] ?? "USD",
+    });
   }
   for (const m of line.matchAll(after)) {
     found.push({ minor: toMinor(m[1], m[2]), currency: m[3] });
@@ -291,7 +330,10 @@ export function parseForwardedHeaders(text: string): {
     const marker = FORWARD_MARKERS.exec(rest);
     if (!marker) break;
     rest = rest.slice(marker.index + marker[0].length);
-    const block = rest.split(/\r?\n\s*\r?\n/).slice(0, 2).join("\n");
+    const block = rest
+      .split(/\r?\n\s*\r?\n/)
+      .slice(0, 2)
+      .join("\n");
     const fromMatch = /^\s*From:\s*(.+)$/im.exec(block);
     const dateMatch = /^\s*(?:Date|Sent):\s*(.+)$/im.exec(block);
     if (fromMatch) from = fromMatch[1].trim();
@@ -305,7 +347,9 @@ export function parseForwardedHeaders(text: string): {
  * @param value - Header value
  * @returns YYYY-MM-DD, or null
  */
-export function dateFromHeader(value: string | null | undefined): string | null {
+export function dateFromHeader(
+  value: string | null | undefined,
+): string | null {
   if (!value) return null;
   const fromText = datesInLine(value)[0];
   if (fromText) return fromText;
@@ -333,7 +377,10 @@ function senderName(sender: string | null): string | null {
  * @param meta - Email headers, when it came as an email
  * @returns What was found
  */
-export function analyzeReceipt(text: string, meta: EmailMeta = {}): ReceiptFindings {
+export function analyzeReceipt(
+  text: string,
+  meta: EmailMeta = {},
+): ReceiptFindings {
   const lines = linesOf(text);
   const amounts: AmountCandidate[] = [];
   const dates: DateCandidate[] = [];
@@ -357,20 +404,29 @@ export function analyzeReceipt(text: string, meta: EmailMeta = {}): ReceiptFindi
 
   const intermediary =
     INTERMEDIARIES.find(([pattern]) => pattern.test(haystack))?.[1] ?? null;
-  const platform = PLATFORMS.find(([pattern]) => pattern.test(haystack))?.[1] ?? null;
+  const platform =
+    PLATFORMS.find(([pattern]) => pattern.test(haystack))?.[1] ?? null;
   const isGiveProtocolReceipt =
     /giveprotocol\.io/i.test(originalSender ?? "") ||
     (/Give Protocol Foundation/i.test(text) && /giveprotocol\.io/i.test(text));
 
   const statesNoGoodsOrServices =
-    /no (?:goods or services|goods,? services,? or benefits|goods\/services)[^.\n]{0,80}(?:provided|received|given|exchange)/i.test(text) ||
-    /(?:did not|didn't) receive any goods or services/i.test(text);
+    /no (?:goods or services|goods,? services,? or benefits|goods\/services)[^.\n]{0,80}(?:provided|received|given|exchange)/i.test(
+      text,
+    ) || /(?:did not|didn't) receive any goods or services/i.test(text);
   const mentionsGoodsOrServices =
-    /fair market value|value of (?:the )?(?:goods|benefits|services)|goods (?:and|or) services (?:valued|worth|received)/i.test(text);
-  const mentionsRecurring = /\b(?:monthly|recurring|every month|quarterly|annual(?:ly)? recurring)\b/i.test(haystack);
+    /fair market value|value of (?:the )?(?:goods|benefits|services)|goods (?:and|or) services (?:valued|worth|received)/i.test(
+      text,
+    );
+  const mentionsRecurring =
+    /\b(?:monthly|recurring|every month|quarterly|annual(?:ly)? recurring)\b/i.test(
+      haystack,
+    );
 
   const refMatch =
-    /\b(?:receipt|confirmation|transaction|reference|donation)\s*(?:no\.?|number|#|id)\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{3,29})\b/i.exec(text);
+    /\b(?:receipt|confirmation|transaction|reference|donation)\s*(?:no\.?|number|#|id)\s*[:#]?\s*([A-Z0-9][A-Z0-9-]{3,29})\b/i.exec(
+      text,
+    );
 
   const eins = findEins(text);
   const taxIds = findTaxIds(text);
@@ -413,7 +469,8 @@ function single<T>(values: T[]): T | null {
 
 const DONATION_LINE = /donat|gift|contribut|pledge/i;
 const GIFT_LINE = /donat|gift|contribut|amount|total|paid|charged/i;
-const NOT_GIFT_LINE = /\bfee|tip\b|tips\b|processing|shipping|subtotal|tax\b|balance|goal|raised|match/i;
+const NOT_GIFT_LINE =
+  /\bfee|tip\b|tips\b|processing|shipping|subtotal|tax\b|balance|goal|raised|match/i;
 const DATE_LINE = /date|donat|gift|received|transaction|paid|processed/i;
 
 /**
@@ -428,7 +485,10 @@ export function suggestRecord(findings: ReceiptFindings): {
 } {
   const record = emptyRecord();
   const prefilled = new Set<PrefilledField>();
-  const set = <K extends PrefilledField>(field: K, value: GiftRecordV1[K] | null) => {
+  const set = <K extends PrefilledField>(
+    field: K,
+    value: GiftRecordV1[K] | null,
+  ) => {
     if (value === null || value === undefined) return;
     record[field] = value;
     prefilled.add(field);
@@ -445,7 +505,9 @@ export function suggestRecord(findings: ReceiptFindings): {
   // A line naming the gift beats a total, which may include tips or fees
   const amount =
     pick(findings.amounts) ??
-    pick(findings.amounts.filter((a) => usable(a) && DONATION_LINE.test(a.line))) ??
+    pick(
+      findings.amounts.filter((a) => usable(a) && DONATION_LINE.test(a.line)),
+    ) ??
     pick(findings.amounts.filter((a) => usable(a) && GIFT_LINE.test(a.line)));
   if (amount) {
     set("amount_minor", amount.minor);
@@ -453,18 +515,23 @@ export function suggestRecord(findings: ReceiptFindings): {
   }
   const deductible = single(
     findings.amounts
-      .filter((a) => /deductible/i.test(a.line) && !/non-?deductible/i.test(a.line))
+      .filter(
+        (a) => /deductible/i.test(a.line) && !/non-?deductible/i.test(a.line),
+      )
       .map((a) => a.minor),
   );
   set("deductible_amount_minor", deductible);
 
   const date =
-    single(findings.dates.filter((d) => DATE_LINE.test(d.line)).map((d) => d.iso)) ??
+    single(
+      findings.dates.filter((d) => DATE_LINE.test(d.line)).map((d) => d.iso),
+    ) ??
     single(findings.dates.map((d) => d.iso)) ??
     findings.originalDate;
   set("donated_at", date);
 
-  if (findings.statesNoGoodsOrServices) set("goods_or_services_provided", false);
+  if (findings.statesNoGoodsOrServices)
+    set("goods_or_services_provided", false);
   if (findings.mentionsRecurring) set("is_recurring", true);
   set("vendor_platform", findings.platform);
   set("external_receipt_ref", findings.receiptRef);

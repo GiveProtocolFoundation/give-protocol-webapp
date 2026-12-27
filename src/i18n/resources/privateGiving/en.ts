@@ -55,14 +55,17 @@ const privateGivingEn = {
   "privateGiving.recovery.download": "Download as a text file",
   "privateGiving.recovery.warning":
     "Give Protocol does not have this code and cannot reset it for you. Your password does not open your records.",
-  "privateGiving.recovery.storedCheckbox": "I have stored my recovery code somewhere safe.",
+  "privateGiving.recovery.storedCheckbox":
+    "I have stored my recovery code somewhere safe.",
   "privateGiving.recovery.next": "Next",
-  "privateGiving.recovery.confirmLabel": "Type or paste your recovery code to confirm",
+  "privateGiving.recovery.confirmLabel":
+    "Type or paste your recovery code to confirm",
   "privateGiving.recovery.confirmHelp": "Dashes and spaces do not matter.",
   "privateGiving.recovery.confirm": "Confirm and continue",
   "privateGiving.recovery.creating": "Setting up…",
   "privateGiving.recovery.back": "Back",
-  "privateGiving.recovery.fileHeading": "Give Protocol: recovery code for your private giving records",
+  "privateGiving.recovery.fileHeading":
+    "Give Protocol: recovery code for your private giving records",
   "privateGiving.recovery.fileWarning":
     "Anyone with this code and access to your account can open your private giving records. Keep it private.",
 
@@ -123,12 +126,14 @@ const privateGivingEn = {
   "privateGiving.form.amount": "Amount paid",
   "privateGiving.form.currency": "Currency",
   "privateGiving.form.notSet": "Not set",
-  "privateGiving.form.amountsFound": "Amounts in the receipt (select one to use it):",
+  "privateGiving.form.amountsFound":
+    "Amounts in the receipt (select one to use it):",
   "privateGiving.form.deductible": "Deductible amount stated",
   "privateGiving.form.deductibleHelp":
     "Only if the receipt states one. Leave blank otherwise.",
   "privateGiving.form.date": "Date of gift",
-  "privateGiving.form.datesFound": "Dates in the receipt (select one to use it):",
+  "privateGiving.form.datesFound":
+    "Dates in the receipt (select one to use it):",
   "privateGiving.form.goods": "Goods or services received",
   "privateGiving.form.goodsNo": "None received",
   "privateGiving.form.goodsYes": "Some received",
@@ -146,13 +151,18 @@ const privateGivingEn = {
     "The receipt file is not saved. Only the details above are kept, encrypted.",
   "privateGiving.form.save": "Save",
   "privateGiving.form.saving": "Saving…",
-  "privateGiving.form.saveAndAddAnother": "Save and add another gift from this receipt",
+  "privateGiving.form.saveAndAddAnother":
+    "Save and add another gift from this receipt",
   "privateGiving.form.doneWithReceipt": "Done with this receipt",
-  "privateGiving.form.invalid.charity_tax_id": "Enter a valid tax ID or charity registration number.",
-  "privateGiving.form.invalid.charity_tax_id_us": "A US EIN has nine digits, for example 12-3456789.",
+  "privateGiving.form.invalid.charity_tax_id":
+    "Enter a valid tax ID or charity registration number.",
+  "privateGiving.form.invalid.charity_tax_id_us":
+    "A US EIN has nine digits, for example 12-3456789.",
   "privateGiving.form.invalid.charity_country": "Select a valid country.",
-  "privateGiving.form.invalid.amount_minor": "Enter an amount such as 50 or 50.00.",
-  "privateGiving.form.invalid.deductible_amount_minor": "Enter an amount such as 50 or 50.00.",
+  "privateGiving.form.invalid.amount_minor":
+    "Enter an amount such as 50 or 50.00.",
+  "privateGiving.form.invalid.deductible_amount_minor":
+    "Enter an amount such as 50 or 50.00.",
   "privateGiving.form.invalid.currency": "Choose a currency.",
   "privateGiving.form.invalid.donated_at": "Enter a valid date.",
 
@@ -182,12 +192,14 @@ const privateGivingEn = {
   "privateGiving.list.allYears": "All years",
   "privateGiving.list.undated": "No date",
   "privateGiving.list.search": "Search records",
-  "privateGiving.list.searchPlaceholder": "Search by charity, tax ID, country, platform or notes",
+  "privateGiving.list.searchPlaceholder":
+    "Search by charity, tax ID, country, platform or notes",
   "privateGiving.list.totalsHeading": "Records shown: {{count}}",
   "privateGiving.list.totalLine":
     "{{amount}} paid, {{deductible}} stated as deductible ({{count}} gifts)",
   "privateGiving.list.noTotals": "No amounts to add up yet.",
-  "privateGiving.list.missingAmount": "Records without an amount or currency: {{count}}",
+  "privateGiving.list.missingAmount":
+    "Records without an amount or currency: {{count}}",
   "privateGiving.list.totalsNote":
     "Totals are worked out on your device from your own entries. They are not a tax statement.",
   "privateGiving.list.empty": "No records yet. Add your first gift above.",
@@ -222,7 +234,8 @@ const privateGivingEn = {
   "privateGiving.backup.print": "Print or save as PDF",
   "privateGiving.backup.unencryptedWarning":
     "The backup file is not encrypted, so you can restore it even without your recovery code. Anyone who gets the file can read every record in it. Keep it somewhere safe.",
-  "privateGiving.backup.understand": "I understand that the backup file is readable by anyone who has it.",
+  "privateGiving.backup.understand":
+    "I understand that the backup file is readable by anyone who has it.",
   "privateGiving.backup.popupBlocked":
     "Your browser blocked the print window. Allow pop-ups for this site and try again.",
 
@@ -231,12 +244,14 @@ const privateGivingEn = {
     "Choose a backup file you downloaded earlier. It is read on your device, and its records are encrypted before they are saved.",
   "privateGiving.restore.pick": "Choose backup file",
   "privateGiving.restore.summary": "Records in this file: {{count}}.",
-  "privateGiving.restore.invalid": "Entries that could not be read and will be skipped: {{count}}.",
+  "privateGiving.restore.invalid":
+    "Entries that could not be read and will be skipped: {{count}}.",
   "privateGiving.restore.noDuplicates":
     "Records you already have are skipped, so restoring the same file twice adds nothing.",
   "privateGiving.restore.confirm": "Restore",
   "privateGiving.restore.restoring": "Restoring…",
-  "privateGiving.restore.done": "Restored {{added}} records. Already present: {{present}}.",
+  "privateGiving.restore.done":
+    "Restored {{added}} records. Already present: {{present}}.",
 
   "privateGiving.print.title": "Private giving records",
   "privateGiving.print.subtitle": "Printed {{date}}. Records: {{count}}.",
@@ -254,18 +269,26 @@ const privateGivingEn = {
 
   "privateGiving.error.crypto_unavailable":
     "This browser cannot encrypt your records. Please use an up-to-date browser.",
-  "privateGiving.error.wrong_recovery_code": "That recovery code does not open your records. Please check it and try again.",
-  "privateGiving.error.invalid_recovery_code": "That does not match the recovery code. Please check it and try again.",
-  "privateGiving.error.vault_missing": "Your private records are not set up yet.",
-  "privateGiving.error.vault_locked": "Your records are locked. Enter your recovery code to open them.",
+  "privateGiving.error.wrong_recovery_code":
+    "That recovery code does not open your records. Please check it and try again.",
+  "privateGiving.error.invalid_recovery_code":
+    "That does not match the recovery code. Please check it and try again.",
+  "privateGiving.error.vault_missing":
+    "Your private records are not set up yet.",
+  "privateGiving.error.vault_locked":
+    "Your records are locked. Enter your recovery code to open them.",
   "privateGiving.error.vault_changed":
     "Your key was changed on another device. Reload the page and unlock with your current recovery code.",
   "privateGiving.error.record_unreadable": "This record could not be opened.",
-  "privateGiving.error.record_invalid": "Some fields are not valid. Please check the highlighted messages.",
-  "privateGiving.error.backup_invalid": "This is not a Give Protocol private giving backup file.",
+  "privateGiving.error.record_invalid":
+    "Some fields are not valid. Please check the highlighted messages.",
+  "privateGiving.error.backup_invalid":
+    "This is not a Give Protocol private giving backup file.",
   "privateGiving.error.file_too_large": "This file is larger than 10 MB.",
-  "privateGiving.error.file_unreadable": "This type of file cannot be opened here.",
-  "privateGiving.error.lookup_failed": "The charity list could not be checked right now. Please try again later.",
+  "privateGiving.error.file_unreadable":
+    "This type of file cannot be opened here.",
+  "privateGiving.error.lookup_failed":
+    "The charity list could not be checked right now. Please try again later.",
   "privateGiving.error.storage_failed": "That did not work. Please try again.",
 } as const;
 

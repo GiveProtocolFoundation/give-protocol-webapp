@@ -45,9 +45,15 @@ Donation date: 2026-03-04`;
 
 describe("receipt reading", () => {
   it("finds amounts with their currency", () => {
-    expect(amountsInLine("Total: $1,250.50")).toEqual([{ minor: 125050, currency: "USD" }]);
-    expect(amountsInLine("Gift €30")).toEqual([{ minor: 3000, currency: "EUR" }]);
-    expect(amountsInLine("Amount 45.00 CAD")).toEqual([{ minor: 4500, currency: "CAD" }]);
+    expect(amountsInLine("Total: $1,250.50")).toEqual([
+      { minor: 125050, currency: "USD" },
+    ]);
+    expect(amountsInLine("Gift €30")).toEqual([
+      { minor: 3000, currency: "EUR" },
+    ]);
+    expect(amountsInLine("Amount 45.00 CAD")).toEqual([
+      { minor: 4500, currency: "CAD" },
+    ]);
     expect(amountsInLine("Phone 555-1234")).toEqual([]);
   });
 
@@ -74,8 +80,13 @@ describe("receipt reading", () => {
   });
 
   it("reads the original sender and date under an Apple Mail forward", () => {
-    const findings = analyzeReceipt(APPLE_FORWARD, { from: "Donor <donor@example.com>", date: "Tue, 04 Nov 2026 09:00:00 -0500" });
-    expect(findings.originalSender).toBe('"Springfield Food Bank" <giving@springfieldfoodbank.org>');
+    const findings = analyzeReceipt(APPLE_FORWARD, {
+      from: "Donor <donor@example.com>",
+      date: "Tue, 04 Nov 2026 09:00:00 -0500",
+    });
+    expect(findings.originalSender).toBe(
+      '"Springfield Food Bank" <giving@springfieldfoodbank.org>',
+    );
     expect(findings.originalDate).toBe("2026-11-03");
   });
 
@@ -113,7 +124,8 @@ describe("receipt reading", () => {
   });
 
   it("leaves the amount blank when the receipt is ambiguous", () => {
-    const text = "Gift to Food Bank: $50.00\nGift to Shelter: $75.00\nDate: 2026-01-10";
+    const text =
+      "Gift to Food Bank: $50.00\nGift to Shelter: $75.00\nDate: 2026-01-10";
     const { record, prefilled } = suggestRecord(analyzeReceipt(text));
     expect(record.amount_minor).toBeUndefined();
     expect(prefilled.has("amount_minor")).toBe(false);
@@ -137,9 +149,12 @@ describe("receipt reading", () => {
   });
 
   it("recognizes a Give Protocol receipt", () => {
-    const findings = analyzeReceipt("Thank you. Give Protocol Foundation\nhttps://giveprotocol.io", {
-      from: "Give Protocol <notifications@giveprotocol.io>",
-    });
+    const findings = analyzeReceipt(
+      "Thank you. Give Protocol Foundation\nhttps://giveprotocol.io",
+      {
+        from: "Give Protocol <notifications@giveprotocol.io>",
+      },
+    );
     expect(findings.isGiveProtocolReceipt).toBe(true);
   });
 

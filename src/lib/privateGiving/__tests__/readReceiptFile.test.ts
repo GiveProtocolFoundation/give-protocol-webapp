@@ -38,7 +38,9 @@ const EML = [
 
 describe("email reading", () => {
   it("decodes encoded headers", () => {
-    expect(decodeHeaderValue("=?UTF-8?Q?Gracias_por_tu_donaci=C3=B3n?=")).toBe("Gracias por tu donación");
+    expect(decodeHeaderValue("=?UTF-8?Q?Gracias_por_tu_donaci=C3=B3n?=")).toBe(
+      "Gracias por tu donación",
+    );
   });
 
   it("reads headers, HTML text and PDF attachments of a multipart email", () => {
@@ -50,8 +52,11 @@ describe("email reading", () => {
   });
 
   it("reads quoted-printable text", () => {
-    const eml = "Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\nDonaci=C3=B3n: $10.00 =\r\ntotal\r\n";
-    expect(parseEmail(new TextEncoder().encode(eml)).text).toContain("Donación: $10.00 total");
+    const eml =
+      "Content-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\nDonaci=C3=B3n: $10.00 =\r\ntotal\r\n";
+    expect(parseEmail(new TextEncoder().encode(eml)).text).toContain(
+      "Donación: $10.00 total",
+    );
   });
 });
 
@@ -70,7 +75,9 @@ describe("opening receipt files", () => {
   });
 
   it("opens a scanned PDF with no text as an unreadable receipt with blank fields", async () => {
-    const file = new File([new Uint8Array([37, 80, 68, 70])], "scan.pdf", { type: "application/pdf" });
+    const file = new File([new Uint8Array([37, 80, 68, 70])], "scan.pdf", {
+      type: "application/pdf",
+    });
     const read = await readReceiptFile(file, async () => "");
     expect(read.kind).toBe("pdf");
     expect(read.findings.readable).toBe(false);
@@ -78,7 +85,9 @@ describe("opening receipt files", () => {
   });
 
   it("treats a PDF the reader cannot parse like a scanned one", async () => {
-    const file = new File([new Uint8Array([1, 2, 3])], "broken.pdf", { type: "application/pdf" });
+    const file = new File([new Uint8Array([1, 2, 3])], "broken.pdf", {
+      type: "application/pdf",
+    });
     const read = await readReceiptFile(file, async () => {
       throw new Error("bad pdf");
     });
@@ -87,7 +96,9 @@ describe("opening receipt files", () => {
 
   it("does not read photos, which stay on the device", async () => {
     const readPdf = jest.fn(async () => "");
-    const file = new File([new Uint8Array([0xff, 0xd8])], "photo.jpg", { type: "image/jpeg" });
+    const file = new File([new Uint8Array([0xff, 0xd8])], "photo.jpg", {
+      type: "image/jpeg",
+    });
     const read = await readReceiptFile(file, readPdf);
     expect(read.kind).toBe("image");
     expect(read.findings.readable).toBe(false);
@@ -95,9 +106,16 @@ describe("opening receipt files", () => {
   });
 
   it("refuses files over 10 MB and unknown types with code-only errors", async () => {
-    const big = new File([new Uint8Array(MAX_RECEIPT_BYTES + 1)], "big.pdf", { type: "application/pdf" });
-    await expect(readReceiptFile(big)).rejects.toMatchObject({ code: "file_too_large", message: "private_giving:file_too_large" });
-    const odd = new File(["x"], "secret-name.xyz", { type: "application/octet-stream" });
+    const big = new File([new Uint8Array(MAX_RECEIPT_BYTES + 1)], "big.pdf", {
+      type: "application/pdf",
+    });
+    await expect(readReceiptFile(big)).rejects.toMatchObject({
+      code: "file_too_large",
+      message: "private_giving:file_too_large",
+    });
+    const odd = new File(["x"], "secret-name.xyz", {
+      type: "application/octet-stream",
+    });
     const error = await readReceiptFile(odd).catch((e: Error) => e);
     expect(error).toMatchObject({ code: "file_unreadable" });
     expect((error as Error).message).not.toContain("secret-name");

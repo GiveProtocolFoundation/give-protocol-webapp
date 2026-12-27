@@ -92,7 +92,10 @@ export async function getDeviceKey(
 ): Promise<StoredVaultKey | null> {
   const key = await loadVaultKey(vault.user_id);
   if (!key) return null;
-  if (key.keyVersion !== vault.key_version || key.publicKey !== vault.public_key) {
+  if (
+    key.keyVersion !== vault.key_version ||
+    key.publicKey !== vault.public_key
+  ) {
     // The key was replaced on another device
     await forgetVaultKey(vault.user_id);
     return null;
@@ -316,7 +319,11 @@ export async function resetVault(
   newRecoveryCode: string,
   iterations: number = DEFAULT_KDF_ITERATIONS,
 ): Promise<StoredVaultKey> {
-  const keys = await createVaultKeys(newRecoveryCode, vault.user_id, iterations);
+  const keys = await createVaultKeys(
+    newRecoveryCode,
+    vault.user_id,
+    iterations,
+  );
   const keyVersion = await repo.resetVault(
     keys.publicKey,
     keys.wrappedPrivateKey,

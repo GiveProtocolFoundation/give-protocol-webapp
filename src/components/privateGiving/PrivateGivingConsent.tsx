@@ -38,7 +38,10 @@ export const PrivateGivingConsent: React.FC<Props> = ({ onAccept }) => {
       </ul>
       <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
         {t("privateGiving.consent.privacyPrefix")}{" "}
-        <Link to="/privacy" className="text-blue-600 dark:text-blue-400 underline">
+        <Link
+          to="/privacy"
+          className="text-blue-600 dark:text-blue-400 underline"
+        >
           {t("privateGiving.consent.privacyLink")}
         </Link>
       </p>

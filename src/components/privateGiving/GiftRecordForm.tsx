@@ -19,7 +19,10 @@ import {
   type CharityLookupResult,
   type RegistryMatch,
 } from "@/lib/privateGiving/charityLookup";
-import { toPrivateGivingError, type PrivateGivingErrorCode } from "@/lib/privateGiving/errors";
+import {
+  toPrivateGivingError,
+  type PrivateGivingErrorCode,
+} from "@/lib/privateGiving/errors";
 import {
   formatMinorForInput,
   formatTaxId,
@@ -29,11 +32,24 @@ import {
   type GiftRecordV1,
   type StoredGiftRecord,
 } from "@/lib/privateGiving/recordSchema";
-import type { PrefilledField, ReceiptFindings } from "@/lib/privateGiving/receipt/receiptExtract";
+import type {
+  PrefilledField,
+  ReceiptFindings,
+} from "@/lib/privateGiving/receipt/receiptExtract";
 import { formatIsoDate, formatMoney, inputClass, labelClass } from "./format";
 import { ErrorMessage, Section } from "./shared";
 
-const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "MXN", "JPY", "INR", "CHF"];
+const CURRENCIES = [
+  "USD",
+  "EUR",
+  "GBP",
+  "CAD",
+  "AUD",
+  "MXN",
+  "JPY",
+  "INR",
+  "CHF",
+];
 const LAST_COUNTRY_STORAGE_KEY = "gp-private-giving-last-country";
 
 /**
@@ -133,13 +149,20 @@ function toForm(record: GiftRecordV1, defaultCountry: string): FormState {
  * @param form - Text fields
  * @returns The record and the fields that are not valid
  */
-function fromForm(form: FormState): { record: GiftRecordV1 | null; errors: string[] } {
-  const fromTri = (v: string) => (v === "yes" ? true : v === "no" ? false : null);
+function fromForm(form: FormState): {
+  record: GiftRecordV1 | null;
+  errors: string[];
+} {
+  const fromTri = (v: string) =>
+    v === "yes" ? true : v === "no" ? false : null;
   const amount = form.amount.trim() ? parseMoneyInput(form.amount) : null;
-  const deductible = form.deductible.trim() ? parseMoneyInput(form.deductible) : null;
+  const deductible = form.deductible.trim()
+    ? parseMoneyInput(form.deductible)
+    : null;
   const extra: string[] = [];
   if (form.amount.trim() && amount === null) extra.push("amount_minor");
-  if (form.deductible.trim() && deductible === null) extra.push("deductible_amount_minor");
+  if (form.deductible.trim() && deductible === null)
+    extra.push("deductible_amount_minor");
   const parsed = parseGiftRecord({
     schema_version: RECORD_SCHEMA_VERSION,
     charity_name: form.charity_name,
@@ -213,7 +236,11 @@ export const GiftRecordForm: React.FC<Props> = ({
   }, []);
 
   const onField = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    (
+      e: React.ChangeEvent<
+        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+      >,
+    ) => {
       const name = e.target.name as keyof FormState;
       const value = e.target.value;
       if (name === "charity_country") {
@@ -258,7 +285,9 @@ export const GiftRecordForm: React.FC<Props> = ({
     [update],
   );
 
-  const normalizedTaxId = form.charity_tax_id.toUpperCase().replace(/[\s-]+/g, "");
+  const normalizedTaxId = form.charity_tax_id
+    .toUpperCase()
+    .replace(/[\s-]+/g, "");
   const isUs = form.charity_country === "US";
   const hasLookupTaxId = isUs
     ? /^\d{9}$/.test(normalizedTaxId)
@@ -283,7 +312,8 @@ export const GiftRecordForm: React.FC<Props> = ({
         setForm((f) => ({
           ...f,
           registry: {
-            registry_name: result.registry_name ?? publishedRegistry.registryName,
+            registry_name:
+              result.registry_name ?? publishedRegistry.registryName,
             country: form.charity_country,
             on_list: result.found,
             list_date: match?.listed_as_of ?? result.list_date,
@@ -308,11 +338,12 @@ export const GiftRecordForm: React.FC<Props> = ({
   const chooseMatch = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
       const match = lookup?.matches[Number(e.currentTarget.dataset.index)] as
-        | RegistryMatch
-        | undefined;
+        RegistryMatch | undefined;
       if (!match || !lookup) return;
       const registryName =
-        lookup.registry_name ?? publishedRegistry?.registryName ?? form.charity_country;
+        lookup.registry_name ??
+        publishedRegistry?.registryName ??
+        form.charity_country;
       setForm((f) => ({
         ...f,
         charity_name: f.charity_name || match.name,
@@ -350,7 +381,10 @@ export const GiftRecordForm: React.FC<Props> = ({
         await onSave(record, addAnother);
         if (addAnother) {
           setForm((f) => ({
-            ...toForm({ schema_version: RECORD_SCHEMA_VERSION }, f.charity_country),
+            ...toForm(
+              { schema_version: RECORD_SCHEMA_VERSION },
+              f.charity_country,
+            ),
             vendor_platform: f.vendor_platform,
             charity_name: f.charity_name,
             charity_country: f.charity_country,
@@ -429,7 +463,9 @@ export const GiftRecordForm: React.FC<Props> = ({
       {findings?.intermediary && (
         <p className="flex gap-2 rounded-lg bg-gray-100 dark:bg-gray-900 p-3 text-sm text-gray-800 dark:text-gray-200 mb-4">
           <Info className="h-4 w-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
-          {t("privateGiving.form.intermediary", { name: findings.intermediary })}
+          {t("privateGiving.form.intermediary", {
+            name: findings.intermediary,
+          })}
         </p>
       )}
 
@@ -525,44 +561,60 @@ export const GiftRecordForm: React.FC<Props> = ({
               </p>
             )}
             {lookup && !lookup.registry_available && (
-              <p className="mt-2 text-sm text-gray-700 dark:text-gray-300" aria-live="polite">
+              <p
+                className="mt-2 text-sm text-gray-700 dark:text-gray-300"
+                aria-live="polite"
+              >
                 {t("privateGiving.registry.unavailable", {
                   country: selectedCountryLabel,
                 })}
               </p>
             )}
-            {lookup && lookup.registry_available && !lookup.found && !form.registry && (
-              <p className="mt-2 text-sm text-gray-700 dark:text-gray-300" aria-live="polite">
-                {t("privateGiving.registry.notFound", {
-                  registry: lookup.registry_name ?? publishedRegistry?.registryName ?? "",
-                })}
-              </p>
-            )}
-            {lookup && lookup.registry_available && lookup.found && !hasLookupTaxId && (
-              <ul className="mt-2 space-y-1" aria-live="polite">
-                {lookup.matches.map((match, index) => (
-                  <li
-                    key={match.tax_id}
-                    className="flex flex-wrap items-center gap-2 text-sm text-gray-800 dark:text-gray-200"
-                  >
-                    <span>
-                      {match.name} · {formatTaxId(match.tax_id, form.charity_country)}
-                      {match.city ? ` · ${match.city}` : ""}
-                      {match.state ? `, ${match.state}` : ""}
-                    </span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      data-index={index}
-                      onClick={chooseMatch}
+            {lookup &&
+              lookup.registry_available &&
+              !lookup.found &&
+              !form.registry && (
+                <p
+                  className="mt-2 text-sm text-gray-700 dark:text-gray-300"
+                  aria-live="polite"
+                >
+                  {t("privateGiving.registry.notFound", {
+                    registry:
+                      lookup.registry_name ??
+                      publishedRegistry?.registryName ??
+                      "",
+                  })}
+                </p>
+              )}
+            {lookup &&
+              lookup.registry_available &&
+              lookup.found &&
+              !hasLookupTaxId && (
+                <ul className="mt-2 space-y-1" aria-live="polite">
+                  {lookup.matches.map((match, index) => (
+                    <li
+                      key={match.tax_id}
+                      className="flex flex-wrap items-center gap-2 text-sm text-gray-800 dark:text-gray-200"
                     >
-                      {t("privateGiving.irs.use")}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
+                      <span>
+                        {match.name} ·{" "}
+                        {formatTaxId(match.tax_id, form.charity_country)}
+                        {match.city ? ` · ${match.city}` : ""}
+                        {match.state ? `, ${match.state}` : ""}
+                      </span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        data-index={index}
+                        onClick={chooseMatch}
+                      >
+                        {t("privateGiving.irs.use")}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             {form.registry && (
               <p className="mt-2 text-sm text-gray-800 dark:text-gray-200">
                 {form.registry.on_list
@@ -577,7 +629,9 @@ export const GiftRecordForm: React.FC<Props> = ({
                   : t("privateGiving.registry.notFound", {
                       registry: form.registry.registry_name,
                     })}
-                {form.registry.listed_name ? ` (${form.registry.listed_name})` : ""}{" "}
+                {form.registry.listed_name
+                  ? ` (${form.registry.listed_name})`
+                  : ""}{" "}
                 <button
                   type="button"
                   className="text-blue-600 dark:text-blue-400 underline text-xs"
@@ -593,27 +647,55 @@ export const GiftRecordForm: React.FC<Props> = ({
             <label htmlFor="pg-amount" className={labelClass}>
               {t("privateGiving.form.amount")}
             </label>
-            <input id="pg-amount" name="amount" className={`${inputClass} ${highlight("amount_minor", "amount")}`} value={form.amount} onChange={onField} inputMode="decimal" placeholder="0.00" />
+            <input
+              id="pg-amount"
+              name="amount"
+              className={`${inputClass} ${highlight("amount_minor", "amount")}`}
+              value={form.amount}
+              onChange={onField}
+              inputMode="decimal"
+              placeholder="0.00"
+            />
             {fieldError("amount_minor")}
           </div>
           <div>
             <label htmlFor="pg-currency" className={labelClass}>
               {t("privateGiving.form.currency")}
             </label>
-            <select id="pg-currency" name="currency" className={`${inputClass} ${highlight("currency", "currency")}`} value={form.currency} onChange={onField}>
+            <select
+              id="pg-currency"
+              name="currency"
+              className={`${inputClass} ${highlight("currency", "currency")}`}
+              value={form.currency}
+              onChange={onField}
+            >
               <option value="">{t("privateGiving.form.notSet")}</option>
-              {[...new Set([...CURRENCIES, form.currency].filter(Boolean))].map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
+              {[...new Set([...CURRENCIES, form.currency].filter(Boolean))].map(
+                (c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ),
+              )}
             </select>
             {fieldError("currency")}
           </div>
           {findings && findings.amounts.length > 1 && (
             <div className="sm:col-span-2 -mt-2">
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t("privateGiving.form.amountsFound")}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                {t("privateGiving.form.amountsFound")}
+              </p>
               <div className="flex flex-wrap gap-2">
                 {findings.amounts.slice(0, 8).map((a) => (
-                  <button key={`${a.minor}-${a.line}`} type="button" data-minor={a.minor} data-currency={a.currency} onClick={pickAmount} title={a.line} className="rounded-full border border-gray-300 dark:border-gray-600 px-3 py-1 text-xs text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
+                  <button
+                    key={`${a.minor}-${a.line}`}
+                    type="button"
+                    data-minor={a.minor}
+                    data-currency={a.currency}
+                    onClick={pickAmount}
+                    title={a.line}
+                    className="rounded-full border border-gray-300 dark:border-gray-600 px-3 py-1 text-xs text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  >
                     {formatMoney(a.minor, a.currency, language)}
                   </button>
                 ))}
@@ -624,26 +706,53 @@ export const GiftRecordForm: React.FC<Props> = ({
             <label htmlFor="pg-deductible" className={labelClass}>
               {t("privateGiving.form.deductible")}
             </label>
-            <input id="pg-deductible" name="deductible" className={`${inputClass} ${highlight("deductible_amount_minor", "deductible")}`} value={form.deductible} onChange={onField} inputMode="decimal" placeholder="0.00" />
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t("privateGiving.form.deductibleHelp")}</p>
+            <input
+              id="pg-deductible"
+              name="deductible"
+              className={`${inputClass} ${highlight("deductible_amount_minor", "deductible")}`}
+              value={form.deductible}
+              onChange={onField}
+              inputMode="decimal"
+              placeholder="0.00"
+            />
+            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+              {t("privateGiving.form.deductibleHelp")}
+            </p>
             {fieldError("deductible_amount_minor")}
           </div>
           <div>
             <label htmlFor="pg-date" className={labelClass}>
               {t("privateGiving.form.date")}
             </label>
-            <input id="pg-date" name="donated_at" type="date" className={`${inputClass} ${highlight("donated_at", "donated_at")}`} value={form.donated_at} onChange={onField} />
+            <input
+              id="pg-date"
+              name="donated_at"
+              type="date"
+              className={`${inputClass} ${highlight("donated_at", "donated_at")}`}
+              value={form.donated_at}
+              onChange={onField}
+            />
             {fieldError("donated_at")}
           </div>
           {findings && findings.dates.length > 1 && (
             <div className="sm:col-span-2 -mt-2">
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t("privateGiving.form.datesFound")}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                {t("privateGiving.form.datesFound")}
+              </p>
               <div className="flex flex-wrap gap-2">
-                {[...new Set(findings.dates.map((d) => d.iso))].slice(0, 8).map((iso) => (
-                  <button key={iso} type="button" data-iso={iso} onClick={pickDate} className="rounded-full border border-gray-300 dark:border-gray-600 px-3 py-1 text-xs text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700">
-                    {formatIsoDate(iso, language)}
-                  </button>
-                ))}
+                {[...new Set(findings.dates.map((d) => d.iso))]
+                  .slice(0, 8)
+                  .map((iso) => (
+                    <button
+                      key={iso}
+                      type="button"
+                      data-iso={iso}
+                      onClick={pickDate}
+                      className="rounded-full border border-gray-300 dark:border-gray-600 px-3 py-1 text-xs text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    >
+                      {formatIsoDate(iso, language)}
+                    </button>
+                  ))}
               </div>
             </div>
           )}
@@ -651,65 +760,125 @@ export const GiftRecordForm: React.FC<Props> = ({
             <label htmlFor="pg-goods" className={labelClass}>
               {t("privateGiving.form.goods")}
             </label>
-            <select id="pg-goods" name="goods" className={`${inputClass} ${highlight("goods_or_services_provided", "goods")}`} value={form.goods} onChange={onField}>
+            <select
+              id="pg-goods"
+              name="goods"
+              className={`${inputClass} ${highlight("goods_or_services_provided", "goods")}`}
+              value={form.goods}
+              onChange={onField}
+            >
               <option value="">{t("privateGiving.form.notSet")}</option>
               <option value="no">{t("privateGiving.form.goodsNo")}</option>
               <option value="yes">{t("privateGiving.form.goodsYes")}</option>
             </select>
             {findings?.mentionsGoodsOrServices && (
-              <p className="mt-1 text-xs text-amber-800 dark:text-amber-300">{t("privateGiving.form.goodsMentioned")}</p>
+              <p className="mt-1 text-xs text-amber-800 dark:text-amber-300">
+                {t("privateGiving.form.goodsMentioned")}
+              </p>
             )}
           </div>
           <div>
             <label htmlFor="pg-recurring" className={labelClass}>
               {t("privateGiving.form.recurring")}
             </label>
-            <select id="pg-recurring" name="recurring" className={`${inputClass} ${highlight("is_recurring", "recurring")}`} value={form.recurring} onChange={onField}>
+            <select
+              id="pg-recurring"
+              name="recurring"
+              className={`${inputClass} ${highlight("is_recurring", "recurring")}`}
+              value={form.recurring}
+              onChange={onField}
+            >
               <option value="">{t("privateGiving.form.notSet")}</option>
               <option value="no">{t("privateGiving.form.oneTime")}</option>
-              <option value="yes">{t("privateGiving.form.recurringYes")}</option>
+              <option value="yes">
+                {t("privateGiving.form.recurringYes")}
+              </option>
             </select>
           </div>
           <div>
             <label htmlFor="pg-platform" className={labelClass}>
               {t("privateGiving.form.platform")}
             </label>
-            <input id="pg-platform" name="vendor_platform" className={`${inputClass} ${highlight("vendor_platform", "vendor_platform")}`} value={form.vendor_platform} onChange={onField} maxLength={200} />
+            <input
+              id="pg-platform"
+              name="vendor_platform"
+              className={`${inputClass} ${highlight("vendor_platform", "vendor_platform")}`}
+              value={form.vendor_platform}
+              onChange={onField}
+              maxLength={200}
+            />
           </div>
           <div>
             <label htmlFor="pg-ref" className={labelClass}>
               {t("privateGiving.form.reference")}
             </label>
-            <input id="pg-ref" name="external_receipt_ref" className={`${inputClass} ${highlight("external_receipt_ref", "external_receipt_ref")}`} value={form.external_receipt_ref} onChange={onField} maxLength={100} />
+            <input
+              id="pg-ref"
+              name="external_receipt_ref"
+              className={`${inputClass} ${highlight("external_receipt_ref", "external_receipt_ref")}`}
+              value={form.external_receipt_ref}
+              onChange={onField}
+              maxLength={100}
+            />
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="pg-notes" className={labelClass}>
               {t("privateGiving.form.notes")}
             </label>
-            <textarea id="pg-notes" name="notes" rows={3} className={inputClass} value={form.notes} onChange={onField} maxLength={2000} />
+            <textarea
+              id="pg-notes"
+              name="notes"
+              rows={3}
+              className={inputClass}
+              value={form.notes}
+              onChange={onField}
+              maxLength={2000}
+            />
           </div>
         </div>
 
         {possibleDuplicate && (
-          <p className="mt-4 flex gap-2 text-sm text-amber-800 dark:text-amber-300" role="status">
-            <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
+          <p
+            className="mt-4 flex gap-2 text-sm text-amber-800 dark:text-amber-300"
+            role="status"
+          >
+            <AlertTriangle
+              className="h-4 w-4 mt-0.5 flex-shrink-0"
+              aria-hidden="true"
+            />
             {t("privateGiving.form.possibleDuplicate")}
           </p>
         )}
         {fromReceipt && (
-          <p className="mt-4 text-xs text-gray-500 dark:text-gray-400">{t("privateGiving.form.fileNotKept")}</p>
+          <p className="mt-4 text-xs text-gray-500 dark:text-gray-400">
+            {t("privateGiving.form.fileNotKept")}
+          </p>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
           <Button type="submit" disabled={busy}>
-            {busy ? t("privateGiving.form.saving") : t("privateGiving.form.save")}
+            {busy
+              ? t("privateGiving.form.saving")
+              : t("privateGiving.form.save")}
           </Button>
           {fromReceipt && !existing && (
-            <Button type="button" variant="secondary" onClick={onSaveAnother} disabled={busy}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={onSaveAnother}
+              disabled={busy}
+            >
               {t("privateGiving.form.saveAndAddAnother")}
             </Button>
           )}
-          <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
-            {fromReceipt && !existing ? t("privateGiving.form.doneWithReceipt") : t("common.cancel")}
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onCancel}
+            disabled={busy}
+          >
+            {fromReceipt && !existing
+              ? t("privateGiving.form.doneWithReceipt")
+              : t("common.cancel")}
           </Button>
         </div>
         <ErrorMessage code={error} />

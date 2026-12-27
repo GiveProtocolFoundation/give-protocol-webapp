@@ -40,7 +40,8 @@ const privateGivingDe = {
     "Wenn Sie eine gemeinnützige Organisation in einer veröffentlichten Liste nachschlagen, werden nur das Land und die gesuchte Steuernummer oder der gesuchte Name gesendet, ohne Ihr Konto.",
   "privateGiving.consent.pointDelete":
     "Sie können jeden Eintrag jederzeit bearbeiten oder löschen. Wenn Sie Ihr Konto löschen, werden sie ebenfalls gelöscht.",
-  "privateGiving.consent.privacyPrefix": "Weitere Details finden Sie in unserer",
+  "privateGiving.consent.privacyPrefix":
+    "Weitere Details finden Sie in unserer",
   "privateGiving.consent.privacyLink": "Datenschutzerklärung",
   "privateGiving.consent.checkbox":
     "Ich bin damit einverstanden, dass Give Protocol meine privaten Spendenaufzeichnungen verschlüsselt in meinem Konto speichert, einschließlich aller sensiblen Informationen, die sie preisgeben könnten.",
@@ -55,14 +56,18 @@ const privateGivingDe = {
   "privateGiving.recovery.download": "Als Textdatei herunterladen",
   "privateGiving.recovery.warning":
     "Give Protocol hat diesen Code nicht und kann ihn nicht für Sie zurücksetzen. Ihr Passwort öffnet Ihre Einträge nicht.",
-  "privateGiving.recovery.storedCheckbox": "Ich habe meinen Wiederherstellungscode sicher aufbewahrt.",
+  "privateGiving.recovery.storedCheckbox":
+    "Ich habe meinen Wiederherstellungscode sicher aufbewahrt.",
   "privateGiving.recovery.next": "Weiter",
-  "privateGiving.recovery.confirmLabel": "Geben Sie Ihren Wiederherstellungscode zur Bestätigung ein oder fügen Sie ihn ein",
-  "privateGiving.recovery.confirmHelp": "Bindestriche und Leerzeichen spielen keine Rolle.",
+  "privateGiving.recovery.confirmLabel":
+    "Geben Sie Ihren Wiederherstellungscode zur Bestätigung ein oder fügen Sie ihn ein",
+  "privateGiving.recovery.confirmHelp":
+    "Bindestriche und Leerzeichen spielen keine Rolle.",
   "privateGiving.recovery.confirm": "Bestätigen und weiter",
   "privateGiving.recovery.creating": "Wird eingerichtet…",
   "privateGiving.recovery.back": "Zurück",
-  "privateGiving.recovery.fileHeading": "Give Protocol: Wiederherstellungscode für Ihre privaten Spendenaufzeichnungen",
+  "privateGiving.recovery.fileHeading":
+    "Give Protocol: Wiederherstellungscode für Ihre privaten Spendenaufzeichnungen",
   "privateGiving.recovery.fileWarning":
     "Jeder, der diesen Code und Zugriff auf Ihr Konto hat, kann Ihre privaten Spendenaufzeichnungen öffnen. Halten Sie ihn geheim.",
 
@@ -72,7 +77,8 @@ const privateGivingDe = {
   "privateGiving.unlock.codeLabel": "Wiederherstellungscode",
   "privateGiving.unlock.submit": "Entsperren",
   "privateGiving.unlock.unlocking": "Wird entsperrt…",
-  "privateGiving.unlock.lostCode": "Ich habe meinen Wiederherstellungscode verloren",
+  "privateGiving.unlock.lostCode":
+    "Ich habe meinen Wiederherstellungscode verloren",
 
   "privateGiving.reset.title": "Wiederherstellungscode verloren?",
   "privateGiving.reset.explain":
@@ -118,17 +124,20 @@ const privateGivingDe = {
   "privateGiving.form.country": "Land",
   "privateGiving.form.countryUnset": "Land auswählen",
   "privateGiving.form.taxId": "Steuernummer",
-  "privateGiving.form.taxIdPlaceholder": "Steuernummer oder Registrierungsnummer",
+  "privateGiving.form.taxIdPlaceholder":
+    "Steuernummer oder Registrierungsnummer",
   "privateGiving.form.taxIdPlaceholderUs": "12-3456789",
   "privateGiving.form.amount": "Gezahlter Betrag",
   "privateGiving.form.currency": "Währung",
   "privateGiving.form.notSet": "Nicht angegeben",
-  "privateGiving.form.amountsFound": "Beträge im Beleg (wählen Sie einen aus, um ihn zu übernehmen):",
+  "privateGiving.form.amountsFound":
+    "Beträge im Beleg (wählen Sie einen aus, um ihn zu übernehmen):",
   "privateGiving.form.deductible": "Angegebener absetzbarer Betrag",
   "privateGiving.form.deductibleHelp":
     "Nur wenn der Beleg einen angibt. Andernfalls leer lassen.",
   "privateGiving.form.date": "Datum der Spende",
-  "privateGiving.form.datesFound": "Daten im Beleg (wählen Sie eines aus, um es zu übernehmen):",
+  "privateGiving.form.datesFound":
+    "Daten im Beleg (wählen Sie eines aus, um es zu übernehmen):",
   "privateGiving.form.goods": "Erhaltene Waren oder Leistungen",
   "privateGiving.form.goodsNo": "Nichts erhalten",
   "privateGiving.form.goodsYes": "Etwas erhalten",
@@ -146,13 +155,19 @@ const privateGivingDe = {
     "Die Belegdatei wird nicht gespeichert. Nur die obigen Angaben werden verschlüsselt aufbewahrt.",
   "privateGiving.form.save": "Speichern",
   "privateGiving.form.saving": "Wird gespeichert…",
-  "privateGiving.form.saveAndAddAnother": "Speichern und eine weitere Spende aus diesem Beleg hinzufügen",
+  "privateGiving.form.saveAndAddAnother":
+    "Speichern und eine weitere Spende aus diesem Beleg hinzufügen",
   "privateGiving.form.doneWithReceipt": "Fertig mit diesem Beleg",
-  "privateGiving.form.invalid.charity_tax_id": "Geben Sie eine gültige Steuernummer oder Registrierungsnummer der Organisation ein.",
-  "privateGiving.form.invalid.charity_tax_id_us": "Eine US-amerikanische EIN hat neun Ziffern, zum Beispiel 12-3456789.",
-  "privateGiving.form.invalid.charity_country": "Wählen Sie ein gültiges Land aus.",
-  "privateGiving.form.invalid.amount_minor": "Geben Sie einen Betrag wie 50 oder 50.00 ein.",
-  "privateGiving.form.invalid.deductible_amount_minor": "Geben Sie einen Betrag wie 50 oder 50.00 ein.",
+  "privateGiving.form.invalid.charity_tax_id":
+    "Geben Sie eine gültige Steuernummer oder Registrierungsnummer der Organisation ein.",
+  "privateGiving.form.invalid.charity_tax_id_us":
+    "Eine US-amerikanische EIN hat neun Ziffern, zum Beispiel 12-3456789.",
+  "privateGiving.form.invalid.charity_country":
+    "Wählen Sie ein gültiges Land aus.",
+  "privateGiving.form.invalid.amount_minor":
+    "Geben Sie einen Betrag wie 50 oder 50.00 ein.",
+  "privateGiving.form.invalid.deductible_amount_minor":
+    "Geben Sie einen Betrag wie 50 oder 50.00 ein.",
   "privateGiving.form.invalid.currency": "Wählen Sie eine Währung.",
   "privateGiving.form.invalid.donated_at": "Geben Sie ein gültiges Datum ein.",
 
@@ -166,12 +181,14 @@ const privateGivingDe = {
   "privateGiving.irs.use": "Übernehmen",
   "privateGiving.irs.clear": "Entfernen",
 
-  "privateGiving.registry.lookupNamed": "In der {{registry}}-Liste nachschlagen",
+  "privateGiving.registry.lookupNamed":
+    "In der {{registry}}-Liste nachschlagen",
   "privateGiving.registry.selectCountryPrompt":
     "Wählen Sie das Land der gemeinnützigen Organisation, um eine veröffentlichte Liste zu prüfen.",
   "privateGiving.registry.unavailable":
     "Für {{country}} ist noch keine veröffentlichte Liste gemeinnütziger Organisationen verfügbar. Sie können die Steuernummer trotzdem eingeben und den Eintrag speichern.",
-  "privateGiving.registry.onList": "In der {{registry}}-Liste mit Stand {{date}}",
+  "privateGiving.registry.onList":
+    "In der {{registry}}-Liste mit Stand {{date}}",
   "privateGiving.registry.onListUndated": "In der {{registry}}-Liste",
   "privateGiving.registry.notFound": "Nicht in der {{registry}}-Liste gefunden",
   "privateGiving.registry.devSampleNote":
@@ -182,15 +199,18 @@ const privateGivingDe = {
   "privateGiving.list.allYears": "Alle Jahre",
   "privateGiving.list.undated": "Ohne Datum",
   "privateGiving.list.search": "Einträge durchsuchen",
-  "privateGiving.list.searchPlaceholder": "Nach Organisation, Steuernummer, Land, Plattform oder Notizen suchen",
+  "privateGiving.list.searchPlaceholder":
+    "Nach Organisation, Steuernummer, Land, Plattform oder Notizen suchen",
   "privateGiving.list.totalsHeading": "Angezeigte Einträge: {{count}}",
   "privateGiving.list.totalLine":
     "{{amount}} gezahlt, {{deductible}} als absetzbar angegeben ({{count}} Spenden)",
   "privateGiving.list.noTotals": "Noch keine Beträge zum Addieren.",
-  "privateGiving.list.missingAmount": "Einträge ohne Betrag oder Währung: {{count}}",
+  "privateGiving.list.missingAmount":
+    "Einträge ohne Betrag oder Währung: {{count}}",
   "privateGiving.list.totalsNote":
     "Die Summen werden auf Ihrem Gerät aus Ihren eigenen Angaben berechnet. Sie sind keine Steuerbescheinigung.",
-  "privateGiving.list.empty": "Noch keine Einträge. Fügen Sie oben Ihre erste Spende hinzu.",
+  "privateGiving.list.empty":
+    "Noch keine Einträge. Fügen Sie oben Ihre erste Spende hinzu.",
   "privateGiving.list.noMatches": "Keine passenden Einträge.",
   "privateGiving.list.noCharity": "Organisation nicht angegeben",
   "privateGiving.list.noDate": "Ohne Datum",
@@ -212,7 +232,8 @@ const privateGivingDe = {
   "privateGiving.banner.hide": "Ausblenden",
 
   "privateGiving.backup.title": "Sicherung",
-  "privateGiving.backup.never": "Sie haben noch keine Sicherung heruntergeladen.",
+  "privateGiving.backup.never":
+    "Sie haben noch keine Sicherung heruntergeladen.",
   "privateGiving.backup.lastBackup":
     "Letzte Sicherung: {{date}}. Seitdem hinzugefügte oder geänderte Einträge: {{count}}.",
   "privateGiving.backup.why":
@@ -222,7 +243,8 @@ const privateGivingDe = {
   "privateGiving.backup.print": "Drucken oder als PDF speichern",
   "privateGiving.backup.unencryptedWarning":
     "Die Sicherungsdatei ist nicht verschlüsselt, sodass Sie sie auch ohne Ihren Wiederherstellungscode wiederherstellen können. Jeder, der die Datei erhält, kann alle darin enthaltenen Einträge lesen. Bewahren Sie sie sicher auf.",
-  "privateGiving.backup.understand": "Ich verstehe, dass die Sicherungsdatei von jedem gelesen werden kann, der sie besitzt.",
+  "privateGiving.backup.understand":
+    "Ich verstehe, dass die Sicherungsdatei von jedem gelesen werden kann, der sie besitzt.",
   "privateGiving.backup.popupBlocked":
     "Ihr Browser hat das Druckfenster blockiert. Erlauben Sie Pop-ups für diese Website und versuchen Sie es erneut.",
 
@@ -231,12 +253,14 @@ const privateGivingDe = {
     "Wählen Sie eine Sicherungsdatei, die Sie zuvor heruntergeladen haben. Sie wird auf Ihrem Gerät gelesen, und ihre Einträge werden verschlüsselt, bevor sie gespeichert werden.",
   "privateGiving.restore.pick": "Sicherungsdatei auswählen",
   "privateGiving.restore.summary": "Einträge in dieser Datei: {{count}}.",
-  "privateGiving.restore.invalid": "Einträge, die nicht gelesen werden konnten und übersprungen werden: {{count}}.",
+  "privateGiving.restore.invalid":
+    "Einträge, die nicht gelesen werden konnten und übersprungen werden: {{count}}.",
   "privateGiving.restore.noDuplicates":
     "Einträge, die Sie bereits haben, werden übersprungen. Wenn Sie dieselbe Datei zweimal wiederherstellen, wird also nichts hinzugefügt.",
   "privateGiving.restore.confirm": "Wiederherstellen",
   "privateGiving.restore.restoring": "Wird wiederhergestellt…",
-  "privateGiving.restore.done": "{{added}} Einträge wiederhergestellt. Bereits vorhanden: {{present}}.",
+  "privateGiving.restore.done":
+    "{{added}} Einträge wiederhergestellt. Bereits vorhanden: {{present}}.",
 
   "privateGiving.print.title": "Private Spendenaufzeichnungen",
   "privateGiving.print.subtitle": "Gedruckt am {{date}}. Einträge: {{count}}.",
@@ -254,19 +278,29 @@ const privateGivingDe = {
 
   "privateGiving.error.crypto_unavailable":
     "Dieser Browser kann Ihre Einträge nicht verschlüsseln. Bitte verwenden Sie einen aktuellen Browser.",
-  "privateGiving.error.wrong_recovery_code": "Dieser Wiederherstellungscode öffnet Ihre Einträge nicht. Bitte prüfen Sie ihn und versuchen Sie es erneut.",
-  "privateGiving.error.invalid_recovery_code": "Das stimmt nicht mit dem Wiederherstellungscode überein. Bitte prüfen Sie ihn und versuchen Sie es erneut.",
-  "privateGiving.error.vault_missing": "Ihre privaten Aufzeichnungen sind noch nicht eingerichtet.",
-  "privateGiving.error.vault_locked": "Ihre Einträge sind gesperrt. Geben Sie Ihren Wiederherstellungscode ein, um sie zu öffnen.",
+  "privateGiving.error.wrong_recovery_code":
+    "Dieser Wiederherstellungscode öffnet Ihre Einträge nicht. Bitte prüfen Sie ihn und versuchen Sie es erneut.",
+  "privateGiving.error.invalid_recovery_code":
+    "Das stimmt nicht mit dem Wiederherstellungscode überein. Bitte prüfen Sie ihn und versuchen Sie es erneut.",
+  "privateGiving.error.vault_missing":
+    "Ihre privaten Aufzeichnungen sind noch nicht eingerichtet.",
+  "privateGiving.error.vault_locked":
+    "Ihre Einträge sind gesperrt. Geben Sie Ihren Wiederherstellungscode ein, um sie zu öffnen.",
   "privateGiving.error.vault_changed":
     "Ihr Schlüssel wurde auf einem anderen Gerät geändert. Laden Sie die Seite neu und entsperren Sie mit Ihrem aktuellen Wiederherstellungscode.",
-  "privateGiving.error.record_unreadable": "Dieser Eintrag konnte nicht geöffnet werden.",
-  "privateGiving.error.record_invalid": "Einige Felder sind ungültig. Bitte prüfen Sie die hervorgehobenen Hinweise.",
-  "privateGiving.error.backup_invalid": "Dies ist keine Sicherungsdatei der privaten Spendenaufzeichnungen von Give Protocol.",
+  "privateGiving.error.record_unreadable":
+    "Dieser Eintrag konnte nicht geöffnet werden.",
+  "privateGiving.error.record_invalid":
+    "Einige Felder sind ungültig. Bitte prüfen Sie die hervorgehobenen Hinweise.",
+  "privateGiving.error.backup_invalid":
+    "Dies ist keine Sicherungsdatei der privaten Spendenaufzeichnungen von Give Protocol.",
   "privateGiving.error.file_too_large": "Diese Datei ist größer als 10 MB.",
-  "privateGiving.error.file_unreadable": "Dieser Dateityp kann hier nicht geöffnet werden.",
-  "privateGiving.error.lookup_failed": "Die Liste gemeinnütziger Organisationen kann gerade nicht abgefragt werden. Bitte versuchen Sie es später erneut.",
-  "privateGiving.error.storage_failed": "Das hat nicht funktioniert. Bitte versuchen Sie es erneut.",
+  "privateGiving.error.file_unreadable":
+    "Dieser Dateityp kann hier nicht geöffnet werden.",
+  "privateGiving.error.lookup_failed":
+    "Die Liste gemeinnütziger Organisationen kann gerade nicht abgefragt werden. Bitte versuchen Sie es später erneut.",
+  "privateGiving.error.storage_failed":
+    "Das hat nicht funktioniert. Bitte versuchen Sie es erneut.",
 } as const;
 
 export default privateGivingDe;

@@ -365,7 +365,8 @@ export function parseGiftRecord(input: unknown): {
     charity_tax_id: taxId,
     amount_minor: amount,
     deductible_amount_minor: deductible,
-    currency: currencyUpper && CURRENCY.test(currencyUpper) ? currencyUpper : null,
+    currency:
+      currencyUpper && CURRENCY.test(currencyUpper) ? currencyUpper : null,
     donated_at: date && isIsoDate(date) ? date : null,
     goods_or_services_provided: optionalBoolean(
       raw.goods_or_services_provided,

@@ -79,8 +79,7 @@ const privateGivingZhCN = {
     "没有恢复码，任何人（包括 Give Protocol）都无法打开您账户中存储的记录。您可以使用新的恢复码重新开始，并恢复备份文件。",
   "privateGiving.reset.warnDeleted":
     "您账户中存储的记录将被删除，因为已经没有人能打开它们。",
-  "privateGiving.reset.warnSinceBackup":
-    "上次备份之后添加的记录将永久丢失。",
+  "privateGiving.reset.warnSinceBackup": "上次备份之后添加的记录将永久丢失。",
   "privateGiving.reset.warnRestore":
     "完成后，请恢复最新的备份文件以找回您的记录。",
   "privateGiving.reset.checkbox":
@@ -104,8 +103,7 @@ const privateGivingZhCN = {
   "privateGiving.form.receiptTitle": "核对收据中的详细信息",
   "privateGiving.form.checkHighlighted":
     "突出显示的字段是根据收据填写的，请核对。其余内容不明确，已留空。",
-  "privateGiving.form.nothingFound":
-    "未能在此收据中找到详细信息。请手动输入。",
+  "privateGiving.form.nothingFound": "未能在此收据中找到详细信息。请手动输入。",
   "privateGiving.form.notReadable":
     "此文件没有可读取的文本，例如扫描的 PDF。您可以手动输入详细信息，或先保存捐赠，稍后再补全。",
   "privateGiving.form.imageNotRead":
@@ -125,8 +123,7 @@ const privateGivingZhCN = {
   "privateGiving.form.notSet": "未设置",
   "privateGiving.form.amountsFound": "收据中的金额（选择一个即可使用）：",
   "privateGiving.form.deductible": "列明的可抵扣金额",
-  "privateGiving.form.deductibleHelp":
-    "仅在收据列明时填写，否则请留空。",
+  "privateGiving.form.deductibleHelp": "仅在收据列明时填写，否则请留空。",
   "privateGiving.form.date": "捐赠日期",
   "privateGiving.form.datesFound": "收据中的日期（选择一个即可使用）：",
   "privateGiving.form.goods": "收到的物品或服务",
@@ -148,11 +145,14 @@ const privateGivingZhCN = {
   "privateGiving.form.saving": "正在保存…",
   "privateGiving.form.saveAndAddAnother": "保存并从此收据添加另一笔捐赠",
   "privateGiving.form.doneWithReceipt": "完成此收据",
-  "privateGiving.form.invalid.charity_tax_id": "请输入有效的税务识别号或慈善机构注册号。",
-  "privateGiving.form.invalid.charity_tax_id_us": "美国 EIN 为九位数字，例如 12-3456789。",
+  "privateGiving.form.invalid.charity_tax_id":
+    "请输入有效的税务识别号或慈善机构注册号。",
+  "privateGiving.form.invalid.charity_tax_id_us":
+    "美国 EIN 为九位数字，例如 12-3456789。",
   "privateGiving.form.invalid.charity_country": "请选择有效的国家/地区。",
   "privateGiving.form.invalid.amount_minor": "请输入金额，例如 50 或 50.00。",
-  "privateGiving.form.invalid.deductible_amount_minor": "请输入金额，例如 50 或 50.00。",
+  "privateGiving.form.invalid.deductible_amount_minor":
+    "请输入金额，例如 50 或 50.00。",
   "privateGiving.form.invalid.currency": "请选择货币。",
   "privateGiving.form.invalid.donated_at": "请输入有效日期。",
 
@@ -182,7 +182,8 @@ const privateGivingZhCN = {
   "privateGiving.list.allYears": "所有年份",
   "privateGiving.list.undated": "无日期",
   "privateGiving.list.search": "搜索记录",
-  "privateGiving.list.searchPlaceholder": "按慈善机构、税务识别号、国家/地区、渠道或备注搜索",
+  "privateGiving.list.searchPlaceholder":
+    "按慈善机构、税务识别号、国家/地区、渠道或备注搜索",
   "privateGiving.list.totalsHeading": "显示的记录：{{count}} 条",
   "privateGiving.list.totalLine":
     "支付 {{amount}}，列明可抵扣 {{deductible}}（{{count}} 笔捐赠）",
@@ -236,7 +237,8 @@ const privateGivingZhCN = {
     "已有的记录会被跳过，因此重复恢复同一个文件不会添加任何内容。",
   "privateGiving.restore.confirm": "恢复",
   "privateGiving.restore.restoring": "正在恢复…",
-  "privateGiving.restore.done": "已恢复 {{added}} 条记录。已存在：{{present}} 条。",
+  "privateGiving.restore.done":
+    "已恢复 {{added}} 条记录。已存在：{{present}} 条。",
 
   "privateGiving.print.title": "个人捐赠记录",
   "privateGiving.print.subtitle": "打印于 {{date}}。记录：{{count}} 条。",
@@ -254,7 +256,8 @@ const privateGivingZhCN = {
 
   "privateGiving.error.crypto_unavailable":
     "此浏览器无法加密您的记录。请使用最新版本的浏览器。",
-  "privateGiving.error.wrong_recovery_code": "该恢复码无法打开您的记录。请检查后重试。",
+  "privateGiving.error.wrong_recovery_code":
+    "该恢复码无法打开您的记录。请检查后重试。",
   "privateGiving.error.invalid_recovery_code": "与恢复码不一致。请检查后重试。",
   "privateGiving.error.vault_missing": "您的个人记录尚未设置。",
   "privateGiving.error.vault_locked": "您的记录已锁定。请输入恢复码以打开。",
@@ -262,7 +265,8 @@ const privateGivingZhCN = {
     "您的密钥已在另一台设备上更改。请重新加载页面，并使用当前的恢复码解锁。",
   "privateGiving.error.record_unreadable": "无法打开此记录。",
   "privateGiving.error.record_invalid": "部分字段无效。请查看突出显示的提示。",
-  "privateGiving.error.backup_invalid": "这不是 Give Protocol 个人捐赠备份文件。",
+  "privateGiving.error.backup_invalid":
+    "这不是 Give Protocol 个人捐赠备份文件。",
   "privateGiving.error.file_too_large": "此文件超过 10 MB。",
   "privateGiving.error.file_unreadable": "无法在此处打开此类型的文件。",
   "privateGiving.error.lookup_failed": "目前无法查询慈善机构名单。请稍后重试。",

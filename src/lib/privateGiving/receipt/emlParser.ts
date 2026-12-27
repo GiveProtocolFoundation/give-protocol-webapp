@@ -41,7 +41,8 @@ export function bytesToBinary(bytes: Uint8Array): string {
  */
 function binaryToBytes(binary: string): Uint8Array {
   const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i) & 0xff;
+  for (let i = 0; i < binary.length; i++)
+    bytes[i] = binary.charCodeAt(i) & 0xff;
   return bytes;
 }
 
@@ -55,7 +56,9 @@ function decodeCharset(bytes: Uint8Array, charset: string | null): string {
   const labels = [charset ?? "utf-8", "utf-8"];
   for (const label of labels) {
     try {
-      return new TextDecoder(label.trim().toLowerCase(), { fatal: true }).decode(bytes);
+      return new TextDecoder(label.trim().toLowerCase(), {
+        fatal: true,
+      }).decode(bytes);
     } catch {
       // Try the next label
     }
@@ -124,7 +127,10 @@ export function decodeHeaderValue(value: string): string {
  * @param raw - Binary string of the part
  * @returns Lower-case header map (first value wins) and the body
  */
-function splitPart(raw: string): { headers: Map<string, string>; body: string } {
+function splitPart(raw: string): {
+  headers: Map<string, string>;
+  body: string;
+} {
   const match = /\r?\n\r?\n/.exec(raw);
   const head = match ? raw.slice(0, match.index) : raw;
   const body = match ? raw.slice(match.index + match[0].length) : "";
@@ -146,7 +152,10 @@ function splitPart(raw: string): { headers: Map<string, string>; body: string } 
  * @returns The parameter, or null
  */
 function headerParam(header: string, name: string): string | null {
-  const match = new RegExp(`${name}\\*?=\\s*(?:"([^"]*)"|([^;\\s]+))`, "i").exec(header);
+  const match = new RegExp(
+    `${name}\\*?=\\s*(?:"([^"]*)"|([^;\\s]+))`,
+    "i",
+  ).exec(header);
   return match ? (match[1] ?? match[2] ?? null) : null;
 }
 
@@ -157,7 +166,9 @@ function headerParam(header: string, name: string): string | null {
  * @returns Raw bytes
  */
 function decodeBody(headers: Map<string, string>, body: string): Uint8Array {
-  const encoding = (headers.get("content-transfer-encoding") ?? "").toLowerCase();
+  const encoding = (
+    headers.get("content-transfer-encoding") ?? ""
+  ).toLowerCase();
   if (encoding === "base64") return decodeBase64(body);
   if (encoding === "quoted-printable") return decodeQuotedPrintable(body);
   return binaryToBytes(body);
@@ -190,7 +201,8 @@ function walk(raw: string, out: ParsedEmail, depth: number): void {
     walk(binaryToString(decodeBody(headers, body)), out, depth + 1);
     return;
   }
-  const filename = headerParam(disposition, "filename") ?? headerParam(type, "name") ?? "";
+  const filename =
+    headerParam(disposition, "filename") ?? headerParam(type, "name") ?? "";
   if (type.startsWith("application/pdf") || /\.pdf$/i.test(filename)) {
     if (out.pdfs.length < MAX_PDFS) out.pdfs.push(decodeBody(headers, body));
     return;

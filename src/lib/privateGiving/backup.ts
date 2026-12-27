@@ -141,7 +141,12 @@ export function parseBackupJson(text: string): ParsedBackup {
     const updatedAt = isTimestamp(item.updated_at)
       ? new Date(item.updated_at).toISOString()
       : createdAt;
-    records.push({ id, created_at: createdAt, updated_at: updatedAt, data: record });
+    records.push({
+      id,
+      created_at: createdAt,
+      updated_at: updatedAt,
+      data: record,
+    });
   }
   return {
     exportedAt: isTimestamp(file.exported_at) ? file.exported_at : null,

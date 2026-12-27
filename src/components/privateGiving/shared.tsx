@@ -86,7 +86,10 @@ export const PrivateRecordsNotice: React.FC = () => {
       role="note"
       className="flex gap-3 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 p-4 mb-6 text-sm text-blue-900 dark:text-blue-100"
     >
-      <ShieldCheck className="h-5 w-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
+      <ShieldCheck
+        className="h-5 w-5 flex-shrink-0 mt-0.5"
+        aria-hidden="true"
+      />
       <div className="flex-1 min-w-0">
         <p className="font-medium">{t("privateGiving.notice.standing")}</p>
         <p className="mt-1 text-blue-800 dark:text-blue-200">
@@ -101,16 +104,18 @@ export const PrivateRecordsNotice: React.FC = () => {
         className="self-start inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-blue-800 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/40"
       >
         <X className="h-4 w-4" aria-hidden="true" />
-        <span className="hidden sm:inline">{t("privateGiving.notice.hide")}</span>
+        <span className="hidden sm:inline">
+          {t("privateGiving.notice.hide")}
+        </span>
       </button>
     </div>
   );
 };
 
 /** An error message for a code; never shows user data */
-export const ErrorMessage: React.FC<{ code: PrivateGivingErrorCode | null }> = ({
-  code,
-}) => {
+export const ErrorMessage: React.FC<{
+  code: PrivateGivingErrorCode | null;
+}> = ({ code }) => {
   const { t } = useTranslation();
   if (!code) return null;
   return (

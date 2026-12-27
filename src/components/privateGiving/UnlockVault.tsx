@@ -7,7 +7,10 @@ import React, { useCallback, useState } from "react";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useTranslation } from "@/hooks/useTranslation";
-import { toPrivateGivingError, type PrivateGivingErrorCode } from "@/lib/privateGiving/errors";
+import {
+  toPrivateGivingError,
+  type PrivateGivingErrorCode,
+} from "@/lib/privateGiving/errors";
 import { RecoveryCodeSetup } from "./RecoveryCodeSetup";
 import { ErrorMessage, Section } from "./shared";
 import { inputClass, labelClass } from "./format";
@@ -78,7 +81,12 @@ export const UnlockVault: React.FC<Props> = ({ onUnlock, onReset }) => {
           <li>{t("privateGiving.reset.warnRestore")}</li>
         </ul>
         <label className="flex items-start gap-2 text-sm text-gray-900 dark:text-white mb-4">
-          <input type="checkbox" className="mt-1" checked={understood} onChange={toggleUnderstood} />
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={understood}
+            onChange={toggleUnderstood}
+          />
           <span>{t("privateGiving.reset.checkbox")}</span>
         </label>
         <div className="flex gap-2">
@@ -117,7 +125,9 @@ export const UnlockVault: React.FC<Props> = ({ onUnlock, onReset }) => {
             icon={<Lock className="h-4 w-4" />}
             disabled={busy || code.trim() === ""}
           >
-            {busy ? t("privateGiving.unlock.unlocking") : t("privateGiving.unlock.submit")}
+            {busy
+              ? t("privateGiving.unlock.unlocking")
+              : t("privateGiving.unlock.submit")}
           </Button>
           <button
             type="button"

@@ -122,7 +122,11 @@ export const localPreviewRepository: PrivateGivingRepository = {
     const now = new Date().toISOString();
     const next = [...existing];
     for (const row of rows) {
-      if (!vault || row.user_id !== vault.user_id || vault.key_version !== row.key_version) {
+      if (
+        !vault ||
+        row.user_id !== vault.user_id ||
+        vault.key_version !== row.key_version
+      ) {
         throw new PrivateGivingError("vault_changed");
       }
       if (byId.has(row.id)) continue; // ignoreDuplicates
@@ -142,11 +146,17 @@ export const localPreviewRepository: PrivateGivingRepository = {
 
   async updateRecord(row) {
     const vault = readJson<VaultRow>(VAULT_STORAGE_KEY);
-    if (!vault || row.user_id !== vault.user_id || vault.key_version !== row.key_version) {
+    if (
+      !vault ||
+      row.user_id !== vault.user_id ||
+      vault.key_version !== row.key_version
+    ) {
       throw new PrivateGivingError("vault_changed");
     }
     const existing = readRecords();
-    const index = existing.findIndex((r) => r.id === row.id && r.user_id === row.user_id);
+    const index = existing.findIndex(
+      (r) => r.id === row.id && r.user_id === row.user_id,
+    );
     if (index < 0) throw new PrivateGivingError("storage_failed");
     const updated: EncryptedRecordRow = {
       ...existing[index],

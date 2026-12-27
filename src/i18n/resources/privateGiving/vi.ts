@@ -55,14 +55,18 @@ const privateGivingVi = {
   "privateGiving.recovery.download": "Tải xuống dưới dạng tệp văn bản",
   "privateGiving.recovery.warning":
     "Give Protocol không có mã này và không thể đặt lại cho bạn. Mật khẩu của bạn không mở được hồ sơ.",
-  "privateGiving.recovery.storedCheckbox": "Tôi đã cất giữ mã khôi phục ở nơi an toàn.",
+  "privateGiving.recovery.storedCheckbox":
+    "Tôi đã cất giữ mã khôi phục ở nơi an toàn.",
   "privateGiving.recovery.next": "Tiếp",
-  "privateGiving.recovery.confirmLabel": "Nhập hoặc dán mã khôi phục của bạn để xác nhận",
-  "privateGiving.recovery.confirmHelp": "Dấu gạch ngang và khoảng trắng không ảnh hưởng.",
+  "privateGiving.recovery.confirmLabel":
+    "Nhập hoặc dán mã khôi phục của bạn để xác nhận",
+  "privateGiving.recovery.confirmHelp":
+    "Dấu gạch ngang và khoảng trắng không ảnh hưởng.",
   "privateGiving.recovery.confirm": "Xác nhận và tiếp tục",
   "privateGiving.recovery.creating": "Đang thiết lập…",
   "privateGiving.recovery.back": "Quay lại",
-  "privateGiving.recovery.fileHeading": "Give Protocol: mã khôi phục cho hồ sơ quyên góp riêng tư của bạn",
+  "privateGiving.recovery.fileHeading":
+    "Give Protocol: mã khôi phục cho hồ sơ quyên góp riêng tư của bạn",
   "privateGiving.recovery.fileWarning":
     "Bất kỳ ai có mã này và truy cập được tài khoản của bạn đều có thể mở hồ sơ quyên góp riêng tư của bạn. Hãy giữ bí mật.",
 
@@ -123,12 +127,14 @@ const privateGivingVi = {
   "privateGiving.form.amount": "Số tiền đã trả",
   "privateGiving.form.currency": "Tiền tệ",
   "privateGiving.form.notSet": "Chưa đặt",
-  "privateGiving.form.amountsFound": "Các số tiền trong biên nhận (chọn một để sử dụng):",
+  "privateGiving.form.amountsFound":
+    "Các số tiền trong biên nhận (chọn một để sử dụng):",
   "privateGiving.form.deductible": "Số tiền được khấu trừ đã nêu",
   "privateGiving.form.deductibleHelp":
     "Chỉ điền nếu biên nhận có nêu. Nếu không, hãy để trống.",
   "privateGiving.form.date": "Ngày quyên góp",
-  "privateGiving.form.datesFound": "Các ngày trong biên nhận (chọn một để sử dụng):",
+  "privateGiving.form.datesFound":
+    "Các ngày trong biên nhận (chọn một để sử dụng):",
   "privateGiving.form.goods": "Hàng hóa hoặc dịch vụ đã nhận",
   "privateGiving.form.goodsNo": "Không nhận gì",
   "privateGiving.form.goodsYes": "Có nhận một số",
@@ -146,13 +152,18 @@ const privateGivingVi = {
     "Tệp biên nhận không được lưu. Chỉ các thông tin ở trên được giữ lại, ở dạng mã hóa.",
   "privateGiving.form.save": "Lưu",
   "privateGiving.form.saving": "Đang lưu…",
-  "privateGiving.form.saveAndAddAnother": "Lưu và thêm khoản quyên góp khác từ biên nhận này",
+  "privateGiving.form.saveAndAddAnother":
+    "Lưu và thêm khoản quyên góp khác từ biên nhận này",
   "privateGiving.form.doneWithReceipt": "Xong với biên nhận này",
-  "privateGiving.form.invalid.charity_tax_id": "Nhập mã số thuế hoặc số đăng ký tổ chức từ thiện hợp lệ.",
-  "privateGiving.form.invalid.charity_tax_id_us": "EIN của Hoa Kỳ có chín chữ số, ví dụ 12-3456789.",
+  "privateGiving.form.invalid.charity_tax_id":
+    "Nhập mã số thuế hoặc số đăng ký tổ chức từ thiện hợp lệ.",
+  "privateGiving.form.invalid.charity_tax_id_us":
+    "EIN của Hoa Kỳ có chín chữ số, ví dụ 12-3456789.",
   "privateGiving.form.invalid.charity_country": "Chọn một quốc gia hợp lệ.",
-  "privateGiving.form.invalid.amount_minor": "Nhập số tiền, ví dụ 50 hoặc 50.00.",
-  "privateGiving.form.invalid.deductible_amount_minor": "Nhập số tiền, ví dụ 50 hoặc 50.00.",
+  "privateGiving.form.invalid.amount_minor":
+    "Nhập số tiền, ví dụ 50 hoặc 50.00.",
+  "privateGiving.form.invalid.deductible_amount_minor":
+    "Nhập số tiền, ví dụ 50 hoặc 50.00.",
   "privateGiving.form.invalid.currency": "Chọn tiền tệ.",
   "privateGiving.form.invalid.donated_at": "Nhập ngày hợp lệ.",
 
@@ -166,14 +177,17 @@ const privateGivingVi = {
   "privateGiving.irs.use": "Sử dụng",
   "privateGiving.irs.clear": "Xóa bỏ",
 
-  "privateGiving.registry.lookupNamed": "Tra cứu trong danh sách của {{registry}}",
+  "privateGiving.registry.lookupNamed":
+    "Tra cứu trong danh sách của {{registry}}",
   "privateGiving.registry.selectCountryPrompt":
     "Chọn quốc gia của tổ chức từ thiện để kiểm tra danh sách đã công bố.",
   "privateGiving.registry.unavailable":
     "Hiện chưa có danh sách tổ chức từ thiện đã công bố cho {{country}}. Bạn vẫn có thể nhập mã số thuế và lưu hồ sơ.",
-  "privateGiving.registry.onList": "Có trong danh sách của {{registry}} tính đến {{date}}",
+  "privateGiving.registry.onList":
+    "Có trong danh sách của {{registry}} tính đến {{date}}",
   "privateGiving.registry.onListUndated": "Có trong danh sách của {{registry}}",
-  "privateGiving.registry.notFound": "Không tìm thấy trong danh sách của {{registry}}",
+  "privateGiving.registry.notFound":
+    "Không tìm thấy trong danh sách của {{registry}}",
   "privateGiving.registry.devSampleNote":
     "Đang hiển thị dữ liệu xem trước mẫu. Hãy thêm khóa Supabase trực tiếp để kiểm tra toàn bộ cơ sở dữ liệu.",
 
@@ -182,15 +196,18 @@ const privateGivingVi = {
   "privateGiving.list.allYears": "Tất cả các năm",
   "privateGiving.list.undated": "Không có ngày",
   "privateGiving.list.search": "Tìm kiếm hồ sơ",
-  "privateGiving.list.searchPlaceholder": "Tìm theo tổ chức từ thiện, mã số thuế, quốc gia, nền tảng hoặc ghi chú",
+  "privateGiving.list.searchPlaceholder":
+    "Tìm theo tổ chức từ thiện, mã số thuế, quốc gia, nền tảng hoặc ghi chú",
   "privateGiving.list.totalsHeading": "Số hồ sơ hiển thị: {{count}}",
   "privateGiving.list.totalLine":
     "Đã trả {{amount}}, nêu là được khấu trừ {{deductible}} ({{count}} khoản quyên góp)",
   "privateGiving.list.noTotals": "Chưa có số tiền nào để cộng.",
-  "privateGiving.list.missingAmount": "Hồ sơ không có số tiền hoặc tiền tệ: {{count}}",
+  "privateGiving.list.missingAmount":
+    "Hồ sơ không có số tiền hoặc tiền tệ: {{count}}",
   "privateGiving.list.totalsNote":
     "Tổng số được tính trên thiết bị của bạn từ chính dữ liệu bạn nhập. Đây không phải là tài liệu thuế.",
-  "privateGiving.list.empty": "Chưa có hồ sơ nào. Hãy thêm khoản quyên góp đầu tiên ở trên.",
+  "privateGiving.list.empty":
+    "Chưa có hồ sơ nào. Hãy thêm khoản quyên góp đầu tiên ở trên.",
   "privateGiving.list.noMatches": "Không có hồ sơ nào phù hợp.",
   "privateGiving.list.noCharity": "Chưa nhập tổ chức từ thiện",
   "privateGiving.list.noDate": "Không có ngày",
@@ -222,7 +239,8 @@ const privateGivingVi = {
   "privateGiving.backup.print": "In hoặc lưu dưới dạng PDF",
   "privateGiving.backup.unencryptedWarning":
     "Tệp sao lưu không được mã hóa, vì vậy bạn có thể khôi phục ngay cả khi không có mã khôi phục. Bất kỳ ai có được tệp này đều đọc được mọi hồ sơ trong đó. Hãy cất giữ ở nơi an toàn.",
-  "privateGiving.backup.understand": "Tôi hiểu rằng bất kỳ ai có tệp sao lưu đều đọc được nội dung của nó.",
+  "privateGiving.backup.understand":
+    "Tôi hiểu rằng bất kỳ ai có tệp sao lưu đều đọc được nội dung của nó.",
   "privateGiving.backup.popupBlocked":
     "Trình duyệt của bạn đã chặn cửa sổ in. Hãy cho phép cửa sổ bật lên cho trang web này và thử lại.",
 
@@ -231,12 +249,14 @@ const privateGivingVi = {
     "Chọn tệp sao lưu bạn đã tải xuống trước đó. Tệp được đọc trên thiết bị của bạn, và các hồ sơ trong đó được mã hóa trước khi lưu.",
   "privateGiving.restore.pick": "Chọn tệp sao lưu",
   "privateGiving.restore.summary": "Số hồ sơ trong tệp này: {{count}}.",
-  "privateGiving.restore.invalid": "Mục không đọc được và sẽ bị bỏ qua: {{count}}.",
+  "privateGiving.restore.invalid":
+    "Mục không đọc được và sẽ bị bỏ qua: {{count}}.",
   "privateGiving.restore.noDuplicates":
     "Các hồ sơ bạn đã có sẽ được bỏ qua, nên khôi phục cùng một tệp hai lần sẽ không thêm gì.",
   "privateGiving.restore.confirm": "Khôi phục",
   "privateGiving.restore.restoring": "Đang khôi phục…",
-  "privateGiving.restore.done": "Đã khôi phục {{added}} hồ sơ. Đã có sẵn: {{present}}.",
+  "privateGiving.restore.done":
+    "Đã khôi phục {{added}} hồ sơ. Đã có sẵn: {{present}}.",
 
   "privateGiving.print.title": "Hồ sơ quyên góp riêng tư",
   "privateGiving.print.subtitle": "In ngày {{date}}. Số hồ sơ: {{count}}.",
@@ -254,19 +274,27 @@ const privateGivingVi = {
 
   "privateGiving.error.crypto_unavailable":
     "Trình duyệt này không thể mã hóa hồ sơ của bạn. Vui lòng sử dụng trình duyệt phiên bản mới nhất.",
-  "privateGiving.error.wrong_recovery_code": "Mã khôi phục đó không mở được hồ sơ của bạn. Vui lòng kiểm tra và thử lại.",
-  "privateGiving.error.invalid_recovery_code": "Nội dung này không khớp với mã khôi phục. Vui lòng kiểm tra và thử lại.",
-  "privateGiving.error.vault_missing": "Hồ sơ riêng tư của bạn chưa được thiết lập.",
-  "privateGiving.error.vault_locked": "Hồ sơ của bạn đang bị khóa. Nhập mã khôi phục để mở.",
+  "privateGiving.error.wrong_recovery_code":
+    "Mã khôi phục đó không mở được hồ sơ của bạn. Vui lòng kiểm tra và thử lại.",
+  "privateGiving.error.invalid_recovery_code":
+    "Nội dung này không khớp với mã khôi phục. Vui lòng kiểm tra và thử lại.",
+  "privateGiving.error.vault_missing":
+    "Hồ sơ riêng tư của bạn chưa được thiết lập.",
+  "privateGiving.error.vault_locked":
+    "Hồ sơ của bạn đang bị khóa. Nhập mã khôi phục để mở.",
   "privateGiving.error.vault_changed":
     "Khóa của bạn đã được thay đổi trên một thiết bị khác. Hãy tải lại trang và mở khóa bằng mã khôi phục hiện tại.",
   "privateGiving.error.record_unreadable": "Không thể mở hồ sơ này.",
-  "privateGiving.error.record_invalid": "Một số trường không hợp lệ. Vui lòng xem các thông báo được đánh dấu.",
-  "privateGiving.error.backup_invalid": "Đây không phải là tệp sao lưu hồ sơ quyên góp riêng tư của Give Protocol.",
+  "privateGiving.error.record_invalid":
+    "Một số trường không hợp lệ. Vui lòng xem các thông báo được đánh dấu.",
+  "privateGiving.error.backup_invalid":
+    "Đây không phải là tệp sao lưu hồ sơ quyên góp riêng tư của Give Protocol.",
   "privateGiving.error.file_too_large": "Tệp này lớn hơn 10 MB.",
   "privateGiving.error.file_unreadable": "Không thể mở loại tệp này tại đây.",
-  "privateGiving.error.lookup_failed": "Hiện không thể kiểm tra danh sách tổ chức từ thiện. Vui lòng thử lại sau.",
-  "privateGiving.error.storage_failed": "Thao tác không thành công. Vui lòng thử lại.",
+  "privateGiving.error.lookup_failed":
+    "Hiện không thể kiểm tra danh sách tổ chức từ thiện. Vui lòng thử lại sau.",
+  "privateGiving.error.storage_failed":
+    "Thao tác không thành công. Vui lòng thử lại.",
 } as const;
 
 export default privateGivingVi;

@@ -262,8 +262,7 @@ async function lookupSearchRpcDevPreview(
   return {
     found: matches.length > 0,
     registry_available: Boolean(registry) || matches.length > 0,
-    registry_name:
-      registry?.registryName ?? rows[0]?.registry_source ?? null,
+    registry_name: registry?.registryName ?? rows[0]?.registry_source ?? null,
     country,
     list_date: matches[0]?.listed_as_of ?? null,
     matches,
@@ -298,7 +297,10 @@ export async function lookupCharityRegistry(
     throw new PrivateGivingError("lookup_failed");
   }
 
-  if (IS_PRIVATE_GIVING_DEV_PREVIEW && isPlaceholderKey(ENV.SUPABASE_ANON_KEY)) {
+  if (
+    IS_PRIVATE_GIVING_DEV_PREVIEW &&
+    isPlaceholderKey(ENV.SUPABASE_ANON_KEY)
+  ) {
     return lookupDevSample(country, hasTaxId ? taxId : "", name);
   }
 
@@ -357,7 +359,7 @@ export async function lookupCharityRegistry(
     registry_name:
       typeof data.registry_name === "string"
         ? data.registry_name
-        : registry?.registryName ?? null,
+        : (registry?.registryName ?? null),
     country,
     list_date: typeof data.list_date === "string" ? data.list_date : null,
     matches: Array.isArray(data.matches) ? data.matches.slice(0, 5) : [],

@@ -189,11 +189,10 @@ const SectionInformationWeCollect: React.FC = () => (
       health-related causes). Those records are encrypted in your browser before
       they are stored on our servers &mdash;{" "}
       <strong>we cannot read the records we store</strong> &mdash; and we
-      process them solely on the basis of your{" "}
-      <strong>explicit consent</strong> (Article 6(1)(a) and Article 9(2)(a)
-      GDPR), which you provide by ticking an affirmative consent checkbox on the
-      first-use screen before creating your encrypted vault. You may withdraw
-      that consent at any time by using{" "}
+      process them solely on the basis of your <strong>explicit consent</strong>{" "}
+      (Article 6(1)(a) and Article 9(2)(a) GDPR), which you provide by ticking
+      an affirmative consent checkbox on the first-use screen before creating
+      your encrypted vault. You may withdraw that consent at any time by using{" "}
       <strong>Delete all private records</strong> on the Private Giving Records
       page (see Sections 4 and 8.2).
     </p>
