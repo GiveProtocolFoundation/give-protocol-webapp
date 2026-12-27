@@ -1,8 +1,8 @@
 /**
  * Shared OFAC screening helper for Deno Edge Functions.
  *
- * Loads the cached SDN list from `ofac_sdn_entries`, runs the pure engine
- * (`_shared/ofac.ts`), and returns a normalized outcome. Both `ofac-screen`
+ * Looks up possible matches in `ofac_sdn_entries`, runs the pure engine
+ * (`_shared/ofac.ts`) on them, and returns a normalized outcome. Both `ofac-screen`
  * and the wallet-designation / onboarding flows call this so screening stays
  * a single, consistent service (GIV-1048).
  */
@@ -10,6 +10,8 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import {
+  lookupTokens,
+  normalizeAddressKey,
   screen,
   type ScreeningResult,
   type SdnEntry,
@@ -32,9 +34,7 @@ export interface ScreeningOutcome {
 
 /** Flow identifier stored on `charity_sanctions_screens.flow`. */
 export type ScreenFlow =
-  | "charity_onboarding"
-  | "wallet_attribution"
-  | "admin_review";
+  "charity_onboarding" | "wallet_attribution" | "admin_review";
 
 /** Parameters for screening a subject and recording the immutable audit row. */
 export interface ScreenAndRecordParams {
@@ -86,10 +86,14 @@ interface SdnRow {
     address: string;
     key: string;
   }> | null;
-  snapshot_at: string | null;
 }
 
-const PAGE_SIZE = 1000;
+/** What `find_ofac_candidates` returns. */
+interface CandidateLookup {
+  list_size: number;
+  snapshot_at: string | null;
+  entries: SdnRow[];
+}
 
 function rowToEntry(row: SdnRow): SdnEntry {
   return {
@@ -110,29 +114,28 @@ function rowToEntry(row: SdnRow): SdnEntry {
 }
 
 /**
- * Load all cached SDN entries, paginating through PostgREST's 1000-row cap.
+ * Ask the database for the entries that could match the subject. It returns
+ * more than the real matches; `screen` decides which ones count.
+ *
+ * @param client - Service-role Supabase client.
+ * @param subject - The fields to screen.
+ * @returns Possible matches, with the size and date of the whole list.
+ * @throws The database error when the lookup fails.
  */
-async function loadSdnEntries(
+async function findCandidates(
   client: SupabaseClient,
-): Promise<SdnEntry[]> {
-  const entries: SdnEntry[] = [];
-  let from = 0;
-  for (;;) {
-    const { data, error } = await client
-      .from("ofac_sdn_entries")
-      .select(
-        "entity_number, name, entry_type, programs, remark, alt_names, digital_currency_addresses, snapshot_at",
-      )
-      .order("entity_number", { ascending: true })
-      .range(from, from + PAGE_SIZE - 1);
-
-    if (error) throw error;
-    if (!data || data.length === 0) break;
-    entries.push(...(data as SdnRow[]).map(rowToEntry));
-    if (data.length < PAGE_SIZE) break;
-    from += PAGE_SIZE;
-  }
-  return entries;
+  subject: ScreeningSubject,
+): Promise<CandidateLookup> {
+  const { data, error } = await client.rpc("find_ofac_candidates", {
+    p_names: [subject.orgName, ...subject.officers]
+      .map(lookupTokens)
+      .filter((tokens) => tokens.length > 0),
+    p_address_keys: subject.wallets.map((wallet) =>
+      normalizeAddressKey(wallet),
+    ),
+  });
+  if (error) throw error;
+  return data as CandidateLookup;
 }
 
 /**
@@ -147,44 +150,42 @@ export async function screenSubjectAgainstDb(
   client: SupabaseClient,
   subject: ScreeningSubject,
 ): Promise<ScreeningOutcome> {
-  let entries: SdnEntry[];
+  let lookup: CandidateLookup;
   try {
-    entries = await loadSdnEntries(client);
+    lookup = await findCandidates(client, subject);
   } catch (error) {
-    console.error("Failed to load OFAC SDN entries:", error);
-    return { status: "unavailable", flagged: false, result: null, snapshotAt: null };
+    console.error("Failed to look up OFAC SDN entries:", error);
+    return {
+      status: "unavailable",
+      flagged: false,
+      result: null,
+      snapshotAt: null,
+    };
   }
 
-  if (entries.length === 0) {
-    return { status: "unavailable", flagged: false, result: null, snapshotAt: null };
+  // No candidates is a pass, but only against a list that has entries.
+  if (!(lookup?.list_size > 0)) {
+    return {
+      status: "unavailable",
+      flagged: false,
+      result: null,
+      snapshotAt: null,
+    };
   }
 
   const result = screen(
     subject.orgName,
     subject.officers,
     subject.wallets,
-    entries,
+    lookup.entries.map(rowToEntry),
   );
-
-  const snapshotAt = await latestSnapshotAt(client);
 
   return {
     status: result.flagged ? "flagged" : "passed",
     flagged: result.flagged,
     result,
-    snapshotAt,
+    snapshotAt: lookup.snapshot_at,
   };
-}
-
-async function latestSnapshotAt(client: SupabaseClient): Promise<string | null> {
-  const { data } = await client
-    .from("ofac_sdn_entries")
-    .select("snapshot_at")
-    .not("snapshot_at", "is", null)
-    .order("snapshot_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  return data ? (data as { snapshot_at: string }).snapshot_at : null;
 }
 
 /**
