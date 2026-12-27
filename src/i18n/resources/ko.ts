@@ -1,3 +1,5 @@
+import privateGivingKo from "./privateGiving/ko";
+
 export default {
   translation: {
     // Common
@@ -2008,5 +2010,6 @@ export default {
     "charity.vetting.selectCategory": "유형 선택",
     "browse.filter.servingIn": "활동 지역",
     "browse.filter.registeredIn": "등록 지역",
+    ...privateGivingKo,
   },
 };

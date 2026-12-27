@@ -1,3 +1,5 @@
+import privateGivingAr from "./privateGiving/ar";
+
 export default {
   translation: {
     // Common
@@ -1994,5 +1996,6 @@ export default {
     "charity.vetting.selectCategory": "اختر الفئة",
     "browse.filter.servingIn": "تعمل في",
     "browse.filter.registeredIn": "مسجلة في",
+    ...privateGivingAr,
   },
 };

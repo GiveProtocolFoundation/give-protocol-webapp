@@ -1,3 +1,5 @@
+import privateGivingVi from "./privateGiving/vi";
+
 export default {
   translation: {
     // Common
@@ -2055,5 +2057,6 @@ export default {
     "charity.vetting.selectCategory": "Chọn danh mục",
     "browse.filter.servingIn": "Hoạt động tại",
     "browse.filter.registeredIn": "Đăng ký tại",
+    ...privateGivingVi,
   },
 };

@@ -1,3 +1,5 @@
+import privateGivingHi from "./privateGiving/hi";
+
 export default {
   translation: {
     // Common
@@ -1996,5 +1998,6 @@ export default {
     "charity.vetting.selectCategory": "श्रेणी चुनें",
     "browse.filter.servingIn": "सेवा क्षेत्र",
     "browse.filter.registeredIn": "पंजीकृत क्षेत्र",
+    ...privateGivingHi,
   },
 };

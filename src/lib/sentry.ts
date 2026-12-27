@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/react";
+import { isPrivateGivingPath } from "@/lib/privateGiving/constants";
 
 // ---------------------------------------------------------------------------
 // Module state — tracks whether Phase B (analytics) integrations are active
@@ -6,6 +7,68 @@ import * as Sentry from "@sentry/react";
 let analyticsEnabled = false;
 let replayPaused = false;
 let replaySuppressed = false;
+
+// ---------------------------------------------------------------------------
+// Private giving records: Sentry must never receive receipt text, file names,
+// field values or decrypted data from that page
+// ---------------------------------------------------------------------------
+
+/** Whether the browser is on the private giving page */
+function onPrivateGivingPage(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    isPrivateGivingPath(window.location?.pathname)
+  );
+}
+
+/**
+ * Strip an error event from the private giving page down to code-only
+ * messages and stack frames. Breadcrumbs, request data, extra data and custom
+ * context are dropped; exception messages are kept only when they are fixed
+ * `private_giving:` codes.
+ * @param event - Event about to be sent
+ * @returns The same event, scrubbed
+ */
+export function scrubPrivateGivingEvent<T extends Sentry.Event>(event: T): T {
+  event.breadcrumbs = [];
+  delete event.request;
+  delete event.extra;
+  if (event.contexts) delete event.contexts.custom;
+  if (event.message) event.message = "[private giving page]";
+  for (const value of event.exception?.values ?? []) {
+    if (!value.value?.startsWith("private_giving:")) {
+      value.value = "[redacted on private giving page]";
+    }
+  }
+  return event;
+}
+
+/**
+ * Whether an event must be scrubbed
+ * @param event - Event about to be sent
+ * @returns True on the private giving page or for its own errors
+ */
+function needsPrivateGivingScrub(event: Sentry.Event): boolean {
+  return (
+    onPrivateGivingPage() ||
+    Boolean(
+      event.exception?.values?.some((v) =>
+        v.value?.startsWith("private_giving:"),
+      ),
+    )
+  );
+}
+
+/**
+ * Drop every breadcrumb recorded on the private giving page
+ * @param breadcrumb - Breadcrumb about to be recorded
+ * @returns The breadcrumb, or null on that page
+ */
+export function filterPrivateGivingBreadcrumb(
+  breadcrumb: Sentry.Breadcrumb,
+): Sentry.Breadcrumb | null {
+  return onPrivateGivingPage() ? null : breadcrumb;
+}
 
 // ---------------------------------------------------------------------------
 // Phase A – error-only baseline (called once at startup)
@@ -44,7 +107,13 @@ export function initSentry() {
     // No analytics integrations at init time
     integrations: [],
 
+    beforeBreadcrumb: filterPrivateGivingBreadcrumb,
+
     beforeSend(event) {
+      if (needsPrivateGivingScrub(event)) {
+        return scrubPrivateGivingEvent(event);
+      }
+
       // Filter out browser extension errors
       if (
         event.exception?.values?.[0]?.stacktrace?.frames?.some((frame) =>
@@ -71,6 +140,7 @@ export function initSentry() {
     },
 
     beforeSendTransaction(event) {
+      if (onPrivateGivingPage()) return null;
       // Remove sensitive headers
       if (event.request?.headers) {
         const {

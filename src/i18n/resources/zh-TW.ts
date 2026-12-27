@@ -1,3 +1,5 @@
+import privateGivingZhTW from "./privateGiving/zh-TW";
+
 export default {
   translation: {
     // Common
@@ -1925,5 +1927,6 @@ export default {
     "charity.vetting.selectCategory": "選擇類別",
     "browse.filter.servingIn": "服務地區",
     "browse.filter.registeredIn": "註冊地區",
+    ...privateGivingZhTW,
   },
 };

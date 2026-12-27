@@ -124,6 +124,15 @@ export const ENV = {
   ENABLE_MAGIC_LINKS: getEnv("VITE_ENABLE_MAGIC_LINKS") === "true",
   SHOW_TESTNETS: getEnv("VITE_SHOW_TESTNETS") === "true",
   SHOW_DEMO_SKILLS: getEnv("VITE_SHOW_DEMO_SKILLS") === "true",
+  // Private giving records (receipt import). Off until the privacy policy
+  // covers it.
+  ENABLE_PRIVATE_GIVING_RECORDS:
+    getEnv("VITE_ENABLE_PRIVATE_GIVING_RECORDS") === "true",
+  // Dev-only local preview (stores ciphertext in localStorage; never active in
+  // production builds).
+  PRIVATE_GIVING_DEV_PREVIEW:
+    Boolean(import.meta?.env?.DEV) &&
+    getEnv("VITE_PRIVATE_GIVING_DEV_PREVIEW") === "true",
 
   // Security settings
   MAX_LOGIN_ATTEMPTS: Number(getEnv("VITE_MAX_LOGIN_ATTEMPTS") || 5),

@@ -17,6 +17,11 @@ import Privacy from "@/pages/Privacy";
 import About from "@/pages/About";
 import Governance from "@/pages/Governance";
 import { MONTHLY_GIFT_PATH } from "@/utils/monthlyGiftToken";
+import { ENV } from "@/config/env";
+import {
+  IS_PRIVATE_GIVING_DEV_PREVIEW,
+  PRIVATE_GIVING_PATH,
+} from "@/lib/privateGiving/constants";
 
 // Lazy load unified auth routes
 const AuthCallback = lazy(() => import("@/pages/AuthCallback"));
@@ -75,6 +80,9 @@ const VerifyContribution = lazy(
 const MonthlyGiftPage = lazy(() => import("@/pages/MonthlyGiftPage"));
 const ScheduledDonationsPage = lazy(
   () => import("@/pages/donor/ScheduledDonationsPage"),
+);
+const PrivateGivingPage = lazy(
+  () => import("@/pages/donor/PrivateGivingPage"),
 );
 const Documentation = lazy(() => import("@/pages/Documentation"));
 const DashboardSettings = lazy(() => import("@/pages/DashboardSettings"));
@@ -660,6 +668,29 @@ export function AppRoutes() {
             </ProtectedRoute>
           }
         />
+
+        {ENV.ENABLE_PRIVATE_GIVING_RECORDS && (
+          <Route
+            path={PRIVATE_GIVING_PATH}
+            element={
+              IS_PRIVATE_GIVING_DEV_PREVIEW ? (
+                <RouteTransition>
+                  <Suspense fallback={<LoadingFallback />}>
+                    <PrivateGivingPage />
+                  </Suspense>
+                </RouteTransition>
+              ) : (
+                <ProtectedRoute requiredRoles={["donor"]}>
+                  <RouteTransition>
+                    <Suspense fallback={<LoadingFallback />}>
+                      <PrivateGivingPage />
+                    </Suspense>
+                  </RouteTransition>
+                </ProtectedRoute>
+              )
+            }
+          />
+        )}
 
         {/* Settings */}
         <Route

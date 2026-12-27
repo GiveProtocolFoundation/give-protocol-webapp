@@ -1,3 +1,5 @@
+import privateGivingTh from "./privateGiving/th";
+
 export default {
   translation: {
     // Common
@@ -1960,5 +1962,6 @@ export default {
     "charity.vetting.selectCategory": "เลือกประเภท",
     "browse.filter.servingIn": "พื้นที่ดำเนินการ",
     "browse.filter.registeredIn": "จดทะเบียนใน",
+    ...privateGivingTh,
   },
 };

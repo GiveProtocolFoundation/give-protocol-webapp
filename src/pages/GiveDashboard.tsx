@@ -35,6 +35,7 @@ import {
 import type { UnifiedContribution } from "@/services/contributionAggregationService";
 import { useProfile } from "@/hooks/useProfile";
 import { ENV } from "@/config/env";
+import { PRIVATE_GIVING_PATH } from "@/lib/privateGiving/constants";
 
 type View =
   "select" | "donor" | "charity" | "forgotPassword" | "forgotUsername";
@@ -772,6 +773,29 @@ export const GiveDashboard: React.FC = () => {
       )}
 
       <MonthlyCardGifts />
+
+      {ENV.ENABLE_PRIVATE_GIVING_RECORDS && (
+        <Card className="p-5 mb-8" hover={false}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                {t("privateGiving.dashboard.title")}
+              </h2>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                {t("privateGiving.dashboard.description")}
+              </p>
+            </div>
+            {/* Full page load, so no analytics loaded elsewhere come along */}
+            <Link
+              to={PRIVATE_GIVING_PATH}
+              reloadDocument
+              className="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            >
+              {t("privateGiving.dashboard.open")}
+            </Link>
+          </div>
+        </Card>
+      )}
 
       {/* My Volunteer Applications */}
       <MyVolunteerApplications />

@@ -1,3 +1,5 @@
+import privateGivingEn from "./privateGiving/en";
+
 export default {
   translation: {
     // Common
@@ -2438,5 +2440,6 @@ export default {
     "charity.vetting.selectCategory": "Select Category",
     "browse.filter.servingIn": "Serving In",
     "browse.filter.registeredIn": "Registered In",
+    ...privateGivingEn,
   },
 };

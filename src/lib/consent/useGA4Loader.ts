@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useConsent } from "./ConsentProvider";
 import { useDonationActive } from "./DonationActiveContext";
+import { isPrivateGivingPath } from "@/lib/privateGiving/constants";
 
 const GA4_MEASUREMENT_ID = "G-CBQHKLHD8T";
 const GA4_DISABLE_FLAG = `ga-disable-${GA4_MEASUREMENT_ID}`;
@@ -38,6 +39,9 @@ export function useGA4Loader(): void {
     if (!hasDecided || !categories.analytics) return;
     // G3: do not load gtag.js while donation UI is mounted
     if (donationActive) return;
+    // Never on the private giving page. Checked here because this effect can
+    // run before the page registers itself.
+    if (isPrivateGivingPath(window.location.pathname)) return;
 
     loaded.current = true;
 

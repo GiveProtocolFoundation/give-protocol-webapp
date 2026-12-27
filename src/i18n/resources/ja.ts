@@ -1,3 +1,5 @@
+import privateGivingJa from "./privateGiving/ja";
+
 export default {
   translation: {
     // Common
@@ -2051,5 +2053,6 @@ export default {
     "charity.vetting.selectCategory": "カテゴリーを選択",
     "browse.filter.servingIn": "活動地域",
     "browse.filter.registeredIn": "登録地域",
+    ...privateGivingJa,
   },
 };
