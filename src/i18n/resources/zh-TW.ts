@@ -194,6 +194,8 @@ export default {
     "volunteer.loggedHoursDescription": "志工透過您的機會記錄的時數",
     "volunteer.allCaughtUp": "全部處理完畢！",
     "volunteer.noPendingLoggedHours": "沒有待驗證的已記錄時數。",
+    "volunteer.loggedHoursLoadError":
+      "無法載入已記錄的時數。請重新整理資料後再試一次。",
     "volunteer.selfReportedHours": "自行回報時數",
 
     // Volunteer - OpportunitiesTab
@@ -1186,6 +1188,17 @@ export default {
       "第二聯絡人電子郵件必須與主要電子郵件不同",
     "charity.claim.error.creation": "帳戶建立失敗",
     "charity.claim.error.generic": "無法建立帳戶",
+    "charity.claim.notFound":
+      "無法載入使用此稅號的組織。請檢查連結，或稍後再試。",
+    "charity.claim.haveAccount": "已有慈善組織帳戶？",
+    "charity.claim.signIn": "登入",
+    "charity.claim.alreadyClaimed":
+      "該組織已被認領。如果您是其代表，請聯絡 support@giveprotocol.io。",
+    "charity.claim.charityAccountOnly":
+      "只有慈善組織帳戶才能認領組織。請登出，然後重新開啟此頁面，使用其他電子郵件地址建立帳戶。",
+    "charity.claim.pendingSubmitting": "正在提交您的認領申請...",
+    "charity.claim.pendingFailed": "您的認領申請未提交：{{reason}}",
+    "charity.claim.retry": "重試",
     "charity.vetting.orgDetails": "組織資訊",
     "charity.vetting.orgName": "組織名稱",
     "charity.vetting.description": "描述",
@@ -1446,6 +1459,7 @@ export default {
     "common.saveChanges": "儲存變更",
     "dashboard.thisMonth": "本月",
     "dashboard.verified": "已驗證志工",
+    "dashboard.couldNotLoad": "無法載入",
     "dashboard.hoursLogged": "已記錄時數",
     "dashboard.endorsements": "推薦",
     "dashboard.organizationsHelped": "受助組織",
@@ -1490,12 +1504,14 @@ export default {
     "charity.profile.donate.support": "支持",
     "charity.profile.donate.walletUnset": "此組織尚未設定官方收款錢包。",
     "charity.profile.donate.cryptoUnavailable":
-      "此組織暫不支援錢包捐款，您仍可使用信用卡捐款。",
+      "此組織尚未設定錢包捐款。您仍可使用信用卡捐款。",
     "charity.profile.donate.walletPending":
       "此組織正在完成錢包設定 — 捐款暫時無法使用。",
     "charity.profile.donate.walletLegacy": "此組織正在使用舊版錢包地址。",
     "charity.profile.donate.feeNote":
       "直接捐款平台費用為{{percentage}}%。適用網路費用。",
+    "charity.profile.donate.cardFeeNote":
+      "平台費用為{{percentage}}% · 適用標準刷卡處理費用。",
     "charity.profile.donate.jurisdictionUnavailable":
       "Give Protocol 目前暫不支援對美國以外慈善機構的捐款。",
     "portfolio.title": "投資組合基金",
@@ -1927,6 +1943,18 @@ export default {
     "charity.vetting.selectCategory": "選擇類別",
     "browse.filter.servingIn": "服務地區",
     "browse.filter.registeredIn": "註冊地區",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "連接您的錢包以進行捐款",
+    "donation.wallet.connectMonthlyPrompt": "連接您的錢包以設定每月定期捐款",
+    "donation.wallet.connectHelper":
+      "支援 WalletConnect、行動錢包應用程式與瀏覽器錢包。",
+    "donation.wallet.evmRequired":
+      "鏈上捐款需要 EVM 網路。請連接 EVM 錢包以繼續。",
+    "donation.presets.quickAmounts": "快速金額",
+    "donation.presets.customPlaceholder": "自訂金額",
+    "donation.currency.label": "貨幣",
+    "donation.switchToCrypto": "使用加密貨幣 / 錢包付款",
     ...privateGivingZhTW,
   },
 };

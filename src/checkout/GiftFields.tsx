@@ -87,7 +87,7 @@ export const GiftFields: React.FC<GiftFieldsProps> = ({
             id={currencyId}
             value={gift.currency}
             onChange={handleCurrency}
-            className="h-12 rounded-md border border-gray-300 bg-white px-3 text-gray-900"
+            className="h-12 rounded-md border border-gray-300 bg-white px-3 text-base text-gray-900"
           >
             {GIFT_CURRENCIES.map((currency) => (
               <option key={currency}>{currency}</option>
@@ -97,12 +97,12 @@ export const GiftFields: React.FC<GiftFieldsProps> = ({
       </div>
       {totals && (
         <>
-          <label className="flex items-start gap-3 text-sm text-gray-700">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5 text-sm text-gray-700">
             <input
               type="checkbox"
               checked={gift.coverFees}
               onChange={handleFees}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-700"
+              className="h-5 w-5 shrink-0 accent-emerald-700"
             />
             <span>
               {t("checkout.coverFees", {

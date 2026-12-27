@@ -3,6 +3,7 @@ import {
   getEnabledCurrencies,
   type FiatCurrencyConfig,
 } from "@/config/fiatCurrencies";
+import { useTranslation } from "@/hooks/useTranslation";
 import { cn } from "@/utils/cn";
 
 interface FiatCurrencySelectorProps {
@@ -27,11 +28,10 @@ export const FiatCurrencySelector: React.FC<FiatCurrencySelectorProps> = ({
   onChange,
   disabled = false,
 }) => {
+  const { t } = useTranslation();
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => {
-      const currency = enabledCurrencies.find(
-        (c) => c.code === e.target.value,
-      );
+      const currency = enabledCurrencies.find((c) => c.code === e.target.value);
       if (currency) {
         onChange(currency);
       }
@@ -41,8 +41,11 @@ export const FiatCurrencySelector: React.FC<FiatCurrencySelectorProps> = ({
 
   return (
     <div className="space-y-1.5">
-      <label htmlFor="fiat-currency-select" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-        Currency
+      <label
+        htmlFor="fiat-currency-select"
+        className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+      >
+        {t("donation.currency.label", "Currency")}
       </label>
       <div className="relative">
         <select
@@ -51,8 +54,8 @@ export const FiatCurrencySelector: React.FC<FiatCurrencySelectorProps> = ({
           onChange={handleChange}
           disabled={disabled}
           className={cn(
-            "w-full appearance-none rounded-xl border-2 bg-white dark:bg-slate-800 px-4 py-3 pr-10",
-            "text-sm font-medium text-gray-900 dark:text-white",
+            "w-full min-h-[48px] bg-none rounded-xl border-2 bg-white dark:bg-slate-800 px-4 py-3",
+            "text-base sm:text-sm font-medium text-gray-900 dark:text-white",
             "border-gray-300 dark:border-slate-600",
             "focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 focus:outline-none",
             "transition-colors duration-200",
@@ -66,21 +69,6 @@ export const FiatCurrencySelector: React.FC<FiatCurrencySelectorProps> = ({
             </option>
           ))}
         </select>
-        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-          <svg
-            className="h-4 w-4 text-gray-400"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-        </div>
       </div>
     </div>
   );

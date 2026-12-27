@@ -204,6 +204,8 @@ export default {
       "आपके अवसरों के माध्यम से स्वयंसेवकों द्वारा दर्ज किए गए घंटे",
     "volunteer.allCaughtUp": "सब अद्यतन है!",
     "volunteer.noPendingLoggedHours": "सत्यापन के लिए कोई लंबित दर्ज घंटे नहीं हैं।",
+    "volunteer.loggedHoursLoadError":
+      "दर्ज घंटे लोड नहीं हो सके। पुनः प्रयास करने के लिए डेटा रीफ़्रेश करें।",
     "volunteer.selfReportedHours": "स्व-रिपोर्टेड घंटे",
 
     // Volunteer - OpportunitiesTab
@@ -1231,6 +1233,17 @@ export default {
       "द्वितीय संपर्क ईमेल प्राथमिक ईमेल से भिन्न होना चाहिए",
     "charity.claim.error.creation": "खाता निर्माण विफल",
     "charity.claim.error.generic": "खाता बनाने में विफल",
+    "charity.claim.notFound":
+      "इस टैक्स आईडी वाला संगठन लोड नहीं हो सका। लिंक जाँचें या बाद में फिर प्रयास करें।",
+    "charity.claim.haveAccount": "क्या आपके पास पहले से चैरिटी खाता है?",
+    "charity.claim.signIn": "साइन इन करें",
+    "charity.claim.alreadyClaimed":
+      "इस संगठन पर पहले ही दावा किया जा चुका है। यदि आप इसका प्रतिनिधित्व करते हैं, तो support@giveprotocol.io पर संपर्क करें।",
+    "charity.claim.charityAccountOnly":
+      "केवल चैरिटी खाता ही किसी संगठन पर दावा कर सकता है। साइन आउट करें, फिर किसी अन्य ईमेल पते से खाता बनाने के लिए यह पेज दोबारा खोलें।",
+    "charity.claim.pendingSubmitting": "आपका दावा सबमिट किया जा रहा है...",
+    "charity.claim.pendingFailed": "आपका दावा सबमिट नहीं हुआ: {{reason}}",
+    "charity.claim.retry": "फिर से प्रयास करें",
     "charity.vetting.orgDetails": "संगठन विवरण",
     "charity.vetting.orgName": "संगठन का नाम",
     "charity.vetting.description": "विवरण",
@@ -1498,6 +1511,7 @@ export default {
     "common.saveChanges": "परिवर्तन सहेजें",
     "dashboard.thisMonth": "इस माह",
     "dashboard.verified": "सत्यापित स्वयंसेवक",
+    "dashboard.couldNotLoad": "लोड नहीं हो सका",
     "dashboard.hoursLogged": "दर्ज किए गए घंटे",
     "dashboard.endorsements": "अनुमोदन",
     "dashboard.organizationsHelped": "सहायता प्राप्त संगठन",
@@ -1544,13 +1558,15 @@ export default {
     "charity.profile.donate.walletUnset":
       "इस संगठन ने अभी तक एक आधिकारिक प्राप्ति वॉलेट सेट नहीं किया है।",
     "charity.profile.donate.cryptoUnavailable":
-      "इस संगठन के लिए वॉलेट दान अभी उपलब्ध नहीं हैं। आप फिर भी कार्ड से दान कर सकते हैं।",
+      "इस संगठन के लिए अभी तक वॉलेट दान सेट अप नहीं किए गए हैं। आप फिर भी कार्ड से दान कर सकते हैं।",
     "charity.profile.donate.walletPending":
       "यह संगठन अपना वॉलेट सेटअप पूरा कर रहा है — दान अस्थायी रूप से अनुपलब्ध है।",
     "charity.profile.donate.walletLegacy":
       "यह संगठन एक पुराने वॉलेट पते का उपयोग कर रहा है।",
     "charity.profile.donate.feeNote":
       "प्रत्यक्ष दान पर {{percentage}}% प्लेटफ़ॉर्म शुल्क। नेटवर्क शुल्क लागू होते हैं।",
+    "charity.profile.donate.cardFeeNote":
+      "{{percentage}}% प्लेटफ़ॉर्म शुल्क · मानक कार्ड प्रोसेसिंग शुल्क लागू होते हैं।",
     "charity.profile.donate.jurisdictionUnavailable":
       "संयुक्त राज्य अमेरिका के बाहर के धर्मार्थ संगठनों के लिए दान अभी Give Protocol पर उपलब्ध नहीं है।",
     "portfolio.title": "पोर्टफोलियो फ़ंड",
@@ -1998,6 +2014,19 @@ export default {
     "charity.vetting.selectCategory": "श्रेणी चुनें",
     "browse.filter.servingIn": "सेवा क्षेत्र",
     "browse.filter.registeredIn": "पंजीकृत क्षेत्र",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "दान करने के लिए अपना वॉलेट कनेक्ट करें",
+    "donation.wallet.connectMonthlyPrompt":
+      "मासिक दान शेड्यूल करने के लिए अपना वॉलेट कनेक्ट करें",
+    "donation.wallet.connectHelper":
+      "WalletConnect, मोबाइल वॉलेट ऐप्स और ब्राउज़र वॉलेट का समर्थन करता है।",
+    "donation.wallet.evmRequired":
+      "ऑन-चेन दान के लिए EVM नेटवर्क आवश्यक है। जारी रखने के लिए EVM वॉलेट कनेक्ट करें।",
+    "donation.presets.quickAmounts": "त्वरित राशि",
+    "donation.presets.customPlaceholder": "कस्टम राशि",
+    "donation.currency.label": "मुद्रा",
+    "donation.switchToCrypto": "क्रिप्टो / वॉलेट से दान करें",
     ...privateGivingHi,
   },
 };

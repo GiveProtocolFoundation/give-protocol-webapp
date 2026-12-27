@@ -203,6 +203,8 @@ export default {
     "volunteer.loggedHoursDescription": "봉사자가 기회를 통해 기록한 시간",
     "volunteer.allCaughtUp": "모두 처리 완료!",
     "volunteer.noPendingLoggedHours": "검증할 대기 중인 기록 시간이 없습니다.",
+    "volunteer.loggedHoursLoadError":
+      "기록된 시간을 불러오지 못했습니다. 데이터를 새로 고친 후 다시 시도해 주세요.",
     "volunteer.selfReportedHours": "자체 보고 시간",
 
     // Volunteer - OpportunitiesTab
@@ -1233,6 +1235,17 @@ export default {
       "보조 연락처 이메일은 기본 이메일과 달라야 합니다",
     "charity.claim.error.creation": "계정 생성에 실패했습니다",
     "charity.claim.error.generic": "계정을 만들 수 없습니다",
+    "charity.claim.notFound":
+      "이 세금 ID에 해당하는 단체를 불러올 수 없습니다. 링크를 확인하거나 나중에 다시 시도하세요.",
+    "charity.claim.haveAccount": "이미 자선단체 계정이 있으신가요?",
+    "charity.claim.signIn": "로그인",
+    "charity.claim.alreadyClaimed":
+      "이 단체는 이미 등록 신청되었습니다. 단체 대표자라면 support@giveprotocol.io로 문의하세요.",
+    "charity.claim.charityAccountOnly":
+      "자선단체 계정만 단체를 등록 신청할 수 있습니다. 로그아웃한 후 이 페이지를 다시 열어 다른 이메일 주소로 계정을 만드세요.",
+    "charity.claim.pendingSubmitting": "신청을 제출하는 중...",
+    "charity.claim.pendingFailed": "신청이 제출되지 않았습니다: {{reason}}",
+    "charity.claim.retry": "다시 시도",
     "charity.vetting.orgDetails": "단체 정보",
     "charity.vetting.orgName": "단체명",
     "charity.vetting.description": "설명",
@@ -1506,6 +1519,7 @@ export default {
     "common.saveChanges": "변경 사항 저장",
     "dashboard.thisMonth": "이번 달",
     "dashboard.verified": "인증된 봉사자",
+    "dashboard.couldNotLoad": "불러오지 못함",
     "dashboard.hoursLogged": "기록된 시간",
     "dashboard.endorsements": "추천",
     "dashboard.organizationsHelped": "지원한 단체",
@@ -1551,13 +1565,15 @@ export default {
     "charity.profile.donate.walletUnset":
       "이 단체는 아직 공식 수신 지갑을 설정하지 않았습니다.",
     "charity.profile.donate.cryptoUnavailable":
-      "이 단체에는 아직 지갑 기부를 이용할 수 없습니다. 카드로는 기부할 수 있습니다.",
+      "이 단체는 아직 지갑 기부가 설정되지 않았습니다. 카드로는 기부할 수 있습니다.",
     "charity.profile.donate.walletPending":
       "이 단체는 지갑 설정을 완료하는 중입니다 — 기부가 일시적으로 불가합니다.",
     "charity.profile.donate.walletLegacy":
       "이 단체는 레거시 지갑 주소를 사용하고 있습니다.",
     "charity.profile.donate.feeNote":
       "직접 기부에 대한 플랫폼 수수료 {{percentage}}%. 네트워크 수수료 적용.",
+    "charity.profile.donate.cardFeeNote":
+      "플랫폼 수수료 {{percentage}}% · 표준 카드 결제 수수료가 적용됩니다.",
     "charity.profile.donate.jurisdictionUnavailable":
       "미국 외 자선 단체에 대한 기부는 Give Protocol에서 아직 지원되지 않습니다.",
     "portfolio.title": "포트폴리오 펀드",
@@ -2010,6 +2026,19 @@ export default {
     "charity.vetting.selectCategory": "유형 선택",
     "browse.filter.servingIn": "활동 지역",
     "browse.filter.registeredIn": "등록 지역",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "기부하려면 지갑을 연결하세요",
+    "donation.wallet.connectMonthlyPrompt":
+      "정기 월간 기부를 예약하려면 지갑을 연결하세요",
+    "donation.wallet.connectHelper":
+      "WalletConnect, 모바일 지갑 앱 및 브라우저 지갑을 지원합니다.",
+    "donation.wallet.evmRequired":
+      "온체인 기부에는 EVM 네트워크가 필요합니다. 계속하려면 EVM 지갑을 연결하세요.",
+    "donation.presets.quickAmounts": "빠른 금액 선택",
+    "donation.presets.customPlaceholder": "직접 입력",
+    "donation.currency.label": "통화",
+    "donation.switchToCrypto": "암호화폐 / 지갑으로 기부하기",
     ...privateGivingKo,
   },
 };

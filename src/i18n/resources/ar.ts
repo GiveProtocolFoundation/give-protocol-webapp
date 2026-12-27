@@ -201,6 +201,8 @@ export default {
       "الساعات المسجلة من قبل المتطوعين عبر فرصك",
     "volunteer.allCaughtUp": "تم الانتهاء من الكل!",
     "volunteer.noPendingLoggedHours": "لا توجد ساعات مسجلة معلقة للتحقق منها.",
+    "volunteer.loggedHoursLoadError":
+      "تعذر تحميل الساعات المسجلة. حدّث البيانات للمحاولة مرة أخرى.",
     "volunteer.selfReportedHours": "الساعات المُبلَّغة ذاتيًا",
 
     // Volunteer - OpportunitiesTab
@@ -1229,6 +1231,17 @@ export default {
       "يجب أن يكون البريد الإلكتروني لجهة الاتصال الثانية مختلفًا عن البريد الإلكتروني الأساسي",
     "charity.claim.error.creation": "فشل إنشاء الحساب",
     "charity.claim.error.generic": "تعذّر إنشاء الحساب",
+    "charity.claim.notFound":
+      "تعذّر تحميل منظمة بهذا الرقم الضريبي. تحقق من الرابط أو حاول مرة أخرى لاحقًا.",
+    "charity.claim.haveAccount": "هل لديك حساب منظمة خيرية بالفعل؟",
+    "charity.claim.signIn": "تسجيل الدخول",
+    "charity.claim.alreadyClaimed":
+      "تمت المطالبة بهذه المنظمة بالفعل. إذا كنت تمثلها، فتواصل مع support@giveprotocol.io.",
+    "charity.claim.charityAccountOnly":
+      "لا يمكن المطالبة بمنظمة إلا من حساب منظمة خيرية. سجّل الخروج، ثم افتح هذه الصفحة مجددًا لإنشاء حساب ببريد إلكتروني مختلف.",
+    "charity.claim.pendingSubmitting": "جارٍ إرسال مطالبتك...",
+    "charity.claim.pendingFailed": "لم يتم إرسال مطالبتك: {{reason}}",
+    "charity.claim.retry": "حاول مرة أخرى",
     "charity.vetting.orgDetails": "تفاصيل المنظمة",
     "charity.vetting.orgName": "اسم المنظمة",
     "charity.vetting.description": "الوصف",
@@ -1496,6 +1509,7 @@ export default {
     "common.saveChanges": "حفظ التغييرات",
     "dashboard.thisMonth": "هذا الشهر",
     "dashboard.verified": "متطوعون معتمدون",
+    "dashboard.couldNotLoad": "تعذر التحميل",
     "dashboard.hoursLogged": "ساعات مسجلة",
     "dashboard.endorsements": "التزكيات",
     "dashboard.organizationsHelped": "المنظمات التي تم مساعدتها",
@@ -1542,13 +1556,15 @@ export default {
     "charity.profile.donate.walletUnset":
       "لم تقم هذه المنظمة بعد بإعداد محفظة استلام رسمية.",
     "charity.profile.donate.cryptoUnavailable":
-      "التبرع عبر المحفظة غير متاح لهذه المنظمة بعد. لا يزال بإمكانك التبرع بالبطاقة.",
+      "لم يتم إعداد التبرعات عبر المحفظة لهذه المنظمة بعد. لا يزال بإمكانك التبرع بالبطاقة.",
     "charity.profile.donate.walletPending":
       "هذه المنظمة تُكمل إعداد محفظتها — التبرعات غير متاحة مؤقتاً.",
     "charity.profile.donate.walletLegacy":
       "تستخدم هذه المنظمة عنوان محفظة قديم.",
     "charity.profile.donate.feeNote":
       "رسوم منصة {{percentage}}% على التبرعات المباشرة. تُطبَّق رسوم الشبكة.",
+    "charity.profile.donate.cardFeeNote":
+      "رسوم منصة {{percentage}}% · تُطبَّق رسوم معالجة البطاقات القياسية.",
     "charity.profile.donate.jurisdictionUnavailable":
       "التبرعات للمنظمات الخيرية خارج الولايات المتحدة ليست متاحة بعد على Give Protocol.",
     "portfolio.title": "صناديق المحافظ",
@@ -1996,6 +2012,18 @@ export default {
     "charity.vetting.selectCategory": "اختر الفئة",
     "browse.filter.servingIn": "تعمل في",
     "browse.filter.registeredIn": "مسجلة في",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "اربط محفظتك للتبرع",
+    "donation.wallet.connectMonthlyPrompt": "اربط محفظتك لجدولة تبرعات شهرية",
+    "donation.wallet.connectHelper":
+      "يدعم WalletConnect وتطبيقات المحافظ على الهاتف ومحافظ المتصفح.",
+    "donation.wallet.evmRequired":
+      "تتطلب التبرعات على السلسلة شبكة EVM. اربط محفظة EVM للمتابعة.",
+    "donation.presets.quickAmounts": "مبالغ سريعة",
+    "donation.presets.customPlaceholder": "مبلغ مخصص",
+    "donation.currency.label": "العملة",
+    "donation.switchToCrypto": "التبرع بالعملات الرقمية / المحفظة",
     ...privateGivingAr,
   },
 };

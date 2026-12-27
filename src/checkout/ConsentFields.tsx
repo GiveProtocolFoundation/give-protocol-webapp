@@ -38,23 +38,23 @@ export const ConsentFields: React.FC<ConsentFieldsProps> = ({
 
   return (
     <div className="space-y-3 text-sm text-gray-700">
-      <label className="flex items-start gap-3">
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5">
         <input
           type="checkbox"
           checked={values.isOldEnough}
           aria-invalid={error !== null && !values.isOldEnough}
           onChange={handleAge}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-700"
+          className="h-5 w-5 shrink-0 accent-emerald-700"
         />
         <span>{t("checkout.age")}</span>
       </label>
-      <label className="flex items-start gap-3">
+      <label className="flex cursor-pointer items-start gap-3 py-1">
         <input
           type="checkbox"
           checked={values.hasConsented}
           aria-invalid={error !== null && !values.hasConsented}
           onChange={handleConsent}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-700"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-700"
         />
         <span>{t("checkout.consent", { charity: charityName })}</span>
       </label>

@@ -54,7 +54,11 @@ const GiftPage: React.FC<{ config: CheckoutConfig }> = ({ config }) => {
       {hasFailed && (
         <Notice tone="error">
           <p>{t("checkout.charity.failed")}</p>
-          <button type="button" onClick={retry} className="mt-2 underline">
+          <button
+            type="button"
+            onClick={retry}
+            className="mt-2 inline-flex min-h-11 items-center rounded-md px-3 py-2 font-medium underline"
+          >
             {t("checkout.tryAgain")}
           </button>
         </Notice>

@@ -179,6 +179,46 @@ describe("CheckoutPage", () => {
     });
     expect(screen.getByText(/payment of \$25\.00/)).toBeTruthy();
   });
+
+  it("clears a stale SDK instance on Try again and enforces >=44px retry touch target", async () => {
+    fakeBackend({ charity_profiles: [CHARITY] });
+    const brokenPayPal = fakePayPal();
+    const freshPayPal = fakePayPal();
+    const brokenFindEligible = jest.fn(() =>
+      Promise.reject(new Error("Eligibility check failed")),
+    );
+    brokenPayPal.sdk.findEligibleMethods = brokenFindEligible;
+
+    let instanceCalls = 0;
+    window.paypal = {
+      createInstance: () => {
+        instanceCalls += 1;
+        return Promise.resolve(
+          instanceCalls === 1 ? brokenPayPal.sdk : freshPayPal.sdk,
+        );
+      },
+    };
+    const appendSpy = jest
+      .spyOn(document.head, "appendChild")
+      .mockImplementation(<Added extends Node>(node: Added): Added => {
+        setTimeout(() => node.dispatchEvent(new Event("load")));
+        return node;
+      });
+
+    open(`/checkout?charity=${CHARITY_ID}&amount=25&currency=USD&fees=0`);
+
+    const retryBtn = await screen.findByRole("button", { name: "Try again" });
+    expect(retryBtn.className).toContain("min-h-11");
+    expect(brokenFindEligible).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(retryBtn);
+
+    // Must create a fresh SDK instance without re-querying the stale broken SDK
+    expect(await screen.findByRole("button", { name: /by card/ })).toBeTruthy();
+    expect(brokenFindEligible).toHaveBeenCalledTimes(1);
+    expect(instanceCalls).toBe(2);
+    appendSpy.mockRestore();
+  });
 });
 
 describe("Return from PayPal", () => {

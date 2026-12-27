@@ -208,6 +208,8 @@ export default {
       "Giờ được ghi nhận bởi tình nguyện viên thông qua các cơ hội của bạn",
     "volunteer.allCaughtUp": "Đã cập nhật hết!",
     "volunteer.noPendingLoggedHours": "Không có giờ ghi nhận chờ xác minh.",
+    "volunteer.loggedHoursLoadError":
+      "Không thể tải giờ đã ghi nhận. Hãy làm mới dữ liệu để thử lại.",
     "volunteer.selfReportedHours": "Giờ tự khai báo",
 
     // Volunteer - OpportunitiesTab
@@ -1265,6 +1267,17 @@ export default {
       "Email của người liên hệ thứ hai phải khác với email chính",
     "charity.claim.error.creation": "Tạo tài khoản thất bại",
     "charity.claim.error.generic": "Không thể tạo tài khoản",
+    "charity.claim.notFound":
+      "Không thể tải tổ chức có mã số thuế này. Hãy kiểm tra liên kết hoặc thử lại sau.",
+    "charity.claim.haveAccount": "Bạn đã có tài khoản tổ chức từ thiện?",
+    "charity.claim.signIn": "Đăng nhập",
+    "charity.claim.alreadyClaimed":
+      "Tổ chức này đã được xác nhận quyền sở hữu. Nếu bạn là đại diện, hãy liên hệ support@giveprotocol.io.",
+    "charity.claim.charityAccountOnly":
+      "Chỉ tài khoản tổ chức từ thiện mới có thể xác nhận quyền sở hữu tổ chức. Hãy đăng xuất, rồi mở lại trang này để tạo tài khoản bằng địa chỉ email khác.",
+    "charity.claim.pendingSubmitting": "Đang gửi yêu cầu của bạn...",
+    "charity.claim.pendingFailed": "Yêu cầu của bạn chưa được gửi: {{reason}}",
+    "charity.claim.retry": "Thử lại",
     "charity.vetting.orgDetails": "Thông tin tổ chức",
     "charity.vetting.orgName": "Tên tổ chức",
     "charity.vetting.description": "Mô tả",
@@ -1539,6 +1552,7 @@ export default {
     "common.saveChanges": "Lưu thay đổi",
     "dashboard.thisMonth": "Tháng này",
     "dashboard.verified": "Tình nguyện viên đã xác minh",
+    "dashboard.couldNotLoad": "Không tải được",
     "dashboard.hoursLogged": "Giờ đã ghi nhận",
     "dashboard.endorsements": "Xác nhận",
     "dashboard.organizationsHelped": "Tổ chức đã hỗ trợ",
@@ -1586,13 +1600,15 @@ export default {
     "charity.profile.donate.walletUnset":
       "Tổ chức này chưa thiết lập ví nhận chính thức.",
     "charity.profile.donate.cryptoUnavailable":
-      "Tổ chức này chưa hỗ trợ quyên góp bằng ví. Bạn vẫn có thể quyên góp bằng thẻ.",
+      "Tổ chức này chưa thiết lập quyên góp bằng ví. Bạn vẫn có thể quyên góp bằng thẻ.",
     "charity.profile.donate.walletPending":
       "Tổ chức này đang hoàn tất thiết lập ví — quyên góp tạm thời không khả dụng.",
     "charity.profile.donate.walletLegacy":
       "Tổ chức này đang sử dụng địa chỉ ví cũ.",
     "charity.profile.donate.feeNote":
       "Phí nền tảng {{percentage}}% cho quyên góp trực tiếp. Phí mạng áp dụng.",
+    "charity.profile.donate.cardFeeNote":
+      "Phí nền tảng {{percentage}}% · Áp dụng phí xử lý thẻ tiêu chuẩn.",
     "charity.profile.donate.jurisdictionUnavailable":
       "Quyên góp cho các tổ chức từ thiện ngoài Hoa Kỳ hiện chưa khả dụng trên Give Protocol.",
     "portfolio.title": "Quỹ danh mục",
@@ -2057,6 +2073,19 @@ export default {
     "charity.vetting.selectCategory": "Chọn danh mục",
     "browse.filter.servingIn": "Hoạt động tại",
     "browse.filter.registeredIn": "Đăng ký tại",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "Kết nối ví của bạn để quyên góp",
+    "donation.wallet.connectMonthlyPrompt":
+      "Kết nối ví của bạn để thiết lập quyên góp hàng tháng",
+    "donation.wallet.connectHelper":
+      "Hỗ trợ WalletConnect, ứng dụng ví di động và ví trình duyệt.",
+    "donation.wallet.evmRequired":
+      "Quyên góp trên chuỗi yêu cầu mạng EVM. Hãy kết nối ví EVM để tiếp tục.",
+    "donation.presets.quickAmounts": "Mức tiền nhanh",
+    "donation.presets.customPlaceholder": "Số tiền tùy chỉnh",
+    "donation.currency.label": "Tiền tệ",
+    "donation.switchToCrypto": "Quyên góp bằng Crypto / Ví",
     ...privateGivingVi,
   },
 };

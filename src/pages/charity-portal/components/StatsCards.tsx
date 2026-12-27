@@ -5,9 +5,11 @@ import { CurrencyDisplay } from "@/components/CurrencyDisplay";
 
 interface CharityStats {
   totalDonated: number;
-  volunteerHours: number;
+  /** Null when the hours could not be loaded. */
+  volunteerHours: number | null;
   skillsEndorsed: number;
-  activeVolunteers: number;
+  /** Null when the volunteers could not be loaded. */
+  activeVolunteers: number | null;
 }
 
 interface StatsCardsProps {
@@ -27,7 +29,25 @@ const ICON_WRAPPER =
 const LABEL_CLASS = "text-xs font-normal text-content-muted tracking-wide";
 const VALUE_CLASS =
   "text-2xl font-extrabold text-content-primary leading-tight mt-0.5";
+const NOT_LOADED_CLASS =
+  "text-sm font-medium text-status-danger leading-tight mt-0.5";
 const SUB_CLASS = "text-[11px] text-content-muted mt-1 flex items-center";
+
+/**
+ * Value line of a stat card.
+ * @param props - The value, or null when it could not be loaded
+ * @returns The value, or a notice in its place
+ */
+const StatValue: React.FC<{ value: number | null }> = ({ value }) => {
+  const { t } = useTranslation();
+  return value === null ? (
+    <p className={NOT_LOADED_CLASS}>
+      {t("dashboard.couldNotLoad", "Couldn't load")}
+    </p>
+  ) : (
+    <p className={VALUE_CLASS}>{value}</p>
+  );
+};
 
 /** Grid of summary stat cards for donations, volunteers, hours, and endorsements. */
 export const StatsCards: React.FC<StatsCardsProps> = ({
@@ -67,7 +87,7 @@ export const StatsCards: React.FC<StatsCardsProps> = ({
         </span>
         <div className="ml-3">
           <p className={LABEL_CLASS}>{t("charity.activeVolunteers")}</p>
-          <p className={VALUE_CLASS}>{stats.activeVolunteers}</p>
+          <StatValue value={stats.activeVolunteers} />
           <p className={SUB_CLASS}>
             {t("dashboard.verified", "Verified volunteers")}
           </p>
@@ -83,7 +103,7 @@ export const StatsCards: React.FC<StatsCardsProps> = ({
         </span>
         <div className="ml-3">
           <p className={LABEL_CLASS}>{t("dashboard.volunteerHours")}</p>
-          <p className={VALUE_CLASS}>{stats.volunteerHours}</p>
+          <StatValue value={stats.volunteerHours} />
           <p className={SUB_CLASS}>
             {t("dashboard.hoursLogged", "Hours logged")}
           </p>

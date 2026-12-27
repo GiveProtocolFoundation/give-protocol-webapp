@@ -8,9 +8,14 @@ export const ApplicationsTab = () => (
 /** Mock CausesTab stub */
 export const CausesTab = () => <div data-testid="causes-tab">Causes</div>;
 
-/** Mock HoursVerificationTab stub */
-export const HoursVerificationTab = () => (
-  <div data-testid="hours-tab">Hours</div>
+/** Mock HoursVerificationTab stub; data-pending is "null" when hours did not load */
+export const HoursVerificationTab = ({ pendingHours }) => (
+  <div
+    data-testid="hours-tab"
+    data-pending={String(pendingHours?.length ?? null)}
+  >
+    Hours
+  </div>
 );
 
 /** Mock ImpactProfileTab stub */
@@ -28,8 +33,16 @@ export const OrganizationProfileTab = () => (
   <div data-testid="org-profile-tab">Org Profile</div>
 );
 
-/** Mock StatsCards stub */
-export const StatsCards = () => <div data-testid="stats-cards">Stats</div>;
+/** Mock StatsCards stub; a value is "null" when it did not load */
+export const StatsCards = ({ stats }) => (
+  <div
+    data-testid="stats-cards"
+    data-hours={String(stats.volunteerHours)}
+    data-volunteers={String(stats.activeVolunteers)}
+  >
+    Stats
+  </div>
+);
 
 /** Mock TransactionsTab stub */
 export const TransactionsTab = () => (

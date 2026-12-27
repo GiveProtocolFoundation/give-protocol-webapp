@@ -7,7 +7,7 @@ import { PasswordStrengthBar } from "@/components/auth/PasswordStrengthBar";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useToast } from "@/contexts/ToastContext";
 import { supabase } from "@/lib/supabase";
-import { claimCharityProfileForUser } from "@/services/charityProfileService";
+import type { ClaimCharityProfileParams } from "@/services/charityProfileService";
 import {
   validateEmail,
   validatePassword,
@@ -197,7 +197,19 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
       setSubmitting(true);
 
       try {
-        // 1. Sign up the user
+        // 1. Sign up the user. There is no session until the email is confirmed,
+        //    so the claim is saved with the account and submitted by
+        //    PendingClaimGate at the first sign-in.
+        const pendingClaim: ClaimCharityProfileParams = {
+          ein: organization.ein,
+          signerName: formData.contactName,
+          signerEmail: formData.contactEmail,
+          publicContactEmail: useSignerAsPublicEmail
+            ? formData.contactEmail
+            : formData.publicContactEmail || null,
+          secondContactName: formData.secondContactName,
+          secondContactEmail: formData.secondContactEmail,
+        };
         const { data: signUpData, error: signUpError } =
           await supabase.auth.signUp({
             email: formData.contactEmail,
@@ -207,6 +219,7 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
                 type: "charity",
                 organizationName: organization.name,
                 ein: organization.ein,
+                pending_claim: pendingClaim,
               },
               emailRedirectTo: `${getAppBaseUrl()}/auth/callback?email=${encodeURIComponent(formData.contactEmail)}`,
             },
@@ -230,27 +243,6 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
 
         if (profileError) {
           Logger.error("Failed to create profile row", { error: profileError });
-        }
-
-        // 3. Claim the charity profile (single write path: the RPC ensures the
-        //    row exists via get-or-create, then links claimed_by = auth.uid()).
-        const publicEmail = useSignerAsPublicEmail
-          ? formData.contactEmail
-          : formData.publicContactEmail || null;
-        const { error: claimError } = await claimCharityProfileForUser({
-          ein: organization.ein,
-          signerName: formData.contactName,
-          signerEmail: formData.contactEmail,
-          signerPhone: null,
-          publicContactEmail: publicEmail,
-          secondContactName: formData.secondContactName,
-          secondContactEmail: formData.secondContactEmail,
-        });
-
-        if (claimError) {
-          Logger.error("Failed to claim charity profile via RPC", {
-            error: claimError,
-          });
         }
 
         showToast({

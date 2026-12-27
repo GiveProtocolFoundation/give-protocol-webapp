@@ -98,6 +98,7 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
       (walletDesignationStatus == null && hasLegacyWallet) ||
       showLegacyBanner);
   const allowDonate = isUsCharity;
+  const isCardOnly = isUsCharity && !allowCrypto;
 
   const body = (
     <div className="space-y-4">
@@ -123,17 +124,6 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
           </p>
         </div>
       )}
-      {isUsCharity && !allowCrypto && (
-        <div className="flex items-start gap-2 p-2.5 bg-amber-50 border border-amber-200 rounded-lg">
-          <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-          <p className="text-xs text-amber-700">
-            {t(
-              "charity.profile.donate.cryptoUnavailable",
-              "Wallet donations aren't available for this charity yet. You can still give by card.",
-            )}
-          </p>
-        </div>
-      )}
 
       <Button
         fullWidth
@@ -145,11 +135,17 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
       </Button>
 
       <p className="text-xs text-gray-400 text-center">
-        {t(
-          "charity.profile.donate.feeNote",
-          "{{percentage}}% platform fee on direct donations. Network gas fees apply.",
-          { percentage: PLATFORM_FEE_PERCENT },
-        )}
+        {isCardOnly
+          ? t(
+              "charity.profile.donate.cardFeeNote",
+              "{{percentage}}% platform fee · Standard card processing fees apply.",
+              { percentage: PLATFORM_FEE_PERCENT },
+            )
+          : t(
+              "charity.profile.donate.feeNote",
+              "{{percentage}}% platform fee on direct donations. Network gas fees apply.",
+              { percentage: PLATFORM_FEE_PERCENT },
+            )}
       </p>
     </div>
   );

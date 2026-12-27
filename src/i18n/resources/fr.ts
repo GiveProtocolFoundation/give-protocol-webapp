@@ -216,6 +216,8 @@ export default {
     "volunteer.allCaughtUp": "Tout est à jour !",
     "volunteer.noPendingLoggedHours":
       "Aucune heure enregistrée en attente de vérification.",
+    "volunteer.loggedHoursLoadError":
+      "Impossible de charger les heures enregistrées. Actualisez les données pour réessayer.",
     "volunteer.selfReportedHours": "Heures Auto-déclarées",
 
     // Volunteer - OpportunitiesTab
@@ -1325,6 +1327,18 @@ export default {
       "L'e-mail du deuxième contact doit être différent de l'e-mail principal",
     "charity.claim.error.creation": "La création du compte a échoué",
     "charity.claim.error.generic": "Impossible de créer le compte",
+    "charity.claim.notFound":
+      "Impossible de charger une organisation avec cet identifiant fiscal. Vérifiez le lien ou réessayez plus tard.",
+    "charity.claim.haveAccount": "Vous avez déjà un compte d'organisation ?",
+    "charity.claim.signIn": "Se connecter",
+    "charity.claim.alreadyClaimed":
+      "Cette organisation a déjà été revendiquée. Si vous la représentez, écrivez à support@giveprotocol.io.",
+    "charity.claim.charityAccountOnly":
+      "Seul un compte d'organisation peut revendiquer une organisation. Déconnectez-vous, puis rouvrez cette page pour en créer un avec une autre adresse e-mail.",
+    "charity.claim.pendingSubmitting": "Envoi de votre demande...",
+    "charity.claim.pendingFailed":
+      "Votre demande n'a pas été envoyée : {{reason}}",
+    "charity.claim.retry": "Réessayer",
     "charity.vetting.orgDetails": "Détails de l'Organisation",
     "charity.vetting.orgName": "Nom de l'Organisation",
     "charity.vetting.description": "Description",
@@ -1610,6 +1624,7 @@ export default {
     "common.saveChanges": "Enregistrer les Modifications",
     "dashboard.thisMonth": "Ce mois-ci",
     "dashboard.verified": "Bénévoles vérifiés",
+    "dashboard.couldNotLoad": "Échec du chargement",
     "dashboard.hoursLogged": "Heures enregistrées",
     "dashboard.endorsements": "Recommandations",
     "dashboard.organizationsHelped": "Organisations Aidées",
@@ -1658,13 +1673,15 @@ export default {
     "charity.profile.donate.walletUnset":
       "Cette organisation n'a pas encore configuré de portefeuille officiel.",
     "charity.profile.donate.cryptoUnavailable":
-      "Les dons par portefeuille ne sont pas encore disponibles pour cette organisation. Vous pouvez toujours donner par carte.",
+      "Les dons par portefeuille n'ont pas encore été configurés pour cette organisation. Vous pouvez toujours donner par carte.",
     "charity.profile.donate.walletPending":
       "Cette organisation finalise la configuration de son portefeuille — les dons sont temporairement indisponibles.",
     "charity.profile.donate.walletLegacy":
       "Cette organisation utilise une adresse de portefeuille héritée.",
     "charity.profile.donate.feeNote":
       "{{percentage}}% de frais de plateforme sur les dons directs. Des frais de réseau s'appliquent.",
+    "charity.profile.donate.cardFeeNote":
+      "{{percentage}}% de frais de plateforme · Des frais standard de traitement par carte s'appliquent.",
     "charity.profile.donate.jurisdictionUnavailable":
       "Les dons aux organisations caritatives en dehors des États-Unis ne sont pas encore disponibles sur Give Protocol.",
     "portfolio.title": "Fonds de Portefeuille",
@@ -2146,6 +2163,20 @@ export default {
     "charity.vetting.selectCategory": "Sélectionner une catégorie",
     "browse.filter.servingIn": "Agit en",
     "browse.filter.registeredIn": "Enregistrée en",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt":
+      "Connectez votre portefeuille pour faire un don",
+    "donation.wallet.connectMonthlyPrompt":
+      "Connectez votre portefeuille pour programmer des dons mensuels",
+    "donation.wallet.connectHelper":
+      "Prend en charge WalletConnect, les portefeuilles mobiles et les portefeuilles navigateur.",
+    "donation.wallet.evmRequired":
+      "Les dons sur chaîne nécessitent un réseau EVM. Connectez un portefeuille EVM pour continuer.",
+    "donation.presets.quickAmounts": "Montants rapides",
+    "donation.presets.customPlaceholder": "Montant personnalisé",
+    "donation.currency.label": "Devise",
+    "donation.switchToCrypto": "Payer en crypto / portefeuille",
     ...privateGivingFr,
   },
 };

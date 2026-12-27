@@ -199,6 +199,8 @@ export default {
     "volunteer.loggedHoursDescription": "ชั่วโมงที่บันทึกโดยอาสาสมัครผ่านโอกาสของคุณ",
     "volunteer.allCaughtUp": "อัปเดตครบถ้วนแล้ว!",
     "volunteer.noPendingLoggedHours": "ไม่มีชั่วโมงที่บันทึกรอการตรวจสอบ",
+    "volunteer.loggedHoursLoadError":
+      "ไม่สามารถโหลดชั่วโมงที่บันทึกได้ กรุณารีเฟรชข้อมูลแล้วลองอีกครั้ง",
     "volunteer.selfReportedHours": "ชั่วโมงที่รายงานด้วยตนเอง",
 
     // Volunteer - OpportunitiesTab
@@ -1211,6 +1213,17 @@ export default {
       "อีเมลของผู้ติดต่อสำรองต้องแตกต่างจากอีเมลหลัก",
     "charity.claim.error.creation": "การสร้างบัญชีล้มเหลว",
     "charity.claim.error.generic": "ไม่สามารถสร้างบัญชีได้",
+    "charity.claim.notFound":
+      "โหลดองค์กรที่มีหมายเลขภาษีนี้ไม่ได้ โปรดตรวจสอบลิงก์หรือลองอีกครั้งภายหลัง",
+    "charity.claim.haveAccount": "มีบัญชีองค์กรการกุศลอยู่แล้วใช่ไหม",
+    "charity.claim.signIn": "เข้าสู่ระบบ",
+    "charity.claim.alreadyClaimed":
+      "องค์กรนี้ถูกอ้างสิทธิ์แล้ว หากคุณเป็นตัวแทน โปรดติดต่อ support@giveprotocol.io",
+    "charity.claim.charityAccountOnly":
+      "เฉพาะบัญชีองค์กรการกุศลเท่านั้นที่อ้างสิทธิ์องค์กรได้ ออกจากระบบ แล้วเปิดหน้านี้อีกครั้งเพื่อสร้างบัญชีด้วยอีเมลอื่น",
+    "charity.claim.pendingSubmitting": "กำลังส่งคำขออ้างสิทธิ์ของคุณ...",
+    "charity.claim.pendingFailed": "ยังไม่ได้ส่งคำขออ้างสิทธิ์ของคุณ: {{reason}}",
+    "charity.claim.retry": "ลองอีกครั้ง",
     "charity.vetting.orgDetails": "รายละเอียดองค์กร",
     "charity.vetting.orgName": "ชื่อองค์กร",
     "charity.vetting.description": "รายละเอียด",
@@ -1473,6 +1486,7 @@ export default {
     "common.saveChanges": "บันทึกการเปลี่ยนแปลง",
     "dashboard.thisMonth": "เดือนนี้",
     "dashboard.verified": "อาสาสมัครที่ผ่านการตรวจสอบ",
+    "dashboard.couldNotLoad": "โหลดไม่สำเร็จ",
     "dashboard.hoursLogged": "ชั่วโมงที่บันทึก",
     "dashboard.endorsements": "การรับรอง",
     "dashboard.organizationsHelped": "องค์กรที่ช่วยเหลือ",
@@ -1519,12 +1533,14 @@ export default {
     "charity.profile.donate.walletUnset":
       "องค์กรนี้ยังไม่ได้ตั้งค่ากระเป๋าเงินรับอย่างเป็นทางการ",
     "charity.profile.donate.cryptoUnavailable":
-      "องค์กรนี้ยังไม่รองรับการบริจาคผ่านกระเป๋าเงิน แต่คุณยังบริจาคด้วยบัตรได้",
+      "องค์กรนี้ยังไม่ได้ตั้งค่าการบริจาคผ่านกระเป๋าเงิน คุณยังสามารถบริจาคด้วยบัตรได้",
     "charity.profile.donate.walletPending":
       "องค์กรนี้กำลังตั้งค่ากระเป๋าเงิน — การบริจาคไม่สามารถใช้ได้ชั่วคราว",
     "charity.profile.donate.walletLegacy": "องค์กรนี้ใช้ที่อยู่กระเป๋าเงินรุ่นเก่า",
     "charity.profile.donate.feeNote":
       "ค่าธรรมเนียมแพลตฟอร์ม {{percentage}}% สำหรับการบริจาคโดยตรง มีค่าธรรมเนียมเครือข่าย",
+    "charity.profile.donate.cardFeeNote":
+      "ค่าธรรมเนียมแพลตฟอร์ม {{percentage}}% · มีค่าธรรมเนียมการชำระเงินด้วยบัตรตามมาตรฐาน",
     "charity.profile.donate.jurisdictionUnavailable":
       "การบริจาคให้กับองค์กรการกุศลนอกสหรัฐอเมริกายังไม่พร้อมให้บริการบน Give Protocol",
     "portfolio.title": "กองทุนพอร์ตโฟลิโอ",
@@ -1962,6 +1978,19 @@ export default {
     "charity.vetting.selectCategory": "เลือกประเภท",
     "browse.filter.servingIn": "พื้นที่ดำเนินการ",
     "browse.filter.registeredIn": "จดทะเบียนใน",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "เชื่อมต่อกระเป๋าเงินของคุณเพื่อบริจาค",
+    "donation.wallet.connectMonthlyPrompt":
+      "เชื่อมต่อกระเป๋าเงินของคุณเพื่อตั้งค่าการบริจาครายเดือน",
+    "donation.wallet.connectHelper":
+      "รองรับ WalletConnect แอปกระเป๋าเงินบนมือถือ และกระเป๋าเงินบนเบราว์เซอร์",
+    "donation.wallet.evmRequired":
+      "การบริจาคบนบล็อกเชนต้องใช้เครือข่าย EVM โปรดเชื่อมต่อกระเป๋าเงิน EVM เพื่อดำเนินการต่อ",
+    "donation.presets.quickAmounts": "จำนวนเงินด่วน",
+    "donation.presets.customPlaceholder": "ระบุจำนวนเงินเอง",
+    "donation.currency.label": "สกุลเงิน",
+    "donation.switchToCrypto": "บริจาคด้วยคริปโต / กระเป๋าเงิน",
     ...privateGivingTh,
   },
 };

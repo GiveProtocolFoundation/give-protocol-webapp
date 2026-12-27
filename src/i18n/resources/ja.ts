@@ -206,6 +206,8 @@ export default {
       "ボランティアが機会を通じて記録した時間",
     "volunteer.allCaughtUp": "すべて対応済みです！",
     "volunteer.noPendingLoggedHours": "検証待ちの記録済み時間はありません。",
+    "volunteer.loggedHoursLoadError":
+      "記録済み時間を読み込めませんでした。データを更新してもう一度お試しください。",
     "volunteer.selfReportedHours": "自己申告時間",
 
     // Volunteer - OpportunitiesTab
@@ -1266,6 +1268,17 @@ export default {
       "第2連絡先のメールアドレスはプライマリメールアドレスと異なる必要があります",
     "charity.claim.error.creation": "アカウントの作成に失敗しました",
     "charity.claim.error.generic": "アカウントを作成できませんでした",
+    "charity.claim.notFound":
+      "この税務IDの団体を読み込めませんでした。リンクを確認するか、後でもう一度お試しください。",
+    "charity.claim.haveAccount": "すでに慈善団体アカウントをお持ちですか？",
+    "charity.claim.signIn": "サインイン",
+    "charity.claim.alreadyClaimed":
+      "この団体はすでに登録申請されています。団体の代表者の方は support@giveprotocol.io までご連絡ください。",
+    "charity.claim.charityAccountOnly":
+      "団体の登録申請ができるのは慈善団体アカウントのみです。サインアウトしてからこのページを再度開き、別のメールアドレスで作成してください。",
+    "charity.claim.pendingSubmitting": "申請を送信しています...",
+    "charity.claim.pendingFailed": "申請は送信されませんでした：{{reason}}",
+    "charity.claim.retry": "再試行",
     "charity.vetting.orgDetails": "団体情報",
     "charity.vetting.orgName": "団体名",
     "charity.vetting.description": "説明",
@@ -1542,6 +1555,7 @@ export default {
     "common.saveChanges": "変更を保存",
     "dashboard.thisMonth": "今月",
     "dashboard.verified": "認証済みボランティア",
+    "dashboard.couldNotLoad": "読み込めませんでした",
     "dashboard.hoursLogged": "記録された時間",
     "dashboard.endorsements": "推薦",
     "dashboard.organizationsHelped": "支援した団体",
@@ -1587,13 +1601,15 @@ export default {
     "charity.profile.donate.walletUnset":
       "この団体はまだ公式の受取ウォレットを設定していません。",
     "charity.profile.donate.cryptoUnavailable":
-      "この団体へのウォレットでの寄付はまだご利用いただけません。カードでの寄付は可能です。",
+      "この団体ではウォレットでの寄付がまだ設定されていません。カードでの寄付は可能です。",
     "charity.profile.donate.walletPending":
       "この団体はウォレットの設定中です — 寄付は一時的に利用できません。",
     "charity.profile.donate.walletLegacy":
       "この団体はレガシーウォレットアドレスを使用しています。",
     "charity.profile.donate.feeNote":
       "直接寄付のプラットフォーム手数料は{{percentage}}%です。ネットワーク手数料が適用されます。",
+    "charity.profile.donate.cardFeeNote":
+      "プラットフォーム手数料は{{percentage}}%です · 標準のカード決済手数料が適用されます。",
     "charity.profile.donate.jurisdictionUnavailable":
       "米国以外の慈善団体への寄付は、Give Protocolではまだご利用いただけません。",
     "portfolio.title": "ポートフォリオファンド",
@@ -2053,6 +2069,19 @@ export default {
     "charity.vetting.selectCategory": "カテゴリーを選択",
     "browse.filter.servingIn": "活動地域",
     "browse.filter.registeredIn": "登録地域",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "ウォレットを接続して寄付する",
+    "donation.wallet.connectMonthlyPrompt":
+      "ウォレットを接続して毎月の寄付を設定する",
+    "donation.wallet.connectHelper":
+      "WalletConnect、モバイルウォレットアプリ、ブラウザウォレットに対応しています。",
+    "donation.wallet.evmRequired":
+      "オンチェーン寄付にはEVMネットワークが必要です。続行するにはEVMウォレットを接続してください。",
+    "donation.presets.quickAmounts": "クイック金額",
+    "donation.presets.customPlaceholder": "任意の金額",
+    "donation.currency.label": "通貨",
+    "donation.switchToCrypto": "暗号資産 / ウォレットで寄付する",
     ...privateGivingJa,
   },
 };

@@ -8,3 +8,14 @@ import { getEnv } from "./env";
 export function isCardCheckoutOpen(): boolean {
   return getEnv("VITE_PAYPAL_CHECKOUT_ENABLED") === "true";
 }
+
+/**
+ * Whether monthly card/PayPal gifts are open on /checkout.
+ * Requires both VITE_PAYPAL_CHECKOUT_ENABLED and VITE_MONTHLY_GIFTS_ENABLED.
+ * @returns True when /checkout accepts recurring monthly card/PayPal gifts
+ */
+export function isMonthlyCardCheckoutOpen(): boolean {
+  return (
+    isCardCheckoutOpen() && getEnv("VITE_MONTHLY_GIFTS_ENABLED") === "true"
+  );
+}

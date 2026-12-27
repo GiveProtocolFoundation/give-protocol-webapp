@@ -215,6 +215,8 @@ export default {
     "volunteer.allCaughtUp": "¡Todo al día!",
     "volunteer.noPendingLoggedHours":
       "No hay horas registradas pendientes por verificar.",
+    "volunteer.loggedHoursLoadError":
+      "No se pudieron cargar las horas registradas. Actualice los datos para volver a intentarlo.",
     "volunteer.selfReportedHours": "Horas Auto-reportadas",
 
     // Volunteer - OpportunitiesTab
@@ -1306,6 +1308,18 @@ export default {
       "El correo del segundo contacto debe ser diferente del correo principal",
     "charity.claim.error.creation": "Error al crear la cuenta",
     "charity.claim.error.generic": "No se pudo crear la cuenta",
+    "charity.claim.notFound":
+      "No pudimos cargar ninguna organización con este ID fiscal. Compruebe el enlace o inténtelo más tarde.",
+    "charity.claim.haveAccount":
+      "¿Ya tiene una cuenta de organización benéfica?",
+    "charity.claim.signIn": "Iniciar sesión",
+    "charity.claim.alreadyClaimed":
+      "Esta organización ya ha sido reclamada. Si la representa, escriba a support@giveprotocol.io.",
+    "charity.claim.charityAccountOnly":
+      "Solo una cuenta de organización benéfica puede reclamar una organización. Cierre sesión y vuelva a abrir esta página para crear una con otro correo electrónico.",
+    "charity.claim.pendingSubmitting": "Enviando su reclamación...",
+    "charity.claim.pendingFailed": "Su reclamación no se envió: {{reason}}",
+    "charity.claim.retry": "Reintentar",
     "charity.vetting.orgDetails": "Datos de la Organización",
     "charity.vetting.orgName": "Nombre de la Organización",
     "charity.vetting.description": "Descripción",
@@ -1585,6 +1599,7 @@ export default {
     "common.saveChanges": "Guardar Cambios",
     "dashboard.thisMonth": "Este mes",
     "dashboard.verified": "Voluntarios verificados",
+    "dashboard.couldNotLoad": "No se pudo cargar",
     "dashboard.hoursLogged": "Horas registradas",
     "dashboard.endorsements": "Avales",
     "dashboard.organizationsHelped": "Organizaciones Ayudadas",
@@ -1634,13 +1649,15 @@ export default {
     "charity.profile.donate.walletUnset":
       "Esta organización aún no ha configurado una billetera oficial.",
     "charity.profile.donate.cryptoUnavailable":
-      "Las donaciones con billetera aún no están disponibles para esta organización. Aún puedes donar con tarjeta.",
+      "Las donaciones con billetera aún no se han configurado para esta organización. Aún puedes donar con tarjeta.",
     "charity.profile.donate.walletPending":
       "Esta organización está configurando su billetera — las donaciones no están disponibles temporalmente.",
     "charity.profile.donate.walletLegacy":
       "Esta organización utiliza una dirección de billetera heredada.",
     "charity.profile.donate.feeNote":
       "{{percentage}}% de tarifa de plataforma en donaciones directas. Se aplican tarifas de red.",
+    "charity.profile.donate.cardFeeNote":
+      "{{percentage}}% de tarifa de plataforma · Se aplican tarifas estándar de procesamiento con tarjeta.",
     "charity.profile.donate.jurisdictionUnavailable":
       "Las donaciones a organizaciones benéficas fuera de los Estados Unidos aún no están disponibles en Give Protocol.",
     "portfolio.title": "Fondos de Portafolio",
@@ -2110,6 +2127,19 @@ export default {
     "charity.vetting.selectCategory": "Seleccionar Categoría",
     "browse.filter.servingIn": "Opera en",
     "browse.filter.registeredIn": "Registrada en",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "Conecte su billetera para donar",
+    "donation.wallet.connectMonthlyPrompt":
+      "Conecte su billetera para programar donaciones mensuales",
+    "donation.wallet.connectHelper":
+      "Compatible con WalletConnect, apps de billetera móvil y billeteras de navegador.",
+    "donation.wallet.evmRequired":
+      "Las donaciones en cadena requieren una red EVM. Conecte una billetera EVM para continuar.",
+    "donation.presets.quickAmounts": "Montos rápidos",
+    "donation.presets.customPlaceholder": "Monto personalizado",
+    "donation.currency.label": "Moneda",
+    "donation.switchToCrypto": "Pagar con cripto / billetera",
     ...privateGivingEs,
   },
 };

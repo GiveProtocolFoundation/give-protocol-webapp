@@ -356,50 +356,6 @@ describe("ClaimCharity", () => {
       });
     });
 
-    it("shows auth error when user is not signed in", async () => {
-      mockUseAuth.mockReturnValue({
-        user: null,
-        loading: false,
-        error: null,
-        userType: null,
-        login: jest.fn(),
-        loginWithGoogle: jest.fn(),
-        logout: jest.fn(),
-        resetPassword: jest.fn(),
-        refreshSession: jest.fn(),
-        register: jest.fn(),
-        sendUsernameReminder: jest.fn(),
-      } as ReturnType<typeof useAuth>);
-      renderClaimCharity();
-      await waitFor(() => {
-        expect(
-          screen.getByLabelText("Your role at this organization"),
-        ).toBeInTheDocument();
-      });
-      fireEvent.change(
-        screen.getByLabelText("Your role at this organization"),
-        {
-          target: { value: "Staff" },
-        },
-      );
-      fireEvent.change(screen.getByLabelText("Your full name"), {
-        target: { value: "Jane Doe" },
-      });
-      fireEvent.change(screen.getByLabelText("Work email address"), {
-        target: { value: "user@charity.org" },
-      });
-      fireEvent.change(screen.getByLabelText("Second contact name"), {
-        target: { value: "John Smith" },
-      });
-      fireEvent.change(screen.getByLabelText("Second contact email"), {
-        target: { value: "john@charity.org" },
-      });
-      fireEvent.click(screen.getByText("Continue"));
-      await waitFor(() => {
-        expect(screen.getByText(/You must be signed in/)).toBeInTheDocument();
-      });
-    });
-
     it("allows selecting a role", async () => {
       renderClaimCharity();
       await waitFor(() => {
@@ -423,13 +379,64 @@ describe("ClaimCharity", () => {
     });
   });
 
+  describe("Visitors who can't claim with this account", () => {
+    /** Signs in as the given account, or signs out when it is null. */
+    const signInAs = (userType: "donor" | "charity" | null) => {
+      mockUseAuth.mockReturnValue({
+        user: userType === null ? null : { id: "user-123", user_metadata: {} },
+        loading: false,
+        userType,
+      } as unknown as ReturnType<typeof useAuth>);
+    };
+
+    it("offers the sign-up claim form and a sign-in link when signed out", async () => {
+      signInAs(null);
+      renderClaimCharity();
+      expect(
+        await screen.findByText("Claim Form for Test Charity Foundation"),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+        "href",
+        "/auth",
+      );
+      expect(
+        screen.queryByText("Step 1: Verify Your Identity"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("tells a donor account that it can't claim", async () => {
+      signInAs("donor");
+      renderClaimCharity();
+      expect(
+        await screen.findByText(/Only a charity account can claim/),
+      ).toBeInTheDocument();
+      expect(screen.queryByText("Continue")).not.toBeInTheDocument();
+    });
+
+    it("says so when someone else has claimed the organization", async () => {
+      signInAs(null);
+      mockGetProfile.mockResolvedValue({
+        ...mockProfile,
+        status: "claimed-pending",
+        claimed_by: "someone-else",
+      } as unknown as Awaited<ReturnType<typeof getCharityProfileByEin>>);
+      renderClaimCharity();
+      expect(
+        await screen.findByText(/has already been claimed/),
+      ).toBeInTheDocument();
+    });
+  });
+
   describe("Profile not found", () => {
-    it("renders the page without profile info when profile is null", async () => {
+    it("says the organization was not found when profile is null", async () => {
       mockGetProfile.mockResolvedValue(null);
       renderClaimCharity();
       await waitFor(() => {
         expect(screen.getByText("Claim Organization")).toBeInTheDocument();
       });
+      expect(
+        screen.getByText(/couldn't load an organization/),
+      ).toBeInTheDocument();
       expect(
         screen.queryByText(/Test Charity Foundation/),
       ).not.toBeInTheDocument();

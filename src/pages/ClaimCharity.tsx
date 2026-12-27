@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
@@ -7,9 +7,11 @@ import {
   getCharityProfileByEin,
   claimCharityProfileForUser,
 } from "@/services/charityProfileService";
+import { CharityClaimForm } from "@/components/auth/CharityClaimForm";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { CharityProfile } from "@/types/charityProfile";
+import type { CharityOrganization } from "@/types/charityOrganization";
 
 const STEPS = [
   "Verify Identity",
@@ -222,16 +224,79 @@ const VerifyIdentityStep: React.FC<{
 };
 
 /**
+ * Converts a charity profile to the organization shape the sign-up claim form
+ * takes.
+ * @param profile - The charity profile being claimed
+ * @returns The organization for CharityClaimForm
+ */
+function toOrganization(profile: CharityProfile): CharityOrganization {
+  return {
+    id: profile.id,
+    ein: profile.ein,
+    name: profile.name,
+    city: profile.location,
+    state: null,
+    zip: null,
+    ntee_cd: profile.ntee_code,
+    deductibility: null,
+    is_on_platform: false,
+    platform_charity_id: null,
+    rank: 0,
+    country: null,
+    registry_source: null,
+    data_source: null,
+    data_vintage: null,
+    last_synced_at: null,
+  };
+}
+
+/** Explains why this visitor can't claim the organization. */
+const ClaimBlockedCard: React.FC<{ message: string }> = ({ message }) => (
+  <Card hover={false} className="p-6">
+    <p className="text-sm text-gray-700" role="status">
+      {message}
+    </p>
+  </Card>
+);
+
+/** Sign-up claim form for visitors without an account, with a sign-in link. */
+const SignedOutClaim: React.FC<{ profile: CharityProfile }> = ({ profile }) => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const handleBack = useCallback(() => {
+    navigate("/auth/signup?type=charity");
+  }, [navigate]);
+
+  return (
+    <Card hover={false} className="p-6 space-y-4">
+      <p className="text-sm text-gray-600">
+        {t("charity.claim.haveAccount", "Already have a charity account?")}{" "}
+        <Link
+          to="/auth"
+          state={{ from: { pathname: `/claim/${profile.ein}` } }}
+          className="text-emerald-600 hover:underline font-medium"
+        >
+          {t("charity.claim.signIn", "Sign in")}
+        </Link>
+      </p>
+      <CharityClaimForm
+        organization={toOrganization(profile)}
+        onBack={handleBack}
+      />
+    </Card>
+  );
+};
+
+/**
  * Page for the charity claim flow at /claim/:ein.
- * Displays the org info, step indicator, and identity verification form.
- * Claims the registry charity immediately for the signed-in user, linking
- * `charity_profiles.claimed_by` so the organization can be managed right away.
+ * Signed-out visitors create a charity account with their claim attached.
+ * A signed-in charity account claims the organization right away.
  * @returns The rendered claim page
  */
 function ClaimCharity() {
   const { t } = useTranslation();
   const { ein } = useParams<{ ein: string }>();
-  const { user } = useAuth();
+  const { user, userType, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<CharityProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -312,10 +377,6 @@ function ClaimCharity() {
 
   const handleSubmit = useCallback(async () => {
     if (!ein) return;
-    if (!user?.id) {
-      setSubmitError("You must be signed in to claim an organization.");
-      return;
-    }
     setSubmitting(true);
     setSubmitError(null);
     const { profile: claimed, error } = await claimCharityProfileForUser({
@@ -334,21 +395,66 @@ function ClaimCharity() {
         error || "Could not claim this organization. Please try again.",
       );
     }
-  }, [
-    ein,
-    signerName,
-    email,
-    secondContactName,
-    secondContactEmail,
-    user,
-    navigate,
-  ]);
+  }, [ein, signerName, email, secondContactName, secondContactEmail, navigate]);
 
-  if (loading) {
+  if (loading || authLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <LoadingSpinner size="lg" />
       </div>
+    );
+  }
+
+  const isTaken =
+    profile?.status === "claimed-pending" || profile?.status === "verified";
+  const isOwn = Boolean(user) && profile?.claimed_by === user?.id;
+  let blockedMessage: string | null = null;
+  if (!profile) {
+    blockedMessage = t(
+      "charity.claim.notFound",
+      "We couldn't load an organization with this tax ID. Check the link, or try again later.",
+    );
+  } else if (isTaken && !isOwn) {
+    blockedMessage = t(
+      "charity.claim.alreadyClaimed",
+      "This organization has already been claimed. If you represent it, contact support@giveprotocol.io.",
+    );
+  } else if (user && userType !== null && userType !== "charity") {
+    blockedMessage = t(
+      "charity.claim.charityAccountOnly",
+      "Only a charity account can claim an organization. Sign out, then open this page again to create one with a different email address.",
+    );
+  }
+
+  let content: React.ReactNode = null;
+  if (blockedMessage !== null) {
+    content = <ClaimBlockedCard message={blockedMessage} />;
+  } else if (!user && profile !== null) {
+    content = <SignedOutClaim profile={profile} />;
+  } else {
+    content = (
+      <>
+        {/* Step indicator */}
+        <StepIndicator />
+
+        {/* Step 1 form */}
+        <VerifyIdentityStep
+          role={role}
+          onRoleChange={handleRoleChange}
+          signerName={signerName}
+          onSignerNameChange={handleSignerNameChange}
+          email={email}
+          onEmailChange={handleEmailChange}
+          secondContactName={secondContactName}
+          onSecondContactNameChange={handleSecondContactNameChange}
+          secondContactEmail={secondContactEmail}
+          onSecondContactEmailChange={handleSecondContactEmailChange}
+          onSubmit={handleSubmit}
+          submitting={submitting}
+          submitted={submitted}
+          error={submitError}
+        />
+      </>
     );
   }
 
@@ -364,26 +470,7 @@ function ClaimCharity() {
         </p>
       )}
 
-      {/* Step indicator */}
-      <StepIndicator />
-
-      {/* Step 1 form */}
-      <VerifyIdentityStep
-        role={role}
-        onRoleChange={handleRoleChange}
-        signerName={signerName}
-        onSignerNameChange={handleSignerNameChange}
-        email={email}
-        onEmailChange={handleEmailChange}
-        secondContactName={secondContactName}
-        onSecondContactNameChange={handleSecondContactNameChange}
-        secondContactEmail={secondContactEmail}
-        onSecondContactEmailChange={handleSecondContactEmailChange}
-        onSubmit={handleSubmit}
-        submitting={submitting}
-        submitted={submitted}
-        error={submitError}
-      />
+      {content}
     </div>
   );
 }
