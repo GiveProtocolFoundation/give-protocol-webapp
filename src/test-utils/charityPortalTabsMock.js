@@ -12,7 +12,7 @@ export const CausesTab = () => <div data-testid="causes-tab">Causes</div>;
 export const HoursVerificationTab = ({ pendingHours }) => (
   <div
     data-testid="hours-tab"
-    data-pending={String(pendingHours && pendingHours.length)}
+    data-pending={String(pendingHours?.length ?? null)}
   >
     Hours
   </div>
