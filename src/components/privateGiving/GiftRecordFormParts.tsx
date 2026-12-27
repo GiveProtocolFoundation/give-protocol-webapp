@@ -761,7 +761,12 @@ export const GiftRecordFormFooter: React.FC<GiftRecordFormFooterProps> = ({
             {t("privateGiving.form.saveAndAddAnother")}
           </Button>
         )}
-        <Button type="button" variant="ghost" onClick={onCancel} disabled={busy}>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={onCancel}
+          disabled={busy}
+        >
           {cancelLabel}
         </Button>
       </div>

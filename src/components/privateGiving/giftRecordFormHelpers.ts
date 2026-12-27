@@ -92,7 +92,10 @@ export function triStateToBoolean(value: string): boolean | null {
  * @param defaultCountry - Default country for a blank manual entry
  * @returns Text fields for the form
  */
-export function toForm(record: GiftRecordV1, defaultCountry: string): FormState {
+export function toForm(
+  record: GiftRecordV1,
+  defaultCountry: string,
+): FormState {
   const country = record.charity_country ?? defaultCountry;
   return {
     charity_name: record.charity_name ?? "",

@@ -21,10 +21,7 @@ import {
 import { Section } from "./shared";
 import { formatIsoDate, formatMoney, inputClass } from "./format";
 
-type TranslateFn = (
-  key: string,
-  options?: Record<string, unknown>,
-) => string;
+type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
 
 interface Props {
   records: StoredGiftRecord[];

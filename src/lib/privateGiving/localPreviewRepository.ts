@@ -207,7 +207,9 @@ export const localPreviewRepository: PrivateGivingRepository = {
     return asPromise(() => {
       writeJson(
         RECORDS_STORAGE_KEY,
-        readRecords().filter((row) => !(row.id === id && row.user_id === userId)),
+        readRecords().filter(
+          (row) => !(row.id === id && row.user_id === userId),
+        ),
       );
     });
   },
