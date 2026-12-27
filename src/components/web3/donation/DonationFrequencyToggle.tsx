@@ -63,8 +63,8 @@ export function DonationFrequencyToggle({
           onClick={handleOnceClick}
           disabled={disabled}
           className={cn(
-            'relative z-10 flex-1 flex items-center justify-center',
-            'px-4 py-2 rounded-md',
+            'relative z-10 flex-1 min-h-[44px] flex items-center justify-center',
+            'px-4 py-2.5 rounded-md',
             'text-sm font-medium transition-colors duration-200',
             'focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2',
             value === 'once'
@@ -82,8 +82,8 @@ export function DonationFrequencyToggle({
           onClick={handleMonthlyClick}
           disabled={disabled}
           className={cn(
-            'relative z-10 flex-1 flex items-center justify-center',
-            'px-4 py-2 rounded-md',
+            'relative z-10 flex-1 min-h-[44px] flex items-center justify-center',
+            'px-4 py-2.5 rounded-md',
             'text-sm font-medium transition-colors duration-200',
             'focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2',
             value === 'monthly'

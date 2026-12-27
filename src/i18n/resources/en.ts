@@ -1976,6 +1976,13 @@ export default {
       "This charity is using a legacy wallet address.",
     "charity.profile.donate.feeNote":
       "{{percentage}}% platform fee on direct donations. Network gas fees apply.",
+    "charity.profile.donate.donateByCard": "Donate by Card",
+    "charity.profile.donate.donateWithWallet": "Donate with Wallet",
+    "charity.profile.donate.walletNotYetEnabled": "Not yet enabled",
+    "charity.profile.donate.noWalletHelperNote":
+      "This charity hasn't connected a crypto wallet yet. Your gift is processed securely and receives an instant tax receipt.",
+    "charity.profile.donate.cardFeeNote":
+      "{{percentage}}% platform fee · Standard card processing fees apply.",
     "charity.profile.donate.jurisdictionUnavailable":
       "Donations to charities outside the United States are not yet available on Give Protocol.",
 
@@ -2438,5 +2445,15 @@ export default {
     "charity.vetting.selectCategory": "Select Category",
     "browse.filter.servingIn": "Serving In",
     "browse.filter.registeredIn": "Registered In",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "Connect your wallet to donate",
+    "donation.wallet.connectMonthlyPrompt": "Connect your wallet to schedule monthly donations",
+    "donation.wallet.connectHelper": "Supports WalletConnect, mobile wallet apps, and browser wallets.",
+    "donation.wallet.evmRequired": "On-chain donations require an EVM network. Connect an EVM wallet to continue.",
+    "donation.presets.quickAmounts": "Quick Amounts",
+    "donation.presets.customPlaceholder": "Custom amount",
+    "donation.currency.label": "Currency",
+    "donation.switchToCrypto": "Pay with Crypto / Wallet",
   },
 };

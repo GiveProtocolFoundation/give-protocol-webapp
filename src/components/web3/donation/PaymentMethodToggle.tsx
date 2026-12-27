@@ -57,7 +57,7 @@ export function PaymentMethodToggle({
         <div
           className={cn(
             "absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-lg",
-            "bg-gradient-to-r from-emerald-600 to-teal-600",
+            "bg-gradient-to-r from-emerald-700 to-teal-700",
             "shadow-lg transition-transform duration-200 ease-out",
             value === "card" && "translate-x-[calc(100%+4px)]",
           )}
@@ -69,7 +69,7 @@ export function PaymentMethodToggle({
           onClick={handleCryptoClick}
           disabled={disabled || cryptoDisabled}
           className={cn(
-            "relative z-10 flex-1 flex items-center justify-center gap-2",
+            "relative z-10 flex-1 min-h-[44px] flex items-center justify-center gap-2",
             "px-4 py-3 rounded-lg",
             "text-sm font-semibold transition-colors duration-200",
             "focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2",
@@ -90,7 +90,7 @@ export function PaymentMethodToggle({
           onClick={handleCardClick}
           disabled={disabled}
           className={cn(
-            "relative z-10 flex-1 flex items-center justify-center gap-2",
+            "relative z-10 flex-1 min-h-[44px] flex items-center justify-center gap-2",
             "px-4 py-3 rounded-lg",
             "text-sm font-semibold transition-colors duration-200",
             "focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2",

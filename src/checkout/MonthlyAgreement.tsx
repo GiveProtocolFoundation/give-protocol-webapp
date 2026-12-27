@@ -32,13 +32,13 @@ export const MonthlyAgreement: React.FC<MonthlyAgreementProps> = ({
 
   return (
     <div className="space-y-3 text-sm text-gray-700">
-      <label className="flex items-start gap-3">
+      <label className="flex cursor-pointer items-start gap-3 py-1">
         <input
           type="checkbox"
           checked={hasAgreed}
           aria-invalid={error !== null}
           onChange={handleChange}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-700"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-700"
         />
         <span>{t("checkout.monthly.agree", { amount: totalText })}</span>
       </label>

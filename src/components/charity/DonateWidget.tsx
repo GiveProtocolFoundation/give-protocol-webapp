@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect } from "react";
-import { Heart, AlertTriangle } from "lucide-react";
+import { Heart, AlertTriangle, CreditCard, Wallet, Info } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { DonationModal } from "@/components/web3/donation/DonationModal";
@@ -30,6 +30,63 @@ interface DonateWidgetProps {
   country?: string | null;
   onClose?: () => void;
 }
+
+interface CardOnlyDonateActionsProps {
+  onDonateByCard: () => void;
+}
+
+/**
+ * Payment selection layout shown for US charities without a connected crypto wallet.
+ * @param props - Component props
+ * @returns Card-first donation actions with disabled wallet state and helper note
+ */
+const CardOnlyDonateActions: React.FC<CardOnlyDonateActionsProps> = ({
+  onDonateByCard,
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="space-y-2.5">
+      <Button
+        fullWidth
+        onClick={onDonateByCard}
+        icon={<CreditCard className="h-4 w-4" aria-hidden="true" />}
+      >
+        {t("charity.profile.donate.donateByCard", "Donate by Card")}
+      </Button>
+
+      <button
+        type="button"
+        disabled
+        className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-[10px] bg-gray-50 border border-gray-200 text-slate-500 text-sm font-medium cursor-not-allowed"
+      >
+        <span className="inline-flex items-center gap-2 min-w-0 text-left">
+          <Wallet
+            className="h-4 w-4 shrink-0 text-slate-400"
+            aria-hidden="true"
+          />
+          {t("charity.profile.donate.donateWithWallet", "Donate with Wallet")}
+        </span>
+        <span className="shrink-0 whitespace-nowrap rounded-full bg-gray-200/80 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+          {t("charity.profile.donate.walletNotYetEnabled", "Not yet enabled")}
+        </span>
+      </button>
+
+      <div className="flex items-start gap-2 pt-0.5 text-xs text-slate-500 leading-relaxed">
+        <Info
+          className="h-3.5 w-3.5 shrink-0 text-slate-400 mt-0.5"
+          aria-hidden="true"
+        />
+        <p>
+          {t(
+            "charity.profile.donate.noWalletHelperNote",
+            "This charity hasn't connected a crypto wallet yet. Your gift is processed securely and receives an instant tax receipt.",
+          )}
+        </p>
+      </div>
+    </div>
+  );
+};
 
 /**
  * Donation widget — a single "Donate" button that opens the full donation
@@ -98,6 +155,7 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
       (walletDesignationStatus == null && hasLegacyWallet) ||
       showLegacyBanner);
   const allowDonate = isUsCharity;
+  const isCardOnly = isUsCharity && !allowCrypto;
 
   const body = (
     <div className="space-y-4">
@@ -123,33 +181,32 @@ export const DonateWidget: React.FC<DonateWidgetProps> = ({
           </p>
         </div>
       )}
-      {isUsCharity && !allowCrypto && (
-        <div className="flex items-start gap-2 p-2.5 bg-amber-50 border border-amber-200 rounded-lg">
-          <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-          <p className="text-xs text-amber-700">
-            {t(
-              "charity.profile.donate.cryptoUnavailable",
-              "Wallet donations aren't available for this charity yet. You can still give by card.",
-            )}
-          </p>
-        </div>
+
+      {isCardOnly ? (
+        <CardOnlyDonateActions onDonateByCard={handleDonate} />
+      ) : (
+        <Button
+          fullWidth
+          onClick={handleDonate}
+          disabled={!allowDonate}
+          icon={<Heart className="h-4 w-4" />}
+        >
+          {t("browse.donate", "Donate")}
+        </Button>
       )}
 
-      <Button
-        fullWidth
-        onClick={handleDonate}
-        disabled={!allowDonate}
-        icon={<Heart className="h-4 w-4" />}
-      >
-        {t("browse.donate", "Donate")}
-      </Button>
-
       <p className="text-xs text-gray-400 text-center">
-        {t(
-          "charity.profile.donate.feeNote",
-          "{{percentage}}% platform fee on direct donations. Network gas fees apply.",
-          { percentage: PLATFORM_FEE_PERCENT },
-        )}
+        {isCardOnly
+          ? t(
+              "charity.profile.donate.cardFeeNote",
+              "{{percentage}}% platform fee · Standard card processing fees apply.",
+              { percentage: PLATFORM_FEE_PERCENT },
+            )
+          : t(
+              "charity.profile.donate.feeNote",
+              "{{percentage}}% platform fee on direct donations. Network gas fees apply.",
+              { percentage: PLATFORM_FEE_PERCENT },
+            )}
       </p>
     </div>
   );

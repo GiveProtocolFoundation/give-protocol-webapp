@@ -45,7 +45,9 @@ describe("DonateWidget", () => {
     it("renders fee disclosure text", () => {
       renderWidget();
       expect(
-        screen.getByText(/0\.5% platform fee on direct donations/),
+        screen.getByText(
+          "0.5% platform fee on direct donations. Network gas fees apply.",
+        ),
       ).toBeInTheDocument();
     });
   });
@@ -69,31 +71,106 @@ describe("DonateWidget", () => {
     });
   });
 
-  describe("Wallet warning", () => {
-    it("says card is still available when charity has no wallet and no designation status", () => {
+  describe("No-wallet card-only state", () => {
+    it("renders card-first layout without warning banner when charity has no wallet and no designation status", () => {
       renderWidget({ ...defaultProps, walletAddress: null });
       expect(
-        screen.getByText(/Wallet donations aren.t available.*by card/),
+        screen.queryByText(/Wallet donations aren.t available/),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Donate by Card" }),
+      ).not.toBeDisabled();
+      const walletButton = screen.getByRole("button", {
+        name: /Donate with Wallet/,
+      });
+      expect(walletButton).toBeDisabled();
+      expect(walletButton).toHaveClass("cursor-not-allowed");
+      expect(screen.getByText("Not yet enabled")).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "This charity hasn't connected a crypto wallet yet. Your gift is processed securely and receives an instant tax receipt.",
+        ),
       ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "0.5% platform fee · Standard card processing fees apply.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Network gas fees/i)).not.toBeInTheDocument();
     });
 
-    it("does not show warning when charity has a legacy wallet (grandfathered)", () => {
-      // walletDesignationStatus not provided — treated as legacy: donations allowed, no banner
+    it("opens the donation modal when clicking Donate by Card", async () => {
+      renderWidget({ ...defaultProps, walletAddress: null });
+      fireEvent.click(screen.getByRole("button", { name: "Donate by Card" }));
+      await waitFor(() => {
+        expect(screen.getByTestId("donation-modal")).toBeInTheDocument();
+      });
+    });
+
+    it("keeps standard wallet-connected layout when charity has a legacy wallet (grandfathered)", () => {
+      // walletDesignationStatus not provided — treated as legacy: donations allowed, no card-only layout
       renderWidget();
       expect(
         screen.queryByText(/Wallet donations aren.t available/),
       ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Donate by Card" }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /Donate with Wallet/ }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(/hasn't connected a crypto wallet yet/),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "0.5% platform fee on direct donations. Network gas fees apply.",
+        ),
+      ).toBeInTheDocument();
     });
 
-    it("says card is still available when designation is mid-flight", () => {
+    it("keeps standard wallet-connected layout when designation status is active", () => {
+      renderWidget({ ...defaultProps, walletDesignationStatus: "active" });
+      expect(
+        screen.queryByRole("button", { name: "Donate by Card" }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /Donate with Wallet/ }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "0.5% platform fee on direct donations. Network gas fees apply.",
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it("renders card-first layout without warning banner when designation is mid-flight", () => {
       renderWidget({
         ...defaultProps,
         walletAddress: null,
         walletDesignationStatus: "pending_email_confirmation",
       });
       expect(
-        screen.getByText(/Wallet donations aren.t available.*by card/),
+        screen.queryByText(/Wallet donations aren.t available/),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Donate by Card" }),
+      ).not.toBeDisabled();
+      expect(
+        screen.getByRole("button", { name: /Donate with Wallet/ }),
+      ).toBeDisabled();
+      expect(screen.getByText("Not yet enabled")).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "This charity hasn't connected a crypto wallet yet. Your gift is processed securely and receives an instant tax receipt.",
+        ),
       ).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "0.5% platform fee · Standard card processing fees apply.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Network gas fees/i)).not.toBeInTheDocument();
     });
 
     it("shows legacy banner when wallet present but status is 'unset' (post-migration grandfather)", () => {
@@ -116,17 +193,21 @@ describe("DonateWidget", () => {
       expect(screen.getByText("Donate").closest("button")).not.toBeDisabled();
     });
 
-    it("keeps Donate enabled for card gifts when status is pending", () => {
+    it("keeps Donate by Card enabled for card gifts when status is pending", () => {
       renderWidget({
         ...defaultProps,
         walletDesignationStatus: "pending_email_confirmation",
       });
-      expect(screen.getByText("Donate").closest("button")).not.toBeDisabled();
+      expect(
+        screen.getByText("Donate by Card").closest("button"),
+      ).not.toBeDisabled();
     });
 
-    it("keeps Donate enabled for card gifts when no wallet and no status", () => {
+    it("keeps Donate by Card enabled for card gifts when no wallet and no status", () => {
       renderWidget({ ...defaultProps, walletAddress: null });
-      expect(screen.getByText("Donate").closest("button")).not.toBeDisabled();
+      expect(
+        screen.getByText("Donate by Card").closest("button"),
+      ).not.toBeDisabled();
     });
   });
 
@@ -196,7 +277,7 @@ describe("DonateWidget", () => {
       expect(screen.getByText("Donate").closest("button")).not.toBeDisabled();
     });
 
-    it("hides wallet-status banners for non-US charities", () => {
+    it("hides wallet-status and card-only UI for non-US charities", () => {
       renderWidget({
         ...defaultProps,
         walletAddress: null,
@@ -205,6 +286,16 @@ describe("DonateWidget", () => {
       expect(
         screen.queryByText(/Wallet donations aren.t available/),
       ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Donate by Card" }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: /Donate with Wallet/ }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(/hasn't connected a crypto wallet yet/),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText("Donate").closest("button")).toBeDisabled();
       expect(
         screen.getByText(/Donations to charities outside the United States/),
       ).toBeInTheDocument();

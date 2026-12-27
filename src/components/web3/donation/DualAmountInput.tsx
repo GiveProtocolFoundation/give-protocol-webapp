@@ -123,7 +123,7 @@ export function DualAmountInput({
       <div className="flex items-center justify-between">
         <label
           htmlFor="donation-amount-input"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-gray-700 dark:text-gray-300"
         >
           Donation Amount
         </label>
@@ -131,7 +131,7 @@ export function DualAmountInput({
           <button
             type="button"
             onClick={handleToggleMode}
-            className="flex items-center space-x-1 text-sm text-emerald-600 hover:text-emerald-700"
+            className="min-h-[44px] px-2 -my-1.5 flex items-center space-x-1 text-sm font-medium text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300 rounded-md"
           >
             <ArrowLeftRight className="w-4 h-4" />
             <span>
@@ -152,27 +152,27 @@ export function DualAmountInput({
           placeholder="0.00"
           aria-invalid={hasAmountError}
           className={cn(
-            "w-full py-4 border-2 rounded-xl transition-all duration-200",
+            "w-full py-4 border-2 rounded-xl transition-all duration-200 bg-white dark:bg-slate-800 text-gray-900 dark:text-white",
             "focus:outline-none focus:ring-3 focus:ring-emerald-500/30 focus:border-emerald-500",
             "text-lg font-semibold text-right",
             // Hide native number input spin buttons to avoid clash with suffix
             "[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
             // Left padding for input, right padding for suffix (symbol + MAX button)
-            "pl-4 pr-32",
+            "pl-4 pr-36",
             hasInsufficientBalance || hasAmountError
               ? "border-red-400 focus:border-red-500 focus:ring-red-500/30"
-              : "border-gray-300",
+              : "border-gray-300 dark:border-slate-600",
           )}
         />
         <div className="absolute right-3 top-0 h-full flex items-center gap-2 pointer-events-none">
-          <span className="text-sm font-medium text-gray-500 min-w-[3rem] text-right">
+          <span className="text-sm font-medium text-gray-500 dark:text-gray-400 min-w-[3rem] text-right">
             {inputMode === "crypto" ? token.symbol : selectedCurrency.code}
           </span>
           {maxBalance !== undefined && (
             <button
               type="button"
               onClick={handleMaxClick}
-              className="px-3 py-1 text-xs font-bold text-emerald-600 hover:text-white bg-emerald-50 hover:bg-emerald-600 rounded-md uppercase transition-all duration-200 hover:shadow-md pointer-events-auto"
+              className="min-h-[36px] min-w-[44px] px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:text-white bg-emerald-50 dark:bg-emerald-900/40 hover:bg-emerald-700 dark:hover:bg-emerald-600 rounded-md uppercase transition-all duration-200 hover:shadow-md pointer-events-auto"
             >
               Max
             </button>
@@ -182,12 +182,14 @@ export function DualAmountInput({
 
       <div className="flex items-center justify-between text-sm">
         {maxBalance !== undefined && (
-          <div className="text-gray-600">
+          <div className="text-gray-600 dark:text-gray-400">
             <span className="font-medium">Balance:</span>{" "}
             <span
               className={cn(
                 "font-semibold",
-                value > maxBalance ? "text-red-600" : "text-gray-900",
+                value > maxBalance
+                  ? "text-red-600 dark:text-red-400"
+                  : "text-gray-900 dark:text-white",
               )}
             >
               {maxBalance.toFixed(6)} {token.symbol}
@@ -195,7 +197,7 @@ export function DualAmountInput({
           </div>
         )}
         {hasPrice && value > 0 && (
-          <div className="text-gray-500">
+          <div className="text-gray-500 dark:text-gray-400">
             {inputMode === "crypto" ? (
               <span>
                 ≈ {selectedCurrency.symbol}

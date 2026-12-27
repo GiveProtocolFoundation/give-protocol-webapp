@@ -9,6 +9,7 @@ import type { GiftRecipient } from "@/checkout/gift";
 import { getFiatCurrencyByCode } from "@/config/fiatCurrencies";
 import type { FiatCurrencyConfig } from "@/config/fiatCurrencies";
 import { getERC20TokensForChain } from "@/config/tokens";
+import { PREFERRED_PAYMENT_METHOD_KEY } from "@/utils/givingPreference";
 
 const isCardCheckoutOpen = jest.fn<() => boolean>();
 jest.unstable_mockModule("@/config/cardCheckout", () => ({
@@ -57,6 +58,7 @@ function typeAmount(value: string): void {
 
 describe("CardGift", () => {
   beforeEach(() => {
+    localStorage.clear();
     isCardCheckoutOpen.mockReturnValue(true);
   });
 
@@ -118,5 +120,58 @@ describe("CardGift", () => {
     expect(screen.getByRole("status").textContent).toContain(
       "aren't available on this page",
     );
+  });
+
+  it("uses 2-column mobile preset grid, >=44px touch targets, bg-none select, and multi-char symbol padding", () => {
+    render(<Harness recipient={CHARITY} />);
+
+    const presetBtn = screen.getByRole("button", { name: "$50" });
+    expect(presetBtn.className).toContain("min-h-[44px]");
+    expect(presetBtn.className).toContain("whitespace-nowrap");
+    expect(presetBtn.parentElement?.className).toContain("grid-cols-2");
+    expect(presetBtn.parentElement?.className).toContain("sm:grid-cols-4");
+
+    const currencySelect = screen.getByLabelText("Currency");
+    expect(currencySelect.className).toContain("bg-none");
+    expect(currencySelect.className).toContain("min-h-[48px]");
+    expect(currencySelect.className).toContain("text-base");
+
+    // 1-char "$" -> pl-8; 2-char "C$" -> pl-10; 3-char "CHF" -> pl-14
+    expect(screen.getByPlaceholderText("Custom amount").className).toContain(
+      "pl-8",
+    );
+    fireEvent.change(currencySelect, { target: { value: "CAD" } });
+    expect(screen.getByPlaceholderText("Custom amount").className).toContain(
+      "pl-10",
+    );
+    fireEvent.change(currencySelect, { target: { value: "CHF" } });
+    expect(screen.getByPlaceholderText("Custom amount").className).toContain(
+      "pl-14",
+    );
+  });
+
+  it("passes frequency=monthly to /checkout and records card preference on continue", () => {
+    render(
+      <CardGift
+        recipient={FUND}
+        amount={50}
+        onAmountChange={jest.fn()}
+        currency={USD}
+        onCurrencyChange={jest.fn()}
+        selectedToken={TOKEN}
+        frequency="monthly"
+      />,
+    );
+
+    expect(screen.getByText(/per month/i)).toBeTruthy();
+    const link = continueLink();
+    expect(link?.getAttribute("href")).toBe(
+      `/checkout?fund=${ID}&amount=50&currency=USD&fees=0&frequency=monthly`,
+    );
+
+    if (link) {
+      fireEvent.click(link);
+    }
+    expect(localStorage.getItem(PREFERRED_PAYMENT_METHOD_KEY)).toBe("card");
   });
 });

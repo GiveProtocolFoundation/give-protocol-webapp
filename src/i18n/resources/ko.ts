@@ -1556,6 +1556,13 @@ export default {
       "이 단체는 레거시 지갑 주소를 사용하고 있습니다.",
     "charity.profile.donate.feeNote":
       "직접 기부에 대한 플랫폼 수수료 {{percentage}}%. 네트워크 수수료 적용.",
+    "charity.profile.donate.donateByCard": "카드로 기부하기",
+    "charity.profile.donate.donateWithWallet": "지갑으로 기부하기",
+    "charity.profile.donate.walletNotYetEnabled": "아직 사용 불가",
+    "charity.profile.donate.noWalletHelperNote":
+      "이 단체는 아직 암호화폐 지갑을 연결하지 않았습니다. 기부금은 안전하게 처리되며 즉시 세금 영수증이 발급됩니다.",
+    "charity.profile.donate.cardFeeNote":
+      "플랫폼 수수료 {{percentage}}% · 표준 카드 결제 수수료가 적용됩니다.",
     "charity.profile.donate.jurisdictionUnavailable":
       "미국 외 자선 단체에 대한 기부는 Give Protocol에서 아직 지원되지 않습니다.",
     "portfolio.title": "포트폴리오 펀드",
@@ -2008,5 +2015,15 @@ export default {
     "charity.vetting.selectCategory": "유형 선택",
     "browse.filter.servingIn": "활동 지역",
     "browse.filter.registeredIn": "등록 지역",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "기부하려면 지갑을 연결하세요",
+    "donation.wallet.connectMonthlyPrompt": "정기 월간 기부를 예약하려면 지갑을 연결하세요",
+    "donation.wallet.connectHelper": "WalletConnect, 모바일 지갑 앱 및 브라우저 지갑을 지원합니다.",
+    "donation.wallet.evmRequired": "온체인 기부에는 EVM 네트워크가 필요합니다. 계속하려면 EVM 지갑을 연결하세요.",
+    "donation.presets.quickAmounts": "빠른 금액 선택",
+    "donation.presets.customPlaceholder": "직접 입력",
+    "donation.currency.label": "통화",
+    "donation.switchToCrypto": "암호화폐 / 지갑으로 기부하기",
   },
 };

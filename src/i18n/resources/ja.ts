@@ -1592,6 +1592,13 @@ export default {
       "この団体はレガシーウォレットアドレスを使用しています。",
     "charity.profile.donate.feeNote":
       "直接寄付のプラットフォーム手数料は{{percentage}}%です。ネットワーク手数料が適用されます。",
+    "charity.profile.donate.donateByCard": "カードで寄付する",
+    "charity.profile.donate.donateWithWallet": "ウォレットで寄付する",
+    "charity.profile.donate.walletNotYetEnabled": "未対応",
+    "charity.profile.donate.noWalletHelperNote":
+      "この団体はまだ暗号資産ウォレットを接続していません。ご寄付は安全に処理され、即時に領収書が発行されます。",
+    "charity.profile.donate.cardFeeNote":
+      "プラットフォーム手数料は{{percentage}}%です · 標準のカード決済手数料が適用されます。",
     "charity.profile.donate.jurisdictionUnavailable":
       "米国以外の慈善団体への寄付は、Give Protocolではまだご利用いただけません。",
     "portfolio.title": "ポートフォリオファンド",
@@ -2051,5 +2058,15 @@ export default {
     "charity.vetting.selectCategory": "カテゴリーを選択",
     "browse.filter.servingIn": "活動地域",
     "browse.filter.registeredIn": "登録地域",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "ウォレットを接続して寄付する",
+    "donation.wallet.connectMonthlyPrompt": "ウォレットを接続して毎月の寄付を設定する",
+    "donation.wallet.connectHelper": "WalletConnect、モバイルウォレットアプリ、ブラウザウォレットに対応しています。",
+    "donation.wallet.evmRequired": "オンチェーン寄付にはEVMネットワークが必要です。続行するにはEVMウォレットを接続してください。",
+    "donation.presets.quickAmounts": "クイック金額",
+    "donation.presets.customPlaceholder": "任意の金額",
+    "donation.currency.label": "通貨",
+    "donation.switchToCrypto": "暗号資産 / ウォレットで寄付する",
   },
 };

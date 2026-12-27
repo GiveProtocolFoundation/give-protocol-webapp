@@ -1547,6 +1547,13 @@ export default {
       "تستخدم هذه المنظمة عنوان محفظة قديم.",
     "charity.profile.donate.feeNote":
       "رسوم منصة {{percentage}}% على التبرعات المباشرة. تُطبَّق رسوم الشبكة.",
+    "charity.profile.donate.donateByCard": "التبرع بالبطاقة",
+    "charity.profile.donate.donateWithWallet": "التبرع بالمحفظة",
+    "charity.profile.donate.walletNotYetEnabled": "غير مفعّل بعد",
+    "charity.profile.donate.noWalletHelperNote":
+      "لم تقم هذه المنظمة بربط محفظة عملات رقمية بعد. تتم معالجة تبرعك بأمان مع استلام إيصال ضريبي فوري.",
+    "charity.profile.donate.cardFeeNote":
+      "رسوم منصة {{percentage}}% · تُطبَّق رسوم معالجة البطاقات القياسية.",
     "charity.profile.donate.jurisdictionUnavailable":
       "التبرعات للمنظمات الخيرية خارج الولايات المتحدة ليست متاحة بعد على Give Protocol.",
     "portfolio.title": "صناديق المحافظ",
@@ -1994,5 +2001,15 @@ export default {
     "charity.vetting.selectCategory": "اختر الفئة",
     "browse.filter.servingIn": "تعمل في",
     "browse.filter.registeredIn": "مسجلة في",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "اربط محفظتك للتبرع",
+    "donation.wallet.connectMonthlyPrompt": "اربط محفظتك لجدولة تبرعات شهرية",
+    "donation.wallet.connectHelper": "يدعم WalletConnect وتطبيقات المحافظ على الهاتف ومحافظ المتصفح.",
+    "donation.wallet.evmRequired": "تتطلب التبرعات على السلسلة شبكة EVM. اربط محفظة EVM للمتابعة.",
+    "donation.presets.quickAmounts": "مبالغ سريعة",
+    "donation.presets.customPlaceholder": "مبلغ مخصص",
+    "donation.currency.label": "العملة",
+    "donation.switchToCrypto": "التبرع بالعملات الرقمية / المحفظة",
   },
 };

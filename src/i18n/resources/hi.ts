@@ -1549,6 +1549,13 @@ export default {
       "यह संगठन एक पुराने वॉलेट पते का उपयोग कर रहा है।",
     "charity.profile.donate.feeNote":
       "प्रत्यक्ष दान पर {{percentage}}% प्लेटफ़ॉर्म शुल्क। नेटवर्क शुल्क लागू होते हैं।",
+    "charity.profile.donate.donateByCard": "कार्ड से दान करें",
+    "charity.profile.donate.donateWithWallet": "वॉलेट से दान करें",
+    "charity.profile.donate.walletNotYetEnabled": "अभी सक्षम नहीं",
+    "charity.profile.donate.noWalletHelperNote":
+      "इस संस्था ने अभी तक क्रिप्टो वॉलेट कनेक्ट नहीं किया है। आपका दान सुरक्षित रूप से प्रोसेस होता है और तुरंत टैक्स रसीद मिलती है।",
+    "charity.profile.donate.cardFeeNote":
+      "{{percentage}}% प्लेटफ़ॉर्म शुल्क · मानक कार्ड प्रोसेसिंग शुल्क लागू होते हैं।",
     "charity.profile.donate.jurisdictionUnavailable":
       "संयुक्त राज्य अमेरिका के बाहर के धर्मार्थ संगठनों के लिए दान अभी Give Protocol पर उपलब्ध नहीं है।",
     "portfolio.title": "पोर्टफोलियो फ़ंड",
@@ -1996,5 +2003,15 @@ export default {
     "charity.vetting.selectCategory": "श्रेणी चुनें",
     "browse.filter.servingIn": "सेवा क्षेत्र",
     "browse.filter.registeredIn": "पंजीकृत क्षेत्र",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "दान करने के लिए अपना वॉलेट कनेक्ट करें",
+    "donation.wallet.connectMonthlyPrompt": "मासिक दान शेड्यूल करने के लिए अपना वॉलेट कनेक्ट करें",
+    "donation.wallet.connectHelper": "WalletConnect, मोबाइल वॉलेट ऐप्स और ब्राउज़र वॉलेट का समर्थन करता है।",
+    "donation.wallet.evmRequired": "ऑन-चेन दान के लिए EVM नेटवर्क आवश्यक है। जारी रखने के लिए EVM वॉलेट कनेक्ट करें।",
+    "donation.presets.quickAmounts": "त्वरित राशि",
+    "donation.presets.customPlaceholder": "कस्टम राशि",
+    "donation.currency.label": "मुद्रा",
+    "donation.switchToCrypto": "क्रिप्टो / वॉलेट से दान करें",
   },
 };

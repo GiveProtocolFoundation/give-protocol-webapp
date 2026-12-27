@@ -29,7 +29,7 @@ export const TextField: React.FC<TextFieldProps> = ({
         id={id}
         aria-invalid={error !== null}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="h-12 w-full rounded-md border border-gray-300 bg-white px-3 text-gray-900 aria-[invalid=true]:border-red-600"
+        className="h-12 w-full rounded-md border border-gray-300 bg-white px-3 text-base text-gray-900 aria-[invalid=true]:border-red-600"
       />
       {error && (
         <p id={`${id}-error`} className="mt-1 text-sm text-red-700">

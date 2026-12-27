@@ -132,7 +132,7 @@ export function TokenSelector({
     <div className="relative">
       <label
         htmlFor="token-selector"
-        className="block text-sm font-medium text-gray-700 mb-2"
+        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
       >
         Select Token
       </label>
@@ -143,7 +143,7 @@ export function TokenSelector({
         onClick={handleToggle}
         aria-label="Select donation token"
         aria-expanded={isOpen}
-        className="w-full flex items-center justify-between px-4 py-3 bg-white border border-gray-300 rounded-lg hover:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        className="w-full min-h-[48px] flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-600 rounded-lg hover:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
       >
         <img
           src={selectedToken.icon}
@@ -151,17 +151,17 @@ export function TokenSelector({
           className="w-6 h-6 rounded-full mr-3"
         />
         <div className="flex-1 text-left">
-          <div className="font-medium text-gray-900">
+          <div className="font-medium text-gray-900 dark:text-white">
             {getDisplaySymbol(selectedToken)}
           </div>
           {isLoadingBalance && (
-            <div className="flex items-center gap-1 text-sm text-gray-500">
+            <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
               <Loader2 className="w-3 h-3 animate-spin" />
               <span>Loading balance...</span>
             </div>
           )}
           {!isLoadingBalance && walletBalance !== undefined && (
-            <div className="text-sm text-gray-500">
+            <div className="text-sm text-gray-500 dark:text-gray-400">
               Balance:{" "}
               {formatCrypto(walletBalance, toDisplayToken(selectedToken), {
                 decimals: 4,
@@ -180,7 +180,7 @@ export function TokenSelector({
       </button>
 
       {isOpen && (
-        <div className="absolute z-10 w-full mt-2 bg-white border border-gray-200 rounded-lg shadow-lg py-2 max-h-96 overflow-y-auto">
+        <div className="absolute z-20 w-full mt-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-lg py-2 max-h-72 overflow-y-auto overscroll-contain">
           {availableTokens.map((token) => {
             const price = tokenPrices[token.coingeckoId];
             const isSelected = token.symbol === selectedToken.symbol;
@@ -197,8 +197,8 @@ export function TokenSelector({
                 data-symbol={token.symbol}
                 onClick={handleSelect}
                 className={cn(
-                  "w-full flex items-center space-x-3 px-4 py-3 hover:bg-emerald-50 transition-colors",
-                  isSelected && "bg-emerald-50",
+                  "w-full min-h-[48px] flex items-center space-x-3 px-4 py-3 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors",
+                  isSelected && "bg-emerald-50 dark:bg-emerald-900/30",
                 )}
               >
                 <img
@@ -207,10 +207,10 @@ export function TokenSelector({
                   className="w-6 h-6 rounded-full flex-shrink-0"
                 />
                 <div className="flex-1 text-left min-w-0">
-                  <div className="font-medium text-gray-900">
+                  <div className="font-medium text-gray-900 dark:text-white">
                     {getDisplaySymbol(token)}
                   </div>
-                  <div className="text-sm text-gray-500">
+                  <div className="text-sm text-gray-500 dark:text-gray-400">
                     {tokenSubtitle(token)}
                   </div>
                   {isLoadingAllBalances && (
@@ -220,7 +220,7 @@ export function TokenSelector({
                     </div>
                   )}
                   {!isLoadingAllBalances && tokenBalance !== undefined && (
-                    <div className="text-xs text-gray-600 mt-0.5">
+                    <div className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
                       Balance:{" "}
                       {formatCrypto(tokenBalance, toDisplayToken(token), {
                         decimals: 4,
@@ -231,7 +231,7 @@ export function TokenSelector({
                   )}
                 </div>
                 {price !== undefined && (
-                  <div className="text-sm text-gray-600 flex-shrink-0">
+                  <div className="text-sm text-gray-600 dark:text-gray-300 flex-shrink-0">
                     {formatFiat(price, selectedCurrency, { decimals: 2 })}
                   </div>
                 )}

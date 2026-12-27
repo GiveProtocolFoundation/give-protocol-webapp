@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { isGiftCurrency } from "../../../../supabase/functions/_shared/money.ts";
@@ -12,8 +12,10 @@ import {
 } from "@/config/fiatCurrencies";
 import type { TokenConfig } from "@/config/tokens";
 import { useTranslation } from "@/hooks/useTranslation";
+import { setPreferredPaymentMethod } from "@/utils/givingPreference";
 import { FiatCurrencySelector } from "./FiatCurrencySelector";
 import { FiatPresets } from "./FiatPresets";
+import type { DonationFrequency } from "./types/donation";
 
 interface CardGiftProps {
   /** Charity or fund that the gift is for, or null when the page has none */
@@ -25,6 +27,8 @@ interface CardGiftProps {
   onCurrencyChange: (_currency: FiatCurrencyConfig) => void;
   /** Token for the shared amount buttons; card gifts don't convert to it */
   selectedToken: TokenConfig;
+  /** One-time or recurring monthly card gift (defaults to "once") */
+  frequency?: DonationFrequency;
 }
 
 /**
@@ -33,12 +37,14 @@ interface CardGiftProps {
  * @param recipient - Charity or fund
  * @param amount - Amount in major units
  * @param currencyCode - Currency
+ * @param isMonthly - Whether this is a monthly recurring gift
  * @returns Path, or null when the amount is not allowed
  */
 function checkoutPath(
   recipient: GiftRecipient,
   amount: number,
   currencyCode: string,
+  isMonthly: boolean,
 ): string | null {
   if (!isGiftCurrency(currencyCode)) return null;
   const typed = String(amount);
@@ -48,7 +54,7 @@ function checkoutPath(
     amount: typed,
     currency: currencyCode,
     coverFees: false,
-    isMonthly: false,
+    isMonthly,
   });
 }
 
@@ -65,8 +71,12 @@ export const CardGift: React.FC<CardGiftProps> = ({
   currency,
   onCurrencyChange,
   selectedToken,
+  frequency = "once",
 }) => {
   const { t } = useTranslation();
+  const handleContinueClick = useCallback(() => {
+    setPreferredPaymentMethod("card");
+  }, []);
 
   if (!recipient || !isCardCheckoutOpen()) {
     return (
@@ -81,7 +91,8 @@ export const CardGift: React.FC<CardGiftProps> = ({
     );
   }
 
-  const path = checkoutPath(recipient, amount, currency.code);
+  const isMonthly = frequency === "monthly";
+  const path = checkoutPath(recipient, amount, currency.code, isMonthly);
   return (
     <div className="space-y-6">
       <FiatCurrencySelector value={currency.code} onChange={onCurrencyChange} />
@@ -104,6 +115,11 @@ export const CardGift: React.FC<CardGiftProps> = ({
           </p>
           <p className="text-3xl font-bold text-gray-900 dark:text-white">
             {formatCurrencyAmount(amount, currency)}
+            {isMonthly && (
+              <span className="ml-1.5 text-base font-medium text-gray-500 dark:text-gray-400">
+                / {t("modal.donation.perMonth", "per month")}
+              </span>
+            )}
           </p>
         </div>
       )}
@@ -112,7 +128,8 @@ export const CardGift: React.FC<CardGiftProps> = ({
         {path ? (
           <a
             href={path}
-            className="flex w-full items-center justify-center rounded-[10px] bg-emerald-700 px-6 py-3 text-lg font-medium text-white shadow-cta transition-colors hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+            onClick={handleContinueClick}
+            className="flex min-h-[48px] w-full items-center justify-center rounded-[10px] bg-emerald-700 px-6 py-3 text-lg font-medium text-white shadow-cta transition-colors hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
           >
             {t("donation.card.continue")}
             <ArrowRight aria-hidden="true" className="ml-2 h-5 w-5" />

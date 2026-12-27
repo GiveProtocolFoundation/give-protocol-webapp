@@ -1639,6 +1639,13 @@ export default {
       "Esta organización utiliza una dirección de billetera heredada.",
     "charity.profile.donate.feeNote":
       "{{percentage}}% de tarifa de plataforma en donaciones directas. Se aplican tarifas de red.",
+    "charity.profile.donate.donateByCard": "Donar con tarjeta",
+    "charity.profile.donate.donateWithWallet": "Donar con billetera",
+    "charity.profile.donate.walletNotYetEnabled": "Aún no habilitado",
+    "charity.profile.donate.noWalletHelperNote":
+      "Esta organización aún no ha conectado una billetera cripto. Tu donación se procesa de forma segura y recibe un recibo fiscal instantáneo.",
+    "charity.profile.donate.cardFeeNote":
+      "{{percentage}}% de tarifa de plataforma · Se aplican tarifas estándar de procesamiento con tarjeta.",
     "charity.profile.donate.jurisdictionUnavailable":
       "Las donaciones a organizaciones benéficas fuera de los Estados Unidos aún no están disponibles en Give Protocol.",
     "portfolio.title": "Fondos de Portafolio",
@@ -2108,5 +2115,15 @@ export default {
     "charity.vetting.selectCategory": "Seleccionar Categoría",
     "browse.filter.servingIn": "Opera en",
     "browse.filter.registeredIn": "Registrada en",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "Conecte su billetera para donar",
+    "donation.wallet.connectMonthlyPrompt": "Conecte su billetera para programar donaciones mensuales",
+    "donation.wallet.connectHelper": "Compatible con WalletConnect, apps de billetera móvil y billeteras de navegador.",
+    "donation.wallet.evmRequired": "Las donaciones en cadena requieren una red EVM. Conecte una billetera EVM para continuar.",
+    "donation.presets.quickAmounts": "Montos rápidos",
+    "donation.presets.customPlaceholder": "Monto personalizado",
+    "donation.currency.label": "Moneda",
+    "donation.switchToCrypto": "Pagar con cripto / billetera",
   },
 };

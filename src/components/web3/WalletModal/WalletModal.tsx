@@ -472,6 +472,8 @@ export const WalletModal: React.FC<WalletModalProps> = ({
     /** Dismiss modal on Escape key press. */
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !isConnecting) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
         onClose();
       }
     };
