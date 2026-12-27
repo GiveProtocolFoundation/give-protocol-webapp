@@ -105,6 +105,61 @@ const VolunteerHourCard: React.FC<VolunteerHourCardProps> = ({
 };
 
 /**
+ * Pending logged hours, or a notice when there are none or they did not load
+ */
+const PendingHoursList: React.FC<
+  Pick<HoursVerificationTabProps, "pendingHours" | "onVerify" | "onReject">
+> = ({ pendingHours, onVerify, onReject }) => {
+  const { t } = useTranslation();
+
+  if (pendingHours === null) {
+    return (
+      <p role="alert" className="py-12 text-center text-red-600">
+        {t(
+          "volunteer.loggedHoursLoadError",
+          "Couldn't load logged hours. Refresh the data to try again.",
+        )}
+      </p>
+    );
+  }
+
+  if (pendingHours.length === 0) {
+    return (
+      <div className="py-12 text-center">
+        <span className="mx-auto w-14 h-14 bg-emerald-100 dark:bg-emerald-900 rounded-full flex items-center justify-center mb-4">
+          <Clock className="h-7 w-7 text-emerald-400" aria-hidden="true" />
+        </span>
+        <h4 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
+          {t("volunteer.allCaughtUp", "All caught up!")}
+        </h4>
+        <p className="text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+          {t(
+            "volunteer.noPendingLoggedHours",
+            "No pending logged hours to verify.",
+          )}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {pendingHours.map((hours) => (
+        <VolunteerHourCard
+          key={hours.id}
+          hours={hours}
+          hoursLabel={t("volunteer.hours", "hours")}
+          verifyLabel={t("volunteer.verify", "Verify")}
+          rejectLabel={t("volunteer.reject", "Reject")}
+          onVerify={onVerify}
+          onReject={onReject}
+        />
+      ))}
+    </div>
+  );
+};
+
+/**
  * Unified tab for verifying both formal volunteer hours and self-reported hours
  */
 export const HoursVerificationTab: React.FC<HoursVerificationTabProps> = ({
@@ -208,45 +263,12 @@ export const HoursVerificationTab: React.FC<HoursVerificationTabProps> = ({
                 {t("contributions.export", "Export")}
               </Button>
             </div>
-            <div className="p-4 sm:p-6 space-y-4">
-              {pendingHours === null && (
-                <p role="alert" className="py-12 text-center text-red-600">
-                  {t(
-                    "volunteer.loggedHoursLoadError",
-                    "Couldn't load logged hours. Refresh the data to try again.",
-                  )}
-                </p>
-              )}
-              {pendingHours?.length === 0 && (
-                <div className="py-12 text-center">
-                  <span className="mx-auto w-14 h-14 bg-emerald-100 dark:bg-emerald-900 rounded-full flex items-center justify-center mb-4">
-                    <Clock
-                      className="h-7 w-7 text-emerald-400"
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <h4 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
-                    {t("volunteer.allCaughtUp", "All caught up!")}
-                  </h4>
-                  <p className="text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
-                    {t(
-                      "volunteer.noPendingLoggedHours",
-                      "No pending logged hours to verify.",
-                    )}
-                  </p>
-                </div>
-              )}
-              {pendingHours?.map((hours) => (
-                <VolunteerHourCard
-                  key={hours.id}
-                  hours={hours}
-                  hoursLabel={t("volunteer.hours", "hours")}
-                  verifyLabel={t("volunteer.verify", "Verify")}
-                  rejectLabel={t("volunteer.reject", "Reject")}
-                  onVerify={onVerify}
-                  onReject={onReject}
-                />
-              ))}
+            <div className="p-4 sm:p-6">
+              <PendingHoursList
+                pendingHours={pendingHours}
+                onVerify={onVerify}
+                onReject={onReject}
+              />
             </div>
           </div>
         </section>
