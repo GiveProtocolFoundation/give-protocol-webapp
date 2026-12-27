@@ -1,5 +1,5 @@
 -- =============================================================================
--- TEOS refresh checks (migration 20261226210000)
+-- TEOS refresh checks (migrations 20261226210000, 20261227030000)
 --
 -- One transaction, rolled back; nothing persists. Run as the database owner on
 -- a non-production project with no refresh running and empty teos_* tables.
@@ -69,7 +69,8 @@ SELECT pg_temp.check_that('second load writes only the changes',
      FROM pg_temp.load(
        E'990000001|Kept|Boston|MA|United States|PC\n990000004|New name|Boston|MA|United States|EO,LODGE\n'
        || E'990000006|Joins|Boston|MA|United States|PC\n',
-       E'990000002|Twice||1 Main St|Boston|MA|02101|US|03|15-MAY-2020|01-JUN-2021|\n') l));
+       E'990000002|Twice||1 Main St|Boston|MA|02101|US|03|15-MAY-2010|01-JUN-2011|15-MAY-2010\n'
+       || E'990000002|Twice||1 Main St|Boston|MA|02101|US|03|15-MAY-2020|01-JUN-2021|\n') l));
 SELECT pg_temp.check_that('an organization that left the list is removed',
   (SELECT array_agg(ein ORDER BY ein) = ARRAY['990000001', '990000004', '990000006'] FROM public.teos_pub78_data));
 
@@ -77,6 +78,14 @@ SELECT pg_temp.check_that('a much shorter file fails the run and keeps the list'
   (SELECT l.status = 'failed' AND l.error_message LIKE 'pub78 file has 1 usable rows%'
      FROM pg_temp.load(E'990000001|Kept|Boston|MA|United States|PC\n', '') l)
   AND (SELECT count(*) = 3 FROM public.teos_pub78_data));
+
+-- Unchanged files
+SELECT public.teos_refresh_start();
+SELECT public.teos_refresh_unchanged(run_id, 'a', 'b') FROM public.teos_refresh_claim();
+SELECT pg_temp.check_that('an unchanged run succeeds with the totals of the last good run',
+  (SELECT l.status = 'success' AND l.pub78_total = 3 AND l.revoc_total = 2 AND l.pub78_version = 'a'
+     FROM public.teos_refresh_log l ORDER BY l.started_at DESC LIMIT 1));
+UPDATE public.teos_refresh_log SET started_at = started_at - INTERVAL '1 day';
 
 -- Lease and offset
 SELECT public.teos_refresh_start();
@@ -90,11 +99,13 @@ SELECT pg_temp.check_that('a chunk for another offset is refused',
 SELECT public.teos_refresh_append(run_id, 'pub78', 0, 9,
   (SELECT string_agg(format('%s|N|||US|PC', ein), E'\n') FROM public.teos_pub78_data), TRUE) FROM _claim;
 SELECT public.teos_refresh_append(run_id, 'revocations', 0, 9,
-  E'990000002|Twice||1 Main St|Boston|MA|02101|US|03|15-MAY-2020|01-JUN-2021|\n', TRUE) FROM _claim;
+  E'990000002|Twice||1 Main St|Boston|MA|02101|US|03|15-MAY-2010|01-JUN-2011|15-MAY-2010\n'
+       || E'990000002|Twice||1 Main St|Boston|MA|02101|US|03|15-MAY-2020|01-JUN-2021|\n', TRUE) FROM _claim;
 TRUNCATE public.teos_pub78_staging;
 SELECT public.teos_refresh_tick();
 SELECT pg_temp.check_that('lost staging rows fail the run and keep the list',
-  (SELECT l.status = 'failed' FROM public.teos_refresh_log l JOIN _claim c ON c.run_id = l.id)
+  (SELECT l.status = 'failed' AND l.error_message LIKE 'Staging tables lost rows%'
+     FROM public.teos_refresh_log l JOIN _claim c ON c.run_id = l.id)
   AND (SELECT count(*) = 3 FROM public.teos_pub78_data));
 
 SELECT public.teos_refresh_start();
