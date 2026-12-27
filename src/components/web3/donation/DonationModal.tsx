@@ -8,7 +8,7 @@ import React, {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { createPortal } from "react-dom";
-import { X, CheckCircle2, Calendar, Zap, Wallet } from "lucide-react";
+import { X, CheckCircle2, Calendar, Zap, Wallet, Info } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import {
@@ -74,6 +74,26 @@ function SecondaryCryptoOption({
         <Wallet className="h-3.5 w-3.5" aria-hidden="true" />
         <span>{label}</span>
       </button>
+    </div>
+  );
+}
+
+/** Inline notice shown inside the modal when a donor tries to select Wallet for a charity without one. */
+function WalletUnavailableNotice({
+  message,
+}: {
+  message: string;
+}): React.ReactElement {
+  return (
+    <div
+      role="status"
+      className="mt-3 flex items-start gap-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300"
+    >
+      <Info
+        className="h-4 w-4 shrink-0 text-slate-400 mt-0.5"
+        aria-hidden="true"
+      />
+      <p>{message}</p>
     </div>
   );
 }
@@ -437,9 +457,13 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     );
   }, [state.fiatCurrencyCode]);
 
+  const [showWalletUnavailableNotice, setShowWalletUnavailableNotice] =
+    useState(false);
+
   // Action handlers
   const handlePaymentMethodChange = useCallback(
     (method: PaymentMethod) => {
+      setShowWalletUnavailableNotice(false);
       if (isWalletDetected) {
         setPreferredPaymentMethod(method);
       }
@@ -447,6 +471,10 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     },
     [isWalletDetected],
   );
+
+  const handleCryptoUnavailableClick = useCallback(() => {
+    setShowWalletUnavailableNotice(true);
+  }, []);
 
   const handleSwitchToCrypto = useCallback(() => {
     dispatch({ type: "SET_PAYMENT_METHOD", payload: "crypto" });
@@ -572,7 +600,18 @@ export const DonationModal: React.FC<DonationModalProps> = ({
               onChange={handlePaymentMethodChange}
               disabled={state.step === "processing"}
               cryptoDisabled={!cryptoAvailable}
+              onCryptoUnavailableClick={
+                !cryptoAvailable ? handleCryptoUnavailableClick : undefined
+              }
             />
+            {showWalletUnavailableNotice && !cryptoAvailable && (
+              <WalletUnavailableNotice
+                message={t(
+                  "charity.profile.donate.cryptoUnavailable",
+                  "Wallet donations haven't yet been set up for this charity. You can still give by card.",
+                )}
+              />
+            )}
           </div>
         )}
 

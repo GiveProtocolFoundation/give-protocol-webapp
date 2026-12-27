@@ -186,6 +186,31 @@ describe("DonationModal adaptive defaults and frequency", () => {
       expect(localStorage.getItem(PREFERRED_PAYMENT_METHOD_KEY)).toBe("card");
       expect(screen.getByTestId("card-gift")).toBeTruthy();
     });
+
+    it("keeps Card active and shows inline notice only after clicking Wallet when cryptoAvailable is false", () => {
+      renderModal("once", false);
+      expect(screen.getByTestId("card-gift")).toBeTruthy();
+      expect(
+        screen.queryByText(
+          "Wallet donations haven't yet been set up for this charity. You can still give by card.",
+        ),
+      ).toBeNull();
+
+      fireEvent.click(screen.getByRole("button", { name: "Wallet" }));
+      expect(screen.getByTestId("card-gift")).toBeTruthy();
+      expect(screen.queryByTestId("wallet-once-form")).toBeNull();
+      const notice = screen.getByRole("status");
+      expect(notice.textContent).toContain(
+        "Wallet donations haven't yet been set up for this charity. You can still give by card.",
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Card" }));
+      expect(
+        screen.queryByText(
+          "Wallet donations haven't yet been set up for this charity. You can still give by card.",
+        ),
+      ).toBeNull();
+    });
   });
 
   describe("when a wallet IS connected", () => {

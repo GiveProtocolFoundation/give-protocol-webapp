@@ -1540,18 +1540,13 @@ export default {
     "charity.profile.donate.walletUnset":
       "لم تقم هذه المنظمة بعد بإعداد محفظة استلام رسمية.",
     "charity.profile.donate.cryptoUnavailable":
-      "التبرع عبر المحفظة غير متاح لهذه المنظمة بعد. لا يزال بإمكانك التبرع بالبطاقة.",
+      "لم يتم إعداد التبرعات عبر المحفظة لهذه المنظمة بعد. لا يزال بإمكانك التبرع بالبطاقة.",
     "charity.profile.donate.walletPending":
       "هذه المنظمة تُكمل إعداد محفظتها — التبرعات غير متاحة مؤقتاً.",
     "charity.profile.donate.walletLegacy":
       "تستخدم هذه المنظمة عنوان محفظة قديم.",
     "charity.profile.donate.feeNote":
       "رسوم منصة {{percentage}}% على التبرعات المباشرة. تُطبَّق رسوم الشبكة.",
-    "charity.profile.donate.donateByCard": "التبرع بالبطاقة",
-    "charity.profile.donate.donateWithWallet": "التبرع بالمحفظة",
-    "charity.profile.donate.walletNotYetEnabled": "غير مفعّل بعد",
-    "charity.profile.donate.noWalletHelperNote":
-      "لم تقم هذه المنظمة بربط محفظة عملات رقمية بعد. تتم معالجة تبرعك بأمان مع استلام إيصال ضريبي فوري.",
     "charity.profile.donate.cardFeeNote":
       "رسوم منصة {{percentage}}% · تُطبَّق رسوم معالجة البطاقات القياسية.",
     "charity.profile.donate.jurisdictionUnavailable":

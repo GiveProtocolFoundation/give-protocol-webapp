@@ -1651,18 +1651,13 @@ export default {
     "charity.profile.donate.walletUnset":
       "Diese Organisation hat noch keine offizielle Empfangswallet eingerichtet.",
     "charity.profile.donate.cryptoUnavailable":
-      "Wallet-Spenden sind für diese Organisation noch nicht verfügbar. Sie können weiterhin per Karte spenden.",
+      "Wallet-Spenden wurden für diese Organisation noch nicht eingerichtet. Sie können weiterhin per Karte spenden.",
     "charity.profile.donate.walletPending":
       "Diese Organisation richtet gerade ihre Wallet ein — Spenden sind vorübergehend nicht verfügbar.",
     "charity.profile.donate.walletLegacy":
       "Diese Organisation verwendet eine ältere Wallet-Adresse.",
     "charity.profile.donate.feeNote":
       "{{percentage}}% Plattformgebühr auf direkte Spenden. Netzwerkgebühren fallen an.",
-    "charity.profile.donate.donateByCard": "Per Karte spenden",
-    "charity.profile.donate.donateWithWallet": "Mit Wallet spenden",
-    "charity.profile.donate.walletNotYetEnabled": "Noch nicht aktiviert",
-    "charity.profile.donate.noWalletHelperNote":
-      "Diese Organisation hat noch keine Krypto-Wallet verbunden. Ihre Spende wird sicher verarbeitet und erhält eine sofortige Spendenquittung.",
     "charity.profile.donate.cardFeeNote":
       "{{percentage}}% Plattformgebühr · Es gelten die üblichen Kartenbearbeitungsgebühren.",
     "charity.profile.donate.jurisdictionUnavailable":

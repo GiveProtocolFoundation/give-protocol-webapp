@@ -1517,17 +1517,12 @@ export default {
     "charity.profile.donate.walletUnset":
       "องค์กรนี้ยังไม่ได้ตั้งค่ากระเป๋าเงินรับอย่างเป็นทางการ",
     "charity.profile.donate.cryptoUnavailable":
-      "องค์กรนี้ยังไม่รองรับการบริจาคผ่านกระเป๋าเงิน แต่คุณยังบริจาคด้วยบัตรได้",
+      "องค์กรนี้ยังไม่ได้ตั้งค่าการบริจาคผ่านกระเป๋าเงิน คุณยังสามารถบริจาคด้วยบัตรได้",
     "charity.profile.donate.walletPending":
       "องค์กรนี้กำลังตั้งค่ากระเป๋าเงิน — การบริจาคไม่สามารถใช้ได้ชั่วคราว",
     "charity.profile.donate.walletLegacy": "องค์กรนี้ใช้ที่อยู่กระเป๋าเงินรุ่นเก่า",
     "charity.profile.donate.feeNote":
       "ค่าธรรมเนียมแพลตฟอร์ม {{percentage}}% สำหรับการบริจาคโดยตรง มีค่าธรรมเนียมเครือข่าย",
-    "charity.profile.donate.donateByCard": "บริจาคด้วยบัตร",
-    "charity.profile.donate.donateWithWallet": "บริจาคด้วยกระเป๋าเงิน",
-    "charity.profile.donate.walletNotYetEnabled": "ยังไม่เปิดใช้งาน",
-    "charity.profile.donate.noWalletHelperNote":
-      "องค์กรนี้ยังไม่ได้เชื่อมต่อกระเป๋าเงินคริปโต การบริจาคของคุณจะดำเนินการอย่างปลอดภัยและได้รับใบเสร็จลดหย่อนภาษีทันที",
     "charity.profile.donate.cardFeeNote":
       "ค่าธรรมเนียมแพลตฟอร์ม {{percentage}}% · มีค่าธรรมเนียมการชำระเงินด้วยบัตรตามมาตรฐาน",
     "charity.profile.donate.jurisdictionUnavailable":

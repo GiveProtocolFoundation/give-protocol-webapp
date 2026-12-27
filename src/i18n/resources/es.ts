@@ -1632,18 +1632,13 @@ export default {
     "charity.profile.donate.walletUnset":
       "Esta organización aún no ha configurado una billetera oficial.",
     "charity.profile.donate.cryptoUnavailable":
-      "Las donaciones con billetera aún no están disponibles para esta organización. Aún puedes donar con tarjeta.",
+      "Las donaciones con billetera aún no se han configurado para esta organización. Aún puedes donar con tarjeta.",
     "charity.profile.donate.walletPending":
       "Esta organización está configurando su billetera — las donaciones no están disponibles temporalmente.",
     "charity.profile.donate.walletLegacy":
       "Esta organización utiliza una dirección de billetera heredada.",
     "charity.profile.donate.feeNote":
       "{{percentage}}% de tarifa de plataforma en donaciones directas. Se aplican tarifas de red.",
-    "charity.profile.donate.donateByCard": "Donar con tarjeta",
-    "charity.profile.donate.donateWithWallet": "Donar con billetera",
-    "charity.profile.donate.walletNotYetEnabled": "Aún no habilitado",
-    "charity.profile.donate.noWalletHelperNote":
-      "Esta organización aún no ha conectado una billetera cripto. Tu donación se procesa de forma segura y recibe un recibo fiscal instantáneo.",
     "charity.profile.donate.cardFeeNote":
       "{{percentage}}% de tarifa de plataforma · Se aplican tarifas estándar de procesamiento con tarjeta.",
     "charity.profile.donate.jurisdictionUnavailable":

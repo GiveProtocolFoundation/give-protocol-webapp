@@ -1969,18 +1969,13 @@ export default {
     "charity.profile.donate.walletUnset":
       "This charity hasn't set up an official receiving wallet yet.",
     "charity.profile.donate.cryptoUnavailable":
-      "Wallet donations aren't available for this charity yet. You can still give by card.",
+      "Wallet donations haven't yet been set up for this charity. You can still give by card.",
     "charity.profile.donate.walletPending":
       "This charity is finishing wallet setup — donations are temporarily unavailable.",
     "charity.profile.donate.walletLegacy":
       "This charity is using a legacy wallet address.",
     "charity.profile.donate.feeNote":
       "{{percentage}}% platform fee on direct donations. Network gas fees apply.",
-    "charity.profile.donate.donateByCard": "Donate by Card",
-    "charity.profile.donate.donateWithWallet": "Donate with Wallet",
-    "charity.profile.donate.walletNotYetEnabled": "Not yet enabled",
-    "charity.profile.donate.noWalletHelperNote":
-      "This charity hasn't connected a crypto wallet yet. Your gift is processed securely and receives an instant tax receipt.",
     "charity.profile.donate.cardFeeNote":
       "{{percentage}}% platform fee · Standard card processing fees apply.",
     "charity.profile.donate.jurisdictionUnavailable":

@@ -1542,18 +1542,13 @@ export default {
     "charity.profile.donate.walletUnset":
       "इस संगठन ने अभी तक एक आधिकारिक प्राप्ति वॉलेट सेट नहीं किया है।",
     "charity.profile.donate.cryptoUnavailable":
-      "इस संगठन के लिए वॉलेट दान अभी उपलब्ध नहीं हैं। आप फिर भी कार्ड से दान कर सकते हैं।",
+      "इस संगठन के लिए अभी तक वॉलेट दान सेट अप नहीं किए गए हैं। आप फिर भी कार्ड से दान कर सकते हैं।",
     "charity.profile.donate.walletPending":
       "यह संगठन अपना वॉलेट सेटअप पूरा कर रहा है — दान अस्थायी रूप से अनुपलब्ध है।",
     "charity.profile.donate.walletLegacy":
       "यह संगठन एक पुराने वॉलेट पते का उपयोग कर रहा है।",
     "charity.profile.donate.feeNote":
       "प्रत्यक्ष दान पर {{percentage}}% प्लेटफ़ॉर्म शुल्क। नेटवर्क शुल्क लागू होते हैं।",
-    "charity.profile.donate.donateByCard": "कार्ड से दान करें",
-    "charity.profile.donate.donateWithWallet": "वॉलेट से दान करें",
-    "charity.profile.donate.walletNotYetEnabled": "अभी सक्षम नहीं",
-    "charity.profile.donate.noWalletHelperNote":
-      "इस संस्था ने अभी तक क्रिप्टो वॉलेट कनेक्ट नहीं किया है। आपका दान सुरक्षित रूप से प्रोसेस होता है और तुरंत टैक्स रसीद मिलती है।",
     "charity.profile.donate.cardFeeNote":
       "{{percentage}}% प्लेटफ़ॉर्म शुल्क · मानक कार्ड प्रोसेसिंग शुल्क लागू होते हैं।",
     "charity.profile.donate.jurisdictionUnavailable":

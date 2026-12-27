@@ -12,6 +12,8 @@ interface PaymentMethodToggleProps {
   disabled?: boolean;
   /** Whether the wallet (crypto) option is unavailable, leaving card only */
   cryptoDisabled?: boolean;
+  /** Optional handler invoked when the user tries to select Wallet while cryptoDisabled is true */
+  onCryptoUnavailableClick?: () => void;
 }
 
 /**
@@ -24,6 +26,7 @@ interface PaymentMethodToggleProps {
  * @param {function} props.onChange - Callback when selection changes
  * @param {boolean} [props.disabled] - Whether the toggle is disabled
  * @param {boolean} [props.cryptoDisabled] - Whether the wallet option is unavailable
+ * @param {function} [props.onCryptoUnavailableClick] - Optional handler invoked when trying to select Wallet while disabled
  * @returns {React.ReactElement} Payment method toggle component
  */
 export function PaymentMethodToggle({
@@ -31,12 +34,16 @@ export function PaymentMethodToggle({
   onChange,
   disabled = false,
   cryptoDisabled = false,
+  onCryptoUnavailableClick,
 }: PaymentMethodToggleProps): React.ReactElement {
   const handleCryptoClick = useCallback(() => {
-    if (!disabled && !cryptoDisabled) {
-      onChange("crypto");
+    if (disabled) return;
+    if (cryptoDisabled) {
+      onCryptoUnavailableClick?.();
+      return;
     }
-  }, [disabled, cryptoDisabled, onChange]);
+    onChange("crypto");
+  }, [disabled, cryptoDisabled, onChange, onCryptoUnavailableClick]);
 
   const handleCardClick = useCallback(() => {
     if (!disabled) {
@@ -67,13 +74,17 @@ export function PaymentMethodToggle({
         <button
           type="button"
           onClick={handleCryptoClick}
-          disabled={disabled || cryptoDisabled}
+          disabled={disabled || (cryptoDisabled && !onCryptoUnavailableClick)}
+          aria-disabled={cryptoDisabled || undefined}
           className={cn(
             "relative z-10 flex-1 min-h-[44px] flex items-center justify-center gap-2",
             "px-4 py-3 rounded-lg",
             "text-sm font-semibold transition-colors duration-200",
             "focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2",
-            cryptoDisabled && "opacity-40 cursor-not-allowed",
+            cryptoDisabled &&
+              (onCryptoUnavailableClick
+                ? "opacity-50"
+                : "opacity-40 cursor-not-allowed"),
             value === "crypto"
               ? "text-white"
               : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200",

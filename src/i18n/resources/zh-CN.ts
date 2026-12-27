@@ -1486,17 +1486,12 @@ export default {
     "charity.profile.donate.support": "支持",
     "charity.profile.donate.walletUnset": "该组织尚未设置官方接收钱包。",
     "charity.profile.donate.cryptoUnavailable":
-      "该组织暂不支持钱包捐款，您仍可使用银行卡捐款。",
+      "该组织尚未设置钱包捐款。您仍可使用银行卡捐款。",
     "charity.profile.donate.walletPending":
       "该组织正在完成钱包设置 — 捐款暂时不可用。",
     "charity.profile.donate.walletLegacy": "该组织正在使用旧版钱包地址。",
     "charity.profile.donate.feeNote":
       "直接捐款平台费用为{{percentage}}%。适用网络费用。",
-    "charity.profile.donate.donateByCard": "使用银行卡捐赠",
-    "charity.profile.donate.donateWithWallet": "使用钱包捐赠",
-    "charity.profile.donate.walletNotYetEnabled": "暂未启用",
-    "charity.profile.donate.noWalletHelperNote":
-      "该组织尚未连接加密钱包。您的捐赠将安全处理并即时获得税务收据。",
     "charity.profile.donate.cardFeeNote":
       "平台费用为{{percentage}}% · 适用标准银行卡处理费用。",
     "charity.profile.donate.jurisdictionUnavailable":

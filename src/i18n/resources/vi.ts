@@ -1584,18 +1584,13 @@ export default {
     "charity.profile.donate.walletUnset":
       "Tổ chức này chưa thiết lập ví nhận chính thức.",
     "charity.profile.donate.cryptoUnavailable":
-      "Tổ chức này chưa hỗ trợ quyên góp bằng ví. Bạn vẫn có thể quyên góp bằng thẻ.",
+      "Tổ chức này chưa thiết lập quyên góp bằng ví. Bạn vẫn có thể quyên góp bằng thẻ.",
     "charity.profile.donate.walletPending":
       "Tổ chức này đang hoàn tất thiết lập ví — quyên góp tạm thời không khả dụng.",
     "charity.profile.donate.walletLegacy":
       "Tổ chức này đang sử dụng địa chỉ ví cũ.",
     "charity.profile.donate.feeNote":
       "Phí nền tảng {{percentage}}% cho quyên góp trực tiếp. Phí mạng áp dụng.",
-    "charity.profile.donate.donateByCard": "Quyên góp bằng thẻ",
-    "charity.profile.donate.donateWithWallet": "Quyên góp bằng ví",
-    "charity.profile.donate.walletNotYetEnabled": "Chưa bật",
-    "charity.profile.donate.noWalletHelperNote":
-      "Tổ chức này chưa kết nối ví tiền mã hóa. Khoản đóng góp của bạn được xử lý an toàn và nhận biên lai thuế ngay lập tức.",
     "charity.profile.donate.cardFeeNote":
       "Phí nền tảng {{percentage}}% · Áp dụng phí xử lý thẻ tiêu chuẩn.",
     "charity.profile.donate.jurisdictionUnavailable":

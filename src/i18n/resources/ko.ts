@@ -1549,18 +1549,13 @@ export default {
     "charity.profile.donate.walletUnset":
       "이 단체는 아직 공식 수신 지갑을 설정하지 않았습니다.",
     "charity.profile.donate.cryptoUnavailable":
-      "이 단체에는 아직 지갑 기부를 이용할 수 없습니다. 카드로는 기부할 수 있습니다.",
+      "이 단체는 아직 지갑 기부가 설정되지 않았습니다. 카드로는 기부할 수 있습니다.",
     "charity.profile.donate.walletPending":
       "이 단체는 지갑 설정을 완료하는 중입니다 — 기부가 일시적으로 불가합니다.",
     "charity.profile.donate.walletLegacy":
       "이 단체는 레거시 지갑 주소를 사용하고 있습니다.",
     "charity.profile.donate.feeNote":
       "직접 기부에 대한 플랫폼 수수료 {{percentage}}%. 네트워크 수수료 적용.",
-    "charity.profile.donate.donateByCard": "카드로 기부하기",
-    "charity.profile.donate.donateWithWallet": "지갑으로 기부하기",
-    "charity.profile.donate.walletNotYetEnabled": "아직 사용 불가",
-    "charity.profile.donate.noWalletHelperNote":
-      "이 단체는 아직 암호화폐 지갑을 연결하지 않았습니다. 기부금은 안전하게 처리되며 즉시 세금 영수증이 발급됩니다.",
     "charity.profile.donate.cardFeeNote":
       "플랫폼 수수료 {{percentage}}% · 표준 카드 결제 수수료가 적용됩니다.",
     "charity.profile.donate.jurisdictionUnavailable":

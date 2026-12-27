@@ -1585,18 +1585,13 @@ export default {
     "charity.profile.donate.walletUnset":
       "この団体はまだ公式の受取ウォレットを設定していません。",
     "charity.profile.donate.cryptoUnavailable":
-      "この団体へのウォレットでの寄付はまだご利用いただけません。カードでの寄付は可能です。",
+      "この団体ではウォレットでの寄付がまだ設定されていません。カードでの寄付は可能です。",
     "charity.profile.donate.walletPending":
       "この団体はウォレットの設定中です — 寄付は一時的に利用できません。",
     "charity.profile.donate.walletLegacy":
       "この団体はレガシーウォレットアドレスを使用しています。",
     "charity.profile.donate.feeNote":
       "直接寄付のプラットフォーム手数料は{{percentage}}%です。ネットワーク手数料が適用されます。",
-    "charity.profile.donate.donateByCard": "カードで寄付する",
-    "charity.profile.donate.donateWithWallet": "ウォレットで寄付する",
-    "charity.profile.donate.walletNotYetEnabled": "未対応",
-    "charity.profile.donate.noWalletHelperNote":
-      "この団体はまだ暗号資産ウォレットを接続していません。ご寄付は安全に処理され、即時に領収書が発行されます。",
     "charity.profile.donate.cardFeeNote":
       "プラットフォーム手数料は{{percentage}}%です · 標準のカード決済手数料が適用されます。",
     "charity.profile.donate.jurisdictionUnavailable":

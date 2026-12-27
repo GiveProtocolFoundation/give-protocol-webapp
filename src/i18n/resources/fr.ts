@@ -1656,18 +1656,13 @@ export default {
     "charity.profile.donate.walletUnset":
       "Cette organisation n'a pas encore configuré de portefeuille officiel.",
     "charity.profile.donate.cryptoUnavailable":
-      "Les dons par portefeuille ne sont pas encore disponibles pour cette organisation. Vous pouvez toujours donner par carte.",
+      "Les dons par portefeuille n'ont pas encore été configurés pour cette organisation. Vous pouvez toujours donner par carte.",
     "charity.profile.donate.walletPending":
       "Cette organisation finalise la configuration de son portefeuille — les dons sont temporairement indisponibles.",
     "charity.profile.donate.walletLegacy":
       "Cette organisation utilise une adresse de portefeuille héritée.",
     "charity.profile.donate.feeNote":
       "{{percentage}}% de frais de plateforme sur les dons directs. Des frais de réseau s'appliquent.",
-    "charity.profile.donate.donateByCard": "Donner par carte",
-    "charity.profile.donate.donateWithWallet": "Donner avec un portefeuille",
-    "charity.profile.donate.walletNotYetEnabled": "Pas encore activé",
-    "charity.profile.donate.noWalletHelperNote":
-      "Cette organisation n'a pas encore connecté de portefeuille crypto. Votre don est traité en toute sécurité et reçoit un reçu fiscal instantané.",
     "charity.profile.donate.cardFeeNote":
       "{{percentage}}% de frais de plateforme · Des frais standard de traitement par carte s'appliquent.",
     "charity.profile.donate.jurisdictionUnavailable":
