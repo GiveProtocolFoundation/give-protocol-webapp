@@ -84,20 +84,18 @@ interface FiatDonationData {
   status?: string;
 }
 
-type QueryError = { code: string; message: string } | null;
+interface SelfReportedHourData {
+  hours?: string | number;
+  approved_hours?: string | number | null;
+  volunteer_id?: string;
+}
 
 /** Volunteer data is null when it could not be loaded. */
 interface BasicStatsData {
   donations: DonationData[];
   fiatDonations: FiatDonationData[];
   hours: HourData[] | null;
-  validatedSelfReportedHours:
-    | {
-        hours?: string | number;
-        approved_hours?: string | number | null;
-        volunteer_id?: string;
-      }[]
-    | null;
+  validatedSelfReportedHours: SelfReportedHourData[] | null;
   endorsements: EndorsementData[];
   volunteers: VolunteerData[] | null;
 }
@@ -613,6 +611,72 @@ function formatLastUpdated(
   return date.toLocaleTimeString();
 }
 
+/**
+ * Loads rows without failing the whole portal.
+ * @param query - Query to run
+ * @param label - What is being loaded, for the log
+ * @param charityId - Charity the rows belong to
+ * @returns The rows, or null when they could not be loaded
+ */
+async function loadOrNull<Row>(
+  query: PromiseLike<{
+    data: Row[] | null;
+    error: { code: string; message: string } | null;
+  }>,
+  label: string,
+  charityId: string,
+): Promise<Row[] | null> {
+  try {
+    const { data, error } = await query;
+    if (!error) return Array.isArray(data) ? data : null;
+    Logger.warn(`Error fetching ${label}:`, {
+      error,
+      charityId,
+      errorCode: error.code,
+      errorMessage: error.message,
+    });
+  } catch (err) {
+    Logger.warn(`Exception fetching ${label}:`, { error: err, charityId });
+  }
+  return null;
+}
+
+/**
+ * Adds up confirmed hours and counts the volunteers behind them.
+ * @param data - Volunteer data of the charity
+ * @returns The totals, or null for both when any part did not load, because a
+ * total with a missing part would look complete
+ */
+function sumVolunteering({
+  hours,
+  volunteers,
+  validatedSelfReportedHours,
+}: BasicStatsData): {
+  volunteerHours: number | null;
+  activeVolunteers: number | null;
+} {
+  if (!hours || !volunteers || !validatedSelfReportedHours) {
+    return { volunteerHours: null, activeVolunteers: null };
+  }
+
+  const formalHours = hours.reduce(
+    (sum, record) => sum + Number(record.hours ?? 0),
+    0,
+  );
+  const selfReportedHours = validatedSelfReportedHours.reduce(
+    (sum, record) => sum + Number(record.approved_hours ?? record.hours ?? 0),
+    0,
+  );
+  const volunteerIds = [...volunteers, ...validatedSelfReportedHours]
+    .map((record) => record.volunteer_id)
+    .filter(Boolean);
+
+  return {
+    volunteerHours: formalHours + selfReportedHours,
+    activeVolunteers: new Set(volunteerIds).size,
+  };
+}
+
 /** Charity management dashboard with tabs for transactions, volunteer hours, applications, opportunities, causes, and organization settings. */
 export const CharityPortal: React.FC = () => {
   const { user, userType } = useAuth();
@@ -712,60 +776,24 @@ export const CharityPortal: React.FC = () => {
           throw donationsResult.error;
         }
 
-        // Fetch volunteer hours with better error handling
-        let hoursResult: { data: HourData[] | null; error: QueryError };
-        let volunteersResult: {
-          data: VolunteerData[] | null;
-          error: QueryError;
-        };
-
-        try {
-          hoursResult = await supabase
+        const hours = await loadOrNull<HourData>(
+          supabase
             .from("volunteer_hours")
             .select("hours")
             .eq("charity_id", charityId)
-            .eq("status", "approved");
-
-          if (hoursResult.error) {
-            Logger.warn("Error fetching volunteer hours:", {
-              error: hoursResult.error,
-              charityId,
-              errorCode: hoursResult.error.code,
-              errorMessage: hoursResult.error.message,
-            });
-            hoursResult = { data: null, error: null }; // Shown as not loaded
-          }
-        } catch (err) {
-          Logger.warn("Exception fetching volunteer hours:", {
-            error: err,
-            charityId,
-          });
-          hoursResult = { data: null, error: null };
-        }
-
-        try {
-          volunteersResult = await supabase
+            .eq("status", "approved"),
+          "volunteer hours",
+          charityId,
+        );
+        const volunteers = await loadOrNull<VolunteerData>(
+          supabase
             .from("volunteer_hours")
             .select("volunteer_id")
             .eq("charity_id", charityId)
-            .eq("status", "approved");
-
-          if (volunteersResult.error) {
-            Logger.warn("Error fetching volunteers list:", {
-              error: volunteersResult.error,
-              charityId,
-              errorCode: volunteersResult.error.code,
-              errorMessage: volunteersResult.error.message,
-            });
-            volunteersResult = { data: null, error: null }; // Shown as not loaded
-          }
-        } catch (err) {
-          Logger.warn("Exception fetching volunteers list:", {
-            error: err,
-            charityId,
-          });
-          volunteersResult = { data: null, error: null };
-        }
+            .eq("status", "approved"),
+          "volunteers list",
+          charityId,
+        );
 
         // Fetch skill endorsements with error handling
         let endorsementsResult = { data: [], error: null };
@@ -814,38 +842,16 @@ export const CharityPortal: React.FC = () => {
           fiatDonationsResult = { data: [], error: null };
         }
 
-        // Fetch validated self-reported hours for this charity
-        let validatedSelfReportedResult: {
-          data:
-            | {
-                hours?: string | number;
-                approved_hours?: string | number | null;
-                volunteer_id?: string;
-              }[]
-            | null;
-          error: unknown;
-        };
-        try {
-          validatedSelfReportedResult = await supabase
-            .from("self_reported_hours")
-            .select("hours, approved_hours, volunteer_id")
-            .eq("organization_id", charityId)
-            .eq("validation_status", "validated");
-
-          if (validatedSelfReportedResult.error) {
-            Logger.warn("Error fetching validated self-reported hours:", {
-              error: validatedSelfReportedResult.error,
-              charityId,
-            });
-            validatedSelfReportedResult = { data: null, error: null };
-          }
-        } catch (err) {
-          Logger.warn("Exception fetching validated self-reported hours:", {
-            error: err,
+        const validatedSelfReportedHours =
+          await loadOrNull<SelfReportedHourData>(
+            supabase
+              .from("self_reported_hours")
+              .select("hours, approved_hours, volunteer_id")
+              .eq("organization_id", charityId)
+              .eq("validation_status", "validated"),
+            "validated self-reported hours",
             charityId,
-          });
-          validatedSelfReportedResult = { data: null, error: null };
-        }
+          );
 
         return {
           donations: Array.isArray(donationsResult.data)
@@ -854,18 +860,12 @@ export const CharityPortal: React.FC = () => {
           fiatDonations: Array.isArray(fiatDonationsResult.data)
             ? fiatDonationsResult.data
             : [],
-          hours: Array.isArray(hoursResult.data) ? hoursResult.data : null,
-          validatedSelfReportedHours: Array.isArray(
-            validatedSelfReportedResult.data,
-          )
-            ? validatedSelfReportedResult.data
-            : null,
+          hours,
+          validatedSelfReportedHours,
           endorsements: Array.isArray(endorsementsResult.data)
             ? endorsementsResult.data
             : [],
-          volunteers: Array.isArray(volunteersResult.data)
-            ? volunteersResult.data
-            : null,
+          volunteers,
         };
       } catch (err) {
         Logger.error("Critical error in fetchBasicStats:", {
@@ -892,47 +892,10 @@ export const CharityPortal: React.FC = () => {
 
     const fiatDonated = sumFiatUsd(data.fiatDonations);
 
-    const donationStats = {
+    return {
       totalDonated: cryptoDonated + fiatDonated,
       skillsEndorsed: data.endorsements.length,
-    };
-
-    // A total with a missing part would look complete, so show none at all.
-    if (!data.hours || !data.volunteers || !data.validatedSelfReportedHours) {
-      return { ...donationStats, volunteerHours: null, activeVolunteers: null };
-    }
-
-    const formalHours = data.hours.reduce((sum, hour) => {
-      const hourCount = hour?.hours ? Number(hour.hours) : 0;
-      return sum + hourCount;
-    }, 0);
-
-    const selfReportedValidatedHours = data.validatedSelfReportedHours.reduce(
-      (sum, record) => {
-        const effectiveHours =
-          record?.approved_hours !== null &&
-          record?.approved_hours !== undefined
-            ? Number(record.approved_hours)
-            : record?.hours
-              ? Number(record.hours)
-              : 0;
-        return sum + effectiveHours;
-      },
-      0,
-    );
-
-    const uniqueVolunteers = new Set<string>();
-    data.volunteers.forEach((v) => {
-      if (v?.volunteer_id) uniqueVolunteers.add(v.volunteer_id);
-    });
-    data.validatedSelfReportedHours.forEach((v) => {
-      if (v?.volunteer_id) uniqueVolunteers.add(v.volunteer_id);
-    });
-
-    return {
-      ...donationStats,
-      volunteerHours: formalHours + selfReportedValidatedHours,
-      activeVolunteers: uniqueVolunteers.size,
+      ...sumVolunteering(data),
     };
   }, []);
 
