@@ -62,7 +62,11 @@ export const PaymentMethods: React.FC<PaymentMethodsProps> = ({
     return (
       <Notice tone="error">
         <p>{t("checkout.methods.failed")}</p>
-        <button type="button" onClick={retry} className="mt-2 underline">
+        <button
+          type="button"
+          onClick={retry}
+          className="mt-2 inline-flex min-h-11 items-center rounded-md px-3 py-2 font-medium underline"
+        >
           {t("checkout.tryAgain")}
         </button>
       </Notice>

@@ -19,6 +19,7 @@ import { DualAmountInput } from "./DualAmountInput";
 import { FiatPresets } from "./FiatPresets";
 import { useDonationBalance } from "@/hooks/web3/useDonationBalance";
 import { NetworkFundsSuggestion } from "./NetworkFundsSuggestion";
+import { WalletConnectPrompt } from "./WalletConnectPrompt";
 import { getDisplaySymbol, toDisplayToken } from "@/utils/donationTokens";
 import {
   WRAPPED_NATIVE_ABI,
@@ -800,12 +801,12 @@ export function ScheduledDonationForm({
 
   if (!isConnected) {
     return (
-      <div className="text-center">
-        <p className="mb-4 text-gray-600 dark:text-gray-300">
-          Connect your wallet to schedule monthly donations
-        </p>
-        <Button onClick={connect}>Connect Wallet</Button>
-      </div>
+      <WalletConnectPrompt
+        message={t(
+          "donation.wallet.connectMonthlyPrompt",
+          "Connect your wallet to schedule monthly donations",
+        )}
+      />
     );
   }
 
@@ -887,13 +888,13 @@ export function ScheduledDonationForm({
       )}
 
       {/* Art. 9(2)(a) donation consent gate (GIV-655) */}
-      <label className="flex items-start gap-3 cursor-pointer select-none">
+      <label className="flex items-start gap-3 py-1 cursor-pointer select-none">
         <input
           id="art9-consent"
           type="checkbox"
           checked={art9Consented}
           onChange={handleArt9ConsentChange}
-          className="mt-0.5 h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+          className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
           aria-required="true"
         />
         <span className="text-sm text-gray-700 dark:text-gray-300">

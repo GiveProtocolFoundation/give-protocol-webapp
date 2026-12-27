@@ -1502,12 +1502,14 @@ export default {
     "charity.profile.donate.support": "支持",
     "charity.profile.donate.walletUnset": "此組織尚未設定官方收款錢包。",
     "charity.profile.donate.cryptoUnavailable":
-      "此組織暫不支援錢包捐款，您仍可使用信用卡捐款。",
+      "此組織尚未設定錢包捐款。您仍可使用信用卡捐款。",
     "charity.profile.donate.walletPending":
       "此組織正在完成錢包設定 — 捐款暫時無法使用。",
     "charity.profile.donate.walletLegacy": "此組織正在使用舊版錢包地址。",
     "charity.profile.donate.feeNote":
       "直接捐款平台費用為{{percentage}}%。適用網路費用。",
+    "charity.profile.donate.cardFeeNote":
+      "平台費用為{{percentage}}% · 適用標準刷卡處理費用。",
     "charity.profile.donate.jurisdictionUnavailable":
       "Give Protocol 目前暫不支援對美國以外慈善機構的捐款。",
     "portfolio.title": "投資組合基金",
@@ -1939,5 +1941,17 @@ export default {
     "charity.vetting.selectCategory": "選擇類別",
     "browse.filter.servingIn": "服務地區",
     "browse.filter.registeredIn": "註冊地區",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "連接您的錢包以進行捐款",
+    "donation.wallet.connectMonthlyPrompt": "連接您的錢包以設定每月定期捐款",
+    "donation.wallet.connectHelper":
+      "支援 WalletConnect、行動錢包應用程式與瀏覽器錢包。",
+    "donation.wallet.evmRequired":
+      "鏈上捐款需要 EVM 網路。請連接 EVM 錢包以繼續。",
+    "donation.presets.quickAmounts": "快速金額",
+    "donation.presets.customPlaceholder": "自訂金額",
+    "donation.currency.label": "貨幣",
+    "donation.switchToCrypto": "使用加密貨幣 / 錢包付款",
   },
 };

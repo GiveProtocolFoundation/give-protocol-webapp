@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState, useRef } from "react";
 import { TokenConfig } from "@/config/tokens";
 import { useCurrencyContext } from "@/contexts/CurrencyContext";
+import { useTranslation } from "@/hooks/useTranslation";
 import {
   type DonationMinimum,
   getDonationAmountError,
@@ -45,6 +46,7 @@ export function FiatPresets({
 }: FiatPresetsProps): React.ReactElement {
   const { selectedCurrency, tokenPrices, convertFromFiat } =
     useCurrencyContext();
+  const { t } = useTranslation();
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
   const [customValue, setCustomValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -142,13 +144,19 @@ export function FiatPresets({
 
   const isCustomActive = selectedAmount === null && customValue !== "";
   const activePresets = presets ?? PRESET_AMOUNTS;
+  let symbolPaddingClass = "pl-8";
+  if (symbol.length >= 3) {
+    symbolPaddingClass = "pl-14";
+  } else if (symbol.length === 2) {
+    symbolPaddingClass = "pl-10";
+  }
 
   return (
     <div className="space-y-3">
       <h3 className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-        Quick Amounts
+        {t("donation.presets.quickAmounts", "Quick Amounts")}
       </h3>
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
         {activePresets.map((amount) => {
           const isSelected = selectedAmount === amount;
           return (
@@ -158,12 +166,12 @@ export function FiatPresets({
               data-amount={amount}
               onClick={handlePresetClick}
               className={cn(
-                "px-5 py-3 text-sm font-semibold rounded-xl",
+                "min-h-[44px] px-3 py-3 text-sm font-semibold rounded-xl whitespace-nowrap",
                 "border-2 transition-all duration-200 ease-in-out",
                 "focus:outline-none focus:ring-3 focus:ring-offset-2",
                 "active:scale-95 transform",
                 isSelected
-                  ? "bg-gradient-to-r from-emerald-600 to-emerald-600 border-emerald-600 text-white shadow-lg"
+                  ? "bg-gradient-to-r from-emerald-700 to-teal-700 border-emerald-700 text-white shadow-lg"
                   : "bg-white dark:bg-slate-800 border-gray-300 dark:border-slate-600 text-gray-700 dark:text-gray-300 hover:border-emerald-500 hover:bg-gradient-to-r hover:from-emerald-50 hover:to-emerald-50 dark:hover:from-emerald-900/30 dark:hover:to-emerald-900/30 hover:shadow-md focus:ring-emerald-500",
               )}
             >
@@ -177,7 +185,7 @@ export function FiatPresets({
       <div className="relative">
         <span
           className={cn(
-            "absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium pointer-events-none",
+            "absolute left-3.5 top-1/2 -translate-y-1/2 text-base sm:text-sm font-medium pointer-events-none",
             isCustomActive
               ? "text-emerald-600 dark:text-emerald-400"
               : "text-gray-400 dark:text-gray-500",
@@ -189,13 +197,14 @@ export function FiatPresets({
           ref={inputRef}
           type="text"
           inputMode={zeroDecimal ? "numeric" : "decimal"}
-          placeholder="Custom amount"
+          placeholder={t("donation.presets.customPlaceholder", "Custom amount")}
           value={customValue}
           onChange={handleCustomChange}
           aria-label={`Custom donation amount in ${symbol}`}
           aria-invalid={hasCustomAmountError}
           className={cn(
-            "w-full pl-7 pr-4 py-3 text-sm font-medium rounded-xl",
+            "w-full min-h-[48px] pr-4 py-3 text-base sm:text-sm font-medium rounded-xl",
+            symbolPaddingClass,
             "border-2 transition-all duration-200",
             "focus:outline-none focus:ring-3 focus:ring-offset-2",
             hasCustomAmountError

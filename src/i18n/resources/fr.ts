@@ -1671,13 +1671,15 @@ export default {
     "charity.profile.donate.walletUnset":
       "Cette organisation n'a pas encore configuré de portefeuille officiel.",
     "charity.profile.donate.cryptoUnavailable":
-      "Les dons par portefeuille ne sont pas encore disponibles pour cette organisation. Vous pouvez toujours donner par carte.",
+      "Les dons par portefeuille n'ont pas encore été configurés pour cette organisation. Vous pouvez toujours donner par carte.",
     "charity.profile.donate.walletPending":
       "Cette organisation finalise la configuration de son portefeuille — les dons sont temporairement indisponibles.",
     "charity.profile.donate.walletLegacy":
       "Cette organisation utilise une adresse de portefeuille héritée.",
     "charity.profile.donate.feeNote":
       "{{percentage}}% de frais de plateforme sur les dons directs. Des frais de réseau s'appliquent.",
+    "charity.profile.donate.cardFeeNote":
+      "{{percentage}}% de frais de plateforme · Des frais standard de traitement par carte s'appliquent.",
     "charity.profile.donate.jurisdictionUnavailable":
       "Les dons aux organisations caritatives en dehors des États-Unis ne sont pas encore disponibles sur Give Protocol.",
     "portfolio.title": "Fonds de Portefeuille",
@@ -2159,5 +2161,19 @@ export default {
     "charity.vetting.selectCategory": "Sélectionner une catégorie",
     "browse.filter.servingIn": "Agit en",
     "browse.filter.registeredIn": "Enregistrée en",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt":
+      "Connectez votre portefeuille pour faire un don",
+    "donation.wallet.connectMonthlyPrompt":
+      "Connectez votre portefeuille pour programmer des dons mensuels",
+    "donation.wallet.connectHelper":
+      "Prend en charge WalletConnect, les portefeuilles mobiles et les portefeuilles navigateur.",
+    "donation.wallet.evmRequired":
+      "Les dons sur chaîne nécessitent un réseau EVM. Connectez un portefeuille EVM pour continuer.",
+    "donation.presets.quickAmounts": "Montants rapides",
+    "donation.presets.customPlaceholder": "Montant personnalisé",
+    "donation.currency.label": "Devise",
+    "donation.switchToCrypto": "Payer en crypto / portefeuille",
   },
 };

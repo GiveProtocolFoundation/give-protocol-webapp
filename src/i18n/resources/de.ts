@@ -1667,13 +1667,15 @@ export default {
     "charity.profile.donate.walletUnset":
       "Diese Organisation hat noch keine offizielle Empfangswallet eingerichtet.",
     "charity.profile.donate.cryptoUnavailable":
-      "Wallet-Spenden sind für diese Organisation noch nicht verfügbar. Sie können weiterhin per Karte spenden.",
+      "Wallet-Spenden wurden für diese Organisation noch nicht eingerichtet. Sie können weiterhin per Karte spenden.",
     "charity.profile.donate.walletPending":
       "Diese Organisation richtet gerade ihre Wallet ein — Spenden sind vorübergehend nicht verfügbar.",
     "charity.profile.donate.walletLegacy":
       "Diese Organisation verwendet eine ältere Wallet-Adresse.",
     "charity.profile.donate.feeNote":
       "{{percentage}}% Plattformgebühr auf direkte Spenden. Netzwerkgebühren fallen an.",
+    "charity.profile.donate.cardFeeNote":
+      "{{percentage}}% Plattformgebühr · Es gelten die üblichen Kartenbearbeitungsgebühren.",
     "charity.profile.donate.jurisdictionUnavailable":
       "Spenden an Wohltätigkeitsorganisationen außerhalb der Vereinigten Staaten sind auf Give Protocol noch nicht verfügbar.",
     "portfolio.title": "Portfolio-Fonds",
@@ -2179,5 +2181,19 @@ export default {
     "charity.vetting.selectCategory": "Kategorie auswählen",
     "browse.filter.servingIn": "Aktiv in",
     "browse.filter.registeredIn": "Registriert in",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt":
+      "Verbinden Sie Ihr Wallet, um zu spenden",
+    "donation.wallet.connectMonthlyPrompt":
+      "Verbinden Sie Ihr Wallet, um monatliche Spenden einzurichten",
+    "donation.wallet.connectHelper":
+      "Unterstützt WalletConnect, mobile Wallet-Apps und Browser-Wallets.",
+    "donation.wallet.evmRequired":
+      "On-Chain-Spenden erfordern ein EVM-Netzwerk. Verbinden Sie ein EVM-Wallet, um fortzufahren.",
+    "donation.presets.quickAmounts": "Schnellbeträge",
+    "donation.presets.customPlaceholder": "Eigener Betrag",
+    "donation.currency.label": "Währung",
+    "donation.switchToCrypto": "Mit Krypto / Wallet bezahlen",
   },
 };

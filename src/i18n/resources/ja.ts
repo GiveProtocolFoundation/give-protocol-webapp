@@ -1599,13 +1599,15 @@ export default {
     "charity.profile.donate.walletUnset":
       "この団体はまだ公式の受取ウォレットを設定していません。",
     "charity.profile.donate.cryptoUnavailable":
-      "この団体へのウォレットでの寄付はまだご利用いただけません。カードでの寄付は可能です。",
+      "この団体ではウォレットでの寄付がまだ設定されていません。カードでの寄付は可能です。",
     "charity.profile.donate.walletPending":
       "この団体はウォレットの設定中です — 寄付は一時的に利用できません。",
     "charity.profile.donate.walletLegacy":
       "この団体はレガシーウォレットアドレスを使用しています。",
     "charity.profile.donate.feeNote":
       "直接寄付のプラットフォーム手数料は{{percentage}}%です。ネットワーク手数料が適用されます。",
+    "charity.profile.donate.cardFeeNote":
+      "プラットフォーム手数料は{{percentage}}%です · 標準のカード決済手数料が適用されます。",
     "charity.profile.donate.jurisdictionUnavailable":
       "米国以外の慈善団体への寄付は、Give Protocolではまだご利用いただけません。",
     "portfolio.title": "ポートフォリオファンド",
@@ -2065,5 +2067,18 @@ export default {
     "charity.vetting.selectCategory": "カテゴリーを選択",
     "browse.filter.servingIn": "活動地域",
     "browse.filter.registeredIn": "登録地域",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "ウォレットを接続して寄付する",
+    "donation.wallet.connectMonthlyPrompt":
+      "ウォレットを接続して毎月の寄付を設定する",
+    "donation.wallet.connectHelper":
+      "WalletConnect、モバイルウォレットアプリ、ブラウザウォレットに対応しています。",
+    "donation.wallet.evmRequired":
+      "オンチェーン寄付にはEVMネットワークが必要です。続行するにはEVMウォレットを接続してください。",
+    "donation.presets.quickAmounts": "クイック金額",
+    "donation.presets.customPlaceholder": "任意の金額",
+    "donation.currency.label": "通貨",
+    "donation.switchToCrypto": "暗号資産 / ウォレットで寄付する",
   },
 };

@@ -29,4 +29,23 @@ describe("PaymentMethodToggle", () => {
     fireEvent.click(screen.getByText("Card"));
     expect(onChange).toHaveBeenCalledWith("card");
   });
+
+  it("invokes onCryptoUnavailableClick instead of onChange when cryptoDisabled and handler is provided", () => {
+    const onChange = jest.fn();
+    const onCryptoUnavailableClick = jest.fn();
+    render(
+      <PaymentMethodToggle
+        value="card"
+        onChange={onChange}
+        cryptoDisabled
+        onCryptoUnavailableClick={onCryptoUnavailableClick}
+      />,
+    );
+    const walletButton = screen.getByText("Wallet").closest("button");
+    expect(walletButton).not.toBeDisabled();
+    expect(walletButton).not.toHaveAttribute("aria-disabled");
+    fireEvent.click(screen.getByText("Wallet"));
+    expect(onCryptoUnavailableClick).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });

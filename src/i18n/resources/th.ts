@@ -1531,12 +1531,14 @@ export default {
     "charity.profile.donate.walletUnset":
       "องค์กรนี้ยังไม่ได้ตั้งค่ากระเป๋าเงินรับอย่างเป็นทางการ",
     "charity.profile.donate.cryptoUnavailable":
-      "องค์กรนี้ยังไม่รองรับการบริจาคผ่านกระเป๋าเงิน แต่คุณยังบริจาคด้วยบัตรได้",
+      "องค์กรนี้ยังไม่ได้ตั้งค่าการบริจาคผ่านกระเป๋าเงิน คุณยังสามารถบริจาคด้วยบัตรได้",
     "charity.profile.donate.walletPending":
       "องค์กรนี้กำลังตั้งค่ากระเป๋าเงิน — การบริจาคไม่สามารถใช้ได้ชั่วคราว",
     "charity.profile.donate.walletLegacy": "องค์กรนี้ใช้ที่อยู่กระเป๋าเงินรุ่นเก่า",
     "charity.profile.donate.feeNote":
       "ค่าธรรมเนียมแพลตฟอร์ม {{percentage}}% สำหรับการบริจาคโดยตรง มีค่าธรรมเนียมเครือข่าย",
+    "charity.profile.donate.cardFeeNote":
+      "ค่าธรรมเนียมแพลตฟอร์ม {{percentage}}% · มีค่าธรรมเนียมการชำระเงินด้วยบัตรตามมาตรฐาน",
     "charity.profile.donate.jurisdictionUnavailable":
       "การบริจาคให้กับองค์กรการกุศลนอกสหรัฐอเมริกายังไม่พร้อมให้บริการบน Give Protocol",
     "portfolio.title": "กองทุนพอร์ตโฟลิโอ",
@@ -1974,5 +1976,18 @@ export default {
     "charity.vetting.selectCategory": "เลือกประเภท",
     "browse.filter.servingIn": "พื้นที่ดำเนินการ",
     "browse.filter.registeredIn": "จดทะเบียนใน",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "เชื่อมต่อกระเป๋าเงินของคุณเพื่อบริจาค",
+    "donation.wallet.connectMonthlyPrompt":
+      "เชื่อมต่อกระเป๋าเงินของคุณเพื่อตั้งค่าการบริจาครายเดือน",
+    "donation.wallet.connectHelper":
+      "รองรับ WalletConnect แอปกระเป๋าเงินบนมือถือ และกระเป๋าเงินบนเบราว์เซอร์",
+    "donation.wallet.evmRequired":
+      "การบริจาคบนบล็อกเชนต้องใช้เครือข่าย EVM โปรดเชื่อมต่อกระเป๋าเงิน EVM เพื่อดำเนินการต่อ",
+    "donation.presets.quickAmounts": "จำนวนเงินด่วน",
+    "donation.presets.customPlaceholder": "ระบุจำนวนเงินเอง",
+    "donation.currency.label": "สกุลเงิน",
+    "donation.switchToCrypto": "บริจาคด้วยคริปโต / กระเป๋าเงิน",
   },
 };

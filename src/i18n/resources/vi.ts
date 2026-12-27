@@ -1598,13 +1598,15 @@ export default {
     "charity.profile.donate.walletUnset":
       "Tổ chức này chưa thiết lập ví nhận chính thức.",
     "charity.profile.donate.cryptoUnavailable":
-      "Tổ chức này chưa hỗ trợ quyên góp bằng ví. Bạn vẫn có thể quyên góp bằng thẻ.",
+      "Tổ chức này chưa thiết lập quyên góp bằng ví. Bạn vẫn có thể quyên góp bằng thẻ.",
     "charity.profile.donate.walletPending":
       "Tổ chức này đang hoàn tất thiết lập ví — quyên góp tạm thời không khả dụng.",
     "charity.profile.donate.walletLegacy":
       "Tổ chức này đang sử dụng địa chỉ ví cũ.",
     "charity.profile.donate.feeNote":
       "Phí nền tảng {{percentage}}% cho quyên góp trực tiếp. Phí mạng áp dụng.",
+    "charity.profile.donate.cardFeeNote":
+      "Phí nền tảng {{percentage}}% · Áp dụng phí xử lý thẻ tiêu chuẩn.",
     "charity.profile.donate.jurisdictionUnavailable":
       "Quyên góp cho các tổ chức từ thiện ngoài Hoa Kỳ hiện chưa khả dụng trên Give Protocol.",
     "portfolio.title": "Quỹ danh mục",
@@ -2069,5 +2071,18 @@ export default {
     "charity.vetting.selectCategory": "Chọn danh mục",
     "browse.filter.servingIn": "Hoạt động tại",
     "browse.filter.registeredIn": "Đăng ký tại",
+
+    // Donation modal wallet prompt, presets, and currency labels
+    "donation.wallet.connectOncePrompt": "Kết nối ví của bạn để quyên góp",
+    "donation.wallet.connectMonthlyPrompt":
+      "Kết nối ví của bạn để thiết lập quyên góp hàng tháng",
+    "donation.wallet.connectHelper":
+      "Hỗ trợ WalletConnect, ứng dụng ví di động và ví trình duyệt.",
+    "donation.wallet.evmRequired":
+      "Quyên góp trên chuỗi yêu cầu mạng EVM. Hãy kết nối ví EVM để tiếp tục.",
+    "donation.presets.quickAmounts": "Mức tiền nhanh",
+    "donation.presets.customPlaceholder": "Số tiền tùy chỉnh",
+    "donation.currency.label": "Tiền tệ",
+    "donation.switchToCrypto": "Quyên góp bằng Crypto / Ví",
   },
 };

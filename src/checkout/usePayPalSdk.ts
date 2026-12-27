@@ -78,6 +78,8 @@ export function usePayPalSdk(
 
   const retry = useCallback(() => {
     setHasFailed(false);
+    setSdk(null);
+    setAnswer(null);
     setAttempt((count) => count + 1);
   }, []);
 
