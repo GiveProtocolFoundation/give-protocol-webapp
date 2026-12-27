@@ -228,7 +228,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
         case "SIGNED_OUT":
           // Forget unlocked private-records keys on this device
-          void clearAllVaultKeys();
+          clearAllVaultKeys().catch(() => {
+            // Best-effort device key cleanup on sign-out
+          });
           showToast({
             type: "info",
             title: "Signed out",

@@ -15,20 +15,29 @@ import {
   type StoredGiftRecord,
 } from "../recordSchema";
 
-const record = (
+/**
+ * Build a stored gift record fixture
+ * @param id - Record UUID
+ * @param data - Record payload fields
+ * @param created - ISO timestamp
+ * @returns Stored gift record fixture
+ */
+function makeRecord(
   id: string,
   data: Record<string, unknown>,
   created = "2026-12-01T00:00:00.000Z",
-): StoredGiftRecord => ({
-  id,
-  created_at: created,
-  updated_at: created,
-  data: { schema_version: 1, ...data },
-});
+): StoredGiftRecord {
+  return {
+    id,
+    created_at: created,
+    updated_at: created,
+    data: { schema_version: 1, ...data },
+  };
+}
 
-const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
-const C = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+const ID_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const ID_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const ID_C = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
 
 describe("record schema", () => {
   it("accepts a record with only the version", () => {
@@ -134,19 +143,19 @@ describe("record schema", () => {
 
 describe("backup file", () => {
   const records = [
-    record(A, {
+    makeRecord(ID_A, {
       charity_name: "Food Bank",
       amount_minor: 5000,
       currency: "USD",
       donated_at: "2026-02-01",
     }),
-    record(B, { notes: "incomplete" }),
+    makeRecord(ID_B, { notes: "incomplete" }),
   ];
 
   it("round-trips records with their ids", () => {
     const parsed = parseBackupJson(buildBackupJson(records));
     expect(parsed.invalid).toBe(0);
-    expect(parsed.records.map((r) => r.id)).toEqual([A, B]);
+    expect(parsed.records.map((entry) => entry.id)).toEqual([ID_A, ID_B]);
     expect(parsed.records[0].data).toMatchObject({ ...records[0].data });
   });
 
@@ -161,7 +170,7 @@ describe("backup file", () => {
     const file = JSON.parse(buildBackupJson(records));
     file.records.push({ id: "not-a-uuid", data: { schema_version: 1 } });
     file.records.push({
-      id: C,
+      id: ID_C,
       data: { schema_version: 1, charity_country: "US", charity_tax_id: "12" },
     });
     file.records.push(file.records[0]);
@@ -178,7 +187,7 @@ describe("backup file", () => {
 
   it("writes a CSV that spreadsheets will not run as formulas", () => {
     const csv = buildCsv([
-      record(A, { charity_name: '=HYPERLINK("x")', notes: "a, b" }),
+      makeRecord(ID_A, { charity_name: '=HYPERLINK("x")', notes: "a, b" }),
     ]);
     expect(csv).toContain('"\'=HYPERLINK(""x"")"');
     expect(csv).toContain('"a, b"');
@@ -188,7 +197,7 @@ describe("backup file", () => {
 
 describe("analysis", () => {
   const gifts = [
-    record(A, {
+    makeRecord(ID_A, {
       charity_country: "US",
       charity_tax_id: "123456789",
       donated_at: "2026-02-01",
@@ -196,26 +205,28 @@ describe("analysis", () => {
       currency: "USD",
       deductible_amount_minor: 5000,
     }),
-    record(B, {
+    makeRecord(ID_B, {
       charity_country: "US",
       charity_tax_id: "123456789",
       donated_at: "2026-02-01",
       amount_minor: 5000,
       currency: "USD",
     }),
-    record(C, {
+    makeRecord(ID_C, {
       charity_name: "Shelter",
       donated_at: "2025-07-01",
       amount_minor: 2000,
       currency: "EUR",
     }),
-    record("dddddddd-dddd-4ddd-8ddd-dddddddddddd", { notes: "no details yet" }),
+    makeRecord("dddddddd-dddd-4ddd-8ddd-dddddddddddd", {
+      notes: "no details yet",
+    }),
   ];
 
   it("flags the same charity, date and amount as possible duplicates", () => {
-    expect([...findPossibleDuplicates(gifts)].sort()).toEqual([A, B]);
-    expect(matchesExisting(gifts[0].data, gifts, A)).toBe(true);
-    expect(matchesExisting(gifts[2].data, gifts, C)).toBe(false);
+    expect([...findPossibleDuplicates(gifts)].sort()).toEqual([ID_A, ID_B]);
+    expect(matchesExisting(gifts[0].data, gifts, ID_A)).toBe(true);
+    expect(matchesExisting(gifts[2].data, gifts, ID_C)).toBe(false);
   });
 
   it("totals by currency and counts records without amounts", () => {
@@ -228,8 +239,12 @@ describe("analysis", () => {
   });
 
   it("filters by year and search text, undated last", () => {
-    expect(filterRecords(gifts, "2025", "").map((r) => r.id)).toEqual([C]);
-    expect(filterRecords(gifts, "", "shelter").map((r) => r.id)).toEqual([C]);
+    expect(filterRecords(gifts, "2025", "").map((entry) => entry.id)).toEqual([
+      ID_C,
+    ]);
+    expect(
+      filterRecords(gifts, "", "shelter").map((entry) => entry.id),
+    ).toEqual([ID_C]);
     expect(filterRecords(gifts, "undated", "")).toHaveLength(1);
     expect(filterRecords(gifts, "", "").at(-1)?.data.notes).toBe(
       "no details yet",
@@ -267,8 +282,8 @@ describe("analysis", () => {
 
   it("counts records added or changed after the last backup", () => {
     const list = [
-      record(A, {}, "2026-01-01T00:00:00.000Z"),
-      record(B, {}, "2026-03-01T00:00:00.000Z"),
+      makeRecord(ID_A, {}, "2026-01-01T00:00:00.000Z"),
+      makeRecord(ID_B, {}, "2026-03-01T00:00:00.000Z"),
     ];
     expect(recordsSinceBackup(list, null)).toBe(2);
     expect(recordsSinceBackup(list, "2026-02-01T00:00:00.000Z")).toBe(1);

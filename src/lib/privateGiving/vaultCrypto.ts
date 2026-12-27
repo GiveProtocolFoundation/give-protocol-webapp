@@ -152,7 +152,7 @@ async function deriveWrappingKey(
  * @param publicKey - base64url of the raw key
  * @returns The public CryptoKey
  */
-async function importPublicKey(publicKey: string): Promise<CryptoKey> {
+function importPublicKey(publicKey: string): Promise<CryptoKey> {
   return suite().kem.deserializePublicKey(
     toArrayBuffer(fromBase64Url(publicKey)),
   );
@@ -214,19 +214,19 @@ export function isWrappedPrivateKeyV1(
   value: unknown,
 ): value is WrappedPrivateKeyV1 {
   if (!value || typeof value !== "object") return false;
-  const w = value as Record<string, unknown>;
+  const wrapped = value as Record<string, unknown>;
   return (
-    w.v === 1 &&
-    w.alg === "AES-256-GCM" &&
-    w.kdf === "PBKDF2-SHA256" &&
-    w.key_format === "pkcs8" &&
-    typeof w.iterations === "number" &&
-    Number.isInteger(w.iterations) &&
-    w.iterations >= 1000 &&
-    w.iterations <= 10_000_000 &&
-    typeof w.salt === "string" &&
-    typeof w.iv === "string" &&
-    typeof w.ct === "string"
+    wrapped.v === 1 &&
+    wrapped.alg === "AES-256-GCM" &&
+    wrapped.kdf === "PBKDF2-SHA256" &&
+    wrapped.key_format === "pkcs8" &&
+    typeof wrapped.iterations === "number" &&
+    Number.isInteger(wrapped.iterations) &&
+    wrapped.iterations >= 1000 &&
+    wrapped.iterations <= 10_000_000 &&
+    typeof wrapped.salt === "string" &&
+    typeof wrapped.iv === "string" &&
+    typeof wrapped.ct === "string"
   );
 }
 

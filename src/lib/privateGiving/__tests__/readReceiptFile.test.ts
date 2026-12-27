@@ -62,7 +62,9 @@ describe("email reading", () => {
 
 describe("opening receipt files", () => {
   it("reads an email, skipping scripts and styles, and its PDF attachment", async () => {
-    const readPdf = jest.fn(async () => "Official receipt EIN 12-3456789");
+    const readPdf = jest.fn(() =>
+      Promise.resolve("Official receipt EIN 12-3456789"),
+    );
     const file = new File([EML], "receipt.eml", { type: "message/rfc822" });
     const read = await readReceiptFile(file, readPdf);
     expect(read.kind).toBe("email");
@@ -78,7 +80,7 @@ describe("opening receipt files", () => {
     const file = new File([new Uint8Array([37, 80, 68, 70])], "scan.pdf", {
       type: "application/pdf",
     });
-    const read = await readReceiptFile(file, async () => "");
+    const read = await readReceiptFile(file, () => Promise.resolve(""));
     expect(read.kind).toBe("pdf");
     expect(read.findings.readable).toBe(false);
     expect(read.findings.amounts).toEqual([]);
@@ -88,14 +90,14 @@ describe("opening receipt files", () => {
     const file = new File([new Uint8Array([1, 2, 3])], "broken.pdf", {
       type: "application/pdf",
     });
-    const read = await readReceiptFile(file, async () => {
-      throw new Error("bad pdf");
-    });
+    const read = await readReceiptFile(file, () =>
+      Promise.reject(new Error("bad pdf")),
+    );
     expect(read.findings.readable).toBe(false);
   });
 
   it("does not read photos, which stay on the device", async () => {
-    const readPdf = jest.fn(async () => "");
+    const readPdf = jest.fn(() => Promise.resolve(""));
     const file = new File([new Uint8Array([0xff, 0xd8])], "photo.jpg", {
       type: "image/jpeg",
     });

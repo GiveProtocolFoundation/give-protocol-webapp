@@ -57,6 +57,26 @@ function stripTags(html: string): string {
 }
 
 /**
+ * Recursively collect visible text from a DOM subtree
+ * @param node - Current DOM node
+ * @param parts - Output text buffer
+ */
+function collectNodeText(node: Node, parts: string[]): void {
+  if (node.nodeType === Node.TEXT_NODE) {
+    parts.push(node.textContent ?? "");
+    return;
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE) return;
+  const tag = (node as Element).tagName;
+  if (SKIP_TAGS.has(tag)) return;
+  if (tag === "TD" || tag === "TH") parts.push(" ");
+  node.childNodes.forEach((child) => {
+    collectNodeText(child, parts);
+  });
+  if (BLOCK_TAGS.has(tag)) parts.push("\n");
+}
+
+/**
  * Convert HTML to text, keeping line breaks between blocks
  * @param html - HTML source
  * @returns Plain text
@@ -65,19 +85,7 @@ export function htmlToText(html: string): string {
   if (typeof DOMParser === "undefined") return tidy(stripTags(html));
   const doc = new DOMParser().parseFromString(html, "text/html");
   const parts: string[] = [];
-  const visit = (node: Node): void => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      parts.push(node.textContent ?? "");
-      return;
-    }
-    if (node.nodeType !== Node.ELEMENT_NODE) return;
-    const tag = (node as Element).tagName;
-    if (SKIP_TAGS.has(tag)) return;
-    if (tag === "TD" || tag === "TH") parts.push(" ");
-    node.childNodes.forEach(visit);
-    if (BLOCK_TAGS.has(tag)) parts.push("\n");
-  };
-  visit(doc.body ?? doc.documentElement);
+  collectNodeText(doc.body ?? doc.documentElement, parts);
   return tidy(parts.join(""));
 }
 
@@ -88,7 +96,7 @@ export function htmlToText(html: string): string {
  */
 export function tidy(text: string): string {
   return text
-    .replace(/\u00a0/g, " ")
+    .replace(/\u00a0/gu, " ")
     .replace(/[ \t]+/g, " ")
     .replace(/ *\r?\n */g, "\n")
     .replace(/\n{3,}/g, "\n\n")

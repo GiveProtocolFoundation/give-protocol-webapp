@@ -15,16 +15,192 @@ import {
 } from "@/lib/privateGiving/analysis";
 import {
   formatTaxId,
+  type GiftRecordV1,
   type StoredGiftRecord,
 } from "@/lib/privateGiving/recordSchema";
 import { Section } from "./shared";
 import { formatIsoDate, formatMoney, inputClass } from "./format";
+
+type TranslateFn = (
+  key: string,
+  options?: Record<string, unknown>,
+) => string;
 
 interface Props {
   records: StoredGiftRecord[];
   onEdit: (record: StoredGiftRecord) => void;
   onDelete: (id: string) => Promise<void>;
 }
+
+/**
+ * Format the registry status badge label for a gift record
+ * @param registry - Saved registry lookup snapshot
+ * @param language - Active UI language
+ * @param translate - i18n translator function
+ * @returns Localized factual badge label
+ */
+function formatRegistryBadge(
+  registry: NonNullable<GiftRecordV1["registry_lookup_result"]>,
+  language: string,
+  translate: TranslateFn,
+): string {
+  if (!registry.on_list) {
+    return translate("privateGiving.registry.notFound", {
+      registry: registry.registry_name,
+    });
+  }
+  if (registry.list_date) {
+    return translate("privateGiving.registry.onList", {
+      registry: registry.registry_name,
+      date: formatIsoDate(registry.list_date, language),
+    });
+  }
+  return translate("privateGiving.registry.onListUndated", {
+    registry: registry.registry_name,
+  });
+}
+
+interface GiftRecordBadgesProps {
+  gift: GiftRecordV1;
+  isDuplicate: boolean;
+  language: string;
+  t: TranslateFn;
+}
+
+/** Status pills rendered beneath a gift record summary */
+const GiftRecordBadges: React.FC<GiftRecordBadgesProps> = ({
+  gift,
+  isDuplicate,
+  language,
+  t,
+}) => (
+  <div className="mt-1 flex flex-wrap gap-2">
+    {gift.is_recurring && (
+      <span className="rounded-full bg-gray-100 dark:bg-gray-700 px-2 py-0.5 text-xs text-gray-700 dark:text-gray-300">
+        {t("privateGiving.list.recurring")}
+      </span>
+    )}
+    {gift.registry_lookup_result && (
+      <span className="rounded-full bg-gray-100 dark:bg-gray-700 px-2 py-0.5 text-xs text-gray-700 dark:text-gray-300">
+        {formatRegistryBadge(gift.registry_lookup_result, language, t)}
+      </span>
+    )}
+    {isDuplicate && (
+      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 text-xs text-amber-900 dark:text-amber-200">
+        <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+        {t("privateGiving.list.possibleDuplicate")}
+      </span>
+    )}
+  </div>
+);
+
+interface GiftRecordRowProps {
+  record: StoredGiftRecord;
+  isDuplicate: boolean;
+  isConfirming: boolean;
+  isBusy: boolean;
+  language: string;
+  onEditClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onAskDelete: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  onConfirmDelete: () => void;
+  onCancelDelete: () => void;
+  t: TranslateFn;
+}
+
+/** Single row in the private giving records list */
+const GiftRecordRow: React.FC<GiftRecordRowProps> = ({
+  record,
+  isDuplicate,
+  isConfirming,
+  isBusy,
+  language,
+  onEditClick,
+  onAskDelete,
+  onConfirmDelete,
+  onCancelDelete,
+  t,
+}) => {
+  const gift = record.data;
+  return (
+    <li className="py-3 flex flex-wrap gap-3 items-start justify-between">
+      <div className="min-w-0">
+        <p className="font-medium text-gray-900 dark:text-white break-words">
+          {gift.charity_name || t("privateGiving.list.noCharity")}
+        </p>
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          {formatIsoDate(gift.donated_at, language) ||
+            t("privateGiving.list.noDate")}
+          {gift.charity_country ? ` · ${gift.charity_country}` : ""}
+          {gift.charity_tax_id
+            ? ` · ${formatTaxId(gift.charity_tax_id, gift.charity_country)}`
+            : ""}
+          {gift.vendor_platform ? ` · ${gift.vendor_platform}` : ""}
+        </p>
+        <GiftRecordBadges
+          gift={gift}
+          isDuplicate={isDuplicate}
+          language={language}
+          t={t}
+        />
+      </div>
+      <div className="text-end">
+        <p className="font-medium text-gray-900 dark:text-white">
+          {formatMoney(gift.amount_minor, gift.currency, language) ||
+            t("privateGiving.list.noAmount")}
+        </p>
+        {gift.deductible_amount_minor != null && (
+          <p className="text-xs text-gray-600 dark:text-gray-400">
+            {t("privateGiving.list.deductibleShort", {
+              amount: formatMoney(
+                gift.deductible_amount_minor,
+                gift.currency,
+                language,
+              ),
+            })}
+          </p>
+        )}
+        {isConfirming ? (
+          <div className="mt-2 flex gap-2 justify-end">
+            <Button
+              size="sm"
+              variant="danger"
+              onClick={onConfirmDelete}
+              disabled={isBusy}
+            >
+              {t("privateGiving.list.confirmDelete")}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={onCancelDelete}>
+              {t("common.cancel")}
+            </Button>
+          </div>
+        ) : (
+          <div className="mt-2 flex gap-1 justify-end">
+            <Button
+              size="sm"
+              variant="ghost"
+              data-id={record.id}
+              onClick={onEditClick}
+              icon={<Pencil className="h-4 w-4" />}
+              aria-label={t("privateGiving.list.editAria")}
+            >
+              {t("common.edit")}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              data-id={record.id}
+              onClick={onAskDelete}
+              icon={<Trash2 className="h-4 w-4" />}
+              aria-label={t("privateGiving.list.deleteAria")}
+            >
+              {t("common.delete")}
+            </Button>
+          </div>
+        )}
+      </div>
+    </li>
+  );
+};
 
 /** The donor's records */
 export const GiftRecordList: React.FC<Props> = ({
@@ -50,23 +226,27 @@ export const GiftRecordList: React.FC<Props> = ({
   );
 
   const onYear = useCallback(
-    (e: React.ChangeEvent<HTMLSelectElement>) => setYear(e.target.value),
+    (event: React.ChangeEvent<HTMLSelectElement>) =>
+      setYear(event.target.value),
     [],
   );
   const onQuery = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value),
+    (event: React.ChangeEvent<HTMLInputElement>) =>
+      setQuery(event.target.value),
     [],
   );
   const edit = useCallback(
-    (e: React.MouseEvent<HTMLButtonElement>) => {
-      const record = records.find((r) => r.id === e.currentTarget.dataset.id);
-      if (record) onEdit(record);
+    (event: React.MouseEvent<HTMLButtonElement>) => {
+      const recordItem = records.find(
+        (entry) => entry.id === event.currentTarget.dataset.id,
+      );
+      if (recordItem) onEdit(recordItem);
     },
     [records, onEdit],
   );
   const askDelete = useCallback(
-    (e: React.MouseEvent<HTMLButtonElement>) =>
-      setConfirmId(e.currentTarget.dataset.id ?? null),
+    (event: React.MouseEvent<HTMLButtonElement>) =>
+      setConfirmId(event.currentTarget.dataset.id ?? null),
     [],
   );
   const cancelDelete = useCallback(() => setConfirmId(null), []);
@@ -84,38 +264,34 @@ export const GiftRecordList: React.FC<Props> = ({
   return (
     <Section id="pg-records" title={t("privateGiving.list.title")}>
       <div className="flex flex-wrap gap-3 mb-4">
-        <div>
-          <label htmlFor="pg-year" className="sr-only">
-            {t("privateGiving.list.year")}
-          </label>
-          <select
-            id="pg-year"
-            className={inputClass}
-            value={year}
-            onChange={onYear}
-          >
-            <option value="">{t("privateGiving.list.allYears")}</option>
-            {years.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-            <option value="undated">{t("privateGiving.list.undated")}</option>
-          </select>
-        </div>
-        <div className="flex-1 min-w-[12rem]">
-          <label htmlFor="pg-search" className="sr-only">
-            {t("privateGiving.list.search")}
-          </label>
-          <input
-            id="pg-search"
-            type="search"
-            className={inputClass}
-            value={query}
-            onChange={onQuery}
-            placeholder={t("privateGiving.list.searchPlaceholder")}
-          />
-        </div>
+        <label htmlFor="pg-year" className="sr-only">
+          {t("privateGiving.list.year")}
+        </label>
+        <select
+          id="pg-year"
+          className={`${inputClass} w-auto`}
+          value={year}
+          onChange={onYear}
+        >
+          <option value="">{t("privateGiving.list.allYears")}</option>
+          {years.map((yearOption) => (
+            <option key={yearOption} value={yearOption}>
+              {yearOption}
+            </option>
+          ))}
+          <option value="undated">{t("privateGiving.list.undated")}</option>
+        </select>
+        <label htmlFor="pg-search" className="sr-only">
+          {t("privateGiving.list.search")}
+        </label>
+        <input
+          id="pg-search"
+          type="search"
+          className={`${inputClass} flex-1 min-w-[12rem]`}
+          value={query}
+          onChange={onQuery}
+          placeholder={t("privateGiving.list.searchPlaceholder")}
+        />
       </div>
 
       <div
@@ -149,129 +325,33 @@ export const GiftRecordList: React.FC<Props> = ({
         </p>
       </div>
 
-      {records.length === 0 ? (
+      {records.length === 0 && (
         <p className="text-sm text-gray-600 dark:text-gray-400">
           {t("privateGiving.list.empty")}
         </p>
-      ) : visible.length === 0 ? (
+      )}
+      {records.length > 0 && visible.length === 0 && (
         <p className="text-sm text-gray-600 dark:text-gray-400">
           {t("privateGiving.list.noMatches")}
         </p>
-      ) : (
+      )}
+      {visible.length > 0 && (
         <ul className="divide-y divide-gray-200 dark:divide-gray-700">
-          {visible.map((record) => {
-            const d = record.data;
-            return (
-              <li
-                key={record.id}
-                className="py-3 flex flex-wrap gap-3 items-start justify-between"
-              >
-                <div className="min-w-0">
-                  <p className="font-medium text-gray-900 dark:text-white break-words">
-                    {d.charity_name || t("privateGiving.list.noCharity")}
-                  </p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    {formatIsoDate(d.donated_at, language) ||
-                      t("privateGiving.list.noDate")}
-                    {d.charity_country ? ` · ${d.charity_country}` : ""}
-                    {d.charity_tax_id
-                      ? ` · ${formatTaxId(d.charity_tax_id, d.charity_country)}`
-                      : ""}
-                    {d.vendor_platform ? ` · ${d.vendor_platform}` : ""}
-                  </p>
-                  <div className="mt-1 flex flex-wrap gap-2">
-                    {d.is_recurring && (
-                      <span className="rounded-full bg-gray-100 dark:bg-gray-700 px-2 py-0.5 text-xs text-gray-700 dark:text-gray-300">
-                        {t("privateGiving.list.recurring")}
-                      </span>
-                    )}
-                    {d.registry_lookup_result && (
-                      <span className="rounded-full bg-gray-100 dark:bg-gray-700 px-2 py-0.5 text-xs text-gray-700 dark:text-gray-300">
-                        {d.registry_lookup_result.on_list
-                          ? d.registry_lookup_result.list_date
-                            ? t("privateGiving.registry.onList", {
-                                registry:
-                                  d.registry_lookup_result.registry_name,
-                                date: formatIsoDate(
-                                  d.registry_lookup_result.list_date,
-                                  language,
-                                ),
-                              })
-                            : t("privateGiving.registry.onListUndated", {
-                                registry:
-                                  d.registry_lookup_result.registry_name,
-                              })
-                          : t("privateGiving.registry.notFound", {
-                              registry: d.registry_lookup_result.registry_name,
-                            })}
-                      </span>
-                    )}
-                    {duplicates.has(record.id) && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 text-xs text-amber-900 dark:text-amber-200">
-                        <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                        {t("privateGiving.list.possibleDuplicate")}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className="text-end">
-                  <p className="font-medium text-gray-900 dark:text-white">
-                    {formatMoney(d.amount_minor, d.currency, language) ||
-                      t("privateGiving.list.noAmount")}
-                  </p>
-                  {d.deductible_amount_minor != null && (
-                    <p className="text-xs text-gray-600 dark:text-gray-400">
-                      {t("privateGiving.list.deductibleShort", {
-                        amount: formatMoney(
-                          d.deductible_amount_minor,
-                          d.currency,
-                          language,
-                        ),
-                      })}
-                    </p>
-                  )}
-                  {confirmId === record.id ? (
-                    <div className="mt-2 flex gap-2 justify-end">
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        onClick={confirmDelete}
-                        disabled={busyId === record.id}
-                      >
-                        {t("privateGiving.list.confirmDelete")}
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={cancelDelete}>
-                        {t("common.cancel")}
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="mt-2 flex gap-1 justify-end">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        data-id={record.id}
-                        onClick={edit}
-                        icon={<Pencil className="h-4 w-4" />}
-                        aria-label={t("privateGiving.list.editAria")}
-                      >
-                        {t("common.edit")}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        data-id={record.id}
-                        onClick={askDelete}
-                        icon={<Trash2 className="h-4 w-4" />}
-                        aria-label={t("privateGiving.list.deleteAria")}
-                      >
-                        {t("common.delete")}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </li>
-            );
-          })}
+          {visible.map((recordItem) => (
+            <GiftRecordRow
+              key={recordItem.id}
+              record={recordItem}
+              isDuplicate={duplicates.has(recordItem.id)}
+              isConfirming={confirmId === recordItem.id}
+              isBusy={busyId === recordItem.id}
+              language={language}
+              onEditClick={edit}
+              onAskDelete={askDelete}
+              onConfirmDelete={confirmDelete}
+              onCancelDelete={cancelDelete}
+              t={t}
+            />
+          ))}
         </ul>
       )}
     </Section>

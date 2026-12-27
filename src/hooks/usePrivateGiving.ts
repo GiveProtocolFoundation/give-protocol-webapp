@@ -145,7 +145,9 @@ export function usePrivateGiving(
 
   useEffect(() => {
     setStatus("loading");
-    void reload();
+    reload().catch(() => {
+      // Errors are handled inside reload
+    });
   }, [reload]);
 
   // Keep the reminder email in the donor's language

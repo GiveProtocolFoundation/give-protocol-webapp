@@ -23,8 +23,8 @@ describe("published charity registry lookup", () => {
   });
 
   it("sends only the country and tax ID, in the body, without sign-in token or cookies", async () => {
-    const fetchMock = jest.fn(
-      async (_url: string, _init: Init) =>
+    const fetchMock = jest.fn((_url: string, _init: Init) =>
+      Promise.resolve(
         new Response(
           JSON.stringify({
             found: true,
@@ -44,6 +44,7 @@ describe("published charity registry lookup", () => {
           }),
           { status: 200 },
         ),
+      ),
     );
     const result = await lookupCharityRegistry(
       { country: "us", taxId: "12-3456789", name: "ignored" },
@@ -71,8 +72,8 @@ describe("published charity registry lookup", () => {
   });
 
   it("looks up a non-US organization by name or alphanumeric tax ID", async () => {
-    const fetchMock = jest.fn(
-      async () =>
+    const fetchMock = jest.fn(() =>
+      Promise.resolve(
         new Response(
           JSON.stringify({
             found: true,
@@ -91,6 +92,7 @@ describe("published charity registry lookup", () => {
             ],
           }),
         ),
+      ),
     );
     const byId = await lookupCharityRegistry(
       { country: "CA", taxId: "119219814 RR 0001" },
@@ -123,8 +125,8 @@ describe("published charity registry lookup", () => {
   });
 
   it("reports failures and invalid inputs with a code only", async () => {
-    const fetchMock = jest.fn(
-      async () => new Response("boom", { status: 500 }),
+    const fetchMock = jest.fn(() =>
+      Promise.resolve(new Response("boom", { status: 500 })),
     );
     await expect(
       lookupCharityRegistry(

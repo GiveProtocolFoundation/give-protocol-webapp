@@ -188,39 +188,80 @@ function isoDate(year: number, month: number, day: number): string | null {
 }
 
 /**
+ * Add an ISO date to the list when valid and not yet present
+ * @param found - Collected ISO dates
+ * @param iso - Candidate ISO date string
+ */
+function addUniqueIso(found: string[], iso: string | null): void {
+  if (iso && !found.includes(iso)) found.push(iso);
+}
+
+/**
  * Find the dates on one line
  * @param line - A line of text
  * @returns ISO dates found
  */
 export function datesInLine(line: string): string[] {
   const found: string[] = [];
-  const push = (iso: string | null) => {
-    if (iso && !found.includes(iso)) found.push(iso);
-  };
-  for (const m of line.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) {
-    push(isoDate(+m[1], +m[2], +m[3]));
+  for (const match of line.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b/g)) {
+    addUniqueIso(
+      found,
+      isoDate(Number(match[1]), Number(match[2]), Number(match[3])),
+    );
   }
   // US order first; when the first number cannot be a month, read it as a day
-  for (const m of line.matchAll(/\b(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})\b/g)) {
-    const a = +m[1];
-    const b = +m[2];
-    push(a > 12 ? isoDate(+m[3], b, a) : isoDate(+m[3], a, b));
+  for (const match of line.matchAll(
+    /\b(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})\b/g,
+  )) {
+    const firstPart = Number(match[1]);
+    const secondPart = Number(match[2]);
+    const yearPart = Number(match[3]);
+    addUniqueIso(
+      found,
+      firstPart > 12
+        ? isoDate(yearPart, secondPart, firstPart)
+        : isoDate(yearPart, firstPart, secondPart),
+    );
   }
   const monthFirst = new RegExp(
     `\\b(${MONTH_NAMES})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})\\b`,
     "gi",
   );
-  for (const m of line.matchAll(monthFirst)) {
-    push(isoDate(+m[3], MONTHS[m[1].toLowerCase()], +m[2]));
+  for (const match of line.matchAll(monthFirst)) {
+    addUniqueIso(
+      found,
+      isoDate(
+        Number(match[3]),
+        MONTHS[match[1].toLowerCase()],
+        Number(match[2]),
+      ),
+    );
   }
   const dayFirst = new RegExp(
     `\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MONTH_NAMES})\\.?,?\\s+(\\d{4})\\b`,
     "gi",
   );
-  for (const m of line.matchAll(dayFirst)) {
-    push(isoDate(+m[3], MONTHS[m[2].toLowerCase()], +m[1]));
+  for (const match of line.matchAll(dayFirst)) {
+    addUniqueIso(
+      found,
+      isoDate(
+        Number(match[3]),
+        MONTHS[match[2].toLowerCase()],
+        Number(match[1]),
+      ),
+    );
   }
   return found;
+}
+
+/**
+ * Convert whole and fractional digit strings to minor currency units
+ * @param whole - Whole-unit digits (may contain commas)
+ * @param cents - Optional two-digit fractional part
+ * @returns Integer amount in minor units
+ */
+function parseMinorUnits(whole: string, cents?: string): number {
+  return Number(whole.replace(/,/g, "")) * 100 + Number(cents ?? "0");
 }
 
 /**
@@ -241,18 +282,21 @@ export function amountsInLine(
     `(?<![$€£\\d.,])${number}\\s?(USD|CAD|AUD|EUR|GBP)\\b`,
     "g",
   );
-  const toMinor = (whole: string, cents?: string) =>
-    Number(whole.replace(/,/g, "")) * 100 + Number(cents ?? "0");
-  for (const m of line.matchAll(before)) {
+  for (const match of line.matchAll(before)) {
     found.push({
-      minor: toMinor(m[2], m[3]),
-      currency: CURRENCY_SYMBOLS[m[1]] ?? "USD",
+      minor: parseMinorUnits(match[2], match[3]),
+      currency: CURRENCY_SYMBOLS[match[1]] ?? "USD",
     });
   }
-  for (const m of line.matchAll(after)) {
-    found.push({ minor: toMinor(m[1], m[2]), currency: m[3] });
+  for (const match of line.matchAll(after)) {
+    found.push({
+      minor: parseMinorUnits(match[1], match[2]),
+      currency: match[3],
+    });
   }
-  return found.filter((a) => a.minor > 0 && Number.isSafeInteger(a.minor));
+  return found.filter(
+    (entry) => entry.minor > 0 && Number.isSafeInteger(entry.minor),
+  );
 }
 
 /**
@@ -272,6 +316,25 @@ export function findEins(text: string): string[] {
 }
 
 /**
+ * Record a unique country and tax ID candidate pair
+ * @param results - Output candidate list
+ * @param seen - Deduplication key set
+ * @param country - Two-letter ISO country code
+ * @param id - Normalized tax ID value
+ */
+function addTaxIdCandidate(
+  results: TaxIdCandidate[],
+  seen: Set<string>,
+  country: string,
+  id: string,
+): void {
+  const key = `${country}:${id}`;
+  if (seen.has(key)) return;
+  seen.add(key);
+  results.push({ country, id });
+}
+
+/**
  * Find charity tax IDs and registration numbers across US, Canada, UK and Mexico
  * @param text - Receipt text
  * @returns Distinct candidates with inferred country code
@@ -279,36 +342,35 @@ export function findEins(text: string): string[] {
 export function findTaxIds(text: string): TaxIdCandidate[] {
   const seen = new Set<string>();
   const results: TaxIdCandidate[] = [];
-  const push = (country: string, id: string) => {
-    const key = `${country}:${id}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    results.push({ country, id });
-  };
 
   // Canada CRA Registered Charity Number (e.g. 123456789 RR 0001 or 123456789RR0001)
-  for (const m of text.matchAll(/\b(\d{9})\s*RR\s*(\d{4})\b/gi)) {
-    push("CA", `${m[1]}RR${m[2]}`);
+  for (const match of text.matchAll(/\b(\d{9})\s*RR\s*(\d{4})\b/gi)) {
+    addTaxIdCandidate(results, seen, "CA", `${match[1]}RR${match[2]}`);
   }
   // Mexico RFC when explicitly labelled
-  for (const m of text.matchAll(
+  for (const match of text.matchAll(
     /\bRFC\b[:\s#-]*([A-ZÑ&]{3,4}-?\d{6}-?[A-Z0-9]{3})\b/gi,
   )) {
-    push("MX", m[1].toUpperCase().replace(/-/g, ""));
+    addTaxIdCandidate(
+      results,
+      seen,
+      "MX",
+      match[1].toUpperCase().replace(/-/g, ""),
+    );
   }
   // UK Registered Charity Number ("Registered Charity No. 202918")
-  for (const m of text.matchAll(
+  for (const match of text.matchAll(
     /\b(?:registered charity|charity)\s*(?:number|no)\.?[:\s#-]*([A-Z0-9-]{6,10})\b/gi,
   )) {
-    const cleaned = m[1].toUpperCase();
+    const cleaned = match[1].toUpperCase();
     // Skip if it's actually a Canadian RR number already matched
     if (!/^\d{9}/.test(cleaned)) {
-      push("GB", cleaned);
+      addTaxIdCandidate(results, seen, "GB", cleaned);
     }
   }
   // US EINs
   for (const ein of findEins(text)) {
-    push("US", ein);
+    addTaxIdCandidate(results, seen, "US", ein);
   }
   return results;
 }
@@ -474,6 +536,46 @@ const NOT_GIFT_LINE =
 const DATE_LINE = /date|donat|gift|received|transaction|paid|processed/i;
 
 /**
+ * Populate a suggested field and mark it as pre-filled when a value is present
+ * @param record - Draft gift record being populated
+ * @param prefilled - Set of fields populated automatically
+ * @param field - Field key to populate
+ * @param value - Suggested value, if any
+ */
+function setSuggestedField<K extends PrefilledField>(
+  record: GiftRecordV1,
+  prefilled: Set<PrefilledField>,
+  field: K,
+  value: GiftRecordV1[K] | null | undefined,
+): void {
+  if (value === null || value === undefined) return;
+  record[field] = value;
+  prefilled.add(field);
+}
+
+/**
+ * Whether an amount candidate line represents a gift rather than a fee or deductible note
+ * @param candidate - Amount candidate extracted from a line
+ * @returns True when eligible for automatic gift amount suggestion
+ */
+function isUsableGiftAmount(candidate: AmountCandidate): boolean {
+  return (
+    !NOT_GIFT_LINE.test(candidate.line) && !/deductible/i.test(candidate.line)
+  );
+}
+
+/**
+ * Pick a single distinct minor-amount/currency pair from candidate lines
+ * @param list - Candidate amount entries
+ * @returns The single distinct amount, or null if zero or multiple exist
+ */
+function pickSingleAmount(
+  list: AmountCandidate[],
+): { minor: number; currency: string } | null {
+  return single(list.map(({ minor, currency }) => ({ minor, currency })));
+}
+
+/**
  * Pre-fill a record from what was found. A field is filled only when the
  * receipt is clear about it; the rest stay blank for the donor.
  * @param findings - What the reader found
@@ -485,61 +587,79 @@ export function suggestRecord(findings: ReceiptFindings): {
 } {
   const record = emptyRecord();
   const prefilled = new Set<PrefilledField>();
-  const set = <K extends PrefilledField>(
-    field: K,
-    value: GiftRecordV1[K] | null,
-  ) => {
-    if (value === null || value === undefined) return;
-    record[field] = value;
-    prefilled.add(field);
-  };
 
   const pickedTaxId = single(findings.taxIds);
-  set("charity_tax_id", pickedTaxId?.id ?? null);
-  set("charity_country", pickedTaxId?.country ?? findings.inferredCountry);
+  setSuggestedField(record, prefilled, "charity_tax_id", pickedTaxId?.id);
+  setSuggestedField(
+    record,
+    prefilled,
+    "charity_country",
+    pickedTaxId?.country ?? findings.inferredCountry,
+  );
 
-  const usable = (a: AmountCandidate) =>
-    !NOT_GIFT_LINE.test(a.line) && !/deductible/i.test(a.line);
-  const pick = (list: AmountCandidate[]) =>
-    single(list.map(({ minor, currency }) => ({ minor, currency })));
   // A line naming the gift beats a total, which may include tips or fees
   const amount =
-    pick(findings.amounts) ??
-    pick(
-      findings.amounts.filter((a) => usable(a) && DONATION_LINE.test(a.line)),
+    pickSingleAmount(findings.amounts) ??
+    pickSingleAmount(
+      findings.amounts.filter(
+        (candidate) =>
+          isUsableGiftAmount(candidate) && DONATION_LINE.test(candidate.line),
+      ),
     ) ??
-    pick(findings.amounts.filter((a) => usable(a) && GIFT_LINE.test(a.line)));
+    pickSingleAmount(
+      findings.amounts.filter(
+        (candidate) =>
+          isUsableGiftAmount(candidate) && GIFT_LINE.test(candidate.line),
+      ),
+    );
   if (amount) {
-    set("amount_minor", amount.minor);
-    set("currency", amount.currency);
+    setSuggestedField(record, prefilled, "amount_minor", amount.minor);
+    setSuggestedField(record, prefilled, "currency", amount.currency);
   }
   const deductible = single(
     findings.amounts
       .filter(
-        (a) => /deductible/i.test(a.line) && !/non-?deductible/i.test(a.line),
+        (candidate) =>
+          /deductible/i.test(candidate.line) &&
+          !/non-?deductible/i.test(candidate.line),
       )
-      .map((a) => a.minor),
+      .map((candidate) => candidate.minor),
   );
-  set("deductible_amount_minor", deductible);
+  setSuggestedField(record, prefilled, "deductible_amount_minor", deductible);
 
   const date =
     single(
-      findings.dates.filter((d) => DATE_LINE.test(d.line)).map((d) => d.iso),
+      findings.dates
+        .filter((candidate) => DATE_LINE.test(candidate.line))
+        .map((candidate) => candidate.iso),
     ) ??
-    single(findings.dates.map((d) => d.iso)) ??
+    single(findings.dates.map((candidate) => candidate.iso)) ??
     findings.originalDate;
-  set("donated_at", date);
+  setSuggestedField(record, prefilled, "donated_at", date);
 
-  if (findings.statesNoGoodsOrServices)
-    set("goods_or_services_provided", false);
-  if (findings.mentionsRecurring) set("is_recurring", true);
-  set("vendor_platform", findings.platform);
-  set("external_receipt_ref", findings.receiptRef);
+  if (findings.statesNoGoodsOrServices) {
+    setSuggestedField(record, prefilled, "goods_or_services_provided", false);
+  }
+  if (findings.mentionsRecurring) {
+    setSuggestedField(record, prefilled, "is_recurring", true);
+  }
+  setSuggestedField(record, prefilled, "vendor_platform", findings.platform);
+  setSuggestedField(
+    record,
+    prefilled,
+    "external_receipt_ref",
+    findings.receiptRef,
+  );
 
   if (findings.intermediary) {
-    set("charity_name", findings.intermediary);
+    setSuggestedField(record, prefilled, "charity_name", findings.intermediary);
   } else if (!findings.platform) {
-    set("charity_name", senderName(findings.originalSender));
+    setSuggestedField(
+      record,
+      prefilled,
+      "charity_name",
+      senderName(findings.originalSender),
+    );
   }
   return { record, prefilled };
 }

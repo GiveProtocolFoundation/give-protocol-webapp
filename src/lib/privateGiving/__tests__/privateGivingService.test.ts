@@ -34,88 +34,138 @@ const USER = "11111111-1111-4111-8111-111111111111";
 const OTHER_USER = "22222222-2222-4222-8222-222222222222";
 
 /**
+ * Run a synchronous operation and wrap its result or error in a Promise
+ * @param operation - Function to run
+ * @returns Resolved or rejected Promise
+ */
+function asPromise<T>(operation: () => T): Promise<T> {
+  try {
+    return Promise.resolve(operation());
+  } catch (err) {
+    return Promise.reject(err);
+  }
+}
+
+/**
  * In-memory database that applies the same rules as the migration's
  * policies: own rows only, and records must use the vault's key version.
  */
 function fakeDatabase() {
   const vaults = new Map<string, VaultRow>();
   const records = new Map<string, EncryptedRecordRow>();
-  const now = () => new Date().toISOString();
 
-  const repoFor = (userId: string): PrivateGivingRepository => ({
-    async getVault(id) {
-      if (id !== userId) return null;
-      return vaults.get(id) ?? null;
-    },
-    async createVault(row) {
-      if (row.user_id !== userId || vaults.has(row.user_id))
-        throw new PrivateGivingError("storage_failed");
-      const vault: VaultRow = {
-        ...row,
-        last_backup_at: null,
-        created_at: now(),
-        updated_at: now(),
-      };
-      vaults.set(row.user_id, vault);
-      return vault;
-    },
-    async setLocale(id, locale) {
-      const v = vaults.get(id);
-      if (v && id === userId) v.locale = locale;
-    },
-    async markBackedUp(id, at) {
-      const v = vaults.get(id);
-      if (v && id === userId) v.last_backup_at = at;
-    },
-    async resetVault(publicKey, wrapped, expected) {
-      const v = vaults.get(userId);
-      if (!v || v.key_version !== expected)
-        throw new PrivateGivingError("vault_changed");
-      v.public_key = publicKey;
-      v.wrapped_private_key = wrapped;
-      v.key_version += 1;
-      for (const [id, r] of records)
-        if (r.user_id === userId) records.delete(id);
-      return v.key_version;
-    },
-    async deleteAll() {
-      for (const [id, r] of records)
-        if (r.user_id === userId) records.delete(id);
-      vaults.delete(userId);
-    },
-    async listRecords(id) {
-      return [...records.values()].filter(
-        (r) => r.user_id === id && id === userId,
-      );
-    },
-    async insertRecords(rows: EncryptedRecordWrite[]) {
-      for (const row of rows) {
-        const v = vaults.get(userId);
-        if (row.user_id !== userId || !v || v.key_version !== row.key_version) {
-          throw new PrivateGivingError("vault_changed");
-        }
-        if (records.has(row.id)) continue; // ignoreDuplicates
-        records.set(row.id, {
-          ...row,
-          created_at: row.created_at ?? now(),
-          updated_at: now(),
+  /** Current ISO timestamp */
+  function now(): string {
+    return new Date().toISOString();
+  }
+
+  /** Build a repository scoped to one donor */
+  function repoFor(userId: string): PrivateGivingRepository {
+    return {
+      getVault(id) {
+        return asPromise(() => {
+          if (id !== userId) return null;
+          return vaults.get(id) ?? null;
         });
-      }
-    },
-    async updateRecord(row) {
-      const existing = records.get(row.id);
-      if (!existing || existing.user_id !== userId)
-        throw new PrivateGivingError("storage_failed");
-      const updated = { ...existing, ...row, updated_at: now() };
-      records.set(row.id, updated);
-      return updated;
-    },
-    async deleteRecord(id, recordId) {
-      const existing = records.get(recordId);
-      if (existing && existing.user_id === id && id === userId)
-        records.delete(recordId);
-    },
-  });
+      },
+      createVault(row) {
+        return asPromise(() => {
+          if (row.user_id !== userId || vaults.has(row.user_id)) {
+            throw new PrivateGivingError("storage_failed");
+          }
+          const vault: VaultRow = {
+            ...row,
+            last_backup_at: null,
+            created_at: now(),
+            updated_at: now(),
+          };
+          vaults.set(row.user_id, vault);
+          return vault;
+        });
+      },
+      setLocale(id, locale) {
+        return asPromise(() => {
+          const vault = vaults.get(id);
+          if (vault && id === userId) vault.locale = locale;
+        });
+      },
+      markBackedUp(id, at) {
+        return asPromise(() => {
+          const vault = vaults.get(id);
+          if (vault && id === userId) vault.last_backup_at = at;
+        });
+      },
+      resetVault(publicKey, wrapped, expected) {
+        return asPromise(() => {
+          const vault = vaults.get(userId);
+          if (!vault || vault.key_version !== expected) {
+            throw new PrivateGivingError("vault_changed");
+          }
+          vault.public_key = publicKey;
+          vault.wrapped_private_key = wrapped;
+          vault.key_version += 1;
+          for (const [id, row] of records) {
+            if (row.user_id === userId) records.delete(id);
+          }
+          return vault.key_version;
+        });
+      },
+      deleteAll() {
+        return asPromise(() => {
+          for (const [id, row] of records) {
+            if (row.user_id === userId) records.delete(id);
+          }
+          vaults.delete(userId);
+        });
+      },
+      listRecords(id) {
+        return asPromise(() =>
+          [...records.values()].filter(
+            (row) => row.user_id === id && id === userId,
+          ),
+        );
+      },
+      insertRecords(rows: EncryptedRecordWrite[]) {
+        return asPromise(() => {
+          for (const row of rows) {
+            const vault = vaults.get(userId);
+            if (
+              row.user_id !== userId ||
+              !vault ||
+              vault.key_version !== row.key_version
+            ) {
+              throw new PrivateGivingError("vault_changed");
+            }
+            if (records.has(row.id)) continue; // ignoreDuplicates
+            records.set(row.id, {
+              ...row,
+              created_at: row.created_at ?? now(),
+              updated_at: now(),
+            });
+          }
+        });
+      },
+      updateRecord(row) {
+        return asPromise(() => {
+          const existing = records.get(row.id);
+          if (!existing || existing.user_id !== userId) {
+            throw new PrivateGivingError("storage_failed");
+          }
+          const updated = { ...existing, ...row, updated_at: now() };
+          records.set(row.id, updated);
+          return updated;
+        });
+      },
+      deleteRecord(id, recordId) {
+        return asPromise(() => {
+          const existing = records.get(recordId);
+          if (existing && existing.user_id === id && id === userId) {
+            records.delete(recordId);
+          }
+        });
+      },
+    };
+  }
   return { vaults, records, repoFor };
 }
 
@@ -251,19 +301,19 @@ describe("private giving records", () => {
       null,
       ITERATIONS,
     );
-    const a = await saveRecord(repo, key, GIFT);
-    const b = await saveRecord(repo, key, {
+    const first = await saveRecord(repo, key, GIFT);
+    const second = await saveRecord(repo, key, {
       schema_version: 1,
       notes: "second",
     });
-    const rowA = db.records.get(a.id) as EncryptedRecordRow;
-    db.records.set(b.id, {
-      ...(db.records.get(b.id) as EncryptedRecordRow),
-      encrypted_payload: rowA.encrypted_payload,
+    const rowFirst = db.records.get(first.id) as EncryptedRecordRow;
+    db.records.set(second.id, {
+      ...(db.records.get(second.id) as EncryptedRecordRow),
+      encrypted_payload: rowFirst.encrypted_payload,
     });
     const { records, unreadable } = await loadRecords(repo, key);
     expect(unreadable).toBe(1);
-    expect(records.map((r) => r.id)).toEqual([a.id]);
+    expect(records.map((entry) => entry.id)).toEqual([first.id]);
   });
 
   it("saves a gift with every field blank, as from a scanned receipt", async () => {

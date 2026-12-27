@@ -72,7 +72,7 @@ function decodeCharset(bytes: Uint8Array, charset: string | null): string {
  * @returns Raw bytes
  */
 function decodeQuotedPrintable(input: string): Uint8Array {
-  const joined = input.replace(/=\r?\n/g, "");
+  const joined = input.replace(/[=]\r?\n/g, "");
   const out: number[] = [];
   for (let i = 0; i < joined.length; i++) {
     const char = joined[i];
@@ -93,7 +93,7 @@ function decodeQuotedPrintable(input: string): Uint8Array {
  * @returns Raw bytes
  */
 function decodeBase64(input: string): Uint8Array {
-  const cleaned = input.replace(/[^A-Za-z0-9+/=]/g, "").replace(/=+$/, "");
+  const cleaned = input.replace(/[^A-Za-z0-9+/=]/g, "").replace(/[=]+$/, "");
   const padded = cleaned + "=".repeat((4 - (cleaned.length % 4)) % 4);
   try {
     return binaryToBytes(atob(padded));
@@ -111,7 +111,7 @@ export function decodeHeaderValue(value: string): string {
   return value
     .replace(/\?=\s+=\?/g, "?==?")
     .replace(
-      /=\?([^?]+)\?([BbQq])\?([^?]*)\?=/g,
+      /[=]\?([^?]+)\?([BbQq])\?([^?]*)\?=/g,
       (_match, charset: string, encoding: string, text: string) => {
         const bytes =
           encoding.toUpperCase() === "B"
@@ -226,6 +226,22 @@ function binaryToString(bytes: Uint8Array): string {
 }
 
 /**
+ * Read and decode a single email header value
+ * @param headers - Lower-case header map
+ * @param name - Header name to read
+ * @returns Decoded header text, or null when missing
+ */
+function readDecodedHeader(
+  headers: Map<string, string>,
+  name: string,
+): string | null {
+  const value = headers.get(name);
+  if (!value) return null;
+  // Header bytes may be raw UTF-8
+  return decodeHeaderValue(decodeCharset(binaryToBytes(value), "utf-8"));
+}
+
+/**
  * Read a saved email
  * @param bytes - Contents of the .eml file
  * @returns Text, headers and PDF attachments
@@ -233,16 +249,10 @@ function binaryToString(bytes: Uint8Array): string {
 export function parseEmail(bytes: Uint8Array): ParsedEmail {
   const raw = bytesToBinary(bytes);
   const { headers } = splitPart(raw);
-  const header = (name: string): string | null => {
-    const value = headers.get(name);
-    if (!value) return null;
-    // Header bytes may be raw UTF-8
-    return decodeHeaderValue(decodeCharset(binaryToBytes(value), "utf-8"));
-  };
   const out: ParsedEmail = {
-    from: header("from"),
-    date: header("date"),
-    subject: header("subject"),
+    from: readDecodedHeader(headers, "from"),
+    date: readDecodedHeader(headers, "date"),
+    subject: readDecodedHeader(headers, "subject"),
     text: "",
     html: "",
     pdfs: [],

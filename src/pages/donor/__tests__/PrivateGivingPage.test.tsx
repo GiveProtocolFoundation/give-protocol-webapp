@@ -125,10 +125,10 @@ describe("PrivateGivingPage", () => {
       updated_at: string;
     }> = [];
     const repo: PrivateGivingRepository = {
-      async getVault() {
-        return vaultRow;
+      getVault() {
+        return Promise.resolve(vaultRow);
       },
-      async createVault(row) {
+      createVault(row) {
         const now = new Date().toISOString();
         vaultRow = {
           ...row,
@@ -136,36 +136,45 @@ describe("PrivateGivingPage", () => {
           created_at: now,
           updated_at: now,
         };
-        return vaultRow;
+        return Promise.resolve(vaultRow);
       },
-      async setLocale() {},
-      async markBackedUp() {},
-      async resetVault() {
-        return 2;
+      setLocale() {
+        return Promise.resolve();
       },
-      async deleteAll() {},
-      async listRecords() {
-        return records;
+      markBackedUp() {
+        return Promise.resolve();
       },
-      async insertRecords(rows) {
+      resetVault() {
+        return Promise.resolve(2);
+      },
+      deleteAll() {
+        return Promise.resolve();
+      },
+      listRecords() {
+        return Promise.resolve(records);
+      },
+      insertRecords(rows) {
         const now = new Date().toISOString();
-        for (const r of rows) {
+        for (const row of rows) {
           records.push({
-            ...r,
-            created_at: r.created_at ?? now,
+            ...row,
+            created_at: row.created_at ?? now,
             updated_at: now,
           });
         }
+        return Promise.resolve();
       },
-      async updateRecord(r) {
-        const updated = {
-          ...r,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        };
-        return updated;
+      updateRecord(row) {
+        const now = new Date().toISOString();
+        return Promise.resolve({
+          ...row,
+          created_at: now,
+          updated_at: now,
+        });
       },
-      async deleteRecord() {},
+      deleteRecord() {
+        return Promise.resolve();
+      },
     };
 
     const { key } = await createVault(
