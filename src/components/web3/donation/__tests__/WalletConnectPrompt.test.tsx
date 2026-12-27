@@ -8,22 +8,12 @@ import {
 } from "@testing-library/react";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useMultiChainContext } from "@/contexts/MultiChainContext";
-import { WalletModal } from "@/components/web3/WalletModal/WalletModal";
+import { __walletModalRef } from "@/components/web3/WalletModal/WalletModal";
 import { WalletConnectPrompt } from "../WalletConnectPrompt";
 import { DonationForm } from "../DonationForm";
 
 const mockUseWeb3 = jest.mocked(useWeb3);
 const mockUseMultiChain = jest.mocked(useMultiChainContext);
-// Retrieve __walletModalRef exported alongside WalletModal by walletModalMock
-import * as WalletModalModule from "@/components/web3/WalletModal/WalletModal";
-const walletModalRef = (
-  WalletModalModule as unknown as {
-    __walletModalRef: {
-      onConnect: ((w: unknown, chainType: string) => Promise<void>) | null;
-    };
-  }
-).__walletModalRef;
-void WalletModal;
 
 describe("WalletConnectPrompt and disconnected DonationForm (P0-2)", () => {
   const mockMultiChainConnect = jest.fn<() => Promise<void>>();
@@ -31,7 +21,7 @@ describe("WalletConnectPrompt and disconnected DonationForm (P0-2)", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockMultiChainConnect.mockResolvedValue(undefined);
+    mockMultiChainConnect.mockImplementation(() => Promise.resolve());
     mockUseMultiChain.mockReturnValue({
       wallet: null,
       accounts: [],
@@ -109,9 +99,12 @@ describe("WalletConnectPrompt and disconnected DonationForm (P0-2)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Connect Wallet" }));
 
     await act(async () => {
-      await expect(
-        walletModalRef.onConnect?.({ name: "MetaMask" }, "evm"),
-      ).rejects.toThrow("WalletConnect session timed out");
+      const onConnect = __walletModalRef.onConnect as
+        | ((wallet: unknown, chainType: string) => Promise<void>)
+        | null;
+      await expect(onConnect?.({ name: "MetaMask" }, "evm")).rejects.toThrow(
+        "WalletConnect session timed out",
+      );
     });
 
     expect(screen.getByRole("alert").textContent).toContain(

@@ -98,6 +98,29 @@ function WalletUnavailableNotice({
   );
 }
 
+/** Top-right 44x44px close button rendered inside ModalShell. */
+function ModalCloseButton({
+  onClose,
+  disabled,
+  label,
+}: {
+  onClose: () => void;
+  disabled: boolean;
+  label: string;
+}): React.ReactElement {
+  return (
+    <button
+      type="button"
+      onClick={onClose}
+      disabled={disabled}
+      className="absolute top-3 right-3 sm:top-4 sm:right-4 h-11 w-11 inline-flex items-center justify-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors z-10 bg-white/85 dark:bg-slate-800/85 backdrop-blur-sm rounded-full hover:bg-white dark:hover:bg-slate-700 disabled:opacity-50"
+      aria-label={label}
+    >
+      <X className="h-5 w-5" />
+    </button>
+  );
+}
+
 /** Shared accessible modal overlay + card shell with single scroll container and close button */
 function ModalShell({
   onClose,
@@ -143,25 +166,22 @@ function ModalShell({
     };
   }, [onClose, canClose]);
 
-  const handleBackdropClick = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>) => {
-      if (canClose && e.target === e.currentTarget) {
-        onClose();
-      }
-    },
-    [canClose, onClose],
-  );
-
   const content = (
-    <div
-      onClick={handleBackdropClick}
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 z-50 animate-fadeIn overflow-hidden"
-    >
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 z-50 animate-fadeIn overflow-hidden">
+      {canClose && (
+        <button
+          type="button"
+          aria-hidden="true"
+          tabIndex={-1}
+          onClick={onClose}
+          className="absolute inset-0 w-full h-full cursor-default"
+        />
+      )}
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-md max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col"
+        className="relative w-full max-w-md max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col"
       >
         <Card
           hover={false}
@@ -170,15 +190,11 @@ function ModalShell({
             dark && "dark:bg-slate-900",
           )}
         >
-          <button
-            type="button"
-            onClick={onClose}
+          <ModalCloseButton
+            onClose={onClose}
             disabled={!canClose}
-            className="absolute top-3 right-3 sm:top-4 sm:right-4 h-11 w-11 inline-flex items-center justify-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors z-10 bg-white/85 dark:bg-slate-800/85 backdrop-blur-sm rounded-full hover:bg-white dark:hover:bg-slate-700 disabled:opacity-50"
-            aria-label={t("modal.closeAriaLabel")}
-          >
-            <X className="h-5 w-5" />
-          </button>
+            label={t("modal.closeAriaLabel")}
+          />
           {children}
         </Card>
       </div>
@@ -360,6 +376,247 @@ function donationReducer(
   }
 }
 
+const DEFAULT_USD_CURRENCY: FiatCurrencyConfig = {
+  code: "USD",
+  name: "US Dollar",
+  symbol: "$",
+  processor: "paypal",
+  presets: [25, 50, 100, 250],
+  minimum: 5,
+  enabled: true,
+};
+
+/** Resolves a fiat currency config by code, falling back to USD. */
+function resolveFiatCurrency(code: string): FiatCurrencyConfig {
+  return getFiatCurrencyByCode(code) ?? DEFAULT_USD_CURRENCY;
+}
+
+/** Resolves the modal heading based on step, frequency, and charity name. */
+function resolveModalTitle(
+  step: DonationModalState["step"],
+  frequency: DonationFrequency,
+  charityName: string,
+  t: ReturnType<typeof useTranslation>["t"],
+): string {
+  if (step === "success") {
+    return t("modal.donation.successTitle");
+  }
+  return frequency === "monthly"
+    ? t("modal.donation.supportMonthly", { charityName })
+    : t("modal.donation.donateToCharity", { charityName });
+}
+
+/** Computes which toggle and link controls are visible in the modal header/footer. */
+function getModalControlsVisibility({
+  isWalletDetected,
+  cardAvailable,
+  cryptoAvailable,
+  monthlyCardAvailable,
+  paymentMethod,
+}: {
+  isWalletDetected: boolean;
+  cardAvailable: boolean;
+  cryptoAvailable: boolean;
+  monthlyCardAvailable: boolean;
+  paymentMethod: PaymentMethod;
+}): {
+  showPaymentToggle: boolean;
+  showFrequencyToggle: boolean;
+  showSecondaryCrypto: boolean;
+} {
+  return {
+    showPaymentToggle:
+      isWalletDetected || !cardAvailable || paymentMethod === "crypto",
+    showFrequencyToggle: paymentMethod === "crypto" || monthlyCardAvailable,
+    showSecondaryCrypto:
+      !isWalletDetected &&
+      cardAvailable &&
+      cryptoAvailable &&
+      paymentMethod === "card",
+  };
+}
+
+/** Badge indicating whether the current donation flow is one-time or monthly. */
+function FrequencyBadge({
+  frequency,
+}: {
+  frequency: DonationFrequency;
+}): React.ReactElement {
+  const { t } = useTranslation();
+  if (frequency === "monthly") {
+    return (
+      <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-semibold">
+        <Calendar className="w-3 h-3" />
+        {t("modal.donation.monthly")}
+      </div>
+    );
+  }
+  return (
+    <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full text-xs font-semibold">
+      <Zap className="w-3 h-3" />
+      {t("modal.donation.oneTime")}
+    </div>
+  );
+}
+
+/** Modal header displaying the title, frequency badge, and optional wallet-type badge. */
+function DonationModalHeader({
+  titleId,
+  modalTitle,
+  frequency,
+  primaryWallet,
+}: {
+  titleId: string;
+  modalTitle: string;
+  frequency: DonationFrequency;
+  primaryWallet?: CharityWallet | null;
+}): React.ReactElement {
+  return (
+    <div className="mb-6 pr-10">
+      <h2
+        id={titleId}
+        className="flex items-center gap-3 mb-2 text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white"
+      >
+        {modalTitle}
+      </h2>
+      <div className="flex flex-wrap items-center gap-2">
+        <FrequencyBadge frequency={frequency} />
+        {primaryWallet && primaryWallet.wallet_type !== "eoa" && (
+          <WalletTypeBadge
+            walletType={primaryWallet.wallet_type}
+            signerThreshold={primaryWallet.signer_threshold}
+            signerCount={primaryWallet.signer_count}
+            custodianName={primaryWallet.custodian_name}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Segmented payment method control with optional inline unavailable-wallet notice. */
+function PaymentMethodSection({
+  paymentMethod,
+  onChange,
+  disabled,
+  cryptoAvailable,
+  showUnavailableNotice,
+  onCryptoUnavailableClick,
+  unavailableMessage,
+}: {
+  paymentMethod: PaymentMethod;
+  onChange: (_method: PaymentMethod) => void;
+  disabled: boolean;
+  cryptoAvailable: boolean;
+  showUnavailableNotice: boolean;
+  onCryptoUnavailableClick: () => void;
+  unavailableMessage: string;
+}): React.ReactElement {
+  return (
+    <div className="mb-6">
+      <PaymentMethodToggle
+        value={paymentMethod}
+        onChange={onChange}
+        disabled={disabled}
+        cryptoDisabled={!cryptoAvailable}
+        onCryptoUnavailableClick={
+          !cryptoAvailable ? onCryptoUnavailableClick : undefined
+        }
+      />
+      {showUnavailableNotice && !cryptoAvailable && (
+        <WalletUnavailableNotice message={unavailableMessage} />
+      )}
+    </div>
+  );
+}
+
+/** Body region that renders the active crypto or card donation form. */
+function DonationPaymentBody({
+  paymentMethod,
+  frequency,
+  isMounted,
+  isProcessing,
+  charityAddress,
+  charityName,
+  recipient,
+  amount,
+  onAmountChange,
+  selectedFiatCurrency,
+  onCurrencyChange,
+  selectedToken,
+  onCryptoSuccess,
+  onScheduleSuccess,
+  onClose,
+}: {
+  paymentMethod: PaymentMethod;
+  frequency: DonationFrequency;
+  isMounted: boolean;
+  isProcessing: boolean;
+  charityAddress: string;
+  charityName: string;
+  recipient: ReturnType<typeof findRecipient>;
+  amount: number;
+  onAmountChange: (_amount: number) => void;
+  selectedFiatCurrency: FiatCurrencyConfig;
+  onCurrencyChange: (_currency: FiatCurrencyConfig) => void;
+  selectedToken: TokenConfig;
+  onCryptoSuccess: (_donated: DonatedAmount) => void;
+  onScheduleSuccess: () => void;
+  onClose: () => void;
+}): React.ReactElement {
+  const { t } = useTranslation();
+
+  let content: React.ReactElement;
+  if (paymentMethod === "crypto" && frequency === "once") {
+    content = (
+      <DonationForm
+        charityAddress={charityAddress}
+        charityName={charityName}
+        onSuccess={onCryptoSuccess}
+      />
+    );
+  } else if (paymentMethod === "crypto") {
+    content = (
+      <ScheduledDonationForm
+        charityAddress={charityAddress}
+        charityName={charityName}
+        onSuccess={onScheduleSuccess}
+        onClose={onClose}
+      />
+    );
+  } else if (!isMounted) {
+    content = (
+      <div className="flex flex-col items-center justify-center py-12 text-gray-500 dark:text-gray-400">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-current border-t-transparent mb-3" />
+        <p className="text-sm">{t("modal.donation.loadingPaymentForm")}</p>
+      </div>
+    );
+  } else {
+    content = (
+      <CardGift
+        recipient={recipient}
+        amount={amount}
+        onAmountChange={onAmountChange}
+        currency={selectedFiatCurrency}
+        onCurrencyChange={onCurrencyChange}
+        selectedToken={selectedToken}
+        frequency={frequency}
+      />
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        "transition-opacity duration-200 ease-out",
+        isProcessing && "opacity-50 pointer-events-none",
+      )}
+    >
+      {content}
+    </div>
+  );
+}
+
 /**
  * Unified donation modal supporting both crypto and card payments
  * @component DonationModal
@@ -418,10 +675,12 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     createInitialState,
   );
 
-  // Get token for fiat presets
-  const availableTokens = useMemo(() => {
-    return getERC20TokensForChain(chainId ?? CHAIN_IDS.BASE);
-  }, [chainId]);
+  // Get token and contract address for the active chain
+  const activeChainId = (chainId ?? CHAIN_IDS.BASE) as ChainId;
+  const availableTokens = useMemo(
+    () => getERC20TokensForChain(activeChainId),
+    [activeChainId],
+  );
 
   const [selectedToken, setSelectedToken] = useState<TokenConfig>(
     availableTokens[0],
@@ -429,10 +688,10 @@ export const DonationModal: React.FC<DonationModalProps> = ({
 
   // Display-only trust signal: a chain without a configured contract must not
   // crash card gifts.
-  const contractAddress = useMemo(() => {
-    return getDonationDeployment((chainId ?? CHAIN_IDS.BASE) as ChainId)
-      ?.address;
-  }, [chainId]);
+  const contractAddress = useMemo(
+    () => getDonationDeployment(activeChainId)?.address,
+    [activeChainId],
+  );
 
   // Update selected token when chain changes
   useEffect(() => {
@@ -445,19 +704,10 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   }, [availableTokens, selectedToken]);
 
   // Resolve fiat currency config from state
-  const selectedFiatCurrency = useMemo<FiatCurrencyConfig>(() => {
-    return (
-      getFiatCurrencyByCode(state.fiatCurrencyCode) ?? {
-        code: "USD",
-        name: "US Dollar",
-        symbol: "$",
-        processor: "paypal" as const,
-        presets: [25, 50, 100, 250],
-        minimum: 5,
-        enabled: true,
-      }
-    );
-  }, [state.fiatCurrencyCode]);
+  const selectedFiatCurrency = useMemo<FiatCurrencyConfig>(
+    () => resolveFiatCurrency(state.fiatCurrencyCode),
+    [state.fiatCurrencyCode],
+  );
 
   const [showWalletUnavailableNotice, setShowWalletUnavailableNotice] =
     useState(false);
@@ -521,33 +771,20 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     });
   }, [showCryptoSuccess, state.amount, selectedToken]);
 
-  // Modal title based on state and frequency
-  const modalTitle = useMemo(() => {
-    if (state.step === "success") {
-      return t("modal.donation.successTitle");
-    }
-    return state.frequency === "monthly"
-      ? t("modal.donation.supportMonthly", { charityName })
-      : t("modal.donation.donateToCharity", { charityName });
-  }, [state.step, state.frequency, charityName, t]);
+  const modalTitle = useMemo(
+    () => resolveModalTitle(state.step, state.frequency, charityName, t),
+    [state.step, state.frequency, charityName, t],
+  );
 
-  // Frequency badge component
-  const FrequencyBadge = useMemo(() => {
-    if (state.frequency === "monthly") {
-      return (
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-full text-xs font-semibold">
-          <Calendar className="w-3 h-3" />
-          {t("modal.donation.monthly")}
-        </div>
-      );
-    }
-    return (
-      <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-full text-xs font-semibold">
-        <Zap className="w-3 h-3" />
-        {t("modal.donation.oneTime")}
-      </div>
-    );
-  }, [state.frequency, t]);
+  const { showPaymentToggle, showFrequencyToggle, showSecondaryCrypto } =
+    getModalControlsVisibility({
+      isWalletDetected,
+      cardAvailable,
+      cryptoAvailable,
+      monthlyCardAvailable,
+      paymentMethod: state.paymentMethod,
+    });
+  const isProcessing = state.step === "processing";
 
   // Render success state
   if (state.step === "success" && state.result) {
@@ -569,122 +806,67 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     <ModalShell
       onClose={onClose}
       titleId={titleId}
-      canClose={state.step !== "processing"}
+      canClose={!isProcessing}
       dark
     >
       <div className="p-5 sm:p-8 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-8 flex-1 min-h-0 overflow-y-auto overscroll-contain">
-        {/* Header with title and frequency badge */}
-        <div className="mb-6 pr-10">
-          <h2
-            id={titleId}
-            className="flex items-center gap-3 mb-2 text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white"
-          >
-            {modalTitle}
-          </h2>
-          <div className="flex flex-wrap items-center gap-2">
-            {FrequencyBadge}
-            {primaryWallet && primaryWallet.wallet_type !== "eoa" && (
-              <WalletTypeBadge
-                walletType={primaryWallet.wallet_type}
-                signerThreshold={primaryWallet.signer_threshold}
-                signerCount={primaryWallet.signer_count}
-                custodianName={primaryWallet.custodian_name}
-              />
-            )}
-          </div>
-        </div>
+        <DonationModalHeader
+          titleId={titleId}
+          modalTitle={modalTitle}
+          frequency={state.frequency}
+          primaryWallet={primaryWallet}
+        />
 
-        {/* Equal-weight Card / Wallet toggle when a wallet is detected (or once Wallet view is opened) */}
-        {(isWalletDetected ||
-          !cardAvailable ||
-          state.paymentMethod === "crypto") && (
-          <div className="mb-6">
-            <PaymentMethodToggle
-              value={state.paymentMethod}
-              onChange={handlePaymentMethodChange}
-              disabled={state.step === "processing"}
-              cryptoDisabled={!cryptoAvailable}
-              onCryptoUnavailableClick={
-                !cryptoAvailable ? handleCryptoUnavailableClick : undefined
-              }
-            />
-            {showWalletUnavailableNotice && !cryptoAvailable && (
-              <WalletUnavailableNotice
-                message={t(
-                  "charity.profile.donate.cryptoUnavailable",
-                  "Wallet donations haven't yet been set up for this charity. You can still give by card.",
-                )}
-              />
+        {showPaymentToggle && (
+          <PaymentMethodSection
+            paymentMethod={state.paymentMethod}
+            onChange={handlePaymentMethodChange}
+            disabled={isProcessing}
+            cryptoAvailable={cryptoAvailable}
+            showUnavailableNotice={showWalletUnavailableNotice}
+            onCryptoUnavailableClick={handleCryptoUnavailableClick}
+            unavailableMessage={t(
+              "charity.profile.donate.cryptoUnavailable",
+              "Wallet donations haven't yet been set up for this charity. You can still give by card.",
             )}
-          </div>
+          />
         )}
 
-        {/* Frequency toggle: offered on Wallet, and on Card when monthly card gifts are open */}
-        {(state.paymentMethod === "crypto" || monthlyCardAvailable) && (
+        {showFrequencyToggle && (
           <div className="mb-6">
             <DonationFrequencyToggle
               value={state.frequency}
               onChange={handleFrequencyChange}
-              disabled={state.step === "processing"}
+              disabled={isProcessing}
             />
           </div>
         )}
 
-        {/* Content based on payment method */}
-        <div
-          className={cn(
-            "transition-opacity duration-200 ease-out",
-            state.step === "processing" && "opacity-50 pointer-events-none",
-          )}
-        >
-          {state.paymentMethod === "crypto" && state.frequency === "once" && (
-            <DonationForm
-              charityAddress={charityAddress}
-              charityName={charityName}
-              onSuccess={showCryptoSuccess}
-            />
-          )}
-          {state.paymentMethod === "crypto" && state.frequency !== "once" && (
-            <ScheduledDonationForm
-              charityAddress={charityAddress}
-              charityName={charityName}
-              onSuccess={handleScheduleSuccess}
-              onClose={onClose}
-            />
-          )}
-          {state.paymentMethod !== "crypto" && !isMounted && (
-            <div className="flex flex-col items-center justify-center py-12 text-gray-500 dark:text-gray-400">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-current border-t-transparent mb-3" />
-              <p className="text-sm">
-                {t("modal.donation.loadingPaymentForm")}
-              </p>
-            </div>
-          )}
-          {state.paymentMethod !== "crypto" && isMounted && (
-            <CardGift
-              recipient={recipient}
-              amount={state.amount}
-              onAmountChange={handleAmountChange}
-              currency={selectedFiatCurrency}
-              onCurrencyChange={handleCurrencyChange}
-              selectedToken={selectedToken}
-              frequency={state.frequency}
-            />
-          )}
-        </div>
+        <DonationPaymentBody
+          paymentMethod={state.paymentMethod}
+          frequency={state.frequency}
+          isMounted={isMounted}
+          isProcessing={isProcessing}
+          charityAddress={charityAddress}
+          charityName={charityName}
+          recipient={recipient}
+          amount={state.amount}
+          onAmountChange={handleAmountChange}
+          selectedFiatCurrency={selectedFiatCurrency}
+          onCurrencyChange={handleCurrencyChange}
+          selectedToken={selectedToken}
+          onCryptoSuccess={showCryptoSuccess}
+          onScheduleSuccess={handleScheduleSuccess}
+          onClose={onClose}
+        />
 
-        {/* Subtle secondary Crypto link when no browser wallet is detected */}
-        {!isWalletDetected &&
-          cardAvailable &&
-          cryptoAvailable &&
-          state.paymentMethod === "card" && (
-            <SecondaryCryptoOption
-              onSelectCrypto={handleSwitchToCrypto}
-              label={t("donation.switchToCrypto", "Pay with Crypto / Wallet")}
-            />
-          )}
+        {showSecondaryCrypto && (
+          <SecondaryCryptoOption
+            onSelectCrypto={handleSwitchToCrypto}
+            label={t("donation.switchToCrypto", "Pay with Crypto / Wallet")}
+          />
+        )}
 
-        {/* Trust signals */}
         <div className="mt-6">
           <TrustSignals
             paymentMethod={state.paymentMethod}
