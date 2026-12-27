@@ -126,6 +126,20 @@ function meaningfulTokens(input: string): string[] {
 }
 
 /**
+ * Words that an SDN entry must contain for `nameMatches` to flag it, used to
+ * look up candidates in the database (`find_ofac_candidates`). A name made only
+ * of stopwords can still match exactly, so all of its words are returned.
+ * @param input - Raw name being screened.
+ * @returns Distinct words, or an empty array when the name has none.
+ */
+export function lookupTokens(input: string): string[] {
+  const meaningful = meaningfulTokens(input);
+  const tokens =
+    meaningful.length > 0 ? meaningful : normalizeName(input).split(" ");
+  return [...new Set(tokens)].filter((token) => token.length > 0);
+}
+
+/**
  * Whether two token arrays hold the same tokens in any order.
  * @param a - First token array.
  * @param b - Second token array.

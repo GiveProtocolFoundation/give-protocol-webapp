@@ -2,6 +2,7 @@ import { describe, it, expect } from "@jest/globals";
 
 import {
   normalizeName,
+  lookupTokens,
   isEvmHexAddress,
   normalizeAddressKey,
   nameMatches,
@@ -40,6 +41,24 @@ describe("normalizeName", () => {
   it("returns empty string for empty input", () => {
     expect(normalizeName("")).toBe("");
     expect(normalizeName("   ")).toBe("");
+  });
+});
+
+describe("lookupTokens", () => {
+  it("leaves out organizational stopwords and repeated words", () => {
+    expect(lookupTokens("The Banco Nacional de Banco, Ltd.")).toEqual([
+      "banco",
+      "nacional",
+      "de",
+    ]);
+  });
+
+  it("keeps the words of a name made only of stopwords", () => {
+    expect(lookupTokens("The Foundation")).toEqual(["the", "foundation"]);
+  });
+
+  it("returns nothing for a name without words", () => {
+    expect(lookupTokens(" -- ")).toEqual([]);
   });
 });
 
