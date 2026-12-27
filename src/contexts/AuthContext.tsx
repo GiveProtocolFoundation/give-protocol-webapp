@@ -13,6 +13,7 @@ import { useToast } from "./ToastContext";
 import { Logger } from "@/utils/logger";
 import { ENV as _ENV } from "@/config/env";
 import { setSentryUser, clearSentryUser } from "@/lib/sentry";
+import { clearAllVaultKeys } from "@/lib/privateGiving/keyStore";
 import { getAppBaseUrl } from "@/config/appUrl";
 
 interface AuthState {
@@ -226,6 +227,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           break;
         }
         case "SIGNED_OUT":
+          // Forget unlocked private-records keys on this device
+          clearAllVaultKeys().catch(() => {
+            // Best-effort device key cleanup on sign-out
+          });
           showToast({
             type: "info",
             title: "Signed out",
@@ -570,6 +575,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     try {
       setState((prev) => ({ ...prev, loading: true, error: null }));
+      await clearAllVaultKeys();
       const { error } = await supabase.auth.signOut();
       if (error) {
         Logger.error("Logout error", {

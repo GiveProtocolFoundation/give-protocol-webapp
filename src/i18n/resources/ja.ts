@@ -1,3 +1,5 @@
+import privateGivingJa from "./privateGiving/ja";
+
 export default {
   translation: {
     // Common
@@ -2080,5 +2082,6 @@ export default {
     "donation.presets.customPlaceholder": "任意の金額",
     "donation.currency.label": "通貨",
     "donation.switchToCrypto": "暗号資産 / ウォレットで寄付する",
+    ...privateGivingJa,
   },
 };

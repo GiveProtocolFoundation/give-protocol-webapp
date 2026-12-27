@@ -41,6 +41,7 @@
     "check:checkout-headers": "node scripts/check-checkout-headers.mjs"
   },
   "dependencies": {
+    "@hpke/core": "1.10.1",
     "@ledgerhq/device-management-kit": "^1.0.1",
     "@ledgerhq/device-signer-kit-ethereum": "^1.10.0",
     "@reown/appkit": "1.8.19",
@@ -77,6 +78,7 @@
     "i18next-browser-languagedetector": "^7.2.0",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.344.0",
+    "pdfjs-dist": "6.5.438",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-i18next": "^14.0.5",

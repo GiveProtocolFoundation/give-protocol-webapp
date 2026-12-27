@@ -1,3 +1,5 @@
+import privateGivingHi from "./privateGiving/hi";
+
 export default {
   translation: {
     // Common
@@ -2025,5 +2027,6 @@ export default {
     "donation.presets.customPlaceholder": "कस्टम राशि",
     "donation.currency.label": "मुद्रा",
     "donation.switchToCrypto": "क्रिप्टो / वॉलेट से दान करें",
+    ...privateGivingHi,
   },
 };

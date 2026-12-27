@@ -60,6 +60,7 @@ const SectionInformationWeCollect: React.FC = () => (
       <li>Register as a volunteer</li>
       <li>Post volunteer opportunities</li>
       <li>Process donations</li>
+      <li>Keep private giving records of gifts made outside Give Protocol</li>
       <li>Communicate with us</li>
       <li>Participate in governance activities</li>
     </ul>
@@ -70,6 +71,10 @@ const SectionInformationWeCollect: React.FC = () => (
       <li>Account credentials</li>
       <li>Payment information</li>
       <li>Transaction Data (donation history, volunteer hours)</li>
+      <li>
+        Private giving records you choose to keep (stored encrypted; see Section
+        2.5)
+      </li>
       <li>Identification documents for identity verification (KYC)</li>
       <li>Organization verification documents</li>
       <li>Professional qualifications and experience</li>
@@ -141,20 +146,21 @@ const SectionInformationWeCollect: React.FC = () => (
     </p>
     <p>
       <strong>Legal basis for processing your wallet address.</strong> We
-      process your wallet address to deliver the Service you request — recording
-      and verifying your donations and volunteer contributions (Article 6(1)(b)
-      GDPR, performance of a contract) — and to protect the integrity and
-      security of on-chain transactions (Article 6(1)(f) GDPR, legitimate
-      interests). Your wallet address is a public blockchain identifier: while
-      we store it as personal data linked to your account, the address itself is
-      visible to anyone on the public blockchain. We retain the link between
-      your account and your wallet address for the duration of your account (see
-      Section 7.1); the on-chain record is permanent as described above. You are
-      first shown this notice at the point your wallet is connected, where the
-      wallet connection screen links to this Privacy Policy.
+      process your wallet address to deliver the Service you request &mdash;
+      recording and verifying your donations and volunteer contributions
+      (Article 6(1)(b) GDPR, performance of a contract) &mdash; and to protect
+      the integrity and security of on-chain transactions (Article 6(1)(f) GDPR,
+      legitimate interests). Your wallet address is a public blockchain
+      identifier: while we store it as personal data linked to your account, the
+      address itself is visible to anyone on the public blockchain. We retain
+      the link between your account and your wallet address for the duration of
+      your account (see Section 7.1); the on-chain record is permanent as
+      described above. You are first shown this notice at the point your wallet
+      is connected, where the wallet connection screen links to this Privacy
+      Policy.
     </p>
 
-    <h3>2.4 Information We Will Never Collect</h3>
+    <h3>2.4 Information We Will Never Collect &amp; Special-Category Data</h3>
     <ImportantNotice variant="warning">
       <p className="font-bold">
         We will never ask you to share your private keys or wallet seed. Never
@@ -163,16 +169,103 @@ const SectionInformationWeCollect: React.FC = () => (
       </p>
     </ImportantNotice>
     <p>
-      We do not collect any special categories of personal data about you (this
+      Except as described below for the optional Private Giving Records feature,
+      we do not collect any special categories of personal data about you (this
       includes details about your race or ethnicity, religious or philosophical
       beliefs, sex life, sexual orientation, political opinions, trade union
-      membership, information about your health and genetic and biometric data).
+      membership, information about your health, and genetic or biometric data).
       Nor do we collect any information about criminal convictions and offenses,
       except where required for charitable organization verification purposes
       and permitted by law.
     </p>
+    <p>
+      <strong>
+        Special-category data in Private Giving Records (explicit consent).
+      </strong>{" "}
+      If you choose to use the Private Giving Records feature (Section 2.5) to
+      record donations made outside Give Protocol, the charities you support or
+      the notes you enter may reveal special categories of personal data (such
+      as religious or philosophical beliefs, political opinions, or
+      health-related causes). Those records are encrypted in your browser before
+      they are stored on our servers &mdash;{" "}
+      <strong>we cannot read the records we store</strong> &mdash; and we
+      process them solely on the basis of your <strong>explicit consent</strong>{" "}
+      (Article 6(1)(a) and Article 9(2)(a) GDPR), which you provide by ticking
+      an affirmative consent checkbox on the first-use screen before creating
+      your encrypted vault. You may withdraw that consent at any time by using{" "}
+      <strong>Delete all private records</strong> on the Private Giving Records
+      page (see Sections 4 and 8.2).
+    </p>
 
-    <h3>2.5 Aggregated and Anonymized Data</h3>
+    <h3>2.5 Private Giving Records</h3>
+    <p>
+      Give Protocol offers an optional Private Giving Records tool that allows
+      donors to keep their own private record of charitable gifts made{" "}
+      <strong>outside</strong> Give Protocol. Give Protocol Foundation does not
+      use, verify, or vouch for these records; they never feed attestations,
+      soulbound tokens (SBTs), reputation scores, public totals, administrative
+      views, or Give Protocol tax receipts.
+    </p>
+    <p>
+      <strong>Data stored on our servers (Supabase, eu-west-1).</strong> Your
+      records are encrypted in your browser before transmission, and your
+      private key is wrapped with your recovery code before storage.{" "}
+      <strong>We cannot read the records we store.</strong> Specifically:
+    </p>
+    <ul>
+      <li>
+        <strong>Metadata readable by Give Protocol:</strong> that your account
+        uses the Private Giving Records feature, your account identifier, your
+        public key, schema and key version numbers, your consent version and
+        timestamp, your language preference for backup reminder emails, the
+        number of records stored, each record&apos;s identifier, created and
+        updated timestamps, the approximate size of each encrypted record
+        (padded to 512-byte blocks), and the timestamps of your last backup and
+        last backup reminder email.
+      </li>
+      <li>
+        <strong>Encrypted data Give Protocol cannot read:</strong> every field
+        of each gift record (charity name, country, tax ID number, amounts,
+        currency, date, goods or services received, recurring status, platform,
+        reference number, published charity registry lookup result, and notes),
+        your wrapped private key, and your recovery code (which is never sent to
+        our servers).
+      </li>
+    </ul>
+    <p>
+      <strong>
+        Data processed only in your browser (never sent to Give Protocol):
+      </strong>
+    </p>
+    <ul>
+      <li>
+        Uploaded receipt files (PDF, <code>.eml</code>, text/HTML, and photos),
+        which are read locally on your device and are never uploaded to or
+        retained by Give Protocol
+      </li>
+      <li>
+        Text extracted from receipts and suggested field values generated in
+        your browser
+      </li>
+      <li>
+        Your unlocked private key, held in your browser&apos;s IndexedDB as a
+        non-extractable key and cleared when you sign out
+      </li>
+      <li>
+        Backup files you export from the page &mdash; JSON (which is{" "}
+        <strong>not encrypted</strong> and readable by anyone who has the file),
+        CSV, and print/PDF copies
+      </li>
+      <li>
+        Giving totals, search queries, duplicate checks, and your local
+        preferences to hide or re-show the page&apos;s disclaimer banner,
+        dismiss the backup reminder banner for the current cycle, and remember
+        the last country selected for new entries (saved in browser{" "}
+        <code>localStorage</code>)
+      </li>
+    </ul>
+
+    <h3>2.6 Aggregated and Anonymized Data</h3>
     <p>
       We may create aggregated and anonymized data (such as statistical or
       demographic data) which will not directly or indirectly reveal your
@@ -182,7 +275,7 @@ const SectionInformationWeCollect: React.FC = () => (
       combined data as personal data subject to this Privacy Policy.
     </p>
 
-    <h3>2.6 Consequences if We Cannot Collect Your Personal Data</h3>
+    <h3>2.7 Consequences if We Cannot Collect Your Personal Data</h3>
     <p>
       Where we need to collect personal data by law, or under the terms of a
       contract we have with you, and you fail to provide that data when
@@ -202,6 +295,11 @@ const SectionHowWeUseInfo: React.FC = () => (
     <ul>
       <li>Provide, maintain, and improve our Services</li>
       <li>Process transactions and send confirmations</li>
+      <li>
+        Provide the Private Giving Records tool (storing your encrypted records,
+        performing anonymous published charity registry lookups at your request,
+        and sending backup reminder emails)
+      </li>
       <li>Verify charitable organizations and volunteers</li>
       <li>Communicate with you about the Service</li>
       <li>Ensure platform security and prevent fraud</li>
@@ -219,11 +317,37 @@ const SectionLegalBasis: React.FC = () => (
     <h2>4. Legal Basis for Processing</h2>
     <p>We process your personal data based on:</p>
     <ul>
-      <li>Performance of a contract when we provide you with our Service</li>
-      <li>Legitimate interests in operating and improving our Service</li>
-      <li>Compliance with our legal obligations</li>
-      <li>Your consent, where applicable</li>
+      <li>
+        Performance of a contract when we provide you with our Service (Article
+        6(1)(b) GDPR)
+      </li>
+      <li>
+        Legitimate interests in operating, securing, and improving our Service
+        (Article 6(1)(f) GDPR)
+      </li>
+      <li>Compliance with our legal obligations (Article 6(1)(c) GDPR)</li>
+      <li>
+        Your consent, where applicable (Article 6(1)(a) GDPR), including your{" "}
+        <strong>explicit consent</strong> (Article 6(1)(a) and Article 9(2)(a)
+        GDPR) for the optional Private Giving Records feature
+      </li>
     </ul>
+    <p>
+      <strong>Explicit consent for Private Giving Records.</strong> Because
+      records of outside charitable donations may reveal special-category data
+      (such as religious, political, or health-related affiliations), we rely on
+      your explicit consent (Article 6(1)(a) and Article 9(2)(a) GDPR) to store
+      your encrypted private giving records and vault metadata and to send
+      backup reminder emails. Before you can use the feature, a first-use screen
+      explains browser-side encryption, local receipt processing, potential
+      sensitive information, recovery-code responsibility, non-use by Give
+      Protocol, registry lookups, and deletion; you must tick an affirmative
+      checkbox to proceed, and we record the consent version and timestamp. You
+      may withdraw consent at any time by selecting{" "}
+      <strong>Delete all private records</strong> on the page, which immediately
+      deletes all stored private giving records and your wrapped key without
+      affecting the lawfulness of prior processing (Article 7(3) GDPR).
+    </p>
     <p>
       You have the right to lodge a complaint with a supervisory authority if
       you believe our processing of your personal data violates applicable law.
@@ -251,7 +375,7 @@ const SectionLegalBasis: React.FC = () => (
       </a>
       {") is one such authority. "}
       If you are located in the United Kingdom, you may contact the{" "}
-      <strong>Information Commissioner&apos;s Office (ICO)</strong> —{" "}
+      <strong>Information Commissioner&apos;s Office (ICO)</strong> &mdash;{" "}
       <a href="https://ico.org.uk" target="_blank" rel="noopener noreferrer">
         ico.org.uk
       </a>
@@ -295,6 +419,10 @@ const SectionHowWeShare: React.FC = () => (
       donation or volunteer engagement is a transaction between you and the
       recipient organization.
     </p>
+    <p>
+      We never share your <strong>Private Giving Records</strong> with
+      charitable organizations.
+    </p>
 
     <h3>5.2 With Service Providers</h3>
     <p>
@@ -326,12 +454,34 @@ const SectionHowWeShare: React.FC = () => (
     <p>
       <strong>Transactional email delivery (Resend).</strong> Outbound platform
       emails &mdash; including donation receipts, charity claim and
-      volunteer-hours notifications, and wallet-designation confirmations
-      &mdash; are delivered through Resend, Inc. (United States). Resend
-      receives the recipient&apos;s email address and name and any personal data
-      contained in the message body, solely to deliver the email on our behalf.
-      This processing is governed by a Data Processing Agreement with Resend;
-      the international-transfer mechanism is set out in Section 9.2.
+      volunteer-hours notifications, wallet-designation confirmations, and
+      Private Giving Records backup reminder emails &mdash; are delivered
+      through Resend, Inc. (United States). Resend receives the recipient&apos;s
+      email address and name and any personal data contained in the message
+      body, solely to deliver the email on our behalf. For Private Giving
+      Records backup reminders (sent approximately three days after your first
+      records are added if you have not yet created a backup, and each January
+      if you have not backed up since the start of the year; wallet-only
+      accounts receive no email), Resend receives only your email address and a
+      fixed reminder message in your chosen language &mdash;{" "}
+      <strong>never any record content</strong>. This processing is governed by
+      a Data Processing Agreement with Resend; the international-transfer
+      mechanism is set out in Section 9.2.
+    </p>
+    <p>
+      <strong>
+        Published charity registry lookups for Private Giving Records
+        (Supabase).
+      </strong>{" "}
+      When you click a published charity list lookup button on the Private
+      Giving Records page (for example, IRS for the United States, CRA for
+      Canada, the Charity Commission for England and Wales, or SAT for Mexico),
+      your browser sends only the country code and the tax ID number or charity
+      name being looked up in the request body using our public API key, with{" "}
+      <strong>no sign-in token or cookies</strong>. As with any web request,
+      Supabase still sees your IP address and browser details. This processing
+      is governed by our Data Processing Agreement with Supabase (see Section
+      9.2).
     </p>
     <p>
       Other named processors &mdash; including our error-monitoring provider
@@ -354,12 +504,15 @@ const SectionHowWeShare: React.FC = () => (
 
     <h3>5.5 Data Storage Location</h3>
     <p>
-      Personal data submitted through Give Protocol is stored on servers located
-      in <strong>Ireland, European Union</strong> (Supabase eu-west-1 region).
-      Encrypted disaster-recovery backups are held in the same region. Further
-      detail on cross-border data flows, including residual transfers to
-      third-party processors and remote access by our staff, is set out in
-      Section 9 (International Data Transfers).
+      Personal data submitted through Give Protocol &mdash; including encrypted
+      Private Giving Records and their vault metadata &mdash; is stored on
+      servers located in <strong>Ireland, European Union</strong> (Supabase
+      eu-west-1 region). Encrypted disaster-recovery backups are held in the
+      same region. Because Private Giving Records are encrypted in your browser
+      before upload, we cannot read the records we store. Further detail on
+      cross-border data flows, including residual transfers to third-party
+      processors and remote access by our staff, is set out in Section 9
+      (International Data Transfers).
     </p>
   </section>
 );
@@ -373,6 +526,39 @@ const SectionDataSecurity: React.FC = () => (
       your personal data against unauthorized access, alteration, disclosure, or
       destruction. However, no method of transmission over the internet or
       electronic storage is 100% secure.
+    </p>
+    <p>
+      <strong>Browser-side encryption for Private Giving Records.</strong>{" "}
+      Private Giving Records are encrypted in your browser before they are sent
+      to our servers, so <strong>we cannot read the records we store</strong>.
+      Specifically, we apply the following technical safeguards:
+    </p>
+    <ul>
+      <li>
+        Record payloads are encrypted in the browser using Hybrid Public Key
+        Encryption (HPKE, RFC 9180: DHKEM P-256, HKDF-SHA256, and AES-256-GCM).
+      </li>
+      <li>
+        Your vault&apos;s private key is wrapped using PBKDF2-SHA256 (600,000
+        iterations) and AES-256-GCM derived from a 160-bit recovery code that is
+        never transmitted to Give Protocol.
+      </li>
+      <li>
+        Each encrypted record is cryptographically bound to its account, record
+        identifier, and key version so it cannot be moved to another row, and
+        stored ciphertext is padded to 512-byte blocks.
+      </li>
+      <li>
+        Database row-level security restricts donors to their own rows and
+        requires records to match the account&apos;s current key version.
+      </li>
+    </ul>
+    <p>
+      Any backup files you choose to download from the Private Giving Records
+      page (JSON, CSV, or print/PDF) are stored on your device and are under
+      your sole control. Note that exported JSON backup files are{" "}
+      <strong>not encrypted</strong> and can be read by anyone who has access to
+      the file.
     </p>
     <p>
       As a technical measure under GDPR Article 32, we log and monitor
@@ -408,6 +594,19 @@ const SectionDataRetention: React.FC = () => (
         satisfy charitable tax-reporting and audit obligations under US and EU
         member-state law. After this period, records are aggregated and the
         personal identifiers are removed.
+      </li>
+      <li>
+        <strong>Private giving records and vault metadata</strong> (encrypted
+        outside-giving records, wrapped private key, consent version and
+        timestamp, and backup-reminder metadata): retained until you delete
+        individual records, select <strong>Delete all private records</strong>{" "}
+        on the page, or delete your account. These records are{" "}
+        <strong>never deleted automatically on a timer</strong>. Vault and
+        reminder metadata are kept for as long as the vault and records exist.
+        When you delete your account, all private giving records and the vault
+        are deleted with the account. Disaster-recovery backups (Section 7.2)
+        contain only ciphertext. Any backup files you download (JSON, CSV,
+        print/PDF) remain under your control on your own device.
       </li>
       <li>
         <strong>Identity verification documents</strong> (identity-verification
@@ -545,7 +744,7 @@ const SectionYourRights: React.FC = () => (
       lodge a complaint with a supervisory authority.
     </p>
 
-    <h3>8.1 Right to Erasure — Blockchain Limitation</h3>
+    <h3>8.1 Right to Erasure &mdash; Blockchain Limitation</h3>
     <p>
       Exercising your right to erasure (Article 17 GDPR) will result in deletion
       of all personal data from our internal systems within{" "}
@@ -565,6 +764,40 @@ const SectionYourRights: React.FC = () => (
       history. This limitation is described further in Section 2.3, and the
       corresponding retention position is set out in Section 7.1.
     </p>
+
+    <h3>8.2 Private Giving Records &mdash; Rights and Recovery Limitation</h3>
+    <ul>
+      <li>
+        <strong>Access and data portability:</strong> Because we cannot read
+        stored Private Giving Records, our account-level{" "}
+        <strong>Download my data</strong> export includes a{" "}
+        <code>private_giving_records</code> section containing metadata only,
+        together with a note directing you to <strong>Download backup</strong>{" "}
+        on the Private Giving Records page to export the readable contents in
+        your browser (JSON, CSV, or print/PDF).
+      </li>
+      <li>
+        <strong>Correction:</strong> You can edit any field of your private
+        giving records directly on the Private Giving Records page.
+      </li>
+      <li>
+        <strong>Erasure and withdrawal of consent:</strong> You can delete
+        records individually on the page, delete all records and your wrapped
+        key at once using <strong>Delete all private records</strong> (which
+        withdraws your consent), or delete your Give Protocol account (which
+        deletes all private giving records and the vault).
+      </li>
+      <li>
+        <strong>Recovery limitation:</strong> Because your records are encrypted
+        in your browser and we never receive your recovery code,{" "}
+        <strong>
+          if you lose both your recovery code and all devices where your vault
+          is unlocked, Give Protocol cannot recover your records
+        </strong>
+        . Only a backup file you previously downloaded can restore them, and any
+        records added after that backup are permanently lost.
+      </li>
+    </ul>
   </section>
 );
 
@@ -573,16 +806,16 @@ const SectionInternationalTransfers: React.FC = () => (
   <section>
     <h2>9. International Data Transfers</h2>
 
-    <h3>9.1 Primary Database — European Economic Area</h3>
+    <h3>9.1 Primary Database &mdash; European Economic Area</h3>
     <p>
       Personal data stored in our primary database remains within the European
       Economic Area (Ireland). We do not transfer primary database data to
       countries outside the EEA for storage purposes. For EU and UK data
       subjects whose personal data is held only in the primary database, no
-      Article 44–49 GDPR transfer occurs by virtue of storage.
+      Article 44&ndash;49 GDPR transfer occurs by virtue of storage.
     </p>
 
-    <h3>9.2 Residual Transfers — Third-Party Processors</h3>
+    <h3>9.2 Residual Transfers &mdash; Third-Party Processors</h3>
     <p>
       Certain processing activities still involve personal data being
       transmitted outside the EEA. For each active processor transfer, we rely
@@ -592,15 +825,20 @@ const SectionInternationalTransfers: React.FC = () => (
     </p>
     <ul>
       <li>
-        <strong>Platform hosting and support (Supabase)</strong>: our primary
-        database, authentication, and storage are operated on Supabase&apos;s
-        managed infrastructure within the EEA (Ireland, eu-west-1). Supabase,
-        Inc. is incorporated in the United States, and its personnel may access
-        the EU-hosted data remotely for platform administration, support, and
-        incident response. Following EDPB guidance, such remote access from a
-        third country is treated as a transfer for GDPR purposes even though the
-        data remains stored in the EEA. This access-based transfer is covered by
-        the European Commission&apos;s Standard Contractual Clauses (Module Two,
+        <strong>Platform hosting, lookups, and support (Supabase)</strong>: our
+        primary database, authentication, and storage are operated on
+        Supabase&apos;s managed infrastructure within the EEA (Ireland,
+        eu-west-1). This also handles anonymous published charity registry
+        lookups initiated from the Private Giving Records page (sending only the
+        country code and tax ID number or charity name with no sign-in token or
+        cookies, though Supabase sees your IP address and browser details as
+        with any web request). Supabase, Inc. is incorporated in the United
+        States, and its personnel may access the EU-hosted data remotely for
+        platform administration, support, and incident response. Following EDPB
+        guidance, such remote access from a third country is treated as a
+        transfer for GDPR purposes even though the data remains stored in the
+        EEA. This access-based transfer is covered by the European
+        Commission&apos;s Standard Contractual Clauses (Module Two,
         controller-to-processor) incorporated into our Data Processing Agreement
         with Supabase (Art. 46(2)(c) GDPR).
       </li>
@@ -618,24 +856,36 @@ const SectionInternationalTransfers: React.FC = () => (
         <strong>Error monitoring (Sentry)</strong>: application error and
         performance data is sent to Sentry. Where the Sentry organisation is
         hosted in the United States, this constitutes a transfer to a third
-        country and is covered by SCCs. Replay capture and performance tracing
-        have been disabled, and email identifiers are stripped from Sentry user
-        context.
+        country and is covered by SCCs. In default always-on error monitoring,
+        replay capture and performance tracing are disabled and email
+        identifiers are stripped from Sentry user context (optional session
+        analytics require your consent; see Section 11.2).{" "}
+        <strong>
+          Nothing is sent to Sentry from the Private Giving Records page
+        </strong>
+        : breadcrumbs from that page are dropped, and error text is replaced
+        with fixed codes.
       </li>
       <li>
         <strong>Transactional email delivery (Resend)</strong>: recipient email
         addresses, names, and message content are transmitted to Resend, Inc. in
-        the United States to deliver platform emails. This transfer is covered
-        by the Standard Contractual Clauses incorporated into our Data
-        Processing Agreement with Resend (Art. 46(2)(c) GDPR), and applies only
-        to users who receive a transactional email from us.
+        the United States to deliver platform emails, including Private Giving
+        Records backup reminder emails (which transmit only your email address
+        and fixed reminder text in your language, with no record content). This
+        transfer is covered by the Standard Contractual Clauses incorporated
+        into our Data Processing Agreement with Resend (Art. 46(2)(c) GDPR), and
+        applies only to users who receive a transactional email from us.
       </li>
       <li>
         <strong>Analytics (Google Analytics 4, if active)</strong>: where we
         operate analytics that transmit usage data to Google in the United
-        States, the transfer is covered by the EU–US Data Privacy Framework
-        adequacy decision and Google&apos;s SCCs. We only load analytics after
-        you grant cookie consent (see our Cookies notice).
+        States, the transfer is covered by the EU&ndash;US Data Privacy
+        Framework adequacy decision and Google&apos;s SCCs. We only load
+        analytics after you grant cookie consent (see our Cookies notice), and{" "}
+        <strong>
+          Google Analytics is never loaded on the Private Giving Records page
+        </strong>
+        .
       </li>
       <li>
         <strong>Remote database access by US-based staff</strong>: members of
@@ -689,8 +939,14 @@ const SectionCookiePreferences: React.FC = () => (
     <h3>11.1 Essential technologies</h3>
     <p>
       Required for the site to function: session authentication, CSRF
-      protection, and storing your privacy preferences. These are always active
-      and cannot be turned off.
+      protection, and storing your privacy preferences. On the Private Giving
+      Records page, browser storage is also used locally to hold your unlocked
+      non-extractable private key in IndexedDB (cleared on sign-out) and to
+      remember your local preferences &mdash; whether you have hidden the
+      page&apos;s disclaimer banner, dismissed the backup reminder banner for
+      the current cycle, and the last country selected for new entries &mdash;
+      in <code>localStorage</code>. These are always active and cannot be turned
+      off.
     </p>
 
     <h3>11.2 Error monitoring and session analytics (Sentry)</h3>
@@ -702,7 +958,7 @@ const SectionCookiePreferences: React.FC = () => (
       account information, and no session recording. We rely on our legitimate
       interests in operating a stable, secure service (Art. 6(1)(f) GDPR). You
       have the right to object to this processing at any time by contacting us
-      at the address in &sect;1 (Art. 21 GDPR).
+      at the address in &sect;13 (Art. 21 GDPR).
     </p>
     <p>
       <strong>Session analytics (optional &mdash; consent required).</strong>{" "}
@@ -714,6 +970,16 @@ const SectionCookiePreferences: React.FC = () => (
       transmission to Sentry, so no readable content is captured in replay
       recordings. The legal basis for this processing is your consent (Art.
       6(1)(a) GDPR).
+    </p>
+    <p>
+      <strong>Private Giving Records exclusion.</strong> Nothing is sent to
+      Sentry from the Private Giving Records page: breadcrumbs from that page
+      are dropped, and error text is replaced with fixed codes. Likewise,{" "}
+      <strong>
+        Google Analytics is not loaded on the Private Giving Records page
+      </strong>{" "}
+      (the page opens with a full page load, and the analytics loader skips it),
+      regardless of your cookie preferences.
     </p>
     <p>
       Data is transferred to the United States under EU Standard Contractual
@@ -864,7 +1130,7 @@ export const Privacy: React.FC = () => {
   return (
     <StaticPageLayout
       title="GiveProtocol Privacy Policy"
-      effectiveDate="Effective Date: June 13, 2026"
+      effectiveDate="Effective Date: January 1, 2027"
     >
       <SectionIntroduction />
       <SectionInformationWeCollect />

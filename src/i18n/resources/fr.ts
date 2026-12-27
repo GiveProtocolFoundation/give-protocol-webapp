@@ -1,3 +1,5 @@
+import privateGivingFr from "./privateGiving/fr";
+
 export default {
   translation: {
     // Common
@@ -2175,5 +2177,6 @@ export default {
     "donation.presets.customPlaceholder": "Montant personnalisé",
     "donation.currency.label": "Devise",
     "donation.switchToCrypto": "Payer en crypto / portefeuille",
+    ...privateGivingFr,
   },
 };

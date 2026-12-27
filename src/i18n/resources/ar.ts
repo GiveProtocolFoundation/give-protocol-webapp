@@ -1,3 +1,5 @@
+import privateGivingAr from "./privateGiving/ar";
+
 export default {
   translation: {
     // Common
@@ -2022,5 +2024,6 @@ export default {
     "donation.presets.customPlaceholder": "مبلغ مخصص",
     "donation.currency.label": "العملة",
     "donation.switchToCrypto": "التبرع بالعملات الرقمية / المحفظة",
+    ...privateGivingAr,
   },
 };

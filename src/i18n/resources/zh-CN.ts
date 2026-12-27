@@ -1,3 +1,5 @@
+import privateGivingZhCN from "./privateGiving/zh-CN";
+
 export default {
   translation: {
     // Common
@@ -1949,5 +1951,6 @@ export default {
     "donation.presets.customPlaceholder": "自定义金额",
     "donation.currency.label": "货币",
     "donation.switchToCrypto": "使用加密货币 / 钱包支付",
+    ...privateGivingZhCN,
   },
 };

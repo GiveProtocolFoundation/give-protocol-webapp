@@ -1,3 +1,5 @@
+import privateGivingZhTW from "./privateGiving/zh-TW";
+
 export default {
   translation: {
     // Common
@@ -1953,5 +1955,6 @@ export default {
     "donation.presets.customPlaceholder": "自訂金額",
     "donation.currency.label": "貨幣",
     "donation.switchToCrypto": "使用加密貨幣 / 錢包付款",
+    ...privateGivingZhTW,
   },
 };

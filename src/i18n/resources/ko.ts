@@ -1,3 +1,5 @@
+import privateGivingKo from "./privateGiving/ko";
+
 export default {
   translation: {
     // Common
@@ -2037,5 +2039,6 @@ export default {
     "donation.presets.customPlaceholder": "직접 입력",
     "donation.currency.label": "통화",
     "donation.switchToCrypto": "암호화폐 / 지갑으로 기부하기",
+    ...privateGivingKo,
   },
 };

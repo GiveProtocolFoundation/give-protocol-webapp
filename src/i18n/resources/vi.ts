@@ -1,3 +1,5 @@
+import privateGivingVi from "./privateGiving/vi";
+
 export default {
   translation: {
     // Common
@@ -2084,5 +2086,6 @@ export default {
     "donation.presets.customPlaceholder": "Số tiền tùy chỉnh",
     "donation.currency.label": "Tiền tệ",
     "donation.switchToCrypto": "Quyên góp bằng Crypto / Ví",
+    ...privateGivingVi,
   },
 };

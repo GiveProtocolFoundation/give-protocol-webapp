@@ -1,3 +1,5 @@
+import privateGivingTh from "./privateGiving/th";
+
 export default {
   translation: {
     // Common
@@ -1989,5 +1991,6 @@ export default {
     "donation.presets.customPlaceholder": "ระบุจำนวนเงินเอง",
     "donation.currency.label": "สกุลเงิน",
     "donation.switchToCrypto": "บริจาคด้วยคริปโต / กระเป๋าเงิน",
+    ...privateGivingTh,
   },
 };
