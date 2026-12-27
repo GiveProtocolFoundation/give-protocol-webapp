@@ -2443,9 +2443,12 @@ export default {
 
     // Donation modal wallet prompt, presets, and currency labels
     "donation.wallet.connectOncePrompt": "Connect your wallet to donate",
-    "donation.wallet.connectMonthlyPrompt": "Connect your wallet to schedule monthly donations",
-    "donation.wallet.connectHelper": "Supports WalletConnect, mobile wallet apps, and browser wallets.",
-    "donation.wallet.evmRequired": "On-chain donations require an EVM network. Connect an EVM wallet to continue.",
+    "donation.wallet.connectMonthlyPrompt":
+      "Connect your wallet to schedule monthly donations",
+    "donation.wallet.connectHelper":
+      "Supports WalletConnect, mobile wallet apps, and browser wallets.",
+    "donation.wallet.evmRequired":
+      "On-chain donations require an EVM network. Connect an EVM wallet to continue.",
     "donation.presets.quickAmounts": "Quick Amounts",
     "donation.presets.customPlaceholder": "Custom amount",
     "donation.currency.label": "Currency",

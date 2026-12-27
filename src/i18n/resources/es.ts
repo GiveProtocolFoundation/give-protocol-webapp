@@ -2113,9 +2113,12 @@ export default {
 
     // Donation modal wallet prompt, presets, and currency labels
     "donation.wallet.connectOncePrompt": "Conecte su billetera para donar",
-    "donation.wallet.connectMonthlyPrompt": "Conecte su billetera para programar donaciones mensuales",
-    "donation.wallet.connectHelper": "Compatible con WalletConnect, apps de billetera móvil y billeteras de navegador.",
-    "donation.wallet.evmRequired": "Las donaciones en cadena requieren una red EVM. Conecte una billetera EVM para continuar.",
+    "donation.wallet.connectMonthlyPrompt":
+      "Conecte su billetera para programar donaciones mensuales",
+    "donation.wallet.connectHelper":
+      "Compatible con WalletConnect, apps de billetera móvil y billeteras de navegador.",
+    "donation.wallet.evmRequired":
+      "Las donaciones en cadena requieren una red EVM. Conecte una billetera EVM para continuar.",
     "donation.presets.quickAmounts": "Montos rápidos",
     "donation.presets.customPlaceholder": "Monto personalizado",
     "donation.currency.label": "Moneda",

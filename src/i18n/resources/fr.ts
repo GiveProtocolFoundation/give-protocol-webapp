@@ -2148,10 +2148,14 @@ export default {
     "browse.filter.registeredIn": "Enregistrée en",
 
     // Donation modal wallet prompt, presets, and currency labels
-    "donation.wallet.connectOncePrompt": "Connectez votre portefeuille pour faire un don",
-    "donation.wallet.connectMonthlyPrompt": "Connectez votre portefeuille pour programmer des dons mensuels",
-    "donation.wallet.connectHelper": "Prend en charge WalletConnect, les portefeuilles mobiles et les portefeuilles navigateur.",
-    "donation.wallet.evmRequired": "Les dons sur chaîne nécessitent un réseau EVM. Connectez un portefeuille EVM pour continuer.",
+    "donation.wallet.connectOncePrompt":
+      "Connectez votre portefeuille pour faire un don",
+    "donation.wallet.connectMonthlyPrompt":
+      "Connectez votre portefeuille pour programmer des dons mensuels",
+    "donation.wallet.connectHelper":
+      "Prend en charge WalletConnect, les portefeuilles mobiles et les portefeuilles navigateur.",
+    "donation.wallet.evmRequired":
+      "Les dons sur chaîne nécessitent un réseau EVM. Connectez un portefeuille EVM pour continuer.",
     "donation.presets.quickAmounts": "Montants rapides",
     "donation.presets.customPlaceholder": "Montant personnalisé",
     "donation.currency.label": "Devise",

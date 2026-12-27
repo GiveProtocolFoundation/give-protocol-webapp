@@ -1,7 +1,14 @@
 /**
  * Adaptive default selection and wallet-detection UX for DonationModal.
  */
-import { jest, describe, it, expect, beforeEach, afterEach } from "@jest/globals";
+import {
+  jest,
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+} from "@jest/globals";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useMultiChainContext } from "@/contexts/MultiChainContext";

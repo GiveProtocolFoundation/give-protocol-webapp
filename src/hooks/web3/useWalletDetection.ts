@@ -52,9 +52,8 @@ export interface WalletDetectionState {
 export function useWalletDetection(): WalletDetectionState {
   const web3 = useWeb3();
   const multiChain = useMultiChainContext();
-  const [providerDetected, setProviderDetected] = useState<boolean>(
-    detectBrowserWallet,
-  );
+  const [providerDetected, setProviderDetected] =
+    useState<boolean>(detectBrowserWallet);
 
   useEffect(() => {
     if (providerDetected || typeof window === "undefined") {

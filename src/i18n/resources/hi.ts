@@ -2001,9 +2001,12 @@ export default {
 
     // Donation modal wallet prompt, presets, and currency labels
     "donation.wallet.connectOncePrompt": "दान करने के लिए अपना वॉलेट कनेक्ट करें",
-    "donation.wallet.connectMonthlyPrompt": "मासिक दान शेड्यूल करने के लिए अपना वॉलेट कनेक्ट करें",
-    "donation.wallet.connectHelper": "WalletConnect, मोबाइल वॉलेट ऐप्स और ब्राउज़र वॉलेट का समर्थन करता है।",
-    "donation.wallet.evmRequired": "ऑन-चेन दान के लिए EVM नेटवर्क आवश्यक है। जारी रखने के लिए EVM वॉलेट कनेक्ट करें।",
+    "donation.wallet.connectMonthlyPrompt":
+      "मासिक दान शेड्यूल करने के लिए अपना वॉलेट कनेक्ट करें",
+    "donation.wallet.connectHelper":
+      "WalletConnect, मोबाइल वॉलेट ऐप्स और ब्राउज़र वॉलेट का समर्थन करता है।",
+    "donation.wallet.evmRequired":
+      "ऑन-चेन दान के लिए EVM नेटवर्क आवश्यक है। जारी रखने के लिए EVM वॉलेट कनेक्ट करें।",
     "donation.presets.quickAmounts": "त्वरित राशि",
     "donation.presets.customPlaceholder": "कस्टम राशि",
     "donation.currency.label": "मुद्रा",

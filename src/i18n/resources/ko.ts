@@ -2013,9 +2013,12 @@ export default {
 
     // Donation modal wallet prompt, presets, and currency labels
     "donation.wallet.connectOncePrompt": "기부하려면 지갑을 연결하세요",
-    "donation.wallet.connectMonthlyPrompt": "정기 월간 기부를 예약하려면 지갑을 연결하세요",
-    "donation.wallet.connectHelper": "WalletConnect, 모바일 지갑 앱 및 브라우저 지갑을 지원합니다.",
-    "donation.wallet.evmRequired": "온체인 기부에는 EVM 네트워크가 필요합니다. 계속하려면 EVM 지갑을 연결하세요.",
+    "donation.wallet.connectMonthlyPrompt":
+      "정기 월간 기부를 예약하려면 지갑을 연결하세요",
+    "donation.wallet.connectHelper":
+      "WalletConnect, 모바일 지갑 앱 및 브라우저 지갑을 지원합니다.",
+    "donation.wallet.evmRequired":
+      "온체인 기부에는 EVM 네트워크가 필요합니다. 계속하려면 EVM 지갑을 연결하세요.",
     "donation.presets.quickAmounts": "빠른 금액 선택",
     "donation.presets.customPlaceholder": "직접 입력",
     "donation.currency.label": "통화",

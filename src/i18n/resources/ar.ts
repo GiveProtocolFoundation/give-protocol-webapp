@@ -2000,8 +2000,10 @@ export default {
     // Donation modal wallet prompt, presets, and currency labels
     "donation.wallet.connectOncePrompt": "اربط محفظتك للتبرع",
     "donation.wallet.connectMonthlyPrompt": "اربط محفظتك لجدولة تبرعات شهرية",
-    "donation.wallet.connectHelper": "يدعم WalletConnect وتطبيقات المحافظ على الهاتف ومحافظ المتصفح.",
-    "donation.wallet.evmRequired": "تتطلب التبرعات على السلسلة شبكة EVM. اربط محفظة EVM للمتابعة.",
+    "donation.wallet.connectHelper":
+      "يدعم WalletConnect وتطبيقات المحافظ على الهاتف ومحافظ المتصفح.",
+    "donation.wallet.evmRequired":
+      "تتطلب التبرعات على السلسلة شبكة EVM. اربط محفظة EVM للمتابعة.",
     "donation.presets.quickAmounts": "مبالغ سريعة",
     "donation.presets.customPlaceholder": "مبلغ مخصص",
     "donation.currency.label": "العملة",

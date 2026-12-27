@@ -2167,10 +2167,14 @@ export default {
     "browse.filter.registeredIn": "Registriert in",
 
     // Donation modal wallet prompt, presets, and currency labels
-    "donation.wallet.connectOncePrompt": "Verbinden Sie Ihr Wallet, um zu spenden",
-    "donation.wallet.connectMonthlyPrompt": "Verbinden Sie Ihr Wallet, um monatliche Spenden einzurichten",
-    "donation.wallet.connectHelper": "Unterstützt WalletConnect, mobile Wallet-Apps und Browser-Wallets.",
-    "donation.wallet.evmRequired": "On-Chain-Spenden erfordern ein EVM-Netzwerk. Verbinden Sie ein EVM-Wallet, um fortzufahren.",
+    "donation.wallet.connectOncePrompt":
+      "Verbinden Sie Ihr Wallet, um zu spenden",
+    "donation.wallet.connectMonthlyPrompt":
+      "Verbinden Sie Ihr Wallet, um monatliche Spenden einzurichten",
+    "donation.wallet.connectHelper":
+      "Unterstützt WalletConnect, mobile Wallet-Apps und Browser-Wallets.",
+    "donation.wallet.evmRequired":
+      "On-Chain-Spenden erfordern ein EVM-Netzwerk. Verbinden Sie ein EVM-Wallet, um fortzufahren.",
     "donation.presets.quickAmounts": "Schnellbeträge",
     "donation.presets.customPlaceholder": "Eigener Betrag",
     "donation.currency.label": "Währung",

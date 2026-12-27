@@ -1,11 +1,15 @@
-import { jest, describe, it, expect, beforeEach, afterEach } from "@jest/globals";
+import {
+  jest,
+  describe,
+  it,
+  expect,
+  beforeEach,
+  afterEach,
+} from "@jest/globals";
 import { renderHook, act } from "@testing-library/react";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useMultiChainContext } from "@/contexts/MultiChainContext";
-import {
-  detectBrowserWallet,
-  useWalletDetection,
-} from "../useWalletDetection";
+import { detectBrowserWallet, useWalletDetection } from "../useWalletDetection";
 
 const mockUseWeb3 = jest.mocked(useWeb3);
 const mockUseMultiChain = jest.mocked(useMultiChainContext);

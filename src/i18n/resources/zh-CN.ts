@@ -1927,8 +1927,10 @@ export default {
     // Donation modal wallet prompt, presets, and currency labels
     "donation.wallet.connectOncePrompt": "连接您的钱包以进行捐赠",
     "donation.wallet.connectMonthlyPrompt": "连接您的钱包以设置每月定期捐赠",
-    "donation.wallet.connectHelper": "支持 WalletConnect、移动钱包应用和浏览器钱包。",
-    "donation.wallet.evmRequired": "链上捐赠需要 EVM 网络。请连接 EVM 钱包以继续。",
+    "donation.wallet.connectHelper":
+      "支持 WalletConnect、移动钱包应用和浏览器钱包。",
+    "donation.wallet.evmRequired":
+      "链上捐赠需要 EVM 网络。请连接 EVM 钱包以继续。",
     "donation.presets.quickAmounts": "快捷金额",
     "donation.presets.customPlaceholder": "自定义金额",
     "donation.currency.label": "货币",

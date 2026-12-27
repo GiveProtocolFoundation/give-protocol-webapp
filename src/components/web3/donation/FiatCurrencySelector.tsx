@@ -31,9 +31,7 @@ export const FiatCurrencySelector: React.FC<FiatCurrencySelectorProps> = ({
   const { t } = useTranslation();
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => {
-      const currency = enabledCurrencies.find(
-        (c) => c.code === e.target.value,
-      );
+      const currency = enabledCurrencies.find((c) => c.code === e.target.value);
       if (currency) {
         onChange(currency);
       }

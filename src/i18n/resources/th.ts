@@ -1965,9 +1965,12 @@ export default {
 
     // Donation modal wallet prompt, presets, and currency labels
     "donation.wallet.connectOncePrompt": "เชื่อมต่อกระเป๋าเงินของคุณเพื่อบริจาค",
-    "donation.wallet.connectMonthlyPrompt": "เชื่อมต่อกระเป๋าเงินของคุณเพื่อตั้งค่าการบริจาครายเดือน",
-    "donation.wallet.connectHelper": "รองรับ WalletConnect แอปกระเป๋าเงินบนมือถือ และกระเป๋าเงินบนเบราว์เซอร์",
-    "donation.wallet.evmRequired": "การบริจาคบนบล็อกเชนต้องใช้เครือข่าย EVM โปรดเชื่อมต่อกระเป๋าเงิน EVM เพื่อดำเนินการต่อ",
+    "donation.wallet.connectMonthlyPrompt":
+      "เชื่อมต่อกระเป๋าเงินของคุณเพื่อตั้งค่าการบริจาครายเดือน",
+    "donation.wallet.connectHelper":
+      "รองรับ WalletConnect แอปกระเป๋าเงินบนมือถือ และกระเป๋าเงินบนเบราว์เซอร์",
+    "donation.wallet.evmRequired":
+      "การบริจาคบนบล็อกเชนต้องใช้เครือข่าย EVM โปรดเชื่อมต่อกระเป๋าเงิน EVM เพื่อดำเนินการต่อ",
     "donation.presets.quickAmounts": "จำนวนเงินด่วน",
     "donation.presets.customPlaceholder": "ระบุจำนวนเงินเอง",
     "donation.currency.label": "สกุลเงิน",

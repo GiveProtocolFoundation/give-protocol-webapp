@@ -2056,9 +2056,12 @@ export default {
 
     // Donation modal wallet prompt, presets, and currency labels
     "donation.wallet.connectOncePrompt": "ウォレットを接続して寄付する",
-    "donation.wallet.connectMonthlyPrompt": "ウォレットを接続して毎月の寄付を設定する",
-    "donation.wallet.connectHelper": "WalletConnect、モバイルウォレットアプリ、ブラウザウォレットに対応しています。",
-    "donation.wallet.evmRequired": "オンチェーン寄付にはEVMネットワークが必要です。続行するにはEVMウォレットを接続してください。",
+    "donation.wallet.connectMonthlyPrompt":
+      "ウォレットを接続して毎月の寄付を設定する",
+    "donation.wallet.connectHelper":
+      "WalletConnect、モバイルウォレットアプリ、ブラウザウォレットに対応しています。",
+    "donation.wallet.evmRequired":
+      "オンチェーン寄付にはEVMネットワークが必要です。続行するにはEVMウォレットを接続してください。",
     "donation.presets.quickAmounts": "クイック金額",
     "donation.presets.customPlaceholder": "任意の金額",
     "donation.currency.label": "通貨",

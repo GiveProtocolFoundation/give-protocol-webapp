@@ -295,7 +295,10 @@ function resolveInitialPaymentMethod({
   cardAvailable,
   isWalletConnected,
   preferredMethod,
-}: Omit<InitialSelection, "frequency" | "monthlyCardAvailable">): PaymentMethod {
+}: Omit<
+  InitialSelection,
+  "frequency" | "monthlyCardAvailable"
+>): PaymentMethod {
   if (!cardAvailable) return "crypto";
   if (!cryptoAvailable) return "card";
   if (isWalletConnected) return "crypto";
@@ -399,8 +402,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
     [charityId, fundId],
   );
   const cardAvailable = recipient !== null && isCardCheckoutOpen();
-  const monthlyCardAvailable =
-    cardAvailable && isMonthlyCardCheckoutOpen();
+  const monthlyCardAvailable = cardAvailable && isMonthlyCardCheckoutOpen();
   const { chainId } = useWeb3();
   const { isWalletConnected, isWalletDetected } = useWalletDetection();
   const [state, dispatch] = useReducer(
@@ -593,7 +595,9 @@ export const DonationModal: React.FC<DonationModalProps> = ({
         </div>
 
         {/* Equal-weight Card / Wallet toggle when a wallet is detected (or once Wallet view is opened) */}
-        {(isWalletDetected || !cardAvailable || state.paymentMethod === "crypto") && (
+        {(isWalletDetected ||
+          !cardAvailable ||
+          state.paymentMethod === "crypto") && (
           <div className="mb-6">
             <PaymentMethodToggle
               value={state.paymentMethod}

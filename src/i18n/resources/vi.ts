@@ -2060,9 +2060,12 @@ export default {
 
     // Donation modal wallet prompt, presets, and currency labels
     "donation.wallet.connectOncePrompt": "Kết nối ví của bạn để quyên góp",
-    "donation.wallet.connectMonthlyPrompt": "Kết nối ví của bạn để thiết lập quyên góp hàng tháng",
-    "donation.wallet.connectHelper": "Hỗ trợ WalletConnect, ứng dụng ví di động và ví trình duyệt.",
-    "donation.wallet.evmRequired": "Quyên góp trên chuỗi yêu cầu mạng EVM. Hãy kết nối ví EVM để tiếp tục.",
+    "donation.wallet.connectMonthlyPrompt":
+      "Kết nối ví của bạn để thiết lập quyên góp hàng tháng",
+    "donation.wallet.connectHelper":
+      "Hỗ trợ WalletConnect, ứng dụng ví di động và ví trình duyệt.",
+    "donation.wallet.evmRequired":
+      "Quyên góp trên chuỗi yêu cầu mạng EVM. Hãy kết nối ví EVM để tiếp tục.",
     "donation.presets.quickAmounts": "Mức tiền nhanh",
     "donation.presets.customPlaceholder": "Số tiền tùy chỉnh",
     "donation.currency.label": "Tiền tệ",

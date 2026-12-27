@@ -80,9 +80,7 @@ describe("DonateWidget", () => {
       expect(
         screen.queryByText(/haven't yet been set up for this charity/),
       ).not.toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: "Donate" }),
-      ).not.toBeDisabled();
+      expect(screen.getByRole("button", { name: "Donate" })).not.toBeDisabled();
       expect(
         screen.queryByRole("button", { name: "Donate by Card" }),
       ).not.toBeInTheDocument();
@@ -118,9 +116,7 @@ describe("DonateWidget", () => {
       expect(
         screen.queryByText(/haven't yet been set up for this charity/),
       ).not.toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: "Donate" }),
-      ).not.toBeDisabled();
+      expect(screen.getByRole("button", { name: "Donate" })).not.toBeDisabled();
       expect(
         screen.getByText(
           "0.5% platform fee on direct donations. Network gas fees apply.",
@@ -130,9 +126,7 @@ describe("DonateWidget", () => {
 
     it("keeps standard wallet-connected layout when designation status is active", () => {
       renderWidget({ ...defaultProps, walletDesignationStatus: "active" });
-      expect(
-        screen.getByRole("button", { name: "Donate" }),
-      ).not.toBeDisabled();
+      expect(screen.getByRole("button", { name: "Donate" })).not.toBeDisabled();
       expect(
         screen.getByText(
           "0.5% platform fee on direct donations. Network gas fees apply.",
@@ -152,9 +146,7 @@ describe("DonateWidget", () => {
       expect(
         screen.queryByText(/haven't yet been set up for this charity/),
       ).not.toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: "Donate" }),
-      ).not.toBeDisabled();
+      expect(screen.getByRole("button", { name: "Donate" })).not.toBeDisabled();
       expect(
         screen.queryByRole("button", { name: "Donate by Card" }),
       ).not.toBeInTheDocument();
