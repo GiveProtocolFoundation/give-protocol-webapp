@@ -126,4 +126,28 @@ describe("useWalletDetection", () => {
       isWalletDetected: true,
     });
   });
+
+  it("does not treat a Solana MultiChain session as a connected or detected EVM wallet", () => {
+    mockUseMultiChain.mockReturnValue({
+      wallet: null,
+      accounts: [],
+      activeAccount: null,
+      activeChainType: "solana",
+      isConnected: true,
+      isConnecting: false,
+      error: null,
+      connect: jest.fn(),
+      disconnect: jest.fn(),
+      switchAccount: jest.fn(),
+      switchChainType: jest.fn(),
+      switchChain: jest.fn(),
+      clearError: jest.fn(),
+    } as unknown as ReturnType<typeof useMultiChainContext>);
+
+    const { result } = renderHook(() => useWalletDetection());
+    expect(result.current).toEqual({
+      isWalletConnected: false,
+      isWalletDetected: false,
+    });
+  });
 });

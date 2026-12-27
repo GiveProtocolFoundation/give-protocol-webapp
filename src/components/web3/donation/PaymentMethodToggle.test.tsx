@@ -43,7 +43,7 @@ describe("PaymentMethodToggle", () => {
     );
     const walletButton = screen.getByText("Wallet").closest("button");
     expect(walletButton).not.toBeDisabled();
-    expect(walletButton).toHaveAttribute("aria-disabled", "true");
+    expect(walletButton).not.toHaveAttribute("aria-disabled");
     fireEvent.click(screen.getByText("Wallet"));
     expect(onCryptoUnavailableClick).toHaveBeenCalledTimes(1);
     expect(onChange).not.toHaveBeenCalled();

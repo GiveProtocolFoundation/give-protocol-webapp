@@ -75,7 +75,6 @@ export function PaymentMethodToggle({
           type="button"
           onClick={handleCryptoClick}
           disabled={disabled || (cryptoDisabled && !onCryptoUnavailableClick)}
-          aria-disabled={cryptoDisabled || undefined}
           className={cn(
             "relative z-10 flex-1 min-h-[44px] flex items-center justify-center gap-2",
             "px-4 py-3 rounded-lg",

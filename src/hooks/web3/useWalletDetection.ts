@@ -37,7 +37,7 @@ export function detectBrowserWallet(): boolean {
 }
 
 export interface WalletDetectionState {
-  /** True when the donor currently has an active connected wallet session. */
+  /** True when the donor currently has an active connected EVM wallet session. */
   isWalletConnected: boolean;
   /** True when a wallet is connected OR `window.ethereum` / EIP-6963 is present. */
   isWalletDetected: boolean;
@@ -78,7 +78,11 @@ export function useWalletDetection(): WalletDetectionState {
     };
   }, [providerDetected]);
 
-  const isWalletConnected = Boolean(web3.isConnected || multiChain.isConnected);
+  const isMultiChainEvmConnected =
+    multiChain.isConnected && multiChain.activeChainType === "evm";
+  const isWalletConnected = Boolean(
+    web3.isConnected || isMultiChainEvmConnected,
+  );
   const isWalletDetected = isWalletConnected || providerDetected;
 
   return { isWalletConnected, isWalletDetected };
