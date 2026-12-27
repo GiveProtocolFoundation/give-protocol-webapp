@@ -713,14 +713,11 @@ export const CharityPortal: React.FC = () => {
         }
 
         // Fetch volunteer hours with better error handling
-        let hoursResult: { data: HourData[] | null; error: QueryError } = {
-          data: null,
-          error: null,
-        };
+        let hoursResult: { data: HourData[] | null; error: QueryError };
         let volunteersResult: {
           data: VolunteerData[] | null;
           error: QueryError;
-        } = { data: null, error: null };
+        };
 
         try {
           hoursResult = await supabase
