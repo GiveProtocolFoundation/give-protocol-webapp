@@ -861,9 +861,10 @@ const SectionInternationalTransfers: React.FC = () => (
         identifiers are stripped from Sentry user context (optional session
         analytics require your consent; see Section 11.2).{" "}
         <strong>
-          Nothing is sent to Sentry from the Private Giving Records page
+          Nothing is sent to Sentry from the Private Giving Records page or from
+          the Give Dashboard while Private Giving Records is enabled
         </strong>
-        : breadcrumbs from that page are dropped, and error text is replaced
+        : breadcrumbs from those views are dropped, and error text is replaced
         with fixed codes.
       </li>
       <li>
@@ -883,7 +884,8 @@ const SectionInternationalTransfers: React.FC = () => (
         Framework adequacy decision and Google&apos;s SCCs. We only load
         analytics after you grant cookie consent (see our Cookies notice), and{" "}
         <strong>
-          Google Analytics is never loaded on the Private Giving Records page
+          Google Analytics is never loaded on the Private Giving Records page or
+          on the Give Dashboard while Private Giving Records is enabled
         </strong>
         .
       </li>
@@ -973,13 +975,14 @@ const SectionCookiePreferences: React.FC = () => (
     </p>
     <p>
       <strong>Private Giving Records exclusion.</strong> Nothing is sent to
-      Sentry from the Private Giving Records page: breadcrumbs from that page
-      are dropped, and error text is replaced with fixed codes. Likewise,{" "}
+      Sentry from the Private Giving Records page or from the Give Dashboard
+      while Private Giving Records is enabled: breadcrumbs from those views are
+      dropped, and error text is replaced with fixed codes. Likewise,{" "}
       <strong>
-        Google Analytics is not loaded on the Private Giving Records page
-      </strong>{" "}
-      (the page opens with a full page load, and the analytics loader skips it),
-      regardless of your cookie preferences.
+        Google Analytics is not loaded on the Private Giving Records page or on
+        the Give Dashboard while Private Giving Records is enabled
+      </strong>
+      , regardless of your cookie preferences.
     </p>
     <p>
       Data is transferred to the United States under EU Standard Contractual
