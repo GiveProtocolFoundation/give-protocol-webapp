@@ -572,12 +572,13 @@ const Home: React.FC = () => {
             {t("home.nav.volunteer")}
           </a>
         </div>
-        <Link
-          to="/browse"
-          className="min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0 bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-white px-4 sm:px-6 py-2.5 rounded-full text-sm sm:text-base font-semibold transition-all"
+        <button
+          type="button"
+          disabled
+          className="min-h-[44px] inline-flex items-center whitespace-nowrap shrink-0 bg-gradient-to-r from-emerald-700/50 to-teal-700/50 text-white/70 px-4 sm:px-6 py-2.5 rounded-full text-sm sm:text-base font-semibold cursor-not-allowed opacity-60"
         >
-          {t("nav.launchApp", "Launch App")}
-        </Link>
+          {t("home.comingSoon", "Coming Soon")}
+        </button>
       </nav>
 
       {/* Anchor target for skip-to-main-content link */}

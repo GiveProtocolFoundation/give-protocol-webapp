@@ -85,13 +85,13 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
         {t("nav.legal")}
       </Link>
       {!isLimitedNavPage && (
-        <Link
-          to="/give-dashboard"
-          className="block px-3 py-3 rounded-md text-base font-medium bg-emerald-600 text-white hover:bg-emerald-700"
-          onClick={onMenuClose}
+        <button
+          type="button"
+          disabled
+          className="block w-full text-left px-3 py-3 rounded-md text-base font-medium bg-emerald-600/50 text-white/70 cursor-not-allowed opacity-60"
         >
-          {t("nav.launchApp")}
-        </Link>
+          {t("home.comingSoon", "Coming Soon")}
+        </button>
       )}
     </div>
   </div>
@@ -138,17 +138,15 @@ export const Navbar: React.FC = () => {
 
         <SettingsMenu />
         {!isLimitedNavPage && (
-          <Link
-            to="/give-dashboard"
+          <button
+            type="button"
+            disabled
             className="inline-flex items-center px-4 py-2 border border-transparent
-                       text-sm font-medium rounded-md text-white bg-emerald-600
-                       hover:bg-emerald-700 shadow-cta hover:shadow-[0_4px_18px_rgba(5,150,105,0.5)]
-                       transition-all duration-200 transform hover:-translate-y-0.5
-                       active:translate-y-0 active:shadow-sm focus:outline-none focus:ring-2
-                       focus:ring-offset-2 focus:ring-emerald-500"
+                       text-sm font-medium rounded-md text-white/70 bg-emerald-600/50
+                       cursor-not-allowed opacity-60"
           >
-            {t("nav.launchApp")}
-          </Link>
+            {t("home.comingSoon", "Coming Soon")}
+          </button>
         )}
 
         {/* Mobile menu button */}
