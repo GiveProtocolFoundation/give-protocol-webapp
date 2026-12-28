@@ -7,6 +7,15 @@ const privateGivingAr = {
   "privateGiving.dashboard.description":
     "احتفظ بسجل مشفّر خاص بك للتبرعات التي قدّمتها خارج Give Protocol، من الإيصالات أو بإدخالها يدويًا.",
   "privateGiving.dashboard.open": "فتح السجلات الخاصة",
+  "privateGiving.dashboard.button": "السجلات الخاصة",
+  "privateGiving.dashboard.filterGiveProtocol": "مساهمات Give Protocol",
+  "privateGiving.dashboard.filterGiveProtocolDonations": "تبرعات Give Protocol",
+  "privateGiving.dashboard.filterPrivateRecords": "السجلات الخاصة",
+  "privateGiving.dashboard.lockedBanner":
+    "سجلات التبرعات الخاصة بك مقفلة على هذا الجهاز. افتح قفلها لتضمين التبرعات الخارجية في هذا الجدول وفي التصدير.",
+  "privateGiving.dashboard.unlockLink": "فتح قفل السجلات الخاصة",
+  "privateGiving.dashboard.selfRecorded": "مسجَّل ذاتيًا",
+  "privateGiving.dashboard.manageLink": "إدارة",
 
   "privateGiving.page.title": "سجلات التبرعات الخاصة",
   "privateGiving.page.subtitle":

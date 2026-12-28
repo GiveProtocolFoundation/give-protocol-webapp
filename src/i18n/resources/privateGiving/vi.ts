@@ -7,6 +7,16 @@ const privateGivingVi = {
   "privateGiving.dashboard.description":
     "Lưu hồ sơ được mã hóa của riêng bạn về các khoản quyên góp bạn đã thực hiện ngoài Give Protocol, từ biên nhận hoặc nhập thủ công.",
   "privateGiving.dashboard.open": "Mở hồ sơ riêng tư",
+  "privateGiving.dashboard.button": "Hồ sơ riêng tư",
+  "privateGiving.dashboard.filterGiveProtocol": "Đóng góp trên Give Protocol",
+  "privateGiving.dashboard.filterGiveProtocolDonations":
+    "Quyên góp trên Give Protocol",
+  "privateGiving.dashboard.filterPrivateRecords": "Hồ sơ riêng tư",
+  "privateGiving.dashboard.lockedBanner":
+    "Hồ sơ quyên góp riêng tư của bạn đang bị khóa trên thiết bị này. Mở khóa để đưa các khoản quyên góp bên ngoài vào bảng và tệp xuất này.",
+  "privateGiving.dashboard.unlockLink": "Mở khóa hồ sơ riêng tư",
+  "privateGiving.dashboard.selfRecorded": "Tự ghi nhận",
+  "privateGiving.dashboard.manageLink": "Quản lý",
 
   "privateGiving.page.title": "Hồ sơ quyên góp riêng tư",
   "privateGiving.page.subtitle":

@@ -5,7 +5,10 @@
 
 import { ENV } from "@/config/env";
 
-/** Route of the page */
+/** Route of the donor dashboard */
+export const GIVE_DASHBOARD_PATH = "/give-dashboard";
+
+/** Route of the dedicated private giving records page */
 export const PRIVATE_GIVING_PATH = "/give-dashboard/private-records";
 
 /**
@@ -19,14 +22,41 @@ export const IS_PRIVATE_GIVING_DEV_PREVIEW = Boolean(
 /** Placeholder user id used when no account is signed in during dev preview */
 export const DEV_PREVIEW_USER_ID = "00000000-0000-4000-8000-000000000001";
 
+let privateRecordsActiveInMemory = false;
+
 /**
- * Whether a path is the private giving page, where no analytics may load and
- * Sentry must not receive breadcrumbs
+ * Mark whether decrypted private giving records are currently held in browser
+ * memory (for example in the unified Give Dashboard contributions table).
+ * @param active - True while unlocked private records are mounted
+ */
+export function setPrivateRecordsActiveInMemory(active: boolean): void {
+  privateRecordsActiveInMemory = active;
+}
+
+/**
+ * Whether decrypted private giving records are currently held in browser memory
+ * @returns True while unlocked private records are mounted
+ */
+export function hasPrivateRecordsActiveInMemory(): boolean {
+  return privateRecordsActiveInMemory;
+}
+
+/**
+ * Whether a path renders private giving records, where no analytics may load
+ * and Sentry must not receive breadcrumbs or unscrubbed error payloads
  * @param pathname - Path to check
- * @returns True on the private giving page
+ * @returns True on the private giving page or an active unified dashboard
  */
 export function isPrivateGivingPath(
   pathname: string | null | undefined,
 ): boolean {
-  return Boolean(pathname?.startsWith(PRIVATE_GIVING_PATH));
+  if (pathname?.startsWith(PRIVATE_GIVING_PATH)) {
+    return true;
+  }
+  if (privateRecordsActiveInMemory) {
+    return true;
+  }
+  const onGiveDashboard =
+    pathname === GIVE_DASHBOARD_PATH || pathname === `${GIVE_DASHBOARD_PATH}/`;
+  return Boolean(ENV.ENABLE_PRIVATE_GIVING_RECORDS) && onGiveDashboard;
 }

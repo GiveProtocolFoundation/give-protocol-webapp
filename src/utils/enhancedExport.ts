@@ -44,6 +44,49 @@ export interface EnhancedExportData {
   paymentMethod?: string;
   cardLastFour?: string;
   disbursementStatus?: string;
+
+  // Provenance & private giving record fields
+  source?: string;
+  verificationStatus?: string;
+  currency?: string;
+  deductibleAmount?: string;
+  charityCountry?: string;
+  charityTaxId?: string;
+  vendorPlatform?: string;
+  externalReceiptRef?: string;
+}
+
+/**
+ * Prefix spreadsheet formula starters on untrusted receipt fields
+ * @param value - Raw field value
+ * @param shouldSanitize - True for outside receipt fields
+ * @returns Safe string for CSV cells
+ */
+function sanitizeCsvFormula(value: unknown, shouldSanitize: boolean): string {
+  if (value === null || value === undefined) return "";
+  const text = String(value);
+  if (shouldSanitize && /^[=+\-@\t\r]/.test(text)) {
+    return `'${text}`;
+  }
+  return text;
+}
+
+/**
+ * Format amount and fiatValue columns for a private giving record
+ * @param transaction - Private record transaction
+ * @returns Formatted amount and fiatValue strings
+ */
+function formatPrivateAmountFields(transaction: Transaction): {
+  amount: string;
+  fiatValue: string;
+} {
+  if (transaction.metadata?.hasAmount === false) {
+    return { amount: "", fiatValue: "" };
+  }
+  const fixed = transaction.amount.toFixed(2);
+  const currency = transaction.cryptoType || "USD";
+  const fiatValue = currency === "USD" ? `$${fixed}` : `${fixed} ${currency}`;
+  return { amount: fixed, fiatValue };
 }
 
 /**
@@ -52,16 +95,28 @@ export interface EnhancedExportData {
  * @returns Object with formatted common fields
  */
 function formatCommonFields(transaction: Transaction) {
+  const isPrivate = Boolean(transaction.metadata?.isPrivateRecord);
+  const isUndated = Boolean(transaction.metadata?.undated);
+  const privateAmounts = isPrivate
+    ? formatPrivateAmountFields(transaction)
+    : null;
+
   return {
-    date: formatDate(transaction.timestamp, true),
+    date: isUndated ? "" : formatDate(transaction.timestamp, !isPrivate),
     type: transaction.purpose || "Donation",
     cryptoType: transaction.cryptoType || "",
-    amount: transaction.amount ? transaction.amount.toString() : "0",
+    amount: privateAmounts
+      ? privateAmounts.amount
+      : transaction.amount
+        ? transaction.amount.toString()
+        : "0",
     purpose: transaction.purpose || "Donation",
     transactionHash: transaction.hash || "",
-    fiatValue: transaction.fiatValue
-      ? `$${transaction.fiatValue.toFixed(2)}`
-      : "$0.00",
+    fiatValue: privateAmounts
+      ? privateAmounts.fiatValue
+      : transaction.fiatValue
+        ? `$${transaction.fiatValue.toFixed(2)}`
+        : "$0.00",
     transactionFee: transaction.fee ? transaction.fee.toString() : "0",
     senderAddress: transaction.from || "",
     recipientAddress: transaction.to || "",
@@ -74,15 +129,57 @@ function formatCommonFields(transaction: Transaction) {
  * @returns Object with formatted metadata fields
  */
 function formatMetadataFields(metadata: Record<string, unknown>) {
+  const isPrivate = Boolean(metadata.isPrivateRecord);
   return {
-    organization: metadata.organization || "",
-    verificationHash: metadata.verificationHash || "",
+    organization: sanitizeCsvFormula(metadata.organization || "", isPrivate),
+    verificationHash: String(metadata.verificationHash || ""),
     blockNumber:
       typeof metadata.blockNumber === "number" ||
       typeof metadata.blockNumber === "string"
         ? String(metadata.blockNumber)
         : "",
-    description: metadata.description || metadata.category || "",
+    description: sanitizeCsvFormula(
+      metadata.description || metadata.category || "",
+      isPrivate,
+    ),
+  };
+}
+
+/**
+ * Format provenance and outside-receipt columns for combined exports
+ * @param transaction - Transaction being exported
+ * @param metadata - Transaction metadata
+ * @returns Provenance and optional private-record fields
+ */
+function formatProvenanceFields(
+  transaction: Transaction,
+  metadata: Record<string, unknown>,
+) {
+  const isPrivate = Boolean(metadata.isPrivateRecord);
+  const deductible =
+    typeof metadata.deductibleAmount === "number"
+      ? metadata.deductibleAmount.toFixed(2)
+      : "";
+  const currency =
+    typeof metadata.currency === "string"
+      ? metadata.currency
+      : transaction.cryptoType || "";
+
+  return {
+    source: isPrivate ? "private_record" : "give_protocol",
+    verificationStatus: isPrivate ? "self_recorded" : "attested",
+    currency,
+    deductibleAmount: deductible,
+    charityCountry:
+      typeof metadata.charityCountry === "string"
+        ? metadata.charityCountry
+        : "",
+    charityTaxId: sanitizeCsvFormula(metadata.charityTaxId, isPrivate),
+    vendorPlatform: sanitizeCsvFormula(metadata.vendorPlatform, isPrivate),
+    externalReceiptRef: sanitizeCsvFormula(
+      metadata.externalReceiptRef,
+      isPrivate,
+    ),
   };
 }
 
@@ -143,6 +240,7 @@ export function formatTransactionsForEnhancedExport(
       ...formatMetadataFields(metadata),
       ...formatVolunteerFields(metadata),
       ...formatFiatFields(metadata),
+      ...formatProvenanceFields(transaction, metadata),
     };
   });
 }
@@ -166,14 +264,26 @@ export function getFieldsToInclude(
   );
 
   const hasFiatDonations = transactions.some(
-    (t) => t.purpose === "Fiat Donation",
+    (tx) => tx.purpose === "Fiat Donation",
+  );
+
+  const hasPrivateRecords = transactions.some((tx) =>
+    Boolean(tx.metadata?.isPrivateRecord),
   );
 
   return {
     // Always include these
     date: true,
     type: true,
+    source: hasPrivateRecords,
+    verificationStatus: hasPrivateRecords,
     organization: true,
+    charityCountry: hasPrivateRecords,
+    charityTaxId: hasPrivateRecords,
+    currency: hasPrivateRecords,
+    deductibleAmount: hasPrivateRecords,
+    vendorPlatform: hasPrivateRecords,
+    externalReceiptRef: hasPrivateRecords,
     transactionHash: true,
     verificationHash: true,
     blockNumber: true,

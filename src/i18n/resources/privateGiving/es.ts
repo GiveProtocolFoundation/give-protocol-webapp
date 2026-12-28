@@ -7,6 +7,17 @@ const privateGivingEs = {
   "privateGiving.dashboard.description":
     "Guarda tu propio registro cifrado de las donaciones que hiciste fuera de Give Protocol, a partir de recibos o a mano.",
   "privateGiving.dashboard.open": "Abrir registros privados",
+  "privateGiving.dashboard.button": "Registros privados",
+  "privateGiving.dashboard.filterGiveProtocol":
+    "Contribuciones en Give Protocol",
+  "privateGiving.dashboard.filterGiveProtocolDonations":
+    "Donaciones en Give Protocol",
+  "privateGiving.dashboard.filterPrivateRecords": "Registros privados",
+  "privateGiving.dashboard.lockedBanner":
+    "Tus registros privados de donaciones están bloqueados en este dispositivo. Desbloquéalos para incluir las donaciones externas en esta tabla y en la exportación.",
+  "privateGiving.dashboard.unlockLink": "Desbloquear registros privados",
+  "privateGiving.dashboard.selfRecorded": "Registrado por ti",
+  "privateGiving.dashboard.manageLink": "Gestionar",
 
   "privateGiving.page.title": "Registros privados de donaciones",
   "privateGiving.page.subtitle":

@@ -7,6 +7,15 @@ const privateGivingHi = {
   "privateGiving.dashboard.description":
     "Give Protocol के बाहर किए गए दानों का अपना एन्क्रिप्टेड रिकॉर्ड रखें, रसीदों से या हाथ से जोड़कर।",
   "privateGiving.dashboard.open": "निजी रिकॉर्ड खोलें",
+  "privateGiving.dashboard.button": "निजी रिकॉर्ड",
+  "privateGiving.dashboard.filterGiveProtocol": "Give Protocol योगदान",
+  "privateGiving.dashboard.filterGiveProtocolDonations": "Give Protocol दान",
+  "privateGiving.dashboard.filterPrivateRecords": "निजी रिकॉर्ड",
+  "privateGiving.dashboard.lockedBanner":
+    "इस डिवाइस पर आपके निजी दान रिकॉर्ड लॉक हैं। बाहरी दानों को इस तालिका और निर्यात में शामिल करने के लिए उन्हें अनलॉक करें।",
+  "privateGiving.dashboard.unlockLink": "निजी रिकॉर्ड अनलॉक करें",
+  "privateGiving.dashboard.selfRecorded": "स्वयं दर्ज",
+  "privateGiving.dashboard.manageLink": "प्रबंधित करें",
 
   "privateGiving.page.title": "निजी दान रिकॉर्ड",
   "privateGiving.page.subtitle":

@@ -7,6 +7,16 @@ const privateGivingEn = {
   "privateGiving.dashboard.description":
     "Keep your own encrypted record of gifts you made outside Give Protocol, from receipts or by hand.",
   "privateGiving.dashboard.open": "Open private records",
+  "privateGiving.dashboard.button": "Private Records",
+  "privateGiving.dashboard.filterGiveProtocol": "Give Protocol Contributions",
+  "privateGiving.dashboard.filterGiveProtocolDonations":
+    "Give Protocol Donations",
+  "privateGiving.dashboard.filterPrivateRecords": "Private Records",
+  "privateGiving.dashboard.lockedBanner":
+    "Your private giving records are locked on this device. Unlock them to include outside gifts in this table and export.",
+  "privateGiving.dashboard.unlockLink": "Unlock private records",
+  "privateGiving.dashboard.selfRecorded": "Self-recorded",
+  "privateGiving.dashboard.manageLink": "Manage",
 
   "privateGiving.page.title": "Private giving records",
   "privateGiving.page.subtitle":

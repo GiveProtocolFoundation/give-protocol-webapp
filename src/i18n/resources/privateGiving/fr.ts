@@ -7,6 +7,15 @@ const privateGivingFr = {
   "privateGiving.dashboard.description":
     "Tenez votre propre registre chiffré des dons que vous avez faits en dehors de Give Protocol, à partir de reçus ou à la main.",
   "privateGiving.dashboard.open": "Ouvrir le registre privé",
+  "privateGiving.dashboard.button": "Registre privé",
+  "privateGiving.dashboard.filterGiveProtocol": "Contributions Give Protocol",
+  "privateGiving.dashboard.filterGiveProtocolDonations": "Dons Give Protocol",
+  "privateGiving.dashboard.filterPrivateRecords": "Registre privé",
+  "privateGiving.dashboard.lockedBanner":
+    "Votre registre privé de dons est verrouillé sur cet appareil. Déverrouillez-le pour inclure vos dons externes dans ce tableau et dans l'export.",
+  "privateGiving.dashboard.unlockLink": "Déverrouiller le registre privé",
+  "privateGiving.dashboard.selfRecorded": "Auto-enregistré",
+  "privateGiving.dashboard.manageLink": "Gérer",
 
   "privateGiving.page.title": "Registre privé de dons",
   "privateGiving.page.subtitle":

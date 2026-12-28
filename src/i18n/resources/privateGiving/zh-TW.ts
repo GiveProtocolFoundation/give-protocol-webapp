@@ -7,6 +7,15 @@ const privateGivingZhTW = {
   "privateGiving.dashboard.description":
     "為您在 Give Protocol 以外的捐款保存一份加密的個人紀錄，可從收據匯入或手動輸入。",
   "privateGiving.dashboard.open": "開啟私人紀錄",
+  "privateGiving.dashboard.button": "私人紀錄",
+  "privateGiving.dashboard.filterGiveProtocol": "Give Protocol 貢獻",
+  "privateGiving.dashboard.filterGiveProtocolDonations": "Give Protocol 捐款",
+  "privateGiving.dashboard.filterPrivateRecords": "私人紀錄",
+  "privateGiving.dashboard.lockedBanner":
+    "您的私人捐款紀錄在此裝置上已鎖定。解鎖後即可將外部捐款納入此表格與匯出檔案中。",
+  "privateGiving.dashboard.unlockLink": "解鎖私人紀錄",
+  "privateGiving.dashboard.selfRecorded": "自行紀錄",
+  "privateGiving.dashboard.manageLink": "管理",
 
   "privateGiving.page.title": "私人捐款紀錄",
   "privateGiving.page.subtitle":
