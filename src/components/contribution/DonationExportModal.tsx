@@ -174,8 +174,7 @@ export const DonationExportModal: React.FC<DonationExportModalProps> = ({
           if (donation.metadata?.undated) return false;
           const donationTime = new Date(donation.timestamp).getTime();
           if (startTime !== null && donationTime < startTime) return false;
-          if (endTime !== null && donationTime > endTime) return false;
-          return true;
+          return endTime === null || donationTime <= endTime;
         })
       : [...donations];
 

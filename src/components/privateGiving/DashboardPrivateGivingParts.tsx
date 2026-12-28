@@ -164,7 +164,7 @@ const ContributionDetailsCell: React.FC<CellProps> = ({
       </>
     );
   }
-  return <>{contribution.metadata?.opportunity}</>;
+  return <span>{contribution.metadata?.opportunity}</span>;
 };
 
 /** Status pill cell showing Self-recorded for outside gifts or completion status for Give Protocol */

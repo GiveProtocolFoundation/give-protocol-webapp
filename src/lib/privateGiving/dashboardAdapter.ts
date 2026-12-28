@@ -144,8 +144,5 @@ export function matchesContributionDateRange(
   if (dateFrom && timestamp < new Date(`${dateFrom}T00:00:00`).getTime()) {
     return false;
   }
-  if (dateTo && timestamp > new Date(`${dateTo}T23:59:59.999`).getTime()) {
-    return false;
-  }
-  return true;
+  return !dateTo || timestamp <= new Date(`${dateTo}T23:59:59.999`).getTime();
 }
