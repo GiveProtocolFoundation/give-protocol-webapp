@@ -89,6 +89,20 @@ export function getCheckedTokenPrice(
 }
 
 /**
+ * Wait for a chain read, and refuse the schedule if it fails.
+ * @param read - The pending read
+ * @returns What was read
+ * @throws ScheduleProblemError when the chain cannot be read
+ */
+async function readOrRefuse<Result>(read: Promise<Result>): Promise<Result> {
+  try {
+    return await read;
+  } catch {
+    throw new ScheduleProblemError("unverified");
+  }
+}
+
+/**
  * Find the distribution contract of the connected chain and make sure it is
  * deployed there, is running, and accepts the charity. Fails closed: when the
  * contract cannot be read, the donor is not asked to approve it.
@@ -115,30 +129,20 @@ export async function getReadyDistributionAddress(
     CharityScheduledDistributionABI.abi,
     provider,
   );
-  let walletChainId: number;
-  let code: string;
-  try {
-    const network = await provider.getNetwork();
-    walletChainId = Number(network.chainId);
-    code = await provider.getCode(address);
-  } catch {
-    throw new ScheduleProblemError("unverified");
-  }
-  if (walletChainId !== chainId) {
+  const [network, code] = await readOrRefuse(
+    Promise.all([provider.getNetwork(), provider.getCode(address)]),
+  );
+  if (Number(network.chainId) !== chainId) {
     throw new ScheduleProblemError("wrong_network");
   }
   if (code === "0x") throw new ScheduleProblemError("unavailable");
 
-  let paused: boolean;
-  let charityReady: boolean;
-  try {
-    [paused, charityReady] = await Promise.all([
+  const [paused, charityReady] = await readOrRefuse(
+    Promise.all([
       contract.paused(),
       contract.verifiedCharities(charityAddress),
-    ]);
-  } catch {
-    throw new ScheduleProblemError("unverified");
-  }
+    ]),
+  );
   if (paused) throw new ScheduleProblemError("paused");
   if (!charityReady) throw new ScheduleProblemError("charity_not_ready");
   return address;
