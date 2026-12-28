@@ -2204,7 +2204,7 @@ export default {
     "donation.schedule.priceUnavailable":
       "Der aktuelle Preis dieser Währung konnte nicht abgerufen werden. Es wurde nichts gesendet. Bitte versuchen Sie es erneut.",
     "donation.schedule.belowMinimum":
-      "Geplante Spenden müssen insgesamt mindestens ${{minimum}} USD wert sein. Es wurde nichts gesendet.",
+      "Geplante Spenden müssen insgesamt mindestens {{minimum}} USD wert sein. Es wurde nichts gesendet.",
     "donation.schedule.unverified":
       "Der Vertrag für geplante Spenden auf {{network}} konnte nicht geprüft werden. Es wurde nichts gesendet. Bitte versuchen Sie es erneut.",
     "donation.schedule.thisNetwork": "diesem Netzwerk",

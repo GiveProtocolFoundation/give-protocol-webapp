@@ -2031,7 +2031,7 @@ export default {
     "donation.schedule.priceUnavailable":
       "تعذّر الحصول على السعر الحالي لهذه العملة. لم يتم إرسال أي شيء. يرجى المحاولة مرة أخرى.",
     "donation.schedule.belowMinimum":
-      "يجب ألا تقل القيمة الإجمالية للتبرعات المجدولة عن ${{minimum}} USD. لم يتم إرسال أي شيء.",
+      "يجب ألا تقل القيمة الإجمالية للتبرعات المجدولة عن {{minimum}} USD. لم يتم إرسال أي شيء.",
     "donation.schedule.unverified":
       "تعذّر التحقق من عقد التبرعات المجدولة على {{network}}. لم يتم إرسال أي شيء. يرجى المحاولة مرة أخرى.",
     "donation.schedule.thisNetwork": "هذه الشبكة",

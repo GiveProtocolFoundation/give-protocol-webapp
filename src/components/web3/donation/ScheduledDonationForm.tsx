@@ -117,8 +117,8 @@ function describeScheduleProblem(
     case "below_minimum":
       return t(
         "donation.schedule.belowMinimum",
-        "Scheduled gifts must be worth at least ${{minimum}} USD in total. Nothing was sent.",
-        { minimum: MINIMUM_SCHEDULE_USD },
+        "Scheduled gifts must be worth at least {{minimum}} USD in total. Nothing was sent.",
+        { minimum: `$${MINIMUM_SCHEDULE_USD}` },
       );
     default:
       return t(

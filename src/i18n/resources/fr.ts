@@ -2184,7 +2184,7 @@ export default {
     "donation.schedule.priceUnavailable":
       "Nous n'avons pas pu obtenir le prix actuel de cette devise. Rien n'a été envoyé. Veuillez réessayer.",
     "donation.schedule.belowMinimum":
-      "Les dons programmés doivent valoir au moins ${{minimum}} USD au total. Rien n'a été envoyé.",
+      "Les dons programmés doivent valoir au moins {{minimum}} USD au total. Rien n'a été envoyé.",
     "donation.schedule.unverified":
       "Nous n'avons pas pu vérifier le contrat de dons programmés sur {{network}}. Rien n'a été envoyé. Veuillez réessayer.",
     "donation.schedule.thisNetwork": "ce réseau",

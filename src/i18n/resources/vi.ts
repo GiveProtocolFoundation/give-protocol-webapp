@@ -2093,7 +2093,7 @@ export default {
     "donation.schedule.priceUnavailable":
       "Không thể lấy giá hiện tại của loại tiền này. Chưa có khoản nào được gửi. Vui lòng thử lại.",
     "donation.schedule.belowMinimum":
-      "Khoản quyên góp định kỳ phải có tổng giá trị ít nhất ${{minimum}} USD. Chưa có khoản nào được gửi.",
+      "Khoản quyên góp định kỳ phải có tổng giá trị ít nhất {{minimum}} USD. Chưa có khoản nào được gửi.",
     "donation.schedule.unverified":
       "Không thể kiểm tra hợp đồng quyên góp định kỳ trên {{network}}. Chưa có khoản nào được gửi. Vui lòng thử lại.",
     "donation.schedule.thisNetwork": "mạng này",

@@ -2034,7 +2034,7 @@ export default {
     "donation.schedule.priceUnavailable":
       "हमें इस मुद्रा की मौजूदा कीमत नहीं मिल सकी। कुछ भी नहीं भेजा गया। कृपया फिर से प्रयास करें।",
     "donation.schedule.belowMinimum":
-      "निर्धारित दान का कुल मूल्य कम से कम ${{minimum}} USD होना चाहिए। कुछ भी नहीं भेजा गया।",
+      "निर्धारित दान का कुल मूल्य कम से कम {{minimum}} USD होना चाहिए। कुछ भी नहीं भेजा गया।",
     "donation.schedule.unverified":
       "हम {{network}} पर निर्धारित दान के कॉन्ट्रैक्ट की जाँच नहीं कर सके। कुछ भी नहीं भेजा गया। कृपया फिर से प्रयास करें।",
     "donation.schedule.thisNetwork": "यह नेटवर्क",

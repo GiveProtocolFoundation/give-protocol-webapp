@@ -2476,7 +2476,7 @@ export default {
     "donation.schedule.priceUnavailable":
       "We couldn't get the current price of this currency. Nothing was sent. Please try again.",
     "donation.schedule.belowMinimum":
-      "Scheduled gifts must be worth at least ${{minimum}} USD in total. Nothing was sent.",
+      "Scheduled gifts must be worth at least {{minimum}} USD in total. Nothing was sent.",
     "donation.schedule.unverified":
       "We couldn't check the scheduled gift contract on {{network}}. Nothing was sent. Please try again.",
     "donation.schedule.thisNetwork": "this network",

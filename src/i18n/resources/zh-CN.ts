@@ -1958,7 +1958,7 @@ export default {
     "donation.schedule.priceUnavailable":
       "无法获取该币种的当前价格。未发送任何款项。请重试。",
     "donation.schedule.belowMinimum":
-      "定期捐赠的总价值至少为 ${{minimum}} USD。未发送任何款项。",
+      "定期捐赠的总价值至少为 {{minimum}} USD。未发送任何款项。",
     "donation.schedule.unverified":
       "无法验证 {{network}} 上的定期捐赠合约。未发送任何款项。请重试。",
     "donation.schedule.thisNetwork": "此网络",

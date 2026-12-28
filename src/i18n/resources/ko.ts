@@ -2046,7 +2046,7 @@ export default {
     "donation.schedule.priceUnavailable":
       "이 통화의 현재 가격을 가져올 수 없습니다. 전송된 금액은 없습니다. 다시 시도하세요.",
     "donation.schedule.belowMinimum":
-      "정기 기부의 총액은 최소 ${{minimum}} USD 이상이어야 합니다. 전송된 금액은 없습니다.",
+      "정기 기부의 총액은 최소 {{minimum}} USD 이상이어야 합니다. 전송된 금액은 없습니다.",
     "donation.schedule.unverified":
       "{{network}}의 정기 기부 컨트랙트를 확인할 수 없습니다. 전송된 금액은 없습니다. 다시 시도하세요.",
     "donation.schedule.thisNetwork": "이 네트워크",

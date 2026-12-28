@@ -2147,7 +2147,7 @@ export default {
     "donation.schedule.priceUnavailable":
       "No pudimos obtener el precio actual de esta moneda. No se envió nada. Inténtelo de nuevo.",
     "donation.schedule.belowMinimum":
-      "Las donaciones programadas deben valer al menos ${{minimum}} USD en total. No se envió nada.",
+      "Las donaciones programadas deben valer al menos {{minimum}} USD en total. No se envió nada.",
     "donation.schedule.unverified":
       "No pudimos verificar el contrato de donaciones programadas en {{network}}. No se envió nada. Inténtelo de nuevo.",
     "donation.schedule.thisNetwork": "esta red",

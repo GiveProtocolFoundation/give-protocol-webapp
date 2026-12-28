@@ -2089,7 +2089,7 @@ export default {
     "donation.schedule.priceUnavailable":
       "この通貨の現在の価格を取得できませんでした。何も送金されていません。もう一度お試しください。",
     "donation.schedule.belowMinimum":
-      "定期寄付の合計額は${{minimum}} USD相当以上である必要があります。何も送金されていません。",
+      "定期寄付の合計額は{{minimum}} USD相当以上である必要があります。何も送金されていません。",
     "donation.schedule.unverified":
       "{{network}}の定期寄付コントラクトを確認できませんでした。何も送金されていません。もう一度お試しください。",
     "donation.schedule.thisNetwork": "このネットワーク",

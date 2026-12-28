@@ -1962,7 +1962,7 @@ export default {
     "donation.schedule.priceUnavailable":
       "無法取得此幣種的目前價格。未送出任何款項。請再試一次。",
     "donation.schedule.belowMinimum":
-      "定期捐款的總價值至少須為 ${{minimum}} USD。未送出任何款項。",
+      "定期捐款的總價值至少須為 {{minimum}} USD。未送出任何款項。",
     "donation.schedule.unverified":
       "無法驗證 {{network}} 上的定期捐款合約。未送出任何款項。請再試一次。",
     "donation.schedule.thisNetwork": "此網路",
