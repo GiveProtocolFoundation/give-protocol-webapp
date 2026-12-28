@@ -153,13 +153,13 @@ describe("Home", () => {
   });
 
   describe("Navigation CTA", () => {
-    it("renders the nav Launch App button as an active link to /browse", () => {
+    it("renders the nav CTA as a disabled Coming Soon button", () => {
       renderHome();
-      const link = screen.getByText("Launch App").closest("a");
-      expect(link).toHaveAttribute("href", "/browse");
-      expect(link).not.toHaveAttribute("disabled");
-      expect(link?.className).toContain("min-h-[44px]");
-      expect(link?.className).toContain("whitespace-nowrap");
+      const button = screen.getByRole("button", { name: "Coming Soon" });
+      expect(button).toBeDisabled();
+      expect(screen.queryByText("Launch App")).not.toBeInTheDocument();
+      expect(button.className).toContain("min-h-[44px]");
+      expect(button.className).toContain("whitespace-nowrap");
     });
   });
 

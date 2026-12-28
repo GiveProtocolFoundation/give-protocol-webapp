@@ -40,13 +40,15 @@ describe("Navbar", () => {
     expect(screen.getByText("Legal")).toBeInTheDocument();
   });
 
-  it('renders the "Launch App" link', () => {
+  it('renders the disabled "Coming Soon" button', () => {
     render(
       <MemoryRouter>
         <Navbar />
       </MemoryRouter>,
     );
-    expect(screen.getByText("Launch App")).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: "Coming Soon" });
+    expect(button).toBeDisabled();
+    expect(screen.queryByText("Launch App")).not.toBeInTheDocument();
   });
 
   it("renders a mobile menu button", () => {
@@ -55,7 +57,7 @@ describe("Navbar", () => {
         <Navbar />
       </MemoryRouter>,
     );
-    const menuButton = screen.getByRole("button");
+    const menuButton = document.querySelector('[aria-controls="mobile-menu"]');
     expect(menuButton).toBeInTheDocument();
   });
 
@@ -65,9 +67,11 @@ describe("Navbar", () => {
         <Navbar />
       </MemoryRouter>,
     );
-    const menuButton = screen.getByRole("button");
+    const menuButton = document.querySelector(
+      '[aria-controls="mobile-menu"]',
+    ) as HTMLButtonElement;
 
-    expect(screen.queryByText("Launch App")).toBeInTheDocument();
+    expect(screen.queryByText("Coming Soon")).toBeInTheDocument();
 
     fireEvent.click(menuButton);
 
