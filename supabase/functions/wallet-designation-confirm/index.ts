@@ -2,15 +2,15 @@
  * Supabase Edge Function: wallet-designation-confirm
  *
  * Consumes the single-use confirmation token from the email magic link.
- * Branches on the token's `purpose` column:
+ * Confirming starts the 72-hour hold; the new wallet waits on pending_wallet_*
+ * and is applied by wallet-designation-promote-cooldown when the hold ends.
  *
- *  - purpose = 'initial': the profile is in 'pending_email_confirmation'.
- *    Writes wallet_address, flips status to 'active'. (PR1 behavior.)
+ *  - purpose = 'initial': the charity's first wallet. The profile moves from
+ *    'pending_email_confirmation' to 'pending_initial_cooldown'.
+ *  - purpose = 'change': the profile moves from 'active' to
+ *    'pending_change_cooldown', and wallet_address stays in use.
  *
- *  - purpose = 'change': the profile is in 'active' with pending_wallet_*
- *    populated. Flips status to 'pending_change_cooldown', sets
- *    pending_wallet_started_at/effective_at, sends the "cooldown started"
- *    email with the cancel magic link. wallet_address is preserved.
+ * Both send the "hold started" email with the cancel magic link.
  *
  * Unauthenticated: the token itself is the proof. Public CORS so the
  * link works from any browser / email client.
@@ -134,162 +134,106 @@ serve(async (req: Request) => {
   }
   const profile = profileData as ProfileRow;
 
-  // Branch on token purpose. Default 'initial' for tokens minted before PR2.
-  const purpose = confirmation.purpose ?? "initial";
+  // Default 'initial' for tokens minted before changes existed.
+  const isFirstWallet = (confirmation.purpose ?? "initial") === "initial";
+  const expectedStatus = isFirstWallet
+    ? "pending_email_confirmation"
+    : "active";
 
-  if (purpose === "change") {
-    // The submit handler stamped pending_wallet_* on the profile; we expect
-    // wallet_designation_status = 'active' and pending_wallet_address set.
-    if (
-      profile.wallet_designation_status !== "active" ||
-      !profile.pending_wallet_address ||
-      profile.pending_wallet_address !== confirmation.candidate_address
-    ) {
-      return jsonResponse(
-        {
-          success: false,
-          error: `Profile state inconsistent with change confirmation (status='${profile.wallet_designation_status}')`,
-        },
-        409,
-      );
-    }
-    if (!profile.authorized_signer_email) {
-      return jsonResponse(
-        { success: false, error: "Missing authorized_signer_email" },
-        500,
-      );
-    }
-
-    const startedAt = new Date();
-    const effectiveAt = new Date(startedAt.getTime() + COOLDOWN_DURATION_MS);
-
-    // Guard the transition on the exact active/pending state we loaded. A
-    // newer submission (or a concurrent confirmation) may have replaced the
-    // pending address; only one request may start the cooldown.
-    const { data: startedRows, error: updateError } = await serviceClient
-      .from("charity_profiles")
-      .update({
-        wallet_designation_status: "pending_change_cooldown",
-        pending_wallet_started_at: startedAt.toISOString(),
-        pending_wallet_effective_at: effectiveAt.toISOString(),
-      })
-      .eq("id", profile.id)
-      .eq("wallet_designation_status", "active")
-      .eq("pending_wallet_address", confirmation.candidate_address)
-      .select("id");
-    if (updateError) {
-      console.error("Failed to enter cooldown:", updateError);
-      return jsonResponse(
-        { success: false, error: "Could not start cooldown" },
-        500,
-      );
-    }
-    if (!startedRows || startedRows.length !== 1) {
-      return jsonResponse(
-        {
-          success: false,
-          error:
-            "This confirmation link no longer matches the pending wallet change. Please request a new change confirmation.",
-        },
-        409,
-      );
-    }
-
-    try {
-      await sendCooldownStartedEmail({
-        supabaseUrl,
-        supabaseServiceKey,
-        resendApiKey: resendApiKey ?? "",
-        resendFromEmail,
-        publicAppUrl,
-        charityProfileId: profile.id,
-        charityName: profile.name,
-        toEmail: profile.authorized_signer_email,
-        secondContactEmail: profile.second_contact_email,
-        currentWalletAddress: profile.wallet_address ?? "(unknown)",
-        newWalletAddress: profile.pending_wallet_address,
-        effectiveAt: effectiveAt.toISOString(),
-      });
-    } catch (err) {
-      // Email failure does NOT roll back the cooldown — the change is real
-      // and the user can still cancel via the dashboard.
-      console.error("Cooldown-started email failed:", err);
-    }
-
-    await serviceClient.from("charity_wallet_designations_history").insert({
-      charity_profile_id: profile.id,
-      previous_address: profile.wallet_address,
-      new_address: profile.pending_wallet_address,
-      action: "change_cooldown_started",
-    });
-
-    return jsonResponse(
-      {
-        success: true,
-        walletAddress: profile.wallet_address,
-        pendingWalletAddress: profile.pending_wallet_address,
-        cooldownEffectiveAt: effectiveAt.toISOString(),
-        outcome: "cooldown_started",
-      },
-      200,
-    );
-  }
-
-  // INITIAL flow (PR1 behavior).
-  if (profile.wallet_designation_status !== "pending_email_confirmation") {
+  if (
+    profile.wallet_designation_status !== expectedStatus ||
+    !profile.pending_wallet_address ||
+    profile.pending_wallet_address !== confirmation.candidate_address
+  ) {
     return jsonResponse(
       {
         success: false,
-        error: `Profile is in state '${profile.wallet_designation_status}', cannot activate`,
+        error: `Profile state inconsistent with wallet confirmation (status='${profile.wallet_designation_status}')`,
       },
       409,
     );
   }
-
-  const nowIso = new Date().toISOString();
-  // Guard on the status we loaded so two confirmation tokens cannot both
-  // activate the profile and overwrite wallet_address.
-  const { data: activatedRows, error: updateError } = await serviceClient
-    .from("charity_profiles")
-    .update({
-      wallet_address: confirmation.candidate_address,
-      wallet_designation_status: "active",
-      wallet_designated_at: nowIso,
-    })
-    .eq("id", profile.id)
-    .eq("wallet_designation_status", "pending_email_confirmation")
-    .select("id");
-
-  if (updateError) {
-    console.error("Failed to activate wallet:", updateError);
+  if (!profile.authorized_signer_email) {
     return jsonResponse(
-      { success: false, error: "Could not activate wallet" },
+      { success: false, error: "Missing authorized_signer_email" },
       500,
     );
   }
-  if (!activatedRows || activatedRows.length !== 1) {
+
+  const startedAt = new Date();
+  const effectiveAt = new Date(startedAt.getTime() + COOLDOWN_DURATION_MS);
+
+  // Guard the transition on the exact state we loaded. A
+  // newer submission (or a concurrent confirmation) may have replaced the
+  // pending address; only one request may start the cooldown.
+  const { data: startedRows, error: updateError } = await serviceClient
+    .from("charity_profiles")
+    .update({
+      wallet_designation_status: isFirstWallet
+        ? "pending_initial_cooldown"
+        : "pending_change_cooldown",
+      pending_wallet_started_at: startedAt.toISOString(),
+      pending_wallet_effective_at: effectiveAt.toISOString(),
+    })
+    .eq("id", profile.id)
+    .eq("wallet_designation_status", expectedStatus)
+    .eq("pending_wallet_address", confirmation.candidate_address)
+    .select("id");
+  if (updateError) {
+    console.error("Failed to enter cooldown:", updateError);
+    return jsonResponse(
+      { success: false, error: "Could not start cooldown" },
+      500,
+    );
+  }
+  if (!startedRows || startedRows.length !== 1) {
     return jsonResponse(
       {
         success: false,
-        error: "Profile is no longer awaiting email confirmation.",
+        error:
+          "This confirmation link no longer matches the pending wallet. Please submit the wallet again.",
       },
       409,
     );
+  }
+
+  try {
+    await sendCooldownStartedEmail({
+      supabaseUrl,
+      supabaseServiceKey,
+      resendApiKey: resendApiKey ?? "",
+      resendFromEmail,
+      publicAppUrl,
+      charityProfileId: profile.id,
+      charityName: profile.name,
+      toEmail: profile.authorized_signer_email,
+      secondContactEmail: profile.second_contact_email,
+      currentWalletAddress: profile.wallet_address ?? "(unknown)",
+      newWalletAddress: profile.pending_wallet_address,
+      effectiveAt: effectiveAt.toISOString(),
+      isFirstWallet,
+    });
+  } catch (err) {
+    // Email failure does NOT roll back the cooldown — the change is real
+    // and the user can still cancel via the dashboard.
+    console.error("Cooldown-started email failed:", err);
   }
 
   await serviceClient.from("charity_wallet_designations_history").insert({
     charity_profile_id: profile.id,
     previous_address: profile.wallet_address,
-    new_address: confirmation.candidate_address,
-    action: "email_confirmed",
+    new_address: profile.pending_wallet_address,
+    action: "change_cooldown_started",
   });
 
   return jsonResponse(
     {
       success: true,
-      walletAddress: confirmation.candidate_address,
-      activatedAt: nowIso,
-      outcome: "activated",
+      walletAddress: profile.wallet_address,
+      pendingWalletAddress: profile.pending_wallet_address,
+      cooldownEffectiveAt: effectiveAt.toISOString(),
+      isFirstWallet,
+      outcome: "cooldown_started",
     },
     200,
   );

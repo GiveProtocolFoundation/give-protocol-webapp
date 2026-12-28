@@ -64,19 +64,22 @@ export async function promoteToPendingEmail(args: PromoteArgs): Promise<void> {
         : "initial_designation_submitted",
   });
 
-  await args.serviceClient
+  // Everything about the new wallet waits on the pending_* columns until its
+  // 72-hour hold ends, exactly like a change.
+  const { error: updateError } = await args.serviceClient
     .from("charity_profiles")
     .update({
       wallet_designation_status: "pending_email_confirmation",
-      wallet_kind: args.walletKind,
-      wallet_designation_signature: args.signature,
-      wallet_designation_message: args.message,
-      wallet_designation_chain_id: args.chainId,
-      // wallet_address stays at the prior value until email confirmation flips
-      // status to 'active'. This protects donations to the previous wallet
-      // during the confirmation window.
+      pending_wallet_address: args.candidateAddress,
+      pending_wallet_kind: args.walletKind,
+      pending_wallet_designation_signature: args.signature,
+      pending_wallet_designation_message: args.message,
+      pending_wallet_designation_chain_id: args.chainId,
     })
     .eq("id", args.profile.id);
+  if (updateError) {
+    throw new Error(`Failed to record wallet: ${updateError.message}`);
+  }
 
   await sendWalletDesignationConfirmation({
     supabaseUrl: args.supabaseUrl,

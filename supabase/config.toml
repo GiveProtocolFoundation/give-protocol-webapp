@@ -51,3 +51,33 @@ verify_jwt = true
 # Encrypts for signed-in people; decrypts only for our own functions, which call
 # it with the service-role key.
 verify_jwt = true
+
+[functions.wallet-designation-promote-cooldown]
+# Invoked hourly by pg_cron with an x-cron-secret header (no Authorization JWT);
+# the function checks the secret itself. Applies payout wallets and charity
+# contacts whose 72-hour hold has ended. MVP-CHR-07.
+verify_jwt = false
+
+[functions.wallet-designation-recheck]
+# Invoked hourly by pg_cron with an x-cron-secret header (no Authorization JWT),
+# or by a signed-in charity; the function checks both itself.
+verify_jwt = false
+
+[functions.wallet-designation-submit]
+# Called with the charity's sign-in.
+verify_jwt = true
+
+[functions.wallet-designation-confirm]
+# Opened from an email link; the web app sends the public key and the function
+# checks the link's token.
+verify_jwt = true
+
+[functions.wallet-designation-cancel]
+# Opened from an email link or called with the charity's sign-in.
+verify_jwt = true
+
+[functions.charity-contact-change]
+# Requests, confirms and cancels a change of a charity's authorized
+# representative or second contact. Confirming and cancelling also work from an
+# email link. MVP-CHR-07.
+verify_jwt = true

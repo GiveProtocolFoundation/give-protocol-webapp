@@ -891,6 +891,50 @@ export default {
 
     // Wallet - Safe flow (GIV-289)
     "wallet.safe.title": "Set up a Safe multisig wallet",
+    "wallet.designation.holdAfterClick":
+      "The wallet goes live 72 hours after the link is clicked.",
+    "wallet.designation.clickWithinDay":
+      "Click it within 24 hours to confirm this wallet.",
+    "wallet.designation.firstHoldTitle": "Your wallet goes live in {{time}}",
+    "wallet.designation.firstHoldBody":
+      "New wallets wait 72 hours for your security. Crypto donations start when the hold ends. Cancel below if this wallet wasn't authorized.",
+    "wallet.designation.changeHoldTitle": "Wallet change in {{time}}",
+    "wallet.designation.changeHoldBody":
+      "Donations continue to flow to your current wallet during the cooldown. Cancel below if this change wasn't authorized.",
+    "wallet.designation.newWallet": "New wallet:",
+    "wallet.designation.cancelHold": "Cancel this wallet",
+    "wallet.designation.holdStartedTitle": "72-hour hold started",
+    "wallet.designation.holdStartedBody":
+      "This wallet goes live on {{date}}. We emailed your contacts a link to cancel it.",
+    "wallet.designation.cancelledBody":
+      "The pending wallet was cancelled. If your charity already had a wallet in use, it stays active.",
+    "charity.contacts.title": "Security contacts",
+    "charity.contacts.intro":
+      "These two people receive security notices, including changes to where donations are paid. A change takes effect 72 hours after the new contact confirms their email address.",
+    "charity.contacts.representative": "Authorized representative",
+    "charity.contacts.second": "Second contact",
+    "charity.contacts.missing": "Not set",
+    "charity.contacts.change": "Change",
+    "charity.contacts.cancelChange": "Cancel this change",
+    "charity.contacts.waitingForEmail":
+      "Waiting for {{name}} ({{email}}) to confirm their email address.",
+    "charity.contacts.onHold": "Changes to {{name}} ({{email}}) on {{date}}.",
+    "charity.contacts.name": "Full name",
+    "charity.contacts.email": "Email address",
+    "charity.contacts.phone": "Phone (optional)",
+    "charity.contacts.request": "Request change",
+    "charity.contacts.loadError": "Could not load your contacts.",
+    "charity.contactLink.confirmTitle": "Confirm your email address",
+    "charity.contactLink.confirmBody":
+      "Confirm to become a security contact for this charity. The change takes effect 72 hours later.",
+    "charity.contactLink.confirmButton": "Confirm",
+    "charity.contactLink.confirmed": "Email address confirmed",
+    "charity.contactLink.confirmedBody":
+      "The change takes effect on {{date}}. The charity's current contacts can cancel it until then.",
+    "charity.contactLink.cancelTitle": "Cancel this contact change?",
+    "charity.contactLink.cancelBody":
+      "The charity's current contacts stay in place.",
+    "charity.contactLink.cancelled": "Change cancelled",
     "wallet.designation.safeConnectHelp":
       "Using a Safe multisig? Connect the Safe itself, not an owner's personal wallet: choose WalletConnect, copy the connection link, then open Safe{Wallet} (web or mobile), tap WalletConnect and paste it. Connect the Safe on the network it was created on.",
     "wallet.designation.safeOwnersHelp":

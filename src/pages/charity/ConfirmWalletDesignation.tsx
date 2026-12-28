@@ -3,30 +3,36 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { confirmWalletByToken } from "@/services/walletDesignationService";
+import { useTranslation } from "@/hooks/useTranslation";
+import {
+  confirmWalletByToken,
+  type ConfirmResult,
+} from "@/services/walletDesignationService";
 
 type ConfirmationPhase = "loading" | "success" | "failure";
 
 /**
  * Landing page hit by the email magic link. Reads ?token=... from the URL,
- * calls wallet-designation-confirm, and renders success / failure.
+ * calls wallet-designation-confirm, which starts the wallet's 72-hour hold, and
+ * renders success / failure.
  */
 const ConfirmWalletDesignation: React.FC = () => {
+  const { t, language } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const token = searchParams.get("token");
   const [phase, setPhase] = useState<ConfirmationPhase>("loading");
-  const [walletAddress, setWalletAddress] = useState<string | null>(null);
+  const [hold, setHold] = useState<ConfirmResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const goToPortal = useCallback(() => {
     navigate("/charity-portal");
   }, [navigate]);
 
-  const runConfirmation = useCallback(async (t: string) => {
-    const result = await confirmWalletByToken(t);
+  const runConfirmation = useCallback(async (linkToken: string) => {
+    const result = await confirmWalletByToken(linkToken);
     if (result.ok) {
-      setWalletAddress(result.data.walletAddress);
+      setHold(result.data);
       setPhase("success");
     } else {
       setError(result.error);
@@ -57,7 +63,7 @@ const ConfirmWalletDesignation: React.FC = () => {
             </h1>
           </>
         )}
-        {phase === "success" && (
+        {phase === "success" && hold !== null && (
           <>
             <div className="mx-auto h-12 w-12 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
               <CheckCircle2
@@ -66,14 +72,22 @@ const ConfirmWalletDesignation: React.FC = () => {
               />
             </div>
             <h1 className="mt-4 text-lg font-semibold text-content-primary">
-              Wallet activated
+              {t("wallet.designation.holdStartedTitle", "72-hour hold started")}
             </h1>
             <p className="mt-2 text-sm text-content-secondary">
-              Donations to your charity are now enabled. The official receiving
-              wallet is:
+              {t(
+                "wallet.designation.holdStartedBody",
+                "This wallet goes live on {{date}}. We emailed your contacts a link to cancel it.",
+                {
+                  date: new Date(hold.cooldownEffectiveAt).toLocaleString(
+                    language,
+                    { dateStyle: "long", timeStyle: "short" },
+                  ),
+                },
+              )}
             </p>
             <p className="mt-3 font-mono text-xs text-content-primary break-all bg-surface-sunken rounded p-3">
-              {walletAddress}
+              {hold.pendingWalletAddress}
             </p>
             <Button onClick={goToPortal} className="mt-6" fullWidth>
               Back to charity portal

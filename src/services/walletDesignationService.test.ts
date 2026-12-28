@@ -234,12 +234,12 @@ describe("walletDesignationService", () => {
   });
 
   describe("confirmWalletByToken", () => {
-    it("returns wallet address on successful confirmation", async () => {
+    it("returns the wallet on hold and when the hold ends", async () => {
       invokeMock.mockResolvedValue({
         data: {
           success: true,
-          walletAddress: "0xfeed",
-          activatedAt: "2026-05-18T02:00:00Z",
+          pendingWalletAddress: "0xfeed",
+          cooldownEffectiveAt: "2026-05-21T02:00:00Z",
         },
         error: null,
       });
@@ -247,8 +247,8 @@ describe("walletDesignationService", () => {
       expect(result).toEqual({
         ok: true,
         data: {
-          walletAddress: "0xfeed",
-          activatedAt: "2026-05-18T02:00:00Z",
+          pendingWalletAddress: "0xfeed",
+          cooldownEffectiveAt: "2026-05-21T02:00:00Z",
         },
       });
     });

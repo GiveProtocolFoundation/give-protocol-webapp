@@ -1729,6 +1729,47 @@ export default {
     "wallet.safe.subtitle":
       "Safe需要多个签署人批准每笔交易，为您的慈善机构资金提供最高级别的安全保障。",
     "wallet.safe.title": "设置Safe多签钱包",
+    "wallet.designation.holdAfterClick": "点击链接 72 小时后，钱包将生效。",
+    "wallet.designation.clickWithinDay": "请在 24 小时内点击以确认此钱包。",
+    "wallet.designation.firstHoldTitle": "您的钱包将在 {{time}} 后生效",
+    "wallet.designation.firstHoldBody":
+      "为保障安全，新钱包需等待 72 小时。等待期结束后开始接收加密货币捐款。如果此钱包未经授权，请在下方取消。",
+    "wallet.designation.changeHoldTitle": "钱包将在 {{time}} 后变更",
+    "wallet.designation.changeHoldBody":
+      "等待期内，捐款会继续进入您当前的钱包。如果此变更未经授权，请在下方取消。",
+    "wallet.designation.newWallet": "新钱包：",
+    "wallet.designation.cancelHold": "取消此钱包",
+    "wallet.designation.holdStartedTitle": "72 小时等待期已开始",
+    "wallet.designation.holdStartedBody":
+      "此钱包将于 {{date}} 生效。我们已通过电子邮件向您的联系人发送取消链接。",
+    "wallet.designation.cancelledBody":
+      "待生效的钱包已取消。如果您的机构已有正在使用的钱包，它将保持有效。",
+    "charity.contacts.title": "安全联系人",
+    "charity.contacts.intro":
+      "这两位联系人会收到安全通知，包括捐款收款地址的变更。新联系人确认电子邮件地址 72 小时后，变更生效。",
+    "charity.contacts.representative": "授权代表",
+    "charity.contacts.second": "第二联系人",
+    "charity.contacts.missing": "未设置",
+    "charity.contacts.change": "更改",
+    "charity.contacts.cancelChange": "取消此变更",
+    "charity.contacts.waitingForEmail":
+      "正在等待 {{name}}（{{email}}）确认电子邮件地址。",
+    "charity.contacts.onHold": "将于 {{date}} 变更为 {{name}}（{{email}}）。",
+    "charity.contacts.name": "姓名",
+    "charity.contacts.email": "电子邮件地址",
+    "charity.contacts.phone": "电话（选填）",
+    "charity.contacts.request": "申请变更",
+    "charity.contacts.loadError": "无法加载您的联系人。",
+    "charity.contactLink.confirmTitle": "确认您的电子邮件地址",
+    "charity.contactLink.confirmBody":
+      "确认后，您将成为该机构的安全联系人。变更将在 72 小时后生效。",
+    "charity.contactLink.confirmButton": "确认",
+    "charity.contactLink.confirmed": "电子邮件地址已确认",
+    "charity.contactLink.confirmedBody":
+      "变更将于 {{date}} 生效。在此之前，该机构的现任联系人可以取消变更。",
+    "charity.contactLink.cancelTitle": "要取消此联系人变更吗？",
+    "charity.contactLink.cancelBody": "该机构的现任联系人保持不变。",
+    "charity.contactLink.cancelled": "变更已取消",
     "wallet.designation.safeConnectHelp":
       "使用 Safe 多签钱包？请连接 Safe 本身，而不是某位所有者的个人钱包：选择 WalletConnect，复制连接链接，然后打开 Safe{Wallet}（网页版或移动版），点按 WalletConnect 并粘贴。请在创建该 Safe 的网络上连接。",
     "wallet.designation.safeOwnersHelp":

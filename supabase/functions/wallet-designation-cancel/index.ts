@@ -1,9 +1,9 @@
 /**
  * Supabase Edge Function: wallet-designation-cancel
  *
- * Cancels a wallet change that is currently in pending_change_cooldown.
- * Reverts the profile to plain 'active' (wallet_address unchanged) and
- * sends an audit email to the authorized signer with the cancelling IP.
+ * Cancels a wallet that is in its 72-hour hold. A change goes back to 'active'
+ * (wallet_address unchanged) and a first wallet back to 'unset'. Sends an
+ * audit email to the authorized signer with the cancelling IP.
  *
  * Two auth modes:
  *  - Token mode: body = { token }. Public CORS; the cancel magic link in
@@ -33,6 +33,8 @@ interface ProfileRow {
   pending_wallet_address: string | null;
   pending_wallet_started_at: string | null;
 }
+
+const HOLD_STATUSES = ["pending_change_cooldown", "pending_initial_cooldown"];
 
 type CancelOutcome = "cancelled" | "state_changed" | "update_failed";
 
@@ -82,6 +84,8 @@ async function performCancel(args: {
   resendFromEmail?: string;
 }): Promise<CancelOutcome> {
   const cancelledAddress = args.profile.pending_wallet_address;
+  const isFirstWallet =
+    args.profile.wallet_designation_status === "pending_initial_cooldown";
 
   // Only cancel the exact pending state we loaded. A concurrent promotion
   // (or another cancel) changes status/pending_wallet_address, so this
@@ -90,7 +94,7 @@ async function performCancel(args: {
   const updateQuery = args.serviceClient
     .from("charity_profiles")
     .update({
-      wallet_designation_status: "active",
+      wallet_designation_status: isFirstWallet ? "unset" : "active",
       pending_wallet_address: null,
       pending_wallet_kind: null,
       pending_wallet_started_at: null,
@@ -102,7 +106,7 @@ async function performCancel(args: {
       pending_wallet_reminder_48h_at: null,
     })
     .eq("id", args.profile.id)
-    .eq("wallet_designation_status", "pending_change_cooldown");
+    .eq("wallet_designation_status", args.profile.wallet_designation_status);
   const pendingAddressQuery = cancelledAddress
     ? updateQuery.eq("pending_wallet_address", cancelledAddress)
     : updateQuery.is("pending_wallet_address", null);
@@ -154,6 +158,7 @@ async function performCancel(args: {
         currentWalletAddress: args.profile.wallet_address ?? "(unknown)",
         cancelSource: args.source,
         cancelIp: args.ip,
+        isFirstWallet,
       });
     } catch (err) {
       console.error("Cancel audit email failed (cancellation still applied):", err);
@@ -232,7 +237,7 @@ serve(async (req: Request) => {
       );
     }
     const profile = profileData as ProfileRow;
-    if (profile.wallet_designation_status !== "pending_change_cooldown") {
+    if (!HOLD_STATUSES.includes(profile.wallet_designation_status)) {
       return jsonResponse(
         { success: false, error: "No pending change to cancel" },
         409,
@@ -298,7 +303,7 @@ serve(async (req: Request) => {
   if (profile.claimed_by !== user.id) {
     return jsonResponse({ success: false, error: "Forbidden" }, 403);
   }
-  if (profile.wallet_designation_status !== "pending_change_cooldown") {
+  if (!HOLD_STATUSES.includes(profile.wallet_designation_status)) {
     return jsonResponse(
       { success: false, error: "No pending change to cancel" },
       409,

@@ -121,8 +121,10 @@ export async function sendWalletDesignationConfirmation(
       <tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">Initiated by</td>
           <td style="padding:8px 12px;font-size:13px;">${safeInitiator}</td></tr>
     </table>
-    <p>If you initiated this request, click below to activate this wallet.
-       Until you do, donations to this charity remain disabled.</p>
+    <p>If you initiated this request, click below to confirm this wallet.
+       That starts a <strong>72-hour security hold</strong>. Crypto donations
+       to this wallet begin when the hold ends, and you can cancel until
+       then.</p>
     <p style="text-align:center;margin:24px 0;">
       <a href="${confirmUrl}" style="background:#10b981;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:600;">
         Confirm wallet

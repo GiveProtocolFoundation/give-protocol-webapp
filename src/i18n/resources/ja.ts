@@ -1847,6 +1847,53 @@ export default {
     "wallet.safe.subtitle":
       "Safeはすべての取引に複数の署名者による承認を必要とし、慈善団体の資金に最高レベルのセキュリティを提供します。",
     "wallet.safe.title": "Safeマルチシグウォレットを設定",
+    "wallet.designation.holdAfterClick":
+      "リンクをクリックしてから72時間後にウォレットが有効になります。",
+    "wallet.designation.clickWithinDay":
+      "24時間以内にクリックしてこのウォレットを確認してください。",
+    "wallet.designation.firstHoldTitle":
+      "ウォレットは{{time}}後に有効になります",
+    "wallet.designation.firstHoldBody":
+      "安全のため、新しいウォレットには72時間の待機期間があります。暗号資産の寄付は待機期間の終了後に始まります。このウォレットを承認していない場合は、下からキャンセルしてください。",
+    "wallet.designation.changeHoldTitle":
+      "{{time}}後にウォレットが変更されます",
+    "wallet.designation.changeHoldBody":
+      "待機期間中も、寄付は現在のウォレットに届きます。この変更を承認していない場合は、下からキャンセルしてください。",
+    "wallet.designation.newWallet": "新しいウォレット:",
+    "wallet.designation.cancelHold": "このウォレットをキャンセル",
+    "wallet.designation.holdStartedTitle": "72時間の待機期間が始まりました",
+    "wallet.designation.holdStartedBody":
+      "このウォレットは{{date}}に有効になります。キャンセル用のリンクを連絡先にメールで送信しました。",
+    "wallet.designation.cancelledBody":
+      "保留中のウォレットはキャンセルされました。すでに使用中のウォレットがある場合は、そのまま有効です。",
+    "charity.contacts.title": "セキュリティ連絡先",
+    "charity.contacts.intro":
+      "この2名が、寄付の支払先の変更を含むセキュリティ通知を受け取ります。変更は、新しい連絡先がメールアドレスを確認してから72時間後に有効になります。",
+    "charity.contacts.representative": "権限を持つ代表者",
+    "charity.contacts.second": "第2連絡先",
+    "charity.contacts.missing": "未設定",
+    "charity.contacts.change": "変更",
+    "charity.contacts.cancelChange": "この変更をキャンセル",
+    "charity.contacts.waitingForEmail":
+      "{{name}}（{{email}}）によるメールアドレスの確認を待っています。",
+    "charity.contacts.onHold":
+      "{{date}}に{{name}}（{{email}}）へ変更されます。",
+    "charity.contacts.name": "氏名",
+    "charity.contacts.email": "メールアドレス",
+    "charity.contacts.phone": "電話番号（任意）",
+    "charity.contacts.request": "変更を申請",
+    "charity.contacts.loadError": "連絡先を読み込めませんでした。",
+    "charity.contactLink.confirmTitle": "メールアドレスを確認",
+    "charity.contactLink.confirmBody":
+      "確認すると、この団体のセキュリティ連絡先になります。変更は72時間後に有効になります。",
+    "charity.contactLink.confirmButton": "確認",
+    "charity.contactLink.confirmed": "メールアドレスを確認しました",
+    "charity.contactLink.confirmedBody":
+      "変更は{{date}}に有効になります。それまでは、団体の現在の連絡先がキャンセルできます。",
+    "charity.contactLink.cancelTitle": "この連絡先の変更をキャンセルしますか？",
+    "charity.contactLink.cancelBody":
+      "団体の現在の連絡先はそのまま維持されます。",
+    "charity.contactLink.cancelled": "変更をキャンセルしました",
     "wallet.designation.safeConnectHelp":
       "Safeマルチシグをお使いですか？所有者個人のウォレットではなく、Safe自体を接続してください。WalletConnectを選んで接続リンクをコピーし、Safe{Wallet}（Webまたはモバイル）でWalletConnectを開いて貼り付けます。Safeは作成したネットワークで接続してください。",
     "wallet.designation.safeOwnersHelp":

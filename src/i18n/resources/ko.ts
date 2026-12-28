@@ -1805,6 +1805,50 @@ export default {
     "wallet.safe.subtitle":
       "Safe는 모든 거래를 승인하기 위해 여러 서명자가 필요하며, 자선단체 자금에 최고 수준의 보안을 제공합니다.",
     "wallet.safe.title": "Safe 멀티시그 지갑 설정",
+    "wallet.designation.holdAfterClick":
+      "링크를 클릭하고 72시간 후에 지갑이 활성화됩니다.",
+    "wallet.designation.clickWithinDay":
+      "24시간 이내에 클릭하여 이 지갑을 확인하세요.",
+    "wallet.designation.firstHoldTitle": "{{time}} 후 지갑이 활성화됩니다",
+    "wallet.designation.firstHoldBody":
+      "보안을 위해 새 지갑은 72시간 동안 대기합니다. 암호화폐 기부는 대기 기간이 끝나면 시작됩니다. 승인하지 않은 지갑이라면 아래에서 취소하세요.",
+    "wallet.designation.changeHoldTitle": "{{time}} 후 지갑이 변경됩니다",
+    "wallet.designation.changeHoldBody":
+      "대기 기간에도 기부금은 현재 지갑으로 계속 들어옵니다. 승인하지 않은 변경이라면 아래에서 취소하세요.",
+    "wallet.designation.newWallet": "새 지갑:",
+    "wallet.designation.cancelHold": "이 지갑 취소",
+    "wallet.designation.holdStartedTitle": "72시간 대기가 시작되었습니다",
+    "wallet.designation.holdStartedBody":
+      "이 지갑은 {{date}}에 활성화됩니다. 연락처에 취소 링크를 이메일로 보냈습니다.",
+    "wallet.designation.cancelledBody":
+      "대기 중인 지갑이 취소되었습니다. 이미 사용 중인 지갑이 있다면 그대로 유지됩니다.",
+    "charity.contacts.title": "보안 연락처",
+    "charity.contacts.intro":
+      "이 두 사람이 기부금 지급처 변경을 포함한 보안 알림을 받습니다. 변경은 새 연락처가 이메일 주소를 확인하고 72시간 후에 적용됩니다.",
+    "charity.contacts.representative": "권한 있는 대표자",
+    "charity.contacts.second": "두 번째 연락처",
+    "charity.contacts.missing": "설정되지 않음",
+    "charity.contacts.change": "변경",
+    "charity.contacts.cancelChange": "이 변경 취소",
+    "charity.contacts.waitingForEmail":
+      "{{name}}({{email}}) 님의 이메일 주소 확인을 기다리고 있습니다.",
+    "charity.contacts.onHold":
+      "{{date}}에 {{name}}({{email}}) 님으로 변경됩니다.",
+    "charity.contacts.name": "성명",
+    "charity.contacts.email": "이메일 주소",
+    "charity.contacts.phone": "전화번호(선택)",
+    "charity.contacts.request": "변경 요청",
+    "charity.contacts.loadError": "연락처를 불러올 수 없습니다.",
+    "charity.contactLink.confirmTitle": "이메일 주소 확인",
+    "charity.contactLink.confirmBody":
+      "확인하면 이 단체의 보안 연락처가 됩니다. 변경은 72시간 후에 적용됩니다.",
+    "charity.contactLink.confirmButton": "확인",
+    "charity.contactLink.confirmed": "이메일 주소가 확인되었습니다",
+    "charity.contactLink.confirmedBody":
+      "변경은 {{date}}에 적용됩니다. 그 전까지 단체의 현재 연락처가 취소할 수 있습니다.",
+    "charity.contactLink.cancelTitle": "이 연락처 변경을 취소할까요?",
+    "charity.contactLink.cancelBody": "단체의 현재 연락처가 그대로 유지됩니다.",
+    "charity.contactLink.cancelled": "변경이 취소되었습니다",
     "wallet.designation.safeConnectHelp":
       "Safe 멀티시그를 사용하시나요? 소유자의 개인 지갑이 아니라 Safe 자체를 연결하세요. WalletConnect를 선택해 연결 링크를 복사한 뒤 Safe{Wallet}(웹 또는 모바일)에서 WalletConnect를 눌러 붙여넣으세요. Safe를 만든 네트워크에서 연결하세요.",
     "wallet.designation.safeOwnersHelp":

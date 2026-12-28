@@ -38,10 +38,11 @@ interface DesignationState {
 
 /**
  * Portal card showing the current designated-wallet state for a charity.
- * Renders one of five panels:
+ * Renders one of six panels:
  *  - unset (CTA to start)
  *  - pending_signature_verification (Safe still collecting signers)
  *  - pending_email_confirmation (waiting for magic-link click)
+ *  - pending_initial_cooldown (first wallet in its 72-hour hold)
  *  - active (donations enabled; offers a "Change wallet" CTA)
  *  - pending_change_cooldown (PR2: 72-hour cooling-off in progress)
  */
@@ -121,8 +122,9 @@ export const DesignatedWalletCard: React.FC<DesignatedWalletCardProps> = ({
             onRecheck={handleRecheck}
           />
         ) : state.status === "pending_email_confirmation" ? (
-          <PendingEmailPanel walletAddress={state.walletAddress} />
-        ) : state.status === "pending_change_cooldown" ? (
+          <PendingEmailPanel walletAddress={state.pendingWalletAddress} />
+        ) : state.status === "pending_change_cooldown" ||
+          state.status === "pending_initial_cooldown" ? (
           <CooldownPanel
             state={state}
             cancelling={cancelling}
@@ -209,6 +211,7 @@ function PendingEmailPanel({
 }: {
   walletAddress: string | null;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-start gap-2 p-3 bg-accent-subtle/30 border border-line-accent/30 rounded-lg">
       <Mail
@@ -228,7 +231,10 @@ function PendingEmailPanel({
               <span className="font-mono">{walletAddress}</span>.
             </>
           ) : null}{" "}
-          Donations are disabled until the link is clicked.
+          {t(
+            "wallet.designation.holdAfterClick",
+            "The wallet goes live 72 hours after the link is clicked.",
+          )}
         </p>
       </div>
     </div>
@@ -312,6 +318,8 @@ function CooldownPanel({
   cancelling: boolean;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation();
+  const isFirstWallet = state.status === "pending_initial_cooldown";
   const [remainingMs, setRemainingMs] = useState(() =>
     state.pendingWalletEffectiveAt
       ? Math.max(
@@ -339,24 +347,43 @@ function CooldownPanel({
         />
         <div className="text-xs text-amber-800 dark:text-amber-200">
           <p className="font-medium">
-            Wallet change in {formatRemaining(remainingMs)}
+            {isFirstWallet
+              ? t(
+                  "wallet.designation.firstHoldTitle",
+                  "Your wallet goes live in {{time}}",
+                  { time: formatRemaining(remainingMs) },
+                )
+              : t(
+                  "wallet.designation.changeHoldTitle",
+                  "Wallet change in {{time}}",
+                  { time: formatRemaining(remainingMs) },
+                )}
           </p>
           <p className="mt-0.5">
-            Donations continue to flow to your current wallet during the
-            cooldown. Cancel below if this change wasn&apos;t authorized.
+            {isFirstWallet
+              ? t(
+                  "wallet.designation.firstHoldBody",
+                  "New wallets wait 72 hours for your security. Crypto donations start when the hold ends. Cancel below if this wallet wasn't authorized.",
+                )
+              : t(
+                  "wallet.designation.changeHoldBody",
+                  "Donations continue to flow to your current wallet during the cooldown. Cancel below if this change wasn't authorized.",
+                )}
           </p>
         </div>
       </div>
       <dl className="text-xs space-y-1.5">
-        <div className="flex gap-2">
-          <dt className="text-content-muted w-28 flex-shrink-0">Current:</dt>
-          <dd className="font-mono text-content-secondary break-all">
-            {state.walletAddress}
-          </dd>
-        </div>
+        {!isFirstWallet && (
+          <div className="flex gap-2">
+            <dt className="text-content-muted w-28 flex-shrink-0">Current:</dt>
+            <dd className="font-mono text-content-secondary break-all">
+              {state.walletAddress}
+            </dd>
+          </div>
+        )}
         <div className="flex gap-2">
           <dt className="text-content-muted w-28 flex-shrink-0">
-            Changing to:
+            {t("wallet.designation.newWallet", "New wallet:")}
           </dt>
           <dd className="font-mono text-emerald-700 dark:text-emerald-400 break-all">
             {state.pendingWalletAddress}
@@ -371,7 +398,7 @@ function CooldownPanel({
           cancelling ? <Loader2 className="h-4 w-4 animate-spin" /> : undefined
         }
       >
-        {cancelling ? "Cancelling…" : "Cancel this change"}
+        {t("wallet.designation.cancelHold", "Cancel this wallet")}
       </Button>
     </div>
   );

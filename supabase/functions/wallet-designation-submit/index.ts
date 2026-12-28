@@ -304,12 +304,15 @@ serve(async (req: Request) => {
   }
   // PR2: reject a new submit while a change is already mid-cooldown.
   // The user must either cancel the pending change or wait it out.
-  if (profile.wallet_designation_status === "pending_change_cooldown") {
+  if (
+    profile.wallet_designation_status === "pending_change_cooldown" ||
+    profile.wallet_designation_status === "pending_initial_cooldown"
+  ) {
     return jsonResponse(
       {
         success: false,
         error:
-          "A wallet change is already in cooldown. Cancel the pending change before submitting another.",
+          "A wallet is already in its 72-hour hold. Cancel it before submitting another.",
       },
       409,
     );
@@ -579,7 +582,8 @@ serve(async (req: Request) => {
     );
   }
 
-  // INITIAL flow (unset → pending_email_confirmation → active).
+  // INITIAL flow (unset → pending_email_confirmation →
+  // pending_initial_cooldown → active).
   try {
     await promoteToPendingEmail({
       serviceClient,

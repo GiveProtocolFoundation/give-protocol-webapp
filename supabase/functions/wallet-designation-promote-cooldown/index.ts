@@ -1,9 +1,10 @@
 /**
  * Supabase Edge Function: wallet-designation-promote-cooldown
  *
- * Cron-driven (every 15 min). Two jobs per run:
+ * Cron-driven (hourly, invoke_payout_hold_jobs). Three jobs per run:
  *
- *  1. Promotion: any profile in 'pending_change_cooldown' whose
+ *  1. Promotion: any profile in 'pending_change_cooldown' or
+ *     'pending_initial_cooldown' whose
  *     pending_wallet_effective_at <= now is promoted to 'active' with
  *     wallet_address := pending_wallet_address. Sends a "change completed"
  *     email and writes a 'change_promoted' audit row.
@@ -12,6 +13,9 @@
  *     48h mark since pending_wallet_started_at receive a reminder email
  *     once each. Tracked via pending_wallet_reminder_24h_at /
  *     pending_wallet_reminder_48h_at columns to prevent duplicate sends.
+ *
+ *  3. Contacts: changes to a charity's authorized representative or second
+ *     contact whose 72-hour hold has ended are applied.
  *
  * Auth: requires x-cron-secret header matching CRON_SHARED_SECRET. No user
  * auth path — purely service-driven.
@@ -30,6 +34,7 @@ import {
   collectOfficerNames,
   screenAndRecordSanctions,
 } from "../_shared/ofac-screening.ts";
+import { applyDueContactChanges } from "../_shared/charity-contact-change.ts";
 
 const REMINDER_24H_FROM_START_MS = 24 * 60 * 60 * 1000;
 const REMINDER_48H_FROM_START_MS = 48 * 60 * 60 * 1000;
@@ -44,6 +49,7 @@ const corsHeaders = {
 interface CooldownProfileRow {
   id: string;
   name: string;
+  wallet_designation_status: string;
   wallet_address: string | null;
   authorized_signer_name: string | null;
   authorized_signer_email: string | null;
@@ -58,6 +64,15 @@ interface CooldownProfileRow {
   pending_wallet_effective_at: string | null;
   pending_wallet_reminder_24h_at: string | null;
   pending_wallet_reminder_48h_at: string | null;
+}
+
+/**
+ * Whether the wallet on hold is the charity's first.
+ * @param profile - Profile in a wallet hold
+ * @returns True for a first wallet, false for a change
+ */
+function isFirstWallet(profile: CooldownProfileRow): boolean {
+  return profile.wallet_designation_status === "pending_initial_cooldown";
 }
 
 interface RunResult {
@@ -152,7 +167,7 @@ async function promoteOne(
       pending_wallet_reminder_48h_at: null,
     })
     .eq("id", profile.id)
-    .eq("wallet_designation_status", "pending_change_cooldown")
+    .eq("wallet_designation_status", profile.wallet_designation_status)
     .eq("pending_wallet_address", profile.pending_wallet_address);
   const exactPendingChangeQuery = profile.pending_wallet_started_at
     ? pendingChangeQuery.eq(
@@ -202,6 +217,7 @@ async function promoteOne(
         toEmail: profile.authorized_signer_email,
         secondContactEmail: profile.second_contact_email,
         newWalletAddress: profile.pending_wallet_address,
+        isFirstWallet: isFirstWallet(profile),
       });
     } catch (err) {
       console.error("Change-completed email failed:", err);
@@ -275,7 +291,7 @@ async function maybeSendReminder(
     .from("charity_profiles")
     .update({ [alreadySentField]: claimedAt })
     .eq("id", profile.id)
-    .eq("wallet_designation_status", "pending_change_cooldown")
+    .eq("wallet_designation_status", profile.wallet_designation_status)
     .eq("pending_wallet_address", profile.pending_wallet_address)
     .eq("pending_wallet_started_at", profile.pending_wallet_started_at)
     .is(alreadySentField, null)
@@ -310,6 +326,7 @@ async function maybeSendReminder(
       hoursRemaining,
       currentWalletAddress: profile.wallet_address ?? "(unknown)",
       newWalletAddress: profile.pending_wallet_address,
+      isFirstWallet: isFirstWallet(profile),
     });
   } catch (err) {
     console.error(`Reminder ${milestone} email failed:`, err);
@@ -319,7 +336,7 @@ async function maybeSendReminder(
       .from("charity_profiles")
       .update({ [alreadySentField]: null })
       .eq("id", profile.id)
-      .eq("wallet_designation_status", "pending_change_cooldown")
+      .eq("wallet_designation_status", profile.wallet_designation_status)
       .eq("pending_wallet_address", profile.pending_wallet_address)
       .eq("pending_wallet_started_at", profile.pending_wallet_started_at)
       .eq(alreadySentField, claimedAt);
@@ -390,9 +407,12 @@ serve(async (req: Request) => {
   const { data: profilesData, error: loadError } = await serviceClient
     .from("charity_profiles")
     .select(
-      "id, name, wallet_address, authorized_signer_name, authorized_signer_email, second_contact_name, second_contact_email, pending_wallet_address, pending_wallet_kind, pending_wallet_designation_signature, pending_wallet_designation_message, pending_wallet_designation_chain_id, pending_wallet_started_at, pending_wallet_effective_at, pending_wallet_reminder_24h_at, pending_wallet_reminder_48h_at",
+      "id, name, wallet_designation_status, wallet_address, authorized_signer_name, authorized_signer_email, second_contact_name, second_contact_email, pending_wallet_address, pending_wallet_kind, pending_wallet_designation_signature, pending_wallet_designation_message, pending_wallet_designation_chain_id, pending_wallet_started_at, pending_wallet_effective_at, pending_wallet_reminder_24h_at, pending_wallet_reminder_48h_at",
     )
-    .eq("wallet_designation_status", "pending_change_cooldown");
+    .in("wallet_designation_status", [
+      "pending_change_cooldown",
+      "pending_initial_cooldown",
+    ]);
   if (loadError) {
     return jsonResponse(
       { success: false, error: "Could not load profiles" },
@@ -420,5 +440,7 @@ serve(async (req: Request) => {
     if (r48) results.push(r48);
   }
 
-  return jsonResponse({ success: true, results }, 200);
+  const contactChanges = await applyDueContactChanges(serviceClient, env);
+
+  return jsonResponse({ success: true, results, contactChanges }, 200);
 });

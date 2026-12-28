@@ -24,6 +24,7 @@ interface DonateWidgetProps {
     | "pending_signature_verification"
     | "pending_email_confirmation"
     | "active"
+    | "pending_initial_cooldown"
     | "pending_change_cooldown"
     | null;
   /** ISO 3166-1 alpha-2 country code from the charity_organizations registry record. Non-US charities are not yet eligible for donations (GIV-1052). */
