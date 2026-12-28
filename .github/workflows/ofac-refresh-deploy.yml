@@ -68,7 +68,8 @@ jobs:
       - name: Install Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Pinned: "latest" needs a GitHub API lookup that can be rate limited.
+          version: 3.8.0
 
       - name: Resolve target project
         id: target
