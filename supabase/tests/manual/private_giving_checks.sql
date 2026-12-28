@@ -1,5 +1,5 @@
 -- =============================================================================
--- Private giving records checks (migration 20261227010000)
+-- Private giving records checks (migration 20261227040000)
 --
 -- One transaction, rolled back; nothing persists. Run as the database owner on a
 -- non-production project whose tables match production. Every row of the final
