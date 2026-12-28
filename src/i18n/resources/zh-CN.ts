@@ -1947,6 +1947,21 @@ export default {
       "支持 WalletConnect、移动钱包应用和浏览器钱包。",
     "donation.wallet.evmRequired":
       "链上捐赠需要 EVM 网络。请连接 EVM 钱包以继续。",
+    "donation.schedule.unavailable":
+      "{{network}} 上暂不支持加密货币定期捐赠。未发送任何款项。请尝试其他网络。",
+    "donation.schedule.wrongNetwork":
+      "您的钱包已切换网络。未发送任何款项。请检查网络后重试。",
+    "donation.schedule.paused":
+      "{{network}} 上的加密货币定期捐赠目前已暂停。未发送任何款项。请稍后重试。",
+    "donation.schedule.charityNotReady":
+      "该慈善机构暂时无法在 {{network}} 上接收加密货币定期捐赠。未发送任何款项。请尝试其他网络。",
+    "donation.schedule.priceUnavailable":
+      "无法获取该币种的当前价格。未发送任何款项。请重试。",
+    "donation.schedule.belowMinimum":
+      "定期捐赠的总价值至少为 ${{minimum}} USD。未发送任何款项。",
+    "donation.schedule.unverified":
+      "无法验证 {{network}} 上的定期捐赠合约。未发送任何款项。请重试。",
+    "donation.schedule.thisNetwork": "此网络",
     "donation.presets.quickAmounts": "快捷金额",
     "donation.presets.customPlaceholder": "自定义金额",
     "donation.currency.label": "货币",

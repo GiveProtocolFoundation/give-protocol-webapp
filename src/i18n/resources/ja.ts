@@ -2078,6 +2078,21 @@ export default {
       "WalletConnect、モバイルウォレットアプリ、ブラウザウォレットに対応しています。",
     "donation.wallet.evmRequired":
       "オンチェーン寄付にはEVMネットワークが必要です。続行するにはEVMウォレットを接続してください。",
+    "donation.schedule.unavailable":
+      "{{network}}では、暗号資産の定期寄付はまだご利用いただけません。何も送金されていません。別のネットワークをお試しください。",
+    "donation.schedule.wrongNetwork":
+      "ウォレットのネットワークが変更されました。何も送金されていません。ネットワークを確認して、もう一度お試しください。",
+    "donation.schedule.paused":
+      "{{network}}での暗号資産の定期寄付は現在一時停止中です。何も送金されていません。しばらくしてからもう一度お試しください。",
+    "donation.schedule.charityNotReady":
+      "この団体は{{network}}で暗号資産の定期寄付をまだ受け取れません。何も送金されていません。別のネットワークをお試しください。",
+    "donation.schedule.priceUnavailable":
+      "この通貨の現在の価格を取得できませんでした。何も送金されていません。もう一度お試しください。",
+    "donation.schedule.belowMinimum":
+      "定期寄付の合計額は${{minimum}} USD相当以上である必要があります。何も送金されていません。",
+    "donation.schedule.unverified":
+      "{{network}}の定期寄付コントラクトを確認できませんでした。何も送金されていません。もう一度お試しください。",
+    "donation.schedule.thisNetwork": "このネットワーク",
     "donation.presets.quickAmounts": "クイック金額",
     "donation.presets.customPlaceholder": "任意の金額",
     "donation.currency.label": "通貨",

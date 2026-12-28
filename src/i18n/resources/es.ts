@@ -2136,6 +2136,21 @@ export default {
       "Compatible con WalletConnect, apps de billetera móvil y billeteras de navegador.",
     "donation.wallet.evmRequired":
       "Las donaciones en cadena requieren una red EVM. Conecte una billetera EVM para continuar.",
+    "donation.schedule.unavailable":
+      "Las donaciones programadas en cripto aún no están disponibles en {{network}}. No se envió nada. Pruebe con otra red.",
+    "donation.schedule.wrongNetwork":
+      "Su billetera cambió de red. No se envió nada. Verifique la red e inténtelo de nuevo.",
+    "donation.schedule.paused":
+      "Las donaciones programadas en cripto están en pausa en {{network}} en este momento. No se envió nada. Inténtelo de nuevo más tarde.",
+    "donation.schedule.charityNotReady":
+      "Esta organización aún no puede recibir donaciones programadas en cripto en {{network}}. No se envió nada. Pruebe con otra red.",
+    "donation.schedule.priceUnavailable":
+      "No pudimos obtener el precio actual de esta moneda. No se envió nada. Inténtelo de nuevo.",
+    "donation.schedule.belowMinimum":
+      "Las donaciones programadas deben valer al menos ${{minimum}} USD en total. No se envió nada.",
+    "donation.schedule.unverified":
+      "No pudimos verificar el contrato de donaciones programadas en {{network}}. No se envió nada. Inténtelo de nuevo.",
+    "donation.schedule.thisNetwork": "esta red",
     "donation.presets.quickAmounts": "Montos rápidos",
     "donation.presets.customPlaceholder": "Monto personalizado",
     "donation.currency.label": "Moneda",

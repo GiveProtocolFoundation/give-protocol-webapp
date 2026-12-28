@@ -2,7 +2,7 @@ import React, { useState, useCallback, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { ethers } from "ethers";
-import { getContractAddress } from "@/config/contracts";
+import { getContractAddress, type ChainId } from "@/config/contracts";
 import CharityScheduledDistributionABI from "@/contracts/CharityScheduledDistribution.sol/CharityScheduledDistribution.json";
 import { Logger } from "@/utils/logger";
 
@@ -16,7 +16,7 @@ export const AddCharityToDistributionForm: React.FC = () => {
   const [successMessage, setSuccessMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { provider, isConnected, connect } = useWeb3();
+  const { provider, isConnected, connect, chainId } = useWeb3();
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
@@ -42,7 +42,10 @@ export const AddCharityToDistributionForm: React.FC = () => {
         }
 
         // Get the distribution contract address
-        const distributionAddress = getContractAddress("DISTRIBUTION");
+        const distributionAddress = getContractAddress(
+          "DISTRIBUTION",
+          chainId as ChainId,
+        );
 
         console.log("Distribution contract address:", distributionAddress);
 
@@ -86,7 +89,7 @@ export const AddCharityToDistributionForm: React.FC = () => {
         setLoading(false);
       }
     },
-    [charityAddress, provider],
+    [charityAddress, provider, chainId],
   );
 
   const handleCharityAddressChange = useCallback(

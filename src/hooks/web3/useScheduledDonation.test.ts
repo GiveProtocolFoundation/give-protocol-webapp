@@ -333,6 +333,7 @@ describe("useScheduledDonation", () => {
         txHash = await result.current.cancelSchedule(42);
       });
       expect(txHash).toBe("0xCancelHash");
+      expect(getContractAddress).toHaveBeenCalledWith("DISTRIBUTION", 84532);
       expect(mockCancelScheduleFn).toHaveBeenCalledWith(42);
       expect(result.current.loading).toBe(false);
       expect(result.current.error).toBeNull();

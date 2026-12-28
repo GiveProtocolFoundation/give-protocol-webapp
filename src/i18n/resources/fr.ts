@@ -2173,6 +2173,21 @@ export default {
       "Prend en charge WalletConnect, les portefeuilles mobiles et les portefeuilles navigateur.",
     "donation.wallet.evmRequired":
       "Les dons sur chaîne nécessitent un réseau EVM. Connectez un portefeuille EVM pour continuer.",
+    "donation.schedule.unavailable":
+      "Les dons crypto programmés ne sont pas encore disponibles sur {{network}}. Rien n'a été envoyé. Essayez un autre réseau.",
+    "donation.schedule.wrongNetwork":
+      "Votre portefeuille a changé de réseau. Rien n'a été envoyé. Vérifiez le réseau et réessayez.",
+    "donation.schedule.paused":
+      "Les dons crypto programmés sont actuellement suspendus sur {{network}}. Rien n'a été envoyé. Veuillez réessayer plus tard.",
+    "donation.schedule.charityNotReady":
+      "Cette association ne peut pas encore recevoir de dons crypto programmés sur {{network}}. Rien n'a été envoyé. Essayez un autre réseau.",
+    "donation.schedule.priceUnavailable":
+      "Nous n'avons pas pu obtenir le prix actuel de cette devise. Rien n'a été envoyé. Veuillez réessayer.",
+    "donation.schedule.belowMinimum":
+      "Les dons programmés doivent valoir au moins ${{minimum}} USD au total. Rien n'a été envoyé.",
+    "donation.schedule.unverified":
+      "Nous n'avons pas pu vérifier le contrat de dons programmés sur {{network}}. Rien n'a été envoyé. Veuillez réessayer.",
+    "donation.schedule.thisNetwork": "ce réseau",
     "donation.presets.quickAmounts": "Montants rapides",
     "donation.presets.customPlaceholder": "Montant personnalisé",
     "donation.currency.label": "Devise",
