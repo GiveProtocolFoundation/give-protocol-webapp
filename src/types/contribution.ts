@@ -130,6 +130,19 @@ export interface TransactionMetadata extends Record<string, unknown> {
   paymentMethod?: string;
   disbursementStatus?: string;
   cardLastFour?: string;
+
+  // Browser-only private giving record fields (never sent to server)
+  isPrivateRecord?: boolean;
+  hasAmount?: boolean;
+  undated?: boolean;
+  source?: "give_protocol" | "private_record";
+  verificationStatus?: "attested" | "self_recorded";
+  currency?: string;
+  deductibleAmount?: number;
+  charityCountry?: string;
+  charityTaxId?: string;
+  vendorPlatform?: string;
+  externalReceiptRef?: string;
 }
 
 /** Options controlling which data is included in a transaction CSV export. */

@@ -7,6 +7,16 @@ const privateGivingTh = {
   "privateGiving.dashboard.description":
     "เก็บบันทึกที่เข้ารหัสของคุณเองสำหรับการบริจาคที่คุณทำนอก Give Protocol จากใบเสร็จหรือกรอกเอง",
   "privateGiving.dashboard.open": "เปิดบันทึกส่วนตัว",
+  "privateGiving.dashboard.button": "บันทึกส่วนตัว",
+  "privateGiving.dashboard.filterGiveProtocol": "การมีส่วนร่วมบน Give Protocol",
+  "privateGiving.dashboard.filterGiveProtocolDonations":
+    "การบริจาคบน Give Protocol",
+  "privateGiving.dashboard.filterPrivateRecords": "บันทึกส่วนตัว",
+  "privateGiving.dashboard.lockedBanner":
+    "บันทึกการบริจาคส่วนตัวของคุณถูกล็อกบนอุปกรณ์นี้ ปลดล็อกเพื่อรวมการบริจาคภายนอกไว้ในตารางและการส่งออกนี้",
+  "privateGiving.dashboard.unlockLink": "ปลดล็อกบันทึกส่วนตัว",
+  "privateGiving.dashboard.selfRecorded": "บันทึกด้วยตนเอง",
+  "privateGiving.dashboard.manageLink": "จัดการ",
 
   "privateGiving.page.title": "บันทึกการบริจาคส่วนตัว",
   "privateGiving.page.subtitle":

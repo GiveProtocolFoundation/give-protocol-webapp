@@ -34,6 +34,7 @@ import type {
 import {
   DEV_PREVIEW_USER_ID,
   IS_PRIVATE_GIVING_DEV_PREVIEW,
+  setPrivateRecordsActiveInMemory,
 } from "@/lib/privateGiving/constants";
 import { localPreviewRepository } from "@/lib/privateGiving/localPreviewRepository";
 import {
@@ -83,16 +84,20 @@ const DEFAULT_REPOSITORY = IS_PRIVATE_GIVING_DEV_PREVIEW
 /**
  * Private giving records of the signed-in donor
  * @param repo - Storage; replaced in tests
+ * @param enabled - Whether to load the vault and records (default true)
  * @returns State and actions
  */
 export function usePrivateGiving(
   repo: PrivateGivingRepository = DEFAULT_REPOSITORY,
+  enabled = true,
 ): PrivateGivingState {
   const { user } = useAuth();
   const { language } = useTranslation();
   const userId =
     user?.id ?? (IS_PRIVATE_GIVING_DEV_PREVIEW ? DEV_PREVIEW_USER_ID : null);
-  const [status, setStatus] = useState<VaultStatus>("loading");
+  const [status, setStatus] = useState<VaultStatus>(
+    enabled ? "loading" : "no-vault",
+  );
   const [vault, setVault] = useState<VaultRow | null>(null);
   const [records, setRecords] = useState<StoredGiftRecord[]>([]);
   const [unreadable, setUnreadable] = useState(0);
@@ -118,7 +123,7 @@ export function usePrivateGiving(
   );
 
   const reload = useCallback(async () => {
-    if (!userId) return;
+    if (!enabled || !userId) return;
     setErrorCode(null);
     try {
       const row = await repo.getVault(userId);
@@ -141,14 +146,27 @@ export function usePrivateGiving(
       setErrorCode(toPrivateGivingError(error, "storage_failed").code);
       setStatus("error");
     }
-  }, [repo, userId, openWithKey]);
+  }, [enabled, repo, userId, openWithKey]);
 
   useEffect(() => {
+    if (!enabled) {
+      keyRef.current = null;
+      setRecords([]);
+      setStatus("no-vault");
+      return;
+    }
     setStatus("loading");
     reload().catch(() => {
       // Errors are handled inside reload
     });
-  }, [reload]);
+  }, [enabled, reload]);
+
+  useEffect(() => {
+    setPrivateRecordsActiveInMemory(enabled && status === "unlocked");
+    return () => {
+      setPrivateRecordsActiveInMemory(false);
+    };
+  }, [enabled, status]);
 
   // Keep the reminder email in the donor's language
   useEffect(() => {

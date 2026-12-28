@@ -7,6 +7,16 @@ const privateGivingKo = {
   "privateGiving.dashboard.description":
     "Give Protocol 밖에서 한 기부를 영수증으로 또는 직접 입력해 암호화된 나만의 기록으로 보관하세요.",
   "privateGiving.dashboard.open": "개인 기록 열기",
+  "privateGiving.dashboard.button": "개인 기록",
+  "privateGiving.dashboard.filterGiveProtocol": "Give Protocol 기여 내역",
+  "privateGiving.dashboard.filterGiveProtocolDonations":
+    "Give Protocol 기부 내역",
+  "privateGiving.dashboard.filterPrivateRecords": "개인 기록",
+  "privateGiving.dashboard.lockedBanner":
+    "이 기기에서 개인 기부 기록이 잠겨 있습니다. 잠금을 해제하면 외부 기부 내역도 이 표와 내보내기에 포함됩니다.",
+  "privateGiving.dashboard.unlockLink": "개인 기록 잠금 해제",
+  "privateGiving.dashboard.selfRecorded": "직접 기록",
+  "privateGiving.dashboard.manageLink": "관리",
 
   "privateGiving.page.title": "개인 기부 기록",
   "privateGiving.page.subtitle":

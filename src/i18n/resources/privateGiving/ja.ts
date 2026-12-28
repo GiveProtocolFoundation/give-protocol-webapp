@@ -7,6 +7,15 @@ const privateGivingJa = {
   "privateGiving.dashboard.description":
     "Give Protocol 以外で行った寄付を、領収書から、または手入力で、暗号化した自分だけの記録として保存できます。",
   "privateGiving.dashboard.open": "個人の記録を開く",
+  "privateGiving.dashboard.button": "個人の記録",
+  "privateGiving.dashboard.filterGiveProtocol": "Give Protocol の貢献",
+  "privateGiving.dashboard.filterGiveProtocolDonations": "Give Protocol の寄付",
+  "privateGiving.dashboard.filterPrivateRecords": "個人の記録",
+  "privateGiving.dashboard.lockedBanner":
+    "この端末では個人の寄付記録がロックされています。ロックを解除すると、外部の寄付もこの一覧とエクスポートに含められます。",
+  "privateGiving.dashboard.unlockLink": "個人の記録のロックを解除",
+  "privateGiving.dashboard.selfRecorded": "自己記録",
+  "privateGiving.dashboard.manageLink": "管理",
 
   "privateGiving.page.title": "個人の寄付記録",
   "privateGiving.page.subtitle":

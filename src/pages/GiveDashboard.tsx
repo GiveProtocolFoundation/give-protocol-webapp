@@ -8,7 +8,6 @@ import {
   Award,
   Download,
   Calendar,
-  ExternalLink,
   Settings,
   ChevronUp,
   ChevronDown,
@@ -18,7 +17,6 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import type { Transaction } from "@/types/contribution";
 import { DonationExportModal } from "@/components/contribution/DonationExportModal";
-import { formatDate } from "@/utils/date";
 import { useTranslation } from "@/hooks/useTranslation";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { CurrencyDisplay } from "@/components/CurrencyDisplay";
@@ -27,15 +25,28 @@ import { MonthlyCardGifts } from "@/components/donor/MonthlyCardGifts";
 import { ScheduledDonations } from "@/components/donor/ScheduledDonations";
 import { SelfReportedHoursDashboard } from "@/components/volunteer/self-reported";
 import { MyVolunteerApplications } from "@/components/volunteer/MyVolunteerApplications";
-import { getTransactionExplorerUrl } from "@/utils/explorer";
+import {
+  ContributionTableRow,
+  DashboardPrivateGivingPrivacyGuard,
+  LockedPrivateRecordsBanner,
+  PrivateRecordsHeaderLink,
+} from "@/components/privateGiving/DashboardPrivateGivingParts";
 import {
   useUserContributionStats,
   useUnifiedContributions,
 } from "@/hooks/useContributionStats";
+import { usePrivateGiving } from "@/hooks/usePrivateGiving";
 import type { UnifiedContribution } from "@/services/contributionAggregationService";
 import { useProfile } from "@/hooks/useProfile";
 import { ENV } from "@/config/env";
-import { PRIVATE_GIVING_PATH } from "@/lib/privateGiving/constants";
+import {
+  FILTER_GIVE_PROTOCOL_ALL,
+  FILTER_GIVE_PROTOCOL_DONATIONS,
+  matchesContributionDateRange,
+  matchesContributionTypeFilter,
+  mergeDashboardContributions,
+  PRIVATE_RECORD_PURPOSE,
+} from "@/lib/privateGiving/dashboardAdapter";
 
 type View =
   "select" | "donor" | "charity" | "forgotPassword" | "forgotUsername";
@@ -227,6 +238,28 @@ function ContributionsFilterBar({
           aria-label="Filter by type"
         >
           <option value="all">{t("filter.allTypes", "All Types")}</option>
+          {ENV.ENABLE_PRIVATE_GIVING_RECORDS && (
+            <>
+              <option value={FILTER_GIVE_PROTOCOL_ALL}>
+                {t(
+                  "privateGiving.dashboard.filterGiveProtocol",
+                  "Give Protocol Contributions",
+                )}
+              </option>
+              <option value={FILTER_GIVE_PROTOCOL_DONATIONS}>
+                {t(
+                  "privateGiving.dashboard.filterGiveProtocolDonations",
+                  "Give Protocol Donations",
+                )}
+              </option>
+              <option value={PRIVATE_RECORD_PURPOSE}>
+                {t(
+                  "privateGiving.dashboard.filterPrivateRecords",
+                  "Private Records",
+                )}
+              </option>
+            </>
+          )}
           <option value="Donation">{t("filter.donations", "Donations")}</option>
           <option value="Fiat Donation">
             {t("filter.fiatDonations", "Fiat Donations")}
@@ -472,7 +505,7 @@ export const GiveDashboard: React.FC = () => {
     key: "date" | "type" | "status" | "organization" | null;
     direction: "asc" | "desc";
   }>({ key: null, direction: "asc" });
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   // Real data hooks
   const { profile } = useProfile();
@@ -481,10 +514,19 @@ export const GiveDashboard: React.FC = () => {
     useUnifiedContributions({
       userId: profile?.id,
     });
+  const privateGiving = usePrivateGiving(
+    undefined,
+    Boolean(ENV.ENABLE_PRIVATE_GIVING_RECORDS),
+  );
 
   const contributions = useMemo(
     () => rawContributions.map(mapContributionToTransaction),
     [rawContributions],
+  );
+
+  const allContributions = useMemo(
+    () => mergeDashboardContributions(contributions, privateGiving.records),
+    [contributions, privateGiving.records],
   );
 
   // Check if we should show wallet settings from location state
@@ -599,28 +641,28 @@ export const GiveDashboard: React.FC = () => {
     [sortConfig],
   );
 
-  const filteredContributions = contributions
-    .filter((contribution) => {
-      const contributionDate = new Date(contribution.timestamp);
-      const fromTime = dateFrom
-        ? new Date(`${dateFrom}T00:00:00`).getTime()
-        : null;
-      const toTime = dateTo
-        ? new Date(`${dateTo}T23:59:59.999`).getTime()
-        : null;
-      const timestamp = contributionDate.getTime();
-      const matchesFrom = fromTime === null || timestamp >= fromTime;
-      const matchesTo = toTime === null || timestamp <= toTime;
-      const matchesType =
-        selectedType === "all" || contribution.purpose === selectedType;
-      return matchesFrom && matchesTo && matchesType;
-    })
-    .sort((a, b) => {
-      if (!sortConfig.key) return 0;
-      const aValue = getSortValue(a, sortConfig.key);
-      const bValue = getSortValue(b, sortConfig.key);
-      return compareValues(aValue, bValue, sortConfig.direction);
-    });
+  const typeFilteredContributions = useMemo(
+    () =>
+      allContributions.filter((contribution) =>
+        matchesContributionTypeFilter(contribution, selectedType),
+      ),
+    [allContributions, selectedType],
+  );
+
+  const filteredContributions = useMemo(
+    () =>
+      typeFilteredContributions
+        .filter((contribution) =>
+          matchesContributionDateRange(contribution, dateFrom, dateTo),
+        )
+        .sort((first, second) => {
+          if (!sortConfig.key) return 0;
+          const firstValue = getSortValue(first, sortConfig.key);
+          const secondValue = getSortValue(second, sortConfig.key);
+          return compareValues(firstValue, secondValue, sortConfig.direction);
+        }),
+    [typeFilteredContributions, dateFrom, dateTo, sortConfig],
+  );
 
   // Allow access if user is authenticated OR wallet is connected
   if (!user && !isConnected) {
@@ -656,7 +698,10 @@ export const GiveDashboard: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <header className="mb-8 flex justify-between items-start">
+      {ENV.ENABLE_PRIVATE_GIVING_RECORDS && (
+        <DashboardPrivateGivingPrivacyGuard />
+      )}
+      <header className="mb-8 flex flex-wrap justify-between items-start gap-4">
         <hgroup>
           <h1 className="text-3xl font-bold text-gray-900">
             {t("dashboard.title")}
@@ -665,7 +710,7 @@ export const GiveDashboard: React.FC = () => {
             {t("dashboard.subtitle")}
           </p>
         </hgroup>
-        <div className="flex space-x-3 flex-shrink-0">
+        <div className="flex flex-wrap items-center justify-end gap-3">
           <Button
             variant="primary"
             onClick={toggleVolunteerHours}
@@ -686,6 +731,9 @@ export const GiveDashboard: React.FC = () => {
               ? t("dashboard.hideMonthlyDonations", "Hide Monthly Donations")
               : t("dashboard.viewMonthlyDonations", "View Monthly Donations")}
           </Button>
+          {ENV.ENABLE_PRIVATE_GIVING_RECORDS && (
+            <PrivateRecordsHeaderLink t={t} />
+          )}
           <Button
             variant="ghost"
             onClick={toggleWalletSettings}
@@ -774,29 +822,6 @@ export const GiveDashboard: React.FC = () => {
 
       <MonthlyCardGifts />
 
-      {ENV.ENABLE_PRIVATE_GIVING_RECORDS && (
-        <Card className="p-5 mb-8" hover={false}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                {t("privateGiving.dashboard.title")}
-              </h2>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                {t("privateGiving.dashboard.description")}
-              </p>
-            </div>
-            {/* Full page load, so no analytics loaded elsewhere come along */}
-            <Link
-              to={PRIVATE_GIVING_PATH}
-              reloadDocument
-              className="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-            >
-              {t("privateGiving.dashboard.open")}
-            </Link>
-          </div>
-        </Card>
-      )}
-
       {/* My Volunteer Applications */}
       <MyVolunteerApplications />
 
@@ -813,6 +838,10 @@ export const GiveDashboard: React.FC = () => {
           onExport={handleShowExportModal}
           t={t}
         />
+        {ENV.ENABLE_PRIVATE_GIVING_RECORDS &&
+          privateGiving.status === "locked" && (
+            <LockedPrivateRecordsBanner t={t} />
+          )}
         {filteredContributions.length === 0 ? (
           <ContributionsEmptyState t={t} />
         ) : (
@@ -828,102 +857,12 @@ export const GiveDashboard: React.FC = () => {
             />
             <tbody className="divide-y divide-gray-200">
               {filteredContributions.map((contribution) => (
-                <tr key={contribution.id}>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {formatDate(contribution.timestamp, true)}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {t(
-                      `contribution.type.${contribution.purpose.toLowerCase().replace(" ", "")}`,
-                      contribution.purpose,
-                    )}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {contribution.metadata?.organization ||
-                      t("common.unknown", "Unknown")}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {contribution.purpose === "Fiat Donation" && (
-                      <>
-                        <CurrencyDisplay amount={contribution.amount || 0} />
-                        {contribution.metadata?.disbursementStatus && (
-                          <span className="ml-2 text-xs text-gray-500">
-                            ({contribution.metadata.disbursementStatus})
-                          </span>
-                        )}
-                      </>
-                    )}
-                    {contribution.purpose === "Donation" && (
-                      <>
-                        {contribution.amount} {contribution.cryptoType} (
-                        <CurrencyDisplay amount={contribution.fiatValue || 0} />
-                        )
-                      </>
-                    )}
-                    {contribution.purpose === "Volunteer Hours" && (
-                      <>
-                        {contribution.metadata?.hours} {t("volunteer.hours")} -{" "}
-                        {contribution.metadata?.description}
-                      </>
-                    )}
-                    {contribution.purpose !== "Fiat Donation" &&
-                      contribution.purpose !== "Donation" &&
-                      contribution.purpose !== "Volunteer Hours" &&
-                      contribution.metadata?.opportunity}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span
-                      className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                        {
-                          completed: "bg-green-100 text-green-800",
-                          pending: "bg-yellow-100 text-yellow-800",
-                        }[contribution.status] || "bg-red-100 text-red-800"
-                      }`}
-                    >
-                      {t(
-                        `status.${contribution.status}`,
-                        contribution.status.charAt(0).toUpperCase() +
-                          contribution.status.slice(1),
-                      )}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {contribution.hash ||
-                    contribution.metadata?.verificationHash ? (
-                      <a
-                        href={getTransactionExplorerUrl(
-                          contribution.hash ||
-                            contribution.metadata?.verificationHash ||
-                            "",
-                          contribution.chainId,
-                        )}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-emerald-600 hover:text-emerald-900 flex items-center truncate max-w-[100px] mr-1"
-                        title={
-                          contribution.hash ||
-                          contribution.metadata?.verificationHash
-                        }
-                      >
-                        {(
-                          contribution.hash ||
-                          contribution.metadata?.verificationHash ||
-                          ""
-                        ).substring(0, 10)}
-                        ...
-                        <ExternalLink className="h-3 w-3 ml-1" />
-                      </a>
-                    ) : (
-                      t("common.notAvailable", "N/A")
-                    )}
-                    {contribution.metadata?.blockNumber && (
-                      <div className="text-xs text-gray-500 mt-1">
-                        {t("blockchain.block", "Block")} #
-                        {contribution.metadata.blockNumber}
-                      </div>
-                    )}
-                  </td>
-                </tr>
+                <ContributionTableRow
+                  key={contribution.id}
+                  contribution={contribution}
+                  language={language}
+                  t={t}
+                />
               ))}
             </tbody>
           </table>
@@ -974,7 +913,9 @@ export const GiveDashboard: React.FC = () => {
       {/* Export Modal */}
       {showExportModal && (
         <DonationExportModal
-          donations={contributions}
+          donations={typeFilteredContributions}
+          initialStartDate={dateFrom}
+          initialEndDate={dateTo}
           onClose={handleCloseExportModal}
         />
       )}

@@ -7,6 +7,16 @@ const privateGivingDe = {
   "privateGiving.dashboard.description":
     "Führen Sie Ihre eigene verschlüsselte Aufzeichnung der Spenden, die Sie außerhalb von Give Protocol getätigt haben, anhand von Belegen oder von Hand.",
   "privateGiving.dashboard.open": "Private Aufzeichnungen öffnen",
+  "privateGiving.dashboard.button": "Private Aufzeichnungen",
+  "privateGiving.dashboard.filterGiveProtocol": "Give-Protocol-Beiträge",
+  "privateGiving.dashboard.filterGiveProtocolDonations":
+    "Give-Protocol-Spenden",
+  "privateGiving.dashboard.filterPrivateRecords": "Private Aufzeichnungen",
+  "privateGiving.dashboard.lockedBanner":
+    "Ihre privaten Spendenaufzeichnungen sind auf diesem Gerät gesperrt. Entsperren Sie sie, um externe Spenden in diese Tabelle und den Export einzubeziehen.",
+  "privateGiving.dashboard.unlockLink": "Private Aufzeichnungen entsperren",
+  "privateGiving.dashboard.selfRecorded": "Selbst erfasst",
+  "privateGiving.dashboard.manageLink": "Verwalten",
 
   "privateGiving.page.title": "Private Spendenaufzeichnungen",
   "privateGiving.page.subtitle":

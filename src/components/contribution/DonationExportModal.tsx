@@ -103,6 +103,34 @@ const ExportFormFields: React.FC<{
 interface DonationExportModalProps {
   donations: Transaction[];
   onClose: () => void;
+  initialStartDate?: string;
+  initialEndDate?: string;
+}
+
+/**
+ * Resolve default date range for the export modal. Callers that pass explicit
+ * filter state (even empty strings) preserve that filter; legacy callers keep
+ * the 30-day default window.
+ * @param initialStartDate - Optional start date from parent filter
+ * @param initialEndDate - Optional end date from parent filter
+ * @returns Initial start and end YYYY-MM-DD strings
+ */
+function buildInitialDateRange(
+  initialStartDate?: string,
+  initialEndDate?: string,
+): { start: string; end: string } {
+  if (initialStartDate !== undefined || initialEndDate !== undefined) {
+    return {
+      start: initialStartDate ?? "",
+      end: initialEndDate ?? "",
+    };
+  }
+  return {
+    start: formatDateForInput(
+      new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+    ),
+    end: formatDateForInput(new Date().toISOString()),
+  };
 }
 
 /**
@@ -114,39 +142,45 @@ interface DonationExportModalProps {
 export const DonationExportModal: React.FC<DonationExportModalProps> = ({
   donations,
   onClose,
+  initialStartDate,
+  initialEndDate,
 }) => {
   const { t } = useTranslation();
   const [filename, setFilename] = useState(
     `contributions_${new Date().toISOString().split("T")[0]}`,
   );
-  const [options, setOptions] = useState<TransactionExportOptions>({
+  const [options, setOptions] = useState<TransactionExportOptions>(() => ({
     includePersonalInfo: true,
-    dateRange: {
-      start: formatDateForInput(
-        new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
-      ),
-      end: formatDateForInput(new Date().toISOString()),
-    },
-  });
+    dateRange: buildInitialDateRange(initialStartDate, initialEndDate),
+  }));
 
   /**
    * Handles exporting the donations based on user-selected filename and options.
    * @returns void
    */
   const handleExport = useCallback(() => {
-    // Filter donations based on date range if provided
-    let filteredDonations = [...donations];
+    const startRaw = options.dateRange?.start || "";
+    const endRaw = options.dateRange?.end || "";
+    const hasDateFilter = Boolean(startRaw || endRaw);
+    const startTime = startRaw
+      ? new Date(`${startRaw}T00:00:00`).getTime()
+      : null;
+    const endTime = endRaw
+      ? new Date(`${endRaw}T23:59:59.999`).getTime()
+      : null;
 
-    if (options.dateRange?.start && options.dateRange?.end) {
-      const startDate = new Date(options.dateRange.start);
-      const endDate = new Date(options.dateRange.end);
-      endDate.setHours(23, 59, 59, 999); // Include the entire end day
-
-      filteredDonations = filteredDonations.filter((donation) => {
-        const donationDate = new Date(donation.timestamp);
-        return donationDate >= startDate && donationDate <= endDate;
-      });
-    }
+    const filteredDonations = hasDateFilter
+      ? donations.filter((donation) => {
+          if (donation.metadata?.undated) return false;
+          if (/^\d{4}-\d{2}-\d{2}$/.test(donation.timestamp)) {
+            if (startRaw && donation.timestamp < startRaw) return false;
+            return !endRaw || donation.timestamp <= endRaw;
+          }
+          const donationTime = new Date(donation.timestamp).getTime();
+          if (startTime !== null && donationTime < startTime) return false;
+          return endTime === null || donationTime <= endTime;
+        })
+      : [...donations];
 
     // Export the filtered donations with enhanced fields for volunteer transactions
     const hasVolunteerTransactions = filteredDonations.some(

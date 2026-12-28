@@ -7,6 +7,15 @@ const privateGivingZhCN = {
   "privateGiving.dashboard.description":
     "为您在 Give Protocol 之外进行的捐赠保存一份加密的个人记录，可从收据导入或手动填写。",
   "privateGiving.dashboard.open": "打开个人记录",
+  "privateGiving.dashboard.button": "个人记录",
+  "privateGiving.dashboard.filterGiveProtocol": "Give Protocol 贡献",
+  "privateGiving.dashboard.filterGiveProtocolDonations": "Give Protocol 捐赠",
+  "privateGiving.dashboard.filterPrivateRecords": "个人记录",
+  "privateGiving.dashboard.lockedBanner":
+    "您的个人捐赠记录在此设备上处于锁定状态。解锁后即可将外部捐赠包含在此表格和导出文件中。",
+  "privateGiving.dashboard.unlockLink": "解锁个人记录",
+  "privateGiving.dashboard.selfRecorded": "自行记录",
+  "privateGiving.dashboard.manageLink": "管理",
 
   "privateGiving.page.title": "个人捐赠记录",
   "privateGiving.page.subtitle":

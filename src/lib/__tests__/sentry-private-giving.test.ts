@@ -4,6 +4,7 @@ import {
   filterPrivateGivingBreadcrumb,
   scrubPrivateGivingEvent,
 } from "../sentry";
+import { setPrivateRecordsActiveInMemory } from "../privateGiving/constants";
 
 /**
  * Sentry must never receive receipt text, file names, field values or
@@ -11,13 +12,18 @@ import {
  */
 describe("Sentry on the private giving page", () => {
   afterEach(() => {
+    setPrivateRecordsActiveInMemory(false);
     window.history.pushState({}, "", "/");
   });
 
-  it("drops breadcrumbs recorded on the private giving page only", () => {
+  it("drops breadcrumbs recorded on the private giving page or while unlocked private records are active on the dashboard", () => {
     const crumb = { category: "ui.input", message: "input#pg-charity-name" };
     expect(filterPrivateGivingBreadcrumb(crumb)).toBe(crumb);
     window.history.pushState({}, "", "/give-dashboard/private-records");
+    expect(filterPrivateGivingBreadcrumb(crumb)).toBeNull();
+    window.history.pushState({}, "", "/give-dashboard");
+    expect(filterPrivateGivingBreadcrumb(crumb)).toBe(crumb);
+    setPrivateRecordsActiveInMemory(true);
     expect(filterPrivateGivingBreadcrumb(crumb)).toBeNull();
   });
 
