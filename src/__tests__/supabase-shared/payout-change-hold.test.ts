@@ -20,6 +20,10 @@ const configToml = fs.readFileSync(
   path.join(supabaseDir, "config.toml"),
   "utf8",
 );
+const cancelSource = fs.readFileSync(
+  path.join(supabaseDir, "functions/wallet-designation-cancel/index.ts"),
+  "utf8",
+);
 const confirmSource = fs.readFileSync(
   path.join(supabaseDir, "functions/wallet-designation-confirm/index.ts"),
   "utf8",
@@ -39,6 +43,19 @@ describe("72-hour payout hold", () => {
     expect(migrationSql).toContain(
       "REVOKE ALL ON FUNCTION public.apply_charity_contact_change(UUID) FROM PUBLIC, anon, authenticated;",
     );
+  });
+
+  it("limits contact requests in the database, one request at a time", () => {
+    expect(migrationSql).toMatch(
+      /FOR NO KEY UPDATE;\s+IF \(SELECT count\(\*\)[\s\S]+?>= 5 THEN/,
+    );
+    expect(migrationSql).toContain(
+      "BEFORE INSERT ON public.charity_contact_changes",
+    );
+  });
+
+  it("does not use up a cancel link before the cancel succeeds", () => {
+    expect(cancelSource).not.toContain("used_at: ");
   });
 
   it("never activates a wallet on the email click", () => {

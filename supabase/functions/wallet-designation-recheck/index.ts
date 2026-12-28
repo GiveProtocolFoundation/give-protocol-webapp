@@ -70,6 +70,7 @@ interface ProfileRow {
   second_contact_email: string | null;
   wallet_address: string | null;
   wallet_designation_status: string;
+  pending_wallet_address: string | null;
 }
 
 function jsonResponse(body: Record<string, unknown>, status: number): Response {
@@ -213,7 +214,7 @@ async function processOne(args: ProcessOneArgs): Promise<ProcessOneResult> {
   const { data: profileData } = await serviceClient
     .from("charity_profiles")
     .select(
-      "id, name, claimed_by, authorized_signer_email, second_contact_email, wallet_address, wallet_designation_status",
+      "id, name, claimed_by, authorized_signer_email, second_contact_email, wallet_address, wallet_designation_status, pending_wallet_address",
     )
     .eq("id", pending.charity_profile_id)
     .maybeSingle();
@@ -281,8 +282,13 @@ async function processOne(args: ProcessOneArgs): Promise<ProcessOneResult> {
           "change_already_pending",
         );
       }
-    } else {
-      await promoteToPendingEmail(common);
+    } else if (!(await promoteToPendingEmail(common))) {
+      // Kept: the next run looks at the profile's new state.
+      return {
+        pendingId: pending.id,
+        outcome: "skipped",
+        reason: "profile_changed",
+      };
     }
   } catch (err) {
     console.error(

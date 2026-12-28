@@ -134,6 +134,9 @@ function readIp(req: Request): string | null {
 const PENDING_CHANGE_RACE_ERROR =
   "Another wallet change was submitted at the same time and is waiting for email confirmation. Use the link sent to the authorized signer, or submit again after that link expires (within 24 hours).";
 
+const FIRST_WALLET_RACE_ERROR =
+  "Another wallet was submitted at the same time. Reload the page to see which one is waiting, then submit again if you need to.";
+
 /**
  * Rejects a change while an earlier one still has a live confirmation link.
  * A pending change whose link expired does not block: startWalletChange
@@ -488,10 +491,32 @@ serve(async (req: Request) => {
     // A CHANGE leaves the current wallet active (donations keep flowing);
     // recheck starts the change confirmation + cooldown once owners sign.
     if (!isChange) {
-      await serviceClient
+      // Only from the state that was loaded, so a hold that started meanwhile
+      // is not knocked back.
+      const { data: parkedRows, error: parkError } = await serviceClient
         .from("charity_profiles")
         .update({ wallet_designation_status: "pending_signature_verification" })
-        .eq("id", profile.id);
+        .eq("id", profile.id)
+        .eq("wallet_designation_status", profile.wallet_designation_status)
+        .select("id");
+      if (parkError || !parkedRows || parkedRows.length !== 1) {
+        if (parkError) console.error("Failed to park wallet:", parkError);
+        // The message carries the nonce, so its hash is unique to this request.
+        await serviceClient
+          .from("wallet_designation_pending_contract_sigs")
+          .delete()
+          .eq("charity_profile_id", profile.id)
+          .eq("message_hash", messageHash);
+        return parkError
+          ? jsonResponse(
+              { success: false, error: "Could not record pending signature" },
+              500,
+            )
+          : jsonResponse(
+              { success: false, error: FIRST_WALLET_RACE_ERROR },
+              409,
+            );
+      }
     }
 
     await serviceClient.from("charity_wallet_designations_history").insert({
@@ -584,8 +609,9 @@ serve(async (req: Request) => {
 
   // INITIAL flow (unset → pending_email_confirmation →
   // pending_initial_cooldown → active).
+  let recorded: boolean;
   try {
-    await promoteToPendingEmail({
+    recorded = await promoteToPendingEmail({
       serviceClient,
       publicAppUrl,
       supabaseUrl,
@@ -610,6 +636,12 @@ serve(async (req: Request) => {
         error: err instanceof Error ? err.message : "Promotion failed",
       },
       500,
+    );
+  }
+  if (!recorded) {
+    return jsonResponse(
+      { success: false, error: FIRST_WALLET_RACE_ERROR },
+      409,
     );
   }
 

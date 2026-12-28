@@ -74,6 +74,33 @@ ALTER TABLE public.charity_contact_changes ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.charity_contact_changes FROM anon, authenticated;
 GRANT ALL ON public.charity_contact_changes TO service_role;
 
+-- At most five requests a day per charity, because each one emails an address
+-- the caller chose. Locking the profile makes simultaneous requests queue, so
+-- each count sees the rows before it.
+CREATE FUNCTION public.limit_charity_contact_changes()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  PERFORM 1 FROM public.charity_profiles cp
+  WHERE cp.id = NEW.charity_profile_id FOR NO KEY UPDATE;
+  IF (SELECT count(*) FROM public.charity_contact_changes cc
+      WHERE cc.charity_profile_id = NEW.charity_profile_id
+        AND cc.created_at > now() - interval '24 hours') >= 5 THEN
+    RAISE EXCEPTION 'Too many contact change requests' USING ERRCODE = 'GP429';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.limit_charity_contact_changes() FROM PUBLIC, anon, authenticated;
+
+CREATE TRIGGER limit_charity_contact_changes
+  BEFORE INSERT ON public.charity_contact_changes
+  FOR EACH ROW EXECUTE FUNCTION public.limit_charity_contact_changes();
+
 -- What the signed-in charity sees: both contacts and any open change.
 CREATE FUNCTION public.get_my_charity_contacts()
 RETURNS TABLE (

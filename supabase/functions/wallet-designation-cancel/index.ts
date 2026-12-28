@@ -7,7 +7,7 @@
  *
  * Two auth modes:
  *  - Token mode: body = { token }. Public CORS; the cancel magic link in
- *    the cooldown emails calls this. Validates token, marks it used.
+ *    the cooldown emails calls this. A successful cancel deletes the token.
  *  - Dashboard mode: body = { charityProfileId }, Authorization header
  *    required. Verifies the caller is claimed_by the profile.
  */
@@ -206,16 +206,24 @@ serve(async (req: Request) => {
 
   // -------------------- Token mode --------------------
   if (typeof b.token === "string") {
-    // Atomically claim the cancel token.
+    // The token is only read here. performCancel deletes it once the cancel has
+    // gone through, so a failed attempt leaves the link working, and its
+    // conditional update lets only one of two simultaneous clicks succeed.
     const { data: tokenData, error: tokenError } = await serviceClient
       .from("wallet_designation_cancel_tokens")
-      .update({ used_at: new Date().toISOString() })
+      .select("charity_profile_id")
       .eq("token", b.token)
       .is("used_at", null)
       .gt("expires_at", new Date().toISOString())
-      .select()
       .maybeSingle();
-    if (tokenError || !tokenData) {
+    if (tokenError) {
+      console.error("Cancel token lookup failed:", tokenError);
+      return jsonResponse(
+        { success: false, error: "Could not cancel pending change" },
+        500,
+      );
+    }
+    if (!tokenData) {
       return jsonResponse(
         { success: false, error: "Invalid, expired, or already-used token" },
         400,
@@ -223,13 +231,20 @@ serve(async (req: Request) => {
     }
     const tokenRow = tokenData as { charity_profile_id: string };
 
-    const { data: profileData } = await serviceClient
+    const { data: profileData, error: profileError } = await serviceClient
       .from("charity_profiles")
       .select(
         "id, name, wallet_designation_status, wallet_address, authorized_signer_email, second_contact_email, pending_wallet_address, pending_wallet_started_at",
       )
       .eq("id", tokenRow.charity_profile_id)
       .maybeSingle();
+    if (profileError) {
+      console.error("Cancel profile lookup failed:", profileError);
+      return jsonResponse(
+        { success: false, error: "Could not cancel pending change" },
+        500,
+      );
+    }
     if (!profileData) {
       return jsonResponse(
         { success: false, error: "Charity profile not found" },

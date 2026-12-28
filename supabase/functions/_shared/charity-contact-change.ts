@@ -29,11 +29,18 @@ export type ContactKind = "authorized_representative" | "second_contact";
 const HOLD_MS = 72 * 60 * 60 * 1000;
 const CONFIRM_TTL_MS = 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** Each request emails an address the caller chose, so requests are limited. */
+/**
+ * Each request emails an address the caller chose, so requests are limited.
+ * This check only saves the later work: the database enforces the same limit
+ * on insert, where simultaneous requests cannot slip past it.
+ */
 const MAX_REQUESTS_PER_DAY = 5;
 const MAX_FIELD_LENGTH = 200;
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const UNIQUE_VIOLATION = "23505";
+/** Raised by the limit_charity_contact_changes trigger. */
+const DAILY_LIMIT_REACHED = "GP429";
+const DAILY_LIMIT_MESSAGE = "Too many change requests. Try again tomorrow.";
 
 const PROFILE_COLUMNS =
   "id, name, authorized_signer_name, authorized_signer_email, authorized_signer_phone, second_contact_name, second_contact_email";
@@ -284,7 +291,7 @@ async function assertRequestAllowed(
     (row) => Date.parse(row.created_at) > Date.now() - DAY_MS,
   );
   if (today.length >= MAX_REQUESTS_PER_DAY) {
-    throw new HttpError(429, "Too many change requests. Try again tomorrow.");
+    throw new HttpError(429, DAILY_LIMIT_MESSAGE);
   }
   const clashes = recent.some(
     (row) =>
@@ -376,7 +383,9 @@ export async function requestContactChange(
       new_phone: next.phone,
       requested_by: requester.id,
       confirm_token_hash: await sha256Hex(token),
-      confirm_expires_at: new Date(now.getTime() + CONFIRM_TTL_MS).toISOString(),
+      confirm_expires_at: new Date(
+        now.getTime() + CONFIRM_TTL_MS,
+      ).toISOString(),
     })
     .select(CHANGE_COLUMNS)
     .single();
@@ -385,6 +394,9 @@ export async function requestContactChange(
       409,
       "A change to this contact is already open. Cancel it before asking for another.",
     );
+  }
+  if (error?.code === DAILY_LIMIT_REACHED) {
+    throw new HttpError(429, DAILY_LIMIT_MESSAGE);
   }
   assertOk(error, "record the change");
   const change = data as ContactChange;
