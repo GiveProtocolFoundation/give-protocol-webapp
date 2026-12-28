@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { RecoveryInvoicesTab } from "@/components/admin/RecoveryInvoicesTab";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { useToast } from "@/contexts/ToastContext";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -35,13 +36,14 @@ import {
   CheckCircle2,
   ClipboardList,
   Plus,
+  ReceiptText,
   RefreshCw,
   Send,
   Settings,
   XCircle,
 } from "lucide-react";
 
-type ForwardingTab = "runs" | "ledger" | "rules";
+type ForwardingTab = "runs" | "ledger" | "recoveries" | "rules";
 
 const GRANT_STATUS_STYLES: Record<FiatDisbursementStatus, string> = {
   pending: "bg-amber-100 text-amber-800",
@@ -1134,6 +1136,10 @@ export const AdminFiatForwarding: React.FC = () => {
     [showToast],
   );
 
+  const handleShowRecoveries = useCallback(() => {
+    setActiveTab("recoveries");
+  }, []);
+
   if (loading) {
     return (
       <div className="flex justify-center items-center py-16">
@@ -1215,6 +1221,20 @@ export const AdminFiatForwarding: React.FC = () => {
               count: balances.length,
             },
           )}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "recoveries"}
+          onClick={handleShowRecoveries}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium ${
+            activeTab === "recoveries"
+              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+              : "text-gray-600 hover:bg-gray-100 dark:hover:bg-white/10"
+          }`}
+        >
+          <ReceiptText className="h-4 w-4" />
+          {t("admin.recoveries.tab", "Refund Recovery")}
         </button>
         <button
           type="button"
@@ -1481,6 +1501,8 @@ export const AdminFiatForwarding: React.FC = () => {
       {activeTab === "ledger" && (
         <LedgerBalancesTab balances={balances} entries={ledgerEntries} />
       )}
+
+      {activeTab === "recoveries" && <RecoveryInvoicesTab />}
 
       {/* Tab 3: PPA §6.4 Rules */}
       {activeTab === "rules" && (

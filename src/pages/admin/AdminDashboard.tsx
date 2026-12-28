@@ -399,6 +399,8 @@ const ALERT_ROUTES: Record<string, string> = {
   refund_stuck: "/admin/donations",
   payment_unrecorded: "/admin/donations",
   paypal_event_failed: "/admin/donations",
+  recovery_to_invoice: "/admin/fiat-forwarding",
+  recovery_invoice_overdue: "/admin/fiat-forwarding",
 };
 
 /** One priority alert banner for a grouped alert. */

@@ -23,8 +23,8 @@ describe("CharityFiatDisbursementsCard", () => {
         currency: "USD",
         clearedContributionsCents: 25000,
         feesCents: 500,
-        disputeHoldsCents: 0,
-        netGrantCents: 24500,
+        disputeHoldsCents: 1200,
+        netGrantCents: 23300,
         donationCount: 4,
         status: "sent",
         paymentMethod: "ach",
@@ -44,7 +44,8 @@ describe("CharityFiatDisbursementsCard", () => {
     expect(screen.getByText("2026-11")).toBeInTheDocument();
     expect(screen.getByText("$250.00")).toBeInTheDocument();
     expect(screen.getByText("$5.00")).toBeInTheDocument();
-    expect(screen.getByText("$245.00")).toBeInTheDocument();
+    expect(screen.getByText("$12.00")).toBeInTheDocument();
+    expect(screen.getByText("$233.00")).toBeInTheDocument();
     expect(screen.getByText("Sent (in transit)")).toBeInTheDocument();
     expect(screen.getByText("ACH")).toBeInTheDocument();
     expect(screen.getByText("Ref: ACH-202611-0042")).toBeInTheDocument();
