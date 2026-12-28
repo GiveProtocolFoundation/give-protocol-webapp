@@ -63,7 +63,10 @@ export const LockedPrivateRecordsBanner: React.FC<
 > = ({ t }) => (
   <div className="px-6 py-3 bg-gray-50 dark:bg-gray-800/70 border-b border-gray-200 dark:border-gray-800 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-700 dark:text-gray-300">
     <span className="inline-flex items-center gap-2">
-      <Lock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" aria-hidden="true" />
+      <Lock
+        className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0"
+        aria-hidden="true"
+      />
       {t(
         "privateGiving.dashboard.lockedBanner",
         "Your private giving records are locked on this device. Unlock them to include outside gifts in this table and export.",
@@ -92,7 +95,10 @@ const ContributionTypeCell: React.FC<{
   if (contribution.metadata?.isPrivateRecord) {
     return (
       <span className="inline-flex items-center gap-1.5">
-        <Lock className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+        <Lock
+          className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400"
+          aria-hidden="true"
+        />
         <span>
           {t("privateGiving.dashboard.filterPrivateRecords", "Private Records")}
         </span>
