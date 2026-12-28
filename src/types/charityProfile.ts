@@ -9,6 +9,7 @@ export type WalletDesignationStatus =
   | "pending_signature_verification"
   | "pending_email_confirmation"
   | "active"
+  | "pending_initial_cooldown"
   | "pending_change_cooldown";
 
 export type PaymentProcessor = "paypal";

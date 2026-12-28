@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { Logger } from "@/utils/logger";
 import { OrganizationProfileForm } from "./OrganizationProfileForm";
 import { LogoBannerUploadCard } from "@/components/charity/LogoBannerUploadCard";
+import { CharityContactsCard } from "@/components/charity/CharityContactsCard";
 import { DesignatedWalletCard } from "@/components/charity/DesignatedWalletCard";
 import { ReceivingWalletSetup } from "@/components/charity/ReceivingWalletSetup";
 import {
@@ -344,6 +345,12 @@ export const OrganizationProfileTab: React.FC<OrganizationProfileTabProps> = ({
             charityProfileId={charityProfile.id}
             charityName={charityProfile.name}
           />
+        </div>
+      )}
+
+      {charityProfile !== null && (
+        <div className="mb-6">
+          <CharityContactsCard />
         </div>
       )}
 

@@ -73,6 +73,9 @@ const CreateCause = lazy(() => import("@/pages/charity/CreateCause"));
 const ConfirmWalletDesignation = lazy(
   () => import("@/pages/charity/ConfirmWalletDesignation"),
 );
+const ContactChangeLink = lazy(
+  () => import("@/pages/charity/ContactChangeLink"),
+);
 const CancelWalletChange = lazy(
   () => import("@/pages/charity/CancelWalletChange"),
 );
@@ -639,6 +642,27 @@ export function AppRoutes() {
             <RouteTransition>
               <Suspense fallback={<LoadingFallback />}>
                 <CancelWalletChange />
+              </Suspense>
+            </RouteTransition>
+          }
+        />
+        {/* Public routes — links in the emails about a change of contact. */}
+        <Route
+          path="/charity-portal/confirm-contact-change"
+          element={
+            <RouteTransition>
+              <Suspense fallback={<LoadingFallback />}>
+                <ContactChangeLink action="confirm" />
+              </Suspense>
+            </RouteTransition>
+          }
+        />
+        <Route
+          path="/charity-portal/cancel-contact-change"
+          element={
+            <RouteTransition>
+              <Suspense fallback={<LoadingFallback />}>
+                <ContactChangeLink action="cancel" />
               </Suspense>
             </RouteTransition>
           }

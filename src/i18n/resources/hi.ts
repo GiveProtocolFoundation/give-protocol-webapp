@@ -1796,6 +1796,49 @@ export default {
     "wallet.safe.subtitle":
       "एक Safe को हर लेनदेन को स्वीकृत करने के लिए कई हस्ताक्षरकर्ताओं की आवश्यकता होती है, जो आपकी चैरिटी की धनराशि के लिए उच्चतम स्तर की सुरक्षा प्रदान करता है।",
     "wallet.safe.title": "एक Safe मल्टीसिग वॉलेट सेट करें",
+    "wallet.designation.holdAfterClick":
+      "लिंक पर क्लिक करने के 72 घंटे बाद वॉलेट सक्रिय होता है।",
+    "wallet.designation.clickWithinDay":
+      "इस वॉलेट की पुष्टि के लिए 24 घंटे के भीतर उस पर क्लिक करें।",
+    "wallet.designation.firstHoldTitle": "आपका वॉलेट {{time}} में सक्रिय होगा",
+    "wallet.designation.firstHoldBody":
+      "आपकी सुरक्षा के लिए नए वॉलेट 72 घंटे प्रतीक्षा करते हैं। प्रतीक्षा अवधि समाप्त होने पर क्रिप्टो दान शुरू होते हैं। यदि यह वॉलेट अधिकृत नहीं था, तो नीचे रद्द करें।",
+    "wallet.designation.changeHoldTitle": "{{time}} में वॉलेट बदलेगा",
+    "wallet.designation.changeHoldBody":
+      "प्रतीक्षा अवधि के दौरान दान आपके मौजूदा वॉलेट में आते रहेंगे। यदि यह बदलाव अधिकृत नहीं था, तो नीचे रद्द करें।",
+    "wallet.designation.newWallet": "नया वॉलेट:",
+    "wallet.designation.cancelHold": "यह वॉलेट रद्द करें",
+    "wallet.designation.holdStartedTitle": "72 घंटे की प्रतीक्षा शुरू हुई",
+    "wallet.designation.holdStartedBody":
+      "यह वॉलेट {{date}} को सक्रिय होगा। हमने आपके संपर्कों को इसे रद्द करने का लिंक ईमेल किया है।",
+    "wallet.designation.cancelledBody":
+      "लंबित वॉलेट रद्द कर दिया गया। यदि आपकी संस्था का कोई वॉलेट पहले से उपयोग में था, तो वह सक्रिय रहेगा।",
+    "charity.contacts.title": "सुरक्षा संपर्क",
+    "charity.contacts.intro":
+      "इन दो लोगों को सुरक्षा सूचनाएँ मिलती हैं, जिनमें दान के भुगतान स्थान में बदलाव भी शामिल हैं। नए संपर्क द्वारा ईमेल पते की पुष्टि के 72 घंटे बाद बदलाव लागू होता है।",
+    "charity.contacts.representative": "अधिकृत प्रतिनिधि",
+    "charity.contacts.second": "दूसरा संपर्क",
+    "charity.contacts.missing": "सेट नहीं है",
+    "charity.contacts.change": "बदलें",
+    "charity.contacts.cancelChange": "यह बदलाव रद्द करें",
+    "charity.contacts.waitingForEmail":
+      "{{name}} ({{email}}) द्वारा ईमेल पते की पुष्टि की प्रतीक्षा है।",
+    "charity.contacts.onHold": "{{date}} को {{name}} ({{email}}) में बदलेगा।",
+    "charity.contacts.name": "पूरा नाम",
+    "charity.contacts.email": "ईमेल पता",
+    "charity.contacts.phone": "फ़ोन (वैकल्पिक)",
+    "charity.contacts.request": "बदलाव का अनुरोध करें",
+    "charity.contacts.loadError": "आपके संपर्क लोड नहीं हो सके।",
+    "charity.contactLink.confirmTitle": "अपने ईमेल पते की पुष्टि करें",
+    "charity.contactLink.confirmBody":
+      "इस संस्था का सुरक्षा संपर्क बनने के लिए पुष्टि करें। बदलाव 72 घंटे बाद लागू होगा।",
+    "charity.contactLink.confirmButton": "पुष्टि करें",
+    "charity.contactLink.confirmed": "ईमेल पते की पुष्टि हो गई",
+    "charity.contactLink.confirmedBody":
+      "बदलाव {{date}} को लागू होगा। तब तक संस्था के मौजूदा संपर्क इसे रद्द कर सकते हैं।",
+    "charity.contactLink.cancelTitle": "संपर्क का यह बदलाव रद्द करें?",
+    "charity.contactLink.cancelBody": "संस्था के मौजूदा संपर्क बने रहेंगे।",
+    "charity.contactLink.cancelled": "बदलाव रद्द किया गया",
     "wallet.designation.safeConnectHelp":
       "Safe मल्टीसिग का उपयोग कर रहे हैं? किसी मालिक का निजी वॉलेट नहीं, बल्कि Safe को ही कनेक्ट करें: WalletConnect चुनें, कनेक्शन लिंक कॉपी करें, फिर Safe{Wallet} (वेब या मोबाइल) खोलें, WalletConnect पर टैप करें और लिंक पेस्ट करें। Safe को उसी नेटवर्क पर कनेक्ट करें जिस पर वह बनाया गया था।",
     "wallet.designation.safeOwnersHelp":

@@ -1895,6 +1895,50 @@ export default {
     "wallet.safe.subtitle":
       "Una Safe requiere que varios firmantes aprueben cada transacción, proporcionando el mayor nivel de seguridad para los fondos de su organización.",
     "wallet.safe.title": "Configurar una billetera multifirma Safe",
+    "wallet.designation.holdAfterClick":
+      "La billetera se activa 72 horas después de hacer clic en el enlace.",
+    "wallet.designation.clickWithinDay":
+      "Haz clic en él en un plazo de 24 horas para confirmar esta billetera.",
+    "wallet.designation.firstHoldTitle": "Tu billetera se activa en {{time}}",
+    "wallet.designation.firstHoldBody":
+      "Por seguridad, las billeteras nuevas esperan 72 horas. Las donaciones en criptomonedas empiezan cuando termina la espera. Cancela abajo si esta billetera no fue autorizada.",
+    "wallet.designation.changeHoldTitle": "Cambio de billetera en {{time}}",
+    "wallet.designation.changeHoldBody":
+      "Las donaciones siguen llegando a tu billetera actual durante la espera. Cancela abajo si este cambio no fue autorizado.",
+    "wallet.designation.newWallet": "Nueva billetera:",
+    "wallet.designation.cancelHold": "Cancelar esta billetera",
+    "wallet.designation.holdStartedTitle": "Comenzó la espera de 72 horas",
+    "wallet.designation.holdStartedBody":
+      "Esta billetera se activa el {{date}}. Enviamos a tus contactos un enlace para cancelarla.",
+    "wallet.designation.cancelledBody":
+      "Se canceló la billetera pendiente. Si tu organización ya tenía una billetera en uso, sigue activa.",
+    "charity.contacts.title": "Contactos de seguridad",
+    "charity.contacts.intro":
+      "Estas dos personas reciben los avisos de seguridad, incluidos los cambios en el destino de las donaciones. Un cambio entra en vigor 72 horas después de que el nuevo contacto confirme su correo electrónico.",
+    "charity.contacts.representative": "Representante autorizado",
+    "charity.contacts.second": "Segundo contacto",
+    "charity.contacts.missing": "Sin definir",
+    "charity.contacts.change": "Cambiar",
+    "charity.contacts.cancelChange": "Cancelar este cambio",
+    "charity.contacts.waitingForEmail":
+      "Esperando a que {{name}} ({{email}}) confirme su correo electrónico.",
+    "charity.contacts.onHold": "Cambia a {{name}} ({{email}}) el {{date}}.",
+    "charity.contacts.name": "Nombre completo",
+    "charity.contacts.email": "Correo electrónico",
+    "charity.contacts.phone": "Teléfono (opcional)",
+    "charity.contacts.request": "Solicitar cambio",
+    "charity.contacts.loadError": "No se pudieron cargar tus contactos.",
+    "charity.contactLink.confirmTitle": "Confirma tu correo electrónico",
+    "charity.contactLink.confirmBody":
+      "Confirma para ser contacto de seguridad de esta organización. El cambio entra en vigor 72 horas después.",
+    "charity.contactLink.confirmButton": "Confirmar",
+    "charity.contactLink.confirmed": "Correo electrónico confirmado",
+    "charity.contactLink.confirmedBody":
+      "El cambio entra en vigor el {{date}}. Los contactos actuales de la organización pueden cancelarlo hasta entonces.",
+    "charity.contactLink.cancelTitle": "¿Cancelar este cambio de contacto?",
+    "charity.contactLink.cancelBody":
+      "Los contactos actuales de la organización se mantienen.",
+    "charity.contactLink.cancelled": "Cambio cancelado",
     "wallet.designation.safeConnectHelp":
       "¿Usa una multifirma Safe? Conecte la propia Safe, no la billetera personal de un propietario: elija WalletConnect, copie el enlace de conexión, abra Safe{Wallet} (web o móvil), toque WalletConnect y péguelo. Conecte la Safe en la red donde se creó.",
     "wallet.designation.safeOwnersHelp":

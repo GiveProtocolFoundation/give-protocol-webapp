@@ -267,6 +267,7 @@ function PendingEmailPanel({
   sentToEmail: string | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-4 text-center py-2">
       <div className="mx-auto h-12 w-12 rounded-full bg-accent-subtle flex items-center justify-center">
@@ -284,8 +285,15 @@ function PendingEmailPanel({
               to <strong className="text-content-primary">{sentToEmail}</strong>
             </>
           ) : null}
-          . Click the link within 24 hours to activate this wallet. Donations
-          remain disabled until activation.
+          .{" "}
+          {t(
+            "wallet.designation.clickWithinDay",
+            "Click it within 24 hours to confirm this wallet.",
+          )}{" "}
+          {t(
+            "wallet.designation.holdAfterClick",
+            "The wallet goes live 72 hours after the link is clicked.",
+          )}
         </p>
       </div>
       <div className="pt-2">

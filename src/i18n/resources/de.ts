@@ -1935,6 +1935,50 @@ export default {
     "wallet.safe.subtitle":
       "Ein Safe erfordert mehrere Unterzeichner, um jede Transaktion zu genehmigen, und bietet so das höchste Sicherheitsniveau für die Gelder Ihrer Organisation.",
     "wallet.safe.title": "Ein Safe-Multisig-Wallet einrichten",
+    "wallet.designation.holdAfterClick":
+      "Die Wallet wird 72 Stunden nach dem Klick auf den Link aktiv.",
+    "wallet.designation.clickWithinDay":
+      "Klicken Sie innerhalb von 24 Stunden darauf, um diese Wallet zu bestätigen.",
+    "wallet.designation.firstHoldTitle": "Ihre Wallet wird in {{time}} aktiv",
+    "wallet.designation.firstHoldBody":
+      "Neue Wallets warten zu Ihrer Sicherheit 72 Stunden. Kryptospenden beginnen nach Ablauf der Wartezeit. Brechen Sie unten ab, falls diese Wallet nicht autorisiert wurde.",
+    "wallet.designation.changeHoldTitle": "Wallet-Wechsel in {{time}}",
+    "wallet.designation.changeHoldBody":
+      "Spenden gehen während der Wartezeit weiter an Ihre aktuelle Wallet. Brechen Sie unten ab, falls dieser Wechsel nicht autorisiert wurde.",
+    "wallet.designation.newWallet": "Neue Wallet:",
+    "wallet.designation.cancelHold": "Diese Wallet abbrechen",
+    "wallet.designation.holdStartedTitle": "72-stündige Wartezeit gestartet",
+    "wallet.designation.holdStartedBody":
+      "Diese Wallet wird am {{date}} aktiv. Wir haben Ihren Kontakten einen Link zum Abbrechen gesendet.",
+    "wallet.designation.cancelledBody":
+      "Die ausstehende Wallet wurde abgebrochen. Falls Ihre Organisation bereits eine Wallet nutzt, bleibt diese aktiv.",
+    "charity.contacts.title": "Sicherheitskontakte",
+    "charity.contacts.intro":
+      "Diese beiden Personen erhalten Sicherheitshinweise, auch zu Änderungen des Auszahlungsziels von Spenden. Eine Änderung wird 72 Stunden nach der E-Mail-Bestätigung durch den neuen Kontakt wirksam.",
+    "charity.contacts.representative": "Bevollmächtigte Vertretung",
+    "charity.contacts.second": "Zweiter Kontakt",
+    "charity.contacts.missing": "Nicht festgelegt",
+    "charity.contacts.change": "Ändern",
+    "charity.contacts.cancelChange": "Diese Änderung abbrechen",
+    "charity.contacts.waitingForEmail":
+      "Warten auf die E-Mail-Bestätigung von {{name}} ({{email}}).",
+    "charity.contacts.onHold": "Wechselt am {{date}} zu {{name}} ({{email}}).",
+    "charity.contacts.name": "Vollständiger Name",
+    "charity.contacts.email": "E-Mail-Adresse",
+    "charity.contacts.phone": "Telefon (optional)",
+    "charity.contacts.request": "Änderung beantragen",
+    "charity.contacts.loadError": "Ihre Kontakte konnten nicht geladen werden.",
+    "charity.contactLink.confirmTitle": "Bestätigen Sie Ihre E-Mail-Adresse",
+    "charity.contactLink.confirmBody":
+      "Bestätigen Sie, um Sicherheitskontakt dieser Organisation zu werden. Die Änderung wird 72 Stunden später wirksam.",
+    "charity.contactLink.confirmButton": "Bestätigen",
+    "charity.contactLink.confirmed": "E-Mail-Adresse bestätigt",
+    "charity.contactLink.confirmedBody":
+      "Die Änderung wird am {{date}} wirksam. Die aktuellen Kontakte der Organisation können sie bis dahin abbrechen.",
+    "charity.contactLink.cancelTitle": "Diese Kontaktänderung abbrechen?",
+    "charity.contactLink.cancelBody":
+      "Die aktuellen Kontakte der Organisation bleiben bestehen.",
+    "charity.contactLink.cancelled": "Änderung abgebrochen",
     "wallet.designation.safeConnectHelp":
       "Sie nutzen ein Safe-Multisig? Verbinden Sie den Safe selbst, nicht die persönliche Wallet eines Eigentümers: Wählen Sie WalletConnect, kopieren Sie den Verbindungslink, öffnen Sie Safe{Wallet} (Web oder Mobil), tippen Sie auf WalletConnect und fügen Sie ihn ein. Verbinden Sie den Safe in dem Netzwerk, in dem er erstellt wurde.",
     "wallet.designation.safeOwnersHelp":

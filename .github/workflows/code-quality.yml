@@ -137,7 +137,7 @@ jobs:
           deno-version: v2.x
 
       # Older functions do not type-check yet; add them here as they do.
-      - name: Type-check payment functions
+      - name: Type-check payment and payout functions
         run: >
           deno check --no-config --no-lock --node-modules-dir=none
           supabase/functions/paypal-create-order/index.ts
@@ -156,6 +156,12 @@ jobs:
           supabase/functions/recovery-invoice-email/index.ts
           supabase/functions/refund-receipt/index.ts
           supabase/functions/teos-refresh/index.ts
+          supabase/functions/charity-contact-change/index.ts
+          supabase/functions/wallet-designation-cancel/index.ts
+          supabase/functions/wallet-designation-confirm/index.ts
+          supabase/functions/wallet-designation-promote-cooldown/index.ts
+          supabase/functions/wallet-designation-recheck/index.ts
+          supabase/functions/wallet-designation-submit/index.ts
 
       - name: Run tests
         run: >

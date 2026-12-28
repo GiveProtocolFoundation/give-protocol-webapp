@@ -1764,6 +1764,48 @@ export default {
     "wallet.safe.subtitle":
       "Safe ต้องการผู้ลงนามหลายคนในการอนุมัติทุกธุรกรรม ให้ระดับความปลอดภัยสูงสุดสำหรับเงินทุนขององค์กรการกุศลของคุณ",
     "wallet.safe.title": "ตั้งค่ากระเป๋าเงินมัลติซิก Safe",
+    "wallet.designation.holdAfterClick":
+      "กระเป๋าเงินจะเริ่มใช้งานได้ 72 ชั่วโมงหลังจากคลิกลิงก์",
+    "wallet.designation.clickWithinDay": "คลิกภายใน 24 ชั่วโมงเพื่อยืนยันกระเป๋าเงินนี้",
+    "wallet.designation.firstHoldTitle": "กระเป๋าเงินของคุณจะเริ่มใช้งานใน {{time}}",
+    "wallet.designation.firstHoldBody":
+      "เพื่อความปลอดภัย กระเป๋าเงินใหม่ต้องรอ 72 ชั่วโมง การบริจาคด้วยคริปโตจะเริ่มเมื่อสิ้นสุดระยะเวลารอ หากกระเป๋าเงินนี้ไม่ได้รับอนุญาต ให้ยกเลิกด้านล่าง",
+    "wallet.designation.changeHoldTitle": "จะเปลี่ยนกระเป๋าเงินใน {{time}}",
+    "wallet.designation.changeHoldBody":
+      "ระหว่างรอ เงินบริจาคจะยังเข้ากระเป๋าเงินปัจจุบันของคุณ หากการเปลี่ยนแปลงนี้ไม่ได้รับอนุญาต ให้ยกเลิกด้านล่าง",
+    "wallet.designation.newWallet": "กระเป๋าเงินใหม่:",
+    "wallet.designation.cancelHold": "ยกเลิกกระเป๋าเงินนี้",
+    "wallet.designation.holdStartedTitle": "เริ่มระยะเวลารอ 72 ชั่วโมงแล้ว",
+    "wallet.designation.holdStartedBody":
+      "กระเป๋าเงินนี้จะเริ่มใช้งานในวันที่ {{date}} เราได้ส่งลิงก์สำหรับยกเลิกไปยังอีเมลของผู้ติดต่อของคุณแล้ว",
+    "wallet.designation.cancelledBody":
+      "ยกเลิกกระเป๋าเงินที่รอดำเนินการแล้ว หากองค์กรของคุณมีกระเป๋าเงินที่ใช้อยู่ กระเป๋าเงินนั้นจะยังใช้งานได้",
+    "charity.contacts.title": "ผู้ติดต่อด้านความปลอดภัย",
+    "charity.contacts.intro":
+      "บุคคลทั้งสองนี้จะได้รับการแจ้งเตือนด้านความปลอดภัย รวมถึงการเปลี่ยนแปลงปลายทางรับเงินบริจาค การเปลี่ยนแปลงจะมีผล 72 ชั่วโมงหลังจากผู้ติดต่อใหม่ยืนยันอีเมล",
+    "charity.contacts.representative": "ผู้แทนที่ได้รับมอบอำนาจ",
+    "charity.contacts.second": "ผู้ติดต่อคนที่สอง",
+    "charity.contacts.missing": "ยังไม่ได้ตั้งค่า",
+    "charity.contacts.change": "เปลี่ยน",
+    "charity.contacts.cancelChange": "ยกเลิกการเปลี่ยนแปลงนี้",
+    "charity.contacts.waitingForEmail":
+      "กำลังรอให้ {{name}} ({{email}}) ยืนยันอีเมล",
+    "charity.contacts.onHold": "จะเปลี่ยนเป็น {{name}} ({{email}}) ในวันที่ {{date}}",
+    "charity.contacts.name": "ชื่อ-นามสกุล",
+    "charity.contacts.email": "อีเมล",
+    "charity.contacts.phone": "โทรศัพท์ (ไม่บังคับ)",
+    "charity.contacts.request": "ขอเปลี่ยนแปลง",
+    "charity.contacts.loadError": "ไม่สามารถโหลดผู้ติดต่อของคุณได้",
+    "charity.contactLink.confirmTitle": "ยืนยันอีเมลของคุณ",
+    "charity.contactLink.confirmBody":
+      "ยืนยันเพื่อเป็นผู้ติดต่อด้านความปลอดภัยขององค์กรนี้ การเปลี่ยนแปลงจะมีผลใน 72 ชั่วโมงหลังจากนั้น",
+    "charity.contactLink.confirmButton": "ยืนยัน",
+    "charity.contactLink.confirmed": "ยืนยันอีเมลแล้ว",
+    "charity.contactLink.confirmedBody":
+      "การเปลี่ยนแปลงจะมีผลในวันที่ {{date}} ผู้ติดต่อปัจจุบันขององค์กรสามารถยกเลิกได้ก่อนถึงเวลานั้น",
+    "charity.contactLink.cancelTitle": "ยกเลิกการเปลี่ยนผู้ติดต่อนี้หรือไม่",
+    "charity.contactLink.cancelBody": "ผู้ติดต่อปัจจุบันขององค์กรจะยังคงเดิม",
+    "charity.contactLink.cancelled": "ยกเลิกการเปลี่ยนแปลงแล้ว",
     "wallet.designation.safeConnectHelp":
       "ใช้ Safe แบบมัลติซิกอยู่ใช่ไหม? ให้เชื่อมต่อ Safe โดยตรง ไม่ใช่กระเป๋าเงินส่วนตัวของเจ้าของ: เลือก WalletConnect คัดลอกลิงก์เชื่อมต่อ แล้วเปิด Safe{Wallet} (เว็บหรือมือถือ) แตะ WalletConnect และวางลิงก์ เชื่อมต่อ Safe บนเครือข่ายที่สร้าง Safe ไว้",
     "wallet.designation.safeOwnersHelp":

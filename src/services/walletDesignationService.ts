@@ -20,6 +20,7 @@ export type WalletDesignationStatus =
   | "unset"
   | "pending_signature_verification"
   | "pending_email_confirmation"
+  | "pending_initial_cooldown"
   | "active"
   | "pending_change_cooldown";
 
@@ -58,8 +59,10 @@ export interface RecheckResult {
 }
 
 export interface ConfirmResult {
-  walletAddress: string;
-  activatedAt: string;
+  /** The wallet that takes effect when its 72-hour hold ends. */
+  pendingWalletAddress: string;
+  /** When the hold ends. */
+  cooldownEffectiveAt: string;
 }
 
 /** Discriminated outcome — the success/error split callers care about. */
@@ -323,7 +326,8 @@ async function invokeRecheck(
 }
 
 /**
- * Confirm the wallet via the email magic-link token. Unauthenticated —
+ * Confirm the wallet via the email magic-link token, which starts its 72-hour
+ * hold. Unauthenticated —
  * the token itself is the proof. Called from the
  * /charity-portal/confirm-wallet route.
  */
@@ -349,8 +353,8 @@ export async function confirmWalletByToken(
     return {
       ok: true,
       data: {
-        walletAddress: resp.walletAddress,
-        activatedAt: resp.activatedAt,
+        pendingWalletAddress: resp.pendingWalletAddress,
+        cooldownEffectiveAt: resp.cooldownEffectiveAt,
       },
     };
   } catch (err) {

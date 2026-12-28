@@ -32,7 +32,8 @@ export function randomToken(): string {
     .join("");
 }
 
-function emailShell(title: string, bodyHtml: string): string {
+/** Wrap an email body in the shared Give Protocol layout. */
+export function emailShell(title: string, bodyHtml: string): string {
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>${title}</title></head>
 <body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
@@ -47,7 +48,8 @@ function emailShell(title: string, bodyHtml: string): string {
 </body></html>`;
 }
 
-async function sendViaResend(args: {
+/** Send one email through Resend; does nothing without recipients. */
+export async function sendViaResend(args: {
   resendApiKey: string;
   fromEmail: string;
   toEmails: string[];
@@ -89,7 +91,27 @@ interface CommonArgs {
   secondContactEmail?: string | null;
 }
 
-function defaultFrom(arg?: string): string {
+/** Wording that differs between a first wallet and a change of wallet. */
+interface WalletWording {
+  /** "Wallet change" or "First wallet", to start a sentence or a subject. */
+  label: string;
+  /** What the cancel button cancels. */
+  cancelButton: string;
+}
+
+/**
+ * Picks the wording for a hold.
+ * @param isFirstWallet - Whether the charity had no designated wallet before
+ * @returns The words to use
+ */
+function walletWording(isFirstWallet: boolean): WalletWording {
+  return isFirstWallet
+    ? { label: "First wallet", cancelButton: "Cancel this wallet" }
+    : { label: "Wallet change", cancelButton: "Cancel this change" };
+}
+
+/** Sender address, unless RESEND_FROM_EMAIL sets another. */
+export function defaultFrom(arg?: string): string {
   return arg ?? "Give Protocol <notifications@giveprotocol.io>";
 }
 
@@ -181,6 +203,7 @@ export async function sendCooldownStartedEmail(
     currentWalletAddress: string;
     newWalletAddress: string;
     effectiveAt: string;
+    isFirstWallet: boolean;
   },
 ): Promise<{ cancelToken: string; cancelUrl: string }> {
   const supabase = createClient(args.supabaseUrl, args.supabaseServiceKey, {
@@ -202,22 +225,31 @@ export async function sendCooldownStartedEmail(
   const cancelUrl = `${args.publicAppUrl.replace(/\/$/, "")}/charity-portal/cancel-wallet-change?token=${cancelToken}`;
   const effectiveLocal = new Date(args.effectiveAt).toUTCString();
 
+  const wording = walletWording(args.isFirstWallet);
+  const currentWalletRow = args.isFirstWallet
+    ? ""
+    : `<tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">Current wallet (still active)</td>
+          <td style="padding:8px 12px;font-family:monospace;font-size:13px;word-break:break-all;">${escapeHtml(args.currentWalletAddress)}</td></tr>`;
+
   const html = emailShell(
-    `Wallet change scheduled for ${escapeHtml(args.charityName)}`,
+    `${wording.label} scheduled for ${escapeHtml(args.charityName)}`,
     `
-    <h2 style="color:#111827;margin-top:0;">Wallet change is scheduled</h2>
+    <h2 style="color:#111827;margin-top:0;">${wording.label} is scheduled</h2>
     <p>The official receiving wallet for <strong>${escapeHtml(args.charityName)}</strong>
-       will change in <strong>72 hours</strong> unless you cancel.</p>
+       will ${args.isFirstWallet ? "be set" : "change"} in <strong>72 hours</strong> unless you cancel.</p>
     <table style="width:100%;border-collapse:collapse;margin:16px 0;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">
-      <tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">Current wallet (still active)</td>
-          <td style="padding:8px 12px;font-family:monospace;font-size:13px;word-break:break-all;">${escapeHtml(args.currentWalletAddress)}</td></tr>
+      ${currentWalletRow}
       <tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">New wallet (effective ${effectiveLocal})</td>
           <td style="padding:8px 12px;font-family:monospace;font-size:13px;word-break:break-all;color:#10b981;font-weight:600;">${escapeHtml(args.newWalletAddress)}</td></tr>
     </table>
-    <p>Donations continue to flow to your current wallet during the cooldown.</p>
+    <p>${
+      args.isFirstWallet
+        ? "Crypto donations stay off until then."
+        : "Donations continue to flow to your current wallet during the cooldown."
+    }</p>
     <p style="text-align:center;margin:24px 0;">
       <a href="${cancelUrl}" style="background:#dc2626;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:600;">
-        Cancel this change
+        ${wording.cancelButton}
       </a>
     </p>
     <p style="font-size:12px;color:#6b7280;">You will receive reminders 24 hours and 48 hours into the cooldown.</p>
@@ -228,7 +260,7 @@ export async function sendCooldownStartedEmail(
     resendApiKey: args.resendApiKey,
     fromEmail: defaultFrom(args.resendFromEmail),
     toEmails: buildNoticeRecipients(args.toEmail, args.secondContactEmail),
-    subject: `Wallet change scheduled — 72h cooldown started for ${args.charityName}`,
+    subject: `${wording.label} scheduled — 72h hold started for ${args.charityName}`,
     html,
   });
   return { cancelToken, cancelUrl };
@@ -241,20 +273,26 @@ export async function sendCooldownReminderEmail(
     hoursRemaining: number;
     currentWalletAddress: string;
     newWalletAddress: string;
+    isFirstWallet: boolean;
   },
 ): Promise<void> {
+  const wording = walletWording(args.isFirstWallet);
+  const newWallet = `<span style="font-family:monospace;font-size:12px;color:#10b981;">${escapeHtml(args.newWalletAddress)}</span>`;
+  const whatHappens = args.isFirstWallet
+    ? `will be set to ${newWallet}`
+    : `changes from <span style="font-family:monospace;font-size:12px;">${escapeHtml(args.currentWalletAddress)}</span>
+       to ${newWallet}`;
   const html = emailShell(
-    `Reminder: wallet change for ${escapeHtml(args.charityName)} in ${args.hoursRemaining}h`,
+    `Reminder: ${wording.label.toLowerCase()} for ${escapeHtml(args.charityName)} in ${args.hoursRemaining}h`,
     `
-    <h2 style="color:#111827;margin-top:0;">Reminder: wallet change in ${args.hoursRemaining} hours</h2>
+    <h2 style="color:#111827;margin-top:0;">Reminder: ${wording.label.toLowerCase()} in ${args.hoursRemaining} hours</h2>
     <p>The receiving wallet for <strong>${escapeHtml(args.charityName)}</strong>
-       changes from <span style="font-family:monospace;font-size:12px;">${escapeHtml(args.currentWalletAddress)}</span>
-       to <span style="font-family:monospace;font-size:12px;color:#10b981;">${escapeHtml(args.newWalletAddress)}</span>
+       ${whatHappens}
        in <strong>${args.hoursRemaining} hours</strong>.</p>
-    <p>If you didn't authorize this change, cancel it now:</p>
+    <p>If you didn't authorize this, cancel it now:</p>
     <p style="text-align:center;margin:24px 0;">
       <a href="${args.cancelUrl}" style="background:#dc2626;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:600;">
-        Cancel this change
+        ${wording.cancelButton}
       </a>
     </p>
   `,
@@ -264,7 +302,7 @@ export async function sendCooldownReminderEmail(
     resendApiKey: args.resendApiKey,
     fromEmail: defaultFrom(args.resendFromEmail),
     toEmails: buildNoticeRecipients(args.toEmail, args.secondContactEmail),
-    subject: `Reminder: wallet change for ${args.charityName} in ${args.hoursRemaining}h`,
+    subject: `Reminder: ${wording.label.toLowerCase()} for ${args.charityName} in ${args.hoursRemaining}h`,
     html,
   });
 }
@@ -273,12 +311,14 @@ export async function sendCooldownReminderEmail(
 export async function sendChangeCompletedEmail(
   args: CommonArgs & {
     newWalletAddress: string;
+    isFirstWallet: boolean;
   },
 ): Promise<void> {
+  const wording = walletWording(args.isFirstWallet);
   const html = emailShell(
-    `Wallet change completed for ${escapeHtml(args.charityName)}`,
+    `${wording.label} completed for ${escapeHtml(args.charityName)}`,
     `
-    <h2 style="color:#111827;margin-top:0;">Wallet change is now live</h2>
+    <h2 style="color:#111827;margin-top:0;">${wording.label} is now live</h2>
     <p>The official receiving wallet for <strong>${escapeHtml(args.charityName)}</strong>
        is now:</p>
     <p style="font-family:monospace;font-size:14px;word-break:break-all;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:12px;color:#10b981;font-weight:600;">${escapeHtml(args.newWalletAddress)}</p>
@@ -290,7 +330,7 @@ export async function sendChangeCompletedEmail(
     resendApiKey: args.resendApiKey,
     fromEmail: defaultFrom(args.resendFromEmail),
     toEmails: buildNoticeRecipients(args.toEmail, args.secondContactEmail),
-    subject: `Wallet change completed for ${args.charityName}`,
+    subject: `${wording.label} completed for ${args.charityName}`,
     html,
   });
 }
@@ -302,20 +342,29 @@ export async function sendChangeCancelledEmail(
     currentWalletAddress: string;
     cancelSource: "email_link" | "dashboard";
     cancelIp: string | null;
+    isFirstWallet: boolean;
   },
 ): Promise<void> {
+  const wording = walletWording(args.isFirstWallet);
+  const unchangedRow = args.isFirstWallet
+    ? ""
+    : `<tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">Wallet (unchanged)</td>
+          <td style="padding:8px 12px;font-family:monospace;font-size:13px;word-break:break-all;">${escapeHtml(args.currentWalletAddress)}</td></tr>`;
   const sourceLabel =
     args.cancelSource === "email_link" ? "email cancel link" : "charity dashboard";
   const html = emailShell(
-    `Wallet change cancelled for ${escapeHtml(args.charityName)}`,
+    `${wording.label} cancelled for ${escapeHtml(args.charityName)}`,
     `
-    <h2 style="color:#111827;margin-top:0;">Wallet change cancelled</h2>
-    <p>A pending wallet change for <strong>${escapeHtml(args.charityName)}</strong>
-       has been cancelled. Your current wallet remains active.</p>
+    <h2 style="color:#111827;margin-top:0;">${wording.label} cancelled</h2>
+    <p>${
+      args.isFirstWallet
+        ? `The first wallet for <strong>${escapeHtml(args.charityName)}</strong> has been cancelled before it took effect.`
+        : `A pending wallet change for <strong>${escapeHtml(args.charityName)}</strong>
+       has been cancelled. Your current wallet remains active.`
+    }</p>
     <table style="width:100%;border-collapse:collapse;margin:16px 0;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">
-      <tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">Wallet (unchanged)</td>
-          <td style="padding:8px 12px;font-family:monospace;font-size:13px;word-break:break-all;">${escapeHtml(args.currentWalletAddress)}</td></tr>
-      <tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">Was going to change to</td>
+      ${unchangedRow}
+      <tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">Cancelled wallet</td>
           <td style="padding:8px 12px;font-family:monospace;font-size:13px;word-break:break-all;text-decoration:line-through;">${escapeHtml(args.cancelledWalletAddress)}</td></tr>
       <tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">Cancelled via</td>
           <td style="padding:8px 12px;font-size:13px;">${sourceLabel}</td></tr>
@@ -333,7 +382,7 @@ export async function sendChangeCancelledEmail(
     resendApiKey: args.resendApiKey,
     fromEmail: defaultFrom(args.resendFromEmail),
     toEmails: buildNoticeRecipients(args.toEmail, args.secondContactEmail),
-    subject: `Wallet change cancelled for ${args.charityName}`,
+    subject: `${wording.label} cancelled for ${args.charityName}`,
     html,
   });
 }

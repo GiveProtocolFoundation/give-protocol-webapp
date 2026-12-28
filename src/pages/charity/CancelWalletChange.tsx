@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { useTranslation } from "@/hooks/useTranslation";
 import { cancelWalletChangeByToken } from "@/services/walletDesignationService";
 
 type CancelPhase = "loading" | "success" | "failure";
@@ -13,6 +14,7 @@ type CancelPhase = "loading" | "success" | "failure";
  * renders success / failure.
  */
 const CancelWalletChange: React.FC = () => {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const token = searchParams.get("token");
@@ -23,8 +25,8 @@ const CancelWalletChange: React.FC = () => {
     navigate("/charity-portal");
   }, [navigate]);
 
-  const runCancel = useCallback(async (t: string) => {
-    const result = await cancelWalletChangeByToken(t);
+  const runCancel = useCallback(async (linkToken: string) => {
+    const result = await cancelWalletChangeByToken(linkToken);
     if (result.ok) {
       setPhase("success");
     } else {
@@ -68,8 +70,10 @@ const CancelWalletChange: React.FC = () => {
               Wallet change cancelled
             </h1>
             <p className="mt-2 text-sm text-content-secondary">
-              Your charity&apos;s current receiving wallet is unchanged.
-              Donations continue to flow to the existing address.
+              {t(
+                "wallet.designation.cancelledBody",
+                "The pending wallet was cancelled. If your charity already had a wallet in use, it stays active.",
+              )}
             </p>
             <p className="mt-2 text-xs text-content-muted">
               We&apos;ve sent your authorized signer a confirmation email with

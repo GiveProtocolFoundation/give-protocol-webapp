@@ -1929,6 +1929,53 @@ export default {
     "wallet.safe.subtitle":
       "Un Safe nécessite plusieurs signataires pour approuver chaque transaction, offrant le plus haut niveau de sécurité pour les fonds de votre association.",
     "wallet.safe.title": "Configurer un portefeuille multisignature Safe",
+    "wallet.designation.holdAfterClick":
+      "Le portefeuille devient actif 72 heures après le clic sur le lien.",
+    "wallet.designation.clickWithinDay":
+      "Cliquez dessus dans les 24 heures pour confirmer ce portefeuille.",
+    "wallet.designation.firstHoldTitle":
+      "Votre portefeuille devient actif dans {{time}}",
+    "wallet.designation.firstHoldBody":
+      "Pour votre sécurité, les nouveaux portefeuilles attendent 72 heures. Les dons en cryptomonnaies commencent à la fin de ce délai. Annulez ci-dessous si ce portefeuille n'a pas été autorisé.",
+    "wallet.designation.changeHoldTitle":
+      "Changement de portefeuille dans {{time}}",
+    "wallet.designation.changeHoldBody":
+      "Les dons continuent d'arriver sur votre portefeuille actuel pendant le délai. Annulez ci-dessous si ce changement n'a pas été autorisé.",
+    "wallet.designation.newWallet": "Nouveau portefeuille :",
+    "wallet.designation.cancelHold": "Annuler ce portefeuille",
+    "wallet.designation.holdStartedTitle": "Délai de 72 heures commencé",
+    "wallet.designation.holdStartedBody":
+      "Ce portefeuille devient actif le {{date}}. Nous avons envoyé à vos contacts un lien pour l'annuler.",
+    "wallet.designation.cancelledBody":
+      "Le portefeuille en attente a été annulé. Si votre organisation utilisait déjà un portefeuille, il reste actif.",
+    "charity.contacts.title": "Contacts de sécurité",
+    "charity.contacts.intro":
+      "Ces deux personnes reçoivent les avis de sécurité, y compris les changements de destination des dons. Un changement prend effet 72 heures après que le nouveau contact a confirmé son adresse e-mail.",
+    "charity.contacts.representative": "Représentant autorisé",
+    "charity.contacts.second": "Deuxième contact",
+    "charity.contacts.missing": "Non défini",
+    "charity.contacts.change": "Modifier",
+    "charity.contacts.cancelChange": "Annuler ce changement",
+    "charity.contacts.waitingForEmail":
+      "En attente de la confirmation de l'adresse e-mail par {{name}} ({{email}}).",
+    "charity.contacts.onHold":
+      "Remplacement par {{name}} ({{email}}) le {{date}}.",
+    "charity.contacts.name": "Nom complet",
+    "charity.contacts.email": "Adresse e-mail",
+    "charity.contacts.phone": "Téléphone (facultatif)",
+    "charity.contacts.request": "Demander le changement",
+    "charity.contacts.loadError": "Impossible de charger vos contacts.",
+    "charity.contactLink.confirmTitle": "Confirmez votre adresse e-mail",
+    "charity.contactLink.confirmBody":
+      "Confirmez pour devenir contact de sécurité de cette organisation. Le changement prend effet 72 heures plus tard.",
+    "charity.contactLink.confirmButton": "Confirmer",
+    "charity.contactLink.confirmed": "Adresse e-mail confirmée",
+    "charity.contactLink.confirmedBody":
+      "Le changement prend effet le {{date}}. Les contacts actuels de l'organisation peuvent l'annuler d'ici là.",
+    "charity.contactLink.cancelTitle": "Annuler ce changement de contact ?",
+    "charity.contactLink.cancelBody":
+      "Les contacts actuels de l'organisation restent en place.",
+    "charity.contactLink.cancelled": "Changement annulé",
     "wallet.designation.safeConnectHelp":
       "Vous utilisez un multisig Safe ? Connectez le Safe lui-même, pas le portefeuille personnel d'un propriétaire : choisissez WalletConnect, copiez le lien de connexion, ouvrez Safe{Wallet} (web ou mobile), touchez WalletConnect et collez-le. Connectez le Safe sur le réseau où il a été créé.",
     "wallet.designation.safeOwnersHelp":

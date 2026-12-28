@@ -1846,6 +1846,50 @@ export default {
     "wallet.safe.subtitle":
       "Safe yêu cầu nhiều người ký để phê duyệt mỗi giao dịch, mang lại mức độ bảo mật cao nhất cho quỹ của tổ chức từ thiện của bạn.",
     "wallet.safe.title": "Thiết lập ví đa chữ ký Safe",
+    "wallet.designation.holdAfterClick":
+      "Ví có hiệu lực sau 72 giờ kể từ khi nhấp vào liên kết.",
+    "wallet.designation.clickWithinDay":
+      "Hãy nhấp vào liên kết trong vòng 24 giờ để xác nhận ví này.",
+    "wallet.designation.firstHoldTitle": "Ví của bạn có hiệu lực sau {{time}}",
+    "wallet.designation.firstHoldBody":
+      "Để bảo mật, ví mới phải chờ 72 giờ. Quyên góp bằng tiền mã hóa bắt đầu khi hết thời gian chờ. Hãy hủy bên dưới nếu ví này chưa được cho phép.",
+    "wallet.designation.changeHoldTitle": "Đổi ví sau {{time}}",
+    "wallet.designation.changeHoldBody":
+      "Các khoản quyên góp vẫn chuyển vào ví hiện tại trong thời gian chờ. Hãy hủy bên dưới nếu thay đổi này chưa được cho phép.",
+    "wallet.designation.newWallet": "Ví mới:",
+    "wallet.designation.cancelHold": "Hủy ví này",
+    "wallet.designation.holdStartedTitle": "Đã bắt đầu thời gian chờ 72 giờ",
+    "wallet.designation.holdStartedBody":
+      "Ví này có hiệu lực vào {{date}}. Chúng tôi đã gửi email cho các liên hệ của bạn kèm liên kết để hủy.",
+    "wallet.designation.cancelledBody":
+      "Ví đang chờ đã bị hủy. Nếu tổ chức của bạn đã có ví đang dùng, ví đó vẫn hoạt động.",
+    "charity.contacts.title": "Liên hệ bảo mật",
+    "charity.contacts.intro":
+      "Hai người này nhận thông báo bảo mật, bao gồm cả thay đổi về nơi nhận tiền quyên góp. Thay đổi có hiệu lực sau 72 giờ kể từ khi liên hệ mới xác nhận địa chỉ email.",
+    "charity.contacts.representative": "Người đại diện được ủy quyền",
+    "charity.contacts.second": "Liên hệ thứ hai",
+    "charity.contacts.missing": "Chưa đặt",
+    "charity.contacts.change": "Thay đổi",
+    "charity.contacts.cancelChange": "Hủy thay đổi này",
+    "charity.contacts.waitingForEmail":
+      "Đang chờ {{name}} ({{email}}) xác nhận địa chỉ email.",
+    "charity.contacts.onHold": "Đổi sang {{name}} ({{email}}) vào {{date}}.",
+    "charity.contacts.name": "Họ và tên",
+    "charity.contacts.email": "Địa chỉ email",
+    "charity.contacts.phone": "Điện thoại (không bắt buộc)",
+    "charity.contacts.request": "Yêu cầu thay đổi",
+    "charity.contacts.loadError": "Không thể tải danh sách liên hệ của bạn.",
+    "charity.contactLink.confirmTitle": "Xác nhận địa chỉ email của bạn",
+    "charity.contactLink.confirmBody":
+      "Xác nhận để trở thành liên hệ bảo mật của tổ chức này. Thay đổi có hiệu lực sau 72 giờ.",
+    "charity.contactLink.confirmButton": "Xác nhận",
+    "charity.contactLink.confirmed": "Đã xác nhận địa chỉ email",
+    "charity.contactLink.confirmedBody":
+      "Thay đổi có hiệu lực vào {{date}}. Các liên hệ hiện tại của tổ chức có thể hủy trước thời điểm đó.",
+    "charity.contactLink.cancelTitle": "Hủy thay đổi liên hệ này?",
+    "charity.contactLink.cancelBody":
+      "Các liên hệ hiện tại của tổ chức được giữ nguyên.",
+    "charity.contactLink.cancelled": "Đã hủy thay đổi",
     "wallet.designation.safeConnectHelp":
       "Bạn dùng ví đa chữ ký Safe? Hãy kết nối chính Safe, không phải ví cá nhân của một chủ sở hữu: chọn WalletConnect, sao chép liên kết kết nối, rồi mở Safe{Wallet} (web hoặc di động), chạm WalletConnect và dán vào. Kết nối Safe trên mạng mà nó được tạo.",
     "wallet.designation.safeOwnersHelp":

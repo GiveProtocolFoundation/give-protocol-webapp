@@ -1793,6 +1793,50 @@ export default {
     "wallet.safe.subtitle":
       "تتطلب محفظة Safe موافقة عدة موقّعين على كل معاملة، مما يوفر أعلى مستوى من الأمان لأموال جمعيتك الخيرية.",
     "wallet.safe.title": "إعداد محفظة Safe متعددة التوقيعات",
+    "wallet.designation.holdAfterClick":
+      "تصبح المحفظة فعالة بعد 72 ساعة من النقر على الرابط.",
+    "wallet.designation.clickWithinDay":
+      "انقر عليه خلال 24 ساعة لتأكيد هذه المحفظة.",
+    "wallet.designation.firstHoldTitle": "تصبح محفظتك فعالة خلال {{time}}",
+    "wallet.designation.firstHoldBody":
+      "لأمانك، تنتظر المحافظ الجديدة 72 ساعة. تبدأ التبرعات بالعملات المشفرة عند انتهاء فترة الانتظار. ألغِ أدناه إذا لم تكن هذه المحفظة مصرحًا بها.",
+    "wallet.designation.changeHoldTitle": "تغيير المحفظة خلال {{time}}",
+    "wallet.designation.changeHoldBody":
+      "تستمر التبرعات في الوصول إلى محفظتك الحالية خلال فترة الانتظار. ألغِ أدناه إذا لم يكن هذا التغيير مصرحًا به.",
+    "wallet.designation.newWallet": "المحفظة الجديدة:",
+    "wallet.designation.cancelHold": "إلغاء هذه المحفظة",
+    "wallet.designation.holdStartedTitle": "بدأت فترة الانتظار لمدة 72 ساعة",
+    "wallet.designation.holdStartedBody":
+      "تصبح هذه المحفظة فعالة في {{date}}. أرسلنا إلى جهات الاتصال لديك رابطًا لإلغائها.",
+    "wallet.designation.cancelledBody":
+      "تم إلغاء المحفظة المعلقة. إذا كانت لدى مؤسستك محفظة مستخدمة بالفعل، فستبقى فعالة.",
+    "charity.contacts.title": "جهات الاتصال الأمنية",
+    "charity.contacts.intro":
+      "يتلقى هذان الشخصان الإشعارات الأمنية، بما في ذلك تغييرات وجهة دفع التبرعات. يسري التغيير بعد 72 ساعة من تأكيد جهة الاتصال الجديدة لبريدها الإلكتروني.",
+    "charity.contacts.representative": "الممثل المفوض",
+    "charity.contacts.second": "جهة الاتصال الثانية",
+    "charity.contacts.missing": "غير محدد",
+    "charity.contacts.change": "تغيير",
+    "charity.contacts.cancelChange": "إلغاء هذا التغيير",
+    "charity.contacts.waitingForEmail":
+      "في انتظار أن يؤكد {{name}} ({{email}}) بريده الإلكتروني.",
+    "charity.contacts.onHold": "سيتغير إلى {{name}} ({{email}}) في {{date}}.",
+    "charity.contacts.name": "الاسم الكامل",
+    "charity.contacts.email": "البريد الإلكتروني",
+    "charity.contacts.phone": "الهاتف (اختياري)",
+    "charity.contacts.request": "طلب التغيير",
+    "charity.contacts.loadError": "تعذر تحميل جهات الاتصال.",
+    "charity.contactLink.confirmTitle": "أكد بريدك الإلكتروني",
+    "charity.contactLink.confirmBody":
+      "أكد لتصبح جهة اتصال أمنية لهذه المؤسسة. يسري التغيير بعد 72 ساعة.",
+    "charity.contactLink.confirmButton": "تأكيد",
+    "charity.contactLink.confirmed": "تم تأكيد البريد الإلكتروني",
+    "charity.contactLink.confirmedBody":
+      "يسري التغيير في {{date}}. يمكن لجهات الاتصال الحالية في المؤسسة إلغاؤه قبل ذلك.",
+    "charity.contactLink.cancelTitle": "هل تريد إلغاء تغيير جهة الاتصال هذا؟",
+    "charity.contactLink.cancelBody":
+      "تبقى جهات الاتصال الحالية في المؤسسة كما هي.",
+    "charity.contactLink.cancelled": "تم إلغاء التغيير",
     "wallet.designation.safeConnectHelp":
       "هل تستخدم محفظة Safe متعددة التوقيعات؟ صِل Safe نفسها، وليس المحفظة الشخصية لأحد المالكين: اختر WalletConnect، وانسخ رابط الاتصال، ثم افتح Safe{Wallet} (الويب أو الجوال)، واضغط WalletConnect والصق الرابط. صِل Safe على الشبكة التي أُنشئت عليها.",
     "wallet.designation.safeOwnersHelp":
