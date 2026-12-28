@@ -12,7 +12,7 @@ const supabaseDir = path.resolve(
 const migrationSql = fs.readFileSync(
   path.join(
     supabaseDir,
-    "migrations/20261228210000_extend_payout_change_hold.sql",
+    "migrations/20261228220000_extend_payout_change_hold.sql",
   ),
   "utf8",
 );
