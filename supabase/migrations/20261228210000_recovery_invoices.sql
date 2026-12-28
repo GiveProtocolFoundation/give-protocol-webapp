@@ -117,7 +117,8 @@ $$;
 
 -- One row per charity with something to invoice. Gifts now waiting for a grant
 -- cover the debt when a grant of all of them, less the Platform Fee and every
--- outstanding hold, would still reach the minimum grant (PPA 6.4).
+-- hold that is settled, would still reach the minimum grant (PPA 6.4). Amounts
+-- in an open dispute may still be won, so they do not bring an invoice forward.
 CREATE FUNCTION public.charity_recovery_status()
 RETURNS TABLE (
   charity_id           UUID,
@@ -145,7 +146,10 @@ AS $$
        FROM public.disbursement_holds dh
        WHERE dh.status IN ('active', 'credit_due')
          AND dh.currency = 'USD'
-         AND public.fiat_charity_account_id(dh.charity_id) = o.charity_id) AS outstanding,
+         AND public.fiat_charity_account_id(dh.charity_id) = o.charity_id
+         AND NOT EXISTS (
+           SELECT 1 FROM public.fiat_disputes d
+           WHERE d.id = dh.dispute_id AND d.status IN ('open', 'under_review'))) AS outstanding,
       (SELECT COALESCE(SUM(public.fiat_usd_cents(fd.amount_cents, fd.currency, fd.settled_gross_minor, fd.settlement_currency)), 0)::BIGINT
        FROM public.fiat_donations fd
        WHERE fd.status = 'completed'

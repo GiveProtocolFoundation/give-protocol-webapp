@@ -153,10 +153,16 @@ BEGIN
   PERFORM pg_temp.check_that('open dispute is not invoiced',
     NOT EXISTS (SELECT 1 FROM public.admin_list_charity_recoveries() r WHERE r.charity_id = c));
   UPDATE public.disbursement_holds SET created_at = now() - interval '90 days' WHERE charity_id = c AND status = 'active';
+  -- $19.90 is owed and $50 is waiting. The $214 in dispute may still be won.
+  PERFORM public.record_paypal_refund('RI-2', 'RI-R3', 2000, 'USD', 'completed');
+  g := pg_temp.add_gift('RI-4', 5000);
+  SELECT * INTO s FROM public.admin_list_charity_recoveries() r WHERE r.charity_id = c;
+  PERFORM pg_temp.check_that('an open dispute does not bring forward the invoice for another debt',
+    s.invoiceable_cents = 1990 AND s.outstanding_cents = 1990 AND s.covered_by_gifts AND NOT s.can_invoice, s::text);
   PERFORM public.resolve_processor_dispute('paypal', 'RI-D1', 'resolved_lost');
   SELECT * INTO s FROM public.admin_list_charity_recoveries() r WHERE r.charity_id = c;
-  PERFORM pg_temp.check_that('lost dispute is owed with its fee, less the platform fee, from the day it was lost',
-    s.invoiceable_cents = 20000 + 1500 - 100 AND s.recover_by > now() + interval '59 days', s::text);
+  PERFORM pg_temp.check_that('once lost it is owed too, with its fee, less the platform fee, from the day it was lost',
+    s.invoiceable_cents = 1990 + 20000 + 1500 - 100 AND s.can_invoice AND s.recover_by > now() + interval '59 days', s::text);
 
   -- ------------------------------------------------------ access
   v_id := public.admin_issue_recovery_invoice(c);
