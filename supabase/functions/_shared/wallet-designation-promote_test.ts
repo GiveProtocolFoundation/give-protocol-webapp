@@ -69,7 +69,7 @@ Deno.test("records a first wallet and emails the signer", async () => {
   assertEquals(result.profile.pending_wallet_address, "0xnew");
   assertEquals(result.history.length, 1);
   assertEquals(
-    result.requests.some((url) => url.startsWith("https://api.resend.com")),
+    result.requests.some((url) => new URL(url).hostname === "api.resend.com"),
     true,
   );
 });
