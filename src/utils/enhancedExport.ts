@@ -102,7 +102,11 @@ function formatCommonFields(transaction: Transaction) {
     : null;
 
   return {
-    date: isUndated ? "" : formatDate(transaction.timestamp, !isPrivate),
+    date: isUndated
+      ? ""
+      : isPrivate && /^\d{4}-\d{2}-\d{2}$/.test(transaction.timestamp)
+        ? transaction.timestamp
+        : formatDate(transaction.timestamp, !isPrivate),
     type: transaction.purpose || "Donation",
     cryptoType: transaction.cryptoType || "",
     amount: privateAmounts
@@ -260,7 +264,10 @@ export function getFieldsToInclude(
   );
 
   const hasDonations = transactions.some(
-    (t) => t.purpose === "Donation" || (t.amount && t.amount > 0),
+    (tx) =>
+      tx.purpose === "Donation" ||
+      (tx.amount && tx.amount > 0) ||
+      Boolean(tx.metadata?.isPrivateRecord && tx.metadata?.hasAmount !== false),
   );
 
   const hasFiatDonations = transactions.some(

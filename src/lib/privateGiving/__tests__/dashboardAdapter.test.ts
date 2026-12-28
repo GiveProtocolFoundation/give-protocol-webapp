@@ -216,4 +216,51 @@ describe("dashboardAdapter and unified CSV export", () => {
     expect(csv.split("\n")[0]).toContain("verificationStatus");
     expect(csv).toContain('"\'=HYPERLINK(""https://evil.example"")"');
   });
+
+  it("keeps date-only private records timezone-stable across filtering and CSV export", () => {
+    const datedPrivate = mapPrivateRecordToTransaction(
+      makeStoredRecord("55555555-5555-4555-8555-555555555555", {
+        charity_name: "Pacific Charity",
+        donated_at: "2026-07-20",
+        amount_minor: 5000,
+        currency: "USD",
+      }),
+    );
+
+    expect(datedPrivate.timestamp).toBe("2026-07-20");
+    expect(
+      matchesContributionDateRange(datedPrivate, "2026-07-20", "2026-07-20"),
+    ).toBe(true);
+    expect(
+      matchesContributionDateRange(datedPrivate, "2026-07-21", "2026-07-21"),
+    ).toBe(false);
+    expect(formatTransactionsForEnhancedExport([datedPrivate])[0].date).toBe(
+      "2026-07-20",
+    );
+  });
+
+  it("keeps amount and fiatValue columns in CSV when exporting only a zero-valued private gift", () => {
+    const zeroPrivate = mapPrivateRecordToTransaction(
+      makeStoredRecord("66666666-6666-4666-8666-666666666666", {
+        charity_name: "Zero Receipt",
+        donated_at: "2026-08-01",
+        amount_minor: 0,
+        currency: "USD",
+      }),
+    );
+    const fields = getFieldsToInclude([zeroPrivate]);
+    const formatted = formatTransactionsForEnhancedExport([zeroPrivate]);
+    const csv = convertToCSVWithFields(
+      formatted as unknown as Array<Record<string, unknown>>,
+      fields,
+    );
+
+    expect(fields.amount).toBe(true);
+    expect(fields.fiatValue).toBe(true);
+    expect(fields.cryptoType).toBe(true);
+    expect(formatted[0].amount).toBe("0.00");
+    expect(formatted[0].fiatValue).toBe("$0.00");
+    expect(csv.split("\n")[0]).toContain("amount");
+    expect(csv.split("\n")[0]).toContain("fiatValue");
+  });
 });

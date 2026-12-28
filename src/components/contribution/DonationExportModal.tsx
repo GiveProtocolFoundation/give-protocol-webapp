@@ -172,6 +172,10 @@ export const DonationExportModal: React.FC<DonationExportModalProps> = ({
     const filteredDonations = hasDateFilter
       ? donations.filter((donation) => {
           if (donation.metadata?.undated) return false;
+          if (/^\d{4}-\d{2}-\d{2}$/.test(donation.timestamp)) {
+            if (startRaw && donation.timestamp < startRaw) return false;
+            return !endRaw || donation.timestamp <= endRaw;
+          }
           const donationTime = new Date(donation.timestamp).getTime();
           if (startTime !== null && donationTime < startTime) return false;
           return endTime === null || donationTime <= endTime;

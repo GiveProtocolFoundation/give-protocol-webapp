@@ -14,7 +14,7 @@ import { PRIVATE_GIVING_PATH } from "@/lib/privateGiving/constants";
 import type { Transaction } from "@/types/contribution";
 import { formatDate } from "@/utils/date";
 import { getTransactionExplorerUrl } from "@/utils/explorer";
-import { formatMoney } from "./format";
+import { formatIsoDate, formatMoney } from "./format";
 
 type TranslateFn = (_key: string, _fallback?: string) => string;
 
@@ -251,7 +251,9 @@ export const ContributionTableRow: React.FC<CellProps> = ({
   const isPrivate = Boolean(contribution.metadata?.isPrivateRecord);
   const dateLabel = contribution.metadata?.undated
     ? t("privateGiving.list.noDate", "No date")
-    : formatDate(contribution.timestamp, !isPrivate);
+    : isPrivate && /^\d{4}-\d{2}-\d{2}$/.test(contribution.timestamp)
+      ? formatIsoDate(contribution.timestamp, language)
+      : formatDate(contribution.timestamp, !isPrivate);
 
   return (
     <tr>

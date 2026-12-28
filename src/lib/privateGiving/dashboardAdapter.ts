@@ -39,9 +39,7 @@ export function mapPrivateRecordToTransaction(
     ? (gift.deductible_amount_minor as number) / 100
     : undefined;
   const undated = !gift.donated_at;
-  const timestamp = gift.donated_at
-    ? `${gift.donated_at}T12:00:00.000Z`
-    : record.created_at;
+  const timestamp = gift.donated_at || record.created_at;
   const formattedTaxId = formatTaxId(gift.charity_tax_id, gift.charity_country);
 
   return {
@@ -139,6 +137,12 @@ export function matchesContributionDateRange(
   }
   if (contribution.metadata?.undated) {
     return false;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(contribution.timestamp)) {
+    if (dateFrom && contribution.timestamp < dateFrom) {
+      return false;
+    }
+    return !dateTo || contribution.timestamp <= dateTo;
   }
   const timestamp = new Date(contribution.timestamp).getTime();
   if (dateFrom && timestamp < new Date(`${dateFrom}T00:00:00`).getTime()) {
