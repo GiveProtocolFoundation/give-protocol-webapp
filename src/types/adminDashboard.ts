@@ -61,7 +61,9 @@ export type AdminAlertType =
   | "refund_failed"
   | "refund_stuck"
   | "payment_unrecorded"
-  | "paypal_event_failed";
+  | "paypal_event_failed"
+  | "recovery_to_invoice"
+  | "recovery_invoice_overdue";
 
 /** A single pending admin alert */
 export interface AdminAlert {

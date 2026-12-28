@@ -1,0 +1,94 @@
+/**
+ * Supabase Edge Function: recovery-invoice-email
+ * @module recovery-invoice-email
+ * @description Admin-only. Emails a recovery invoice (PPA 9.6) to the charity.
+ * See ./handler.ts.
+ */
+
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { identifyAdmin } from "../_shared/admin-auth.ts";
+import { getContext } from "../_shared/function-context.ts";
+import { HttpError, serveJson } from "../_shared/json-endpoint.ts";
+import type { InvoiceEmail, RecoveryInvoice } from "./email.ts";
+import { handleInvoiceEmail, type InvoiceEmailDeps } from "./handler.ts";
+
+const FROM_ADDRESS = "Give Protocol <notifications@giveprotocol.io>";
+const REPLY_TO = "info@giveprotocol.io";
+
+/**
+ * Send an email through Resend
+ * @param to - Recipient
+ * @param email - Subject and bodies
+ * @throws HttpError when it was not sent
+ */
+async function sendEmail(to: string, email: InvoiceEmail): Promise<void> {
+  const apiKey = Deno.env.get("RESEND_API_KEY");
+  if (!apiKey) throw new HttpError(503, "Email is not set up");
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: FROM_ADDRESS,
+      reply_to: REPLY_TO,
+      to: [to],
+      ...email,
+    }),
+  });
+  if (!response.ok) {
+    console.error(`Resend API error ${response.status}:`, await response.text());
+    throw new HttpError(502, "Email delivery failed");
+  }
+}
+
+/**
+ * Connect the handler to the database and the email service
+ * @param admin - Client of the admin, who may list invoices
+ * @param service - Client with the service role
+ * @returns Handler dependencies
+ */
+function buildDeps(
+  admin: SupabaseClient,
+  service: SupabaseClient,
+): InvoiceEmailDeps {
+  return {
+    findInvoice: async (id) => {
+      const { data, error } = await admin
+        .rpc("list_recovery_invoices")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) throw error;
+      return data as RecoveryInvoice | null;
+    },
+    findRecipient: async (charityId) => {
+      const { data: profile, error } = await service
+        .from("profiles")
+        .select("user_id")
+        .eq("id", charityId)
+        .single();
+      if (error) throw error;
+      const { data, error: userError } =
+        await service.auth.admin.getUserById(profile.user_id);
+      if (userError) throw userError;
+      return data.user.email ?? null;
+    },
+    send: sendEmail,
+    markEmailed: async (id) => {
+      const { error } = await service
+        .from("recovery_invoices")
+        .update({ emailed_at: new Date().toISOString() })
+        .eq("id", id);
+      if (error) throw error;
+    },
+  };
+}
+
+serve((req: Request) =>
+  serveJson(req, async (body) => {
+    const { client } = await identifyAdmin(req);
+    return handleInvoiceEmail(buildDeps(client, getContext().supabase), body);
+  }),
+);

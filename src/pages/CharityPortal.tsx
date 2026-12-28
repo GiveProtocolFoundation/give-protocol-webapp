@@ -30,9 +30,17 @@ import {
 import { CharityOnboardingChecklist } from "@/components/charity/CharityOnboardingChecklist";
 import { VerificationBanner } from "@/components/charity/VerificationStatusBanner";
 import { CharityFiatDisbursementsCard } from "@/components/charity/CharityFiatDisbursementsCard";
+import { CharityRecoveryInvoicesCard } from "@/components/charity/CharityRecoveryInvoicesCard";
 import { useCharityDashboardMeta } from "@/hooks/useCharityDashboardMeta";
 import { getCharityFiatForwardingGrants } from "@/services/adminFiatForwardingService";
 import type { CharityFiatForwardingGrant } from "@/types/adminFiatForwarding";
+import { listRecoveryInvoices } from "@/services/recoveryInvoiceService";
+import type { RecoveryInvoice } from "@/types/recoveryInvoice";
+
+/** Stands in for invoices that could not be loaded. */
+function noInvoices(): RecoveryInvoice[] {
+  return [];
+}
 
 // Type definitions for Supabase data structures
 interface DonationData {
@@ -710,6 +718,9 @@ export const CharityPortal: React.FC = () => {
   const [fiatForwardingGrants, setFiatForwardingGrants] = useState<
     CharityFiatForwardingGrant[]
   >([]);
+  const [recoveryInvoices, setRecoveryInvoices] = useState<RecoveryInvoice[]>(
+    [],
+  );
   const [pendingApplications, setPendingApplications] = useState<
     VolunteerApplication[]
   >([]);
@@ -1184,6 +1195,7 @@ export const CharityPortal: React.FC = () => {
         opportunitiesList,
         causesList,
         forwardingGrantsList,
+        recoveryInvoicesList,
       ] = await Promise.all([
         fetchTransactions(profile.id),
         fetchVolunteerApplications(profile.id),
@@ -1191,6 +1203,8 @@ export const CharityPortal: React.FC = () => {
         fetchOpportunities(profile.id),
         fetchCauses(profile.id),
         getCharityFiatForwardingGrants(profile.id),
+        // Without them the rest of the portal still works.
+        listRecoveryInvoices(profile.id).catch(noInvoices),
       ]);
 
       if (!isMountedRef.current) return;
@@ -1200,6 +1214,7 @@ export const CharityPortal: React.FC = () => {
       setOpportunities(opportunitiesList);
       setCauses(causesList);
       setFiatForwardingGrants(forwardingGrantsList);
+      setRecoveryInvoices(recoveryInvoicesList);
 
       Logger.info("Successfully fetched all charity data");
     } catch (err) {
@@ -1724,6 +1739,7 @@ export const CharityPortal: React.FC = () => {
 
         {activeTab === "transactions" && (
           <div className="mt-6">
+            <CharityRecoveryInvoicesCard invoices={recoveryInvoices} />
             <CharityFiatDisbursementsCard grants={fiatForwardingGrants} />
           </div>
         )}

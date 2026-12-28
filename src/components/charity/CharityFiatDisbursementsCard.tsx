@@ -64,6 +64,9 @@ function GrantRow({ grant }: { grant: CharityFiatForwardingGrant }) {
       <td className="py-3 px-4 text-right text-gray-500">
         {formatUsdCents(grant.feesCents)}
       </td>
+      <td className="py-3 px-4 text-right text-gray-500">
+        {formatUsdCents(grant.disputeHoldsCents)}
+      </td>
       <td className="py-3 px-4 text-right font-semibold text-gray-900">
         {formatUsdCents(grant.netGrantCents)}
       </td>
@@ -153,6 +156,9 @@ export const CharityFiatDisbursementsCard: React.FC<
               </th>
               <th scope="col" className="py-2.5 px-4 text-right">
                 {t("charity.fiatDisbursements.fees", "Fees")}
+              </th>
+              <th scope="col" className="py-2.5 px-4 text-right">
+                {t("charity.fiatDisbursements.recovered", "Refunds & Disputes")}
               </th>
               <th scope="col" className="py-2.5 px-4 text-right">
                 {t("charity.fiatDisbursements.netGrant", "Net Grant")}

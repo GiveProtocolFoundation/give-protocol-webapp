@@ -275,6 +275,11 @@ describe("AdminFiatForwarding", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Clean Water Org")).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole("tab", { name: /Refund Recovery/i }));
+    expect(
+      await screen.findByText("No charity owes anything."),
+    ).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("tab", { name: /PPA §6\.4 Rules/i }));
     expect(
       screen.getByText(/PPA §6\.4 Fiat Forwarding Rules/i),
