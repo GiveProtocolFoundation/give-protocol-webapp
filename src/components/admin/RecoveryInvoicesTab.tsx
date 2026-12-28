@@ -221,37 +221,81 @@ function ActionSummary({ action }: { action: PendingAction }) {
   );
 }
 
+interface ActionDialogProps {
+  action: PendingAction;
+  submitting: boolean;
+  onCancel: () => void;
+  onConfirm: (_detail: string) => void;
+}
+
+/** Form that takes an action's reference or reason and confirms it. */
+function ActionForm({
+  action,
+  submitting,
+  onCancel,
+  onConfirm,
+}: ActionDialogProps) {
+  const { t } = useTranslation();
+  const [detail, setDetail] = useState("");
+  const needsDetail = action.kind !== "issue";
+
+  const handleDetail = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      setDetail(event.target.value);
+    },
+    [],
+  );
+  const handleSubmit = useCallback(
+    (event: React.FormEvent) => {
+      event.preventDefault();
+      onConfirm(detail.trim());
+    },
+    [detail, onConfirm],
+  );
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {needsDetail && (
+        <label className="block text-sm font-medium text-gray-700">
+          {action.kind === "paid"
+            ? t("admin.recoveries.paymentReference", "Payment reference")
+            : t("admin.recoveries.voidReason", "Reason")}
+          <Input value={detail} onChange={handleDetail} required />
+        </label>
+      )}
+      <div className="flex justify-end gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onCancel}
+          disabled={submitting}
+        >
+          {t("common.cancel", "Cancel")}
+        </Button>
+        <Button
+          type="submit"
+          disabled={submitting || (needsDetail && detail.trim() === "")}
+        >
+          {t("admin.recoveries.confirm", "Confirm")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 /** Dialog that confirms an action and takes its reference or reason. */
 function ActionDialog({
   action,
   submitting,
   onCancel,
   onConfirm,
-}: {
-  action: PendingAction;
-  submitting: boolean;
-  onCancel: () => void;
-  onConfirm: (_detail: string) => void;
-}) {
+}: ActionDialogProps) {
   const { t } = useTranslation();
-  const [detail, setDetail] = useState("");
-  const needsDetail = action.kind !== "issue";
   const titles: Record<PendingAction["kind"], string> = {
     issue: t("admin.recoveries.issue", "Issue invoice"),
     paid: t("admin.recoveries.markPaid", "Mark paid"),
     void: t("admin.recoveries.voidAction", "Void"),
   };
-
-  const handleDetail = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setDetail(e.target.value);
-  }, []);
-  const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault();
-      onConfirm(detail.trim());
-    },
-    [detail, onConfirm],
-  );
 
   return (
     <div
@@ -268,32 +312,12 @@ function ActionDialog({
           {titles[action.kind]}
         </h3>
         <ActionSummary action={action} />
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {needsDetail && (
-            <label className="block text-sm font-medium text-gray-700">
-              {action.kind === "paid"
-                ? t("admin.recoveries.paymentReference", "Payment reference")
-                : t("admin.recoveries.voidReason", "Reason")}
-              <Input value={detail} onChange={handleDetail} required />
-            </label>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={onCancel}
-              disabled={submitting}
-            >
-              {t("common.cancel", "Cancel")}
-            </Button>
-            <Button
-              type="submit"
-              disabled={submitting || (needsDetail && detail.trim() === "")}
-            >
-              {t("admin.recoveries.confirm", "Confirm")}
-            </Button>
-          </div>
-        </form>
+        <ActionForm
+          action={action}
+          submitting={submitting}
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />
       </Card>
     </div>
   );

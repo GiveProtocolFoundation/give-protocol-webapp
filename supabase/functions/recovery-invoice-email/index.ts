@@ -45,6 +45,60 @@ async function sendEmail(to: string, email: InvoiceEmail): Promise<void> {
 }
 
 /**
+ * Find an invoice
+ * @param admin - Client of the admin, who may list invoices
+ * @param id - Invoice id
+ * @returns The invoice, or null
+ */
+async function findInvoice(
+  admin: SupabaseClient,
+  id: string,
+): Promise<RecoveryInvoice | null> {
+  const { data, error } = await admin
+    .rpc("list_recovery_invoices")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data as RecoveryInvoice | null;
+}
+
+/**
+ * Find the email address of a charity's account
+ * @param service - Client with the service role
+ * @param charityId - Charity profiles.id
+ * @returns Address, or null when the account has none
+ */
+async function findRecipient(
+  service: SupabaseClient,
+  charityId: string,
+): Promise<string | null> {
+  const { data: profile, error } = await service
+    .from("profiles")
+    .select("user_id")
+    .eq("id", charityId)
+    .single();
+  if (error) throw error;
+  const { data, error: userError } = await service.auth.admin.getUserById(
+    profile.user_id,
+  );
+  if (userError) throw userError;
+  return data.user.email ?? null;
+}
+
+/**
+ * Record that an invoice was emailed
+ * @param service - Client with the service role
+ * @param id - Invoice id
+ */
+async function markEmailed(service: SupabaseClient, id: string): Promise<void> {
+  const { error } = await service
+    .from("recovery_invoices")
+    .update({ emailed_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw error;
+}
+
+/**
  * Connect the handler to the database and the email service
  * @param admin - Client of the admin, who may list invoices
  * @param service - Client with the service role
@@ -55,34 +109,10 @@ function buildDeps(
   service: SupabaseClient,
 ): InvoiceEmailDeps {
   return {
-    findInvoice: async (id) => {
-      const { data, error } = await admin
-        .rpc("list_recovery_invoices")
-        .eq("id", id)
-        .maybeSingle();
-      if (error) throw error;
-      return data as RecoveryInvoice | null;
-    },
-    findRecipient: async (charityId) => {
-      const { data: profile, error } = await service
-        .from("profiles")
-        .select("user_id")
-        .eq("id", charityId)
-        .single();
-      if (error) throw error;
-      const { data, error: userError } =
-        await service.auth.admin.getUserById(profile.user_id);
-      if (userError) throw userError;
-      return data.user.email ?? null;
-    },
+    findInvoice: (id) => findInvoice(admin, id),
+    findRecipient: (charityId) => findRecipient(service, charityId),
     send: sendEmail,
-    markEmailed: async (id) => {
-      const { error } = await service
-        .from("recovery_invoices")
-        .update({ emailed_at: new Date().toISOString() })
-        .eq("id", id);
-      if (error) throw error;
-    },
+    markEmailed: (id) => markEmailed(service, id),
   };
 }
 
