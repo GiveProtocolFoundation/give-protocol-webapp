@@ -5,6 +5,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { Button } from "@/components/ui/Button";
 import { supabase } from "@/lib/supabase";
+import { usePasskeyAuth } from "@/hooks/usePasskeyAuth";
+import { useTranslation } from "@/hooks/useTranslation";
+import { Logger } from "@/utils/logger";
 import type { EmailOtpType } from "@supabase/supabase-js";
 
 const SESSION_TIMEOUT_MS = 5000;
@@ -52,6 +55,75 @@ function extractEmail(params: URLSearchParams): string {
 }
 
 /**
+ * True when the link was sent by passkey sign-up, so a passkey should be added
+ * before moving on. The marker sits in the original redirect, nested in `next`.
+ */
+function wantsPasskeySetup(params: URLSearchParams): boolean {
+  if (params.get("passkey") === "setup") return true;
+  const next = params.get("next") ?? "";
+  const queryStart = next.indexOf("?");
+  if (queryStart === -1) return false;
+  return (
+    new URLSearchParams(next.slice(queryStart + 1)).get("passkey") === "setup"
+  );
+}
+
+/** Offers to add a passkey to the account whose email was just verified. */
+const PasskeySetup: React.FC<{ onDone: () => void }> = ({ onDone }) => {
+  const { t } = useTranslation();
+  const { registerPasskey, loading, error } = usePasskeyAuth();
+
+  const handleAdd = useCallback(async () => {
+    try {
+      await registerPasskey();
+      onDone();
+    } catch (err) {
+      Logger.warn("Passkey setup failed", {
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }, [registerPasskey, onDone]);
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 text-center">
+        <h1 className="text-xl font-bold text-gray-900 mb-3">
+          {t("auth.passkeySetup.title", "Email confirmed")}
+        </h1>
+        <p className="text-gray-600 mb-6">
+          {t(
+            "auth.passkeySetup.body",
+            "Add a passkey to sign in next time with your fingerprint, face or screen lock.",
+          )}
+        </p>
+        {error && (
+          <p role="alert" className="text-sm text-red-600 mb-3">
+            {error}
+          </p>
+        )}
+        <Button
+          type="button"
+          variant="primary"
+          fullWidth
+          onClick={handleAdd}
+          disabled={loading}
+          className="mb-3"
+        >
+          {t("auth.passkeySetup.add", "Add passkey")}
+        </Button>
+        <button
+          type="button"
+          onClick={onDone}
+          className="text-sm text-emerald-600 underline font-medium"
+        >
+          {t("auth.passkeySetup.skip", "Not now")}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/**
  * AuthCallback page — landing point for email verification and OAuth redirects.
  *
  * Handles both link shapes GoTrue can produce:
@@ -85,6 +157,11 @@ const AuthCallback: React.FC = () => {
   // Guards against a second exchange in StrictMode: verification tokens are
   // single-use, so a replayed verifyOtp would fail and show a false "expired".
   const exchangeStarted = useRef(false);
+
+  const needsPasskey = wantsPasskeySetup(searchParams);
+  const [passkeyHandled, setPasskeyHandled] = useState(false);
+  const finishPasskey = useCallback(() => setPasskeyHandled(true), []);
+  const offerPasskey = needsPasskey && !passkeyHandled;
 
   useEffect(() => {
     if (!tokenHash || !otpType || exchangeStarted.current) return;
@@ -122,6 +199,7 @@ const AuthCallback: React.FC = () => {
 
   useEffect(() => {
     if (!loading && user) {
+      if (offerPasskey) return undefined;
       if (userType === "charity") {
         navigate("/charity-portal", { replace: true });
       } else if (userType === "donor") {
@@ -140,7 +218,7 @@ const AuthCallback: React.FC = () => {
       // skipcq: JS-0045 — useEffect cleanup is a valid return value
       clearTimeout(timer);
     };
-  }, [user, userType, loading, navigate]);
+  }, [user, userType, loading, offerPasskey, navigate]);
 
   const handleResend = useCallback(async () => {
     setResendState("loading");
@@ -232,6 +310,10 @@ const AuthCallback: React.FC = () => {
         </div>
       </div>
     );
+  }
+
+  if (user && !loading && offerPasskey) {
+    return <PasskeySetup onDone={finishPasskey} />;
   }
 
   return (

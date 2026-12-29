@@ -326,6 +326,36 @@ const FastAuthButtons: React.FC<{
   );
 };
 
+/** Backup sign-in by emailed link, for when a passkey or password fails. */
+const SignInLinkButton: React.FC<{
+  sent: boolean;
+  loading: boolean;
+  onClick: () => void;
+}> = ({ sent, loading, onClick }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="-mt-2 mb-2 text-center">
+      {sent ? (
+        <p role="status" className="text-sm text-emerald-700">
+          {t(
+            "auth.signin.linkSent",
+            "If that address has an account, a sign-in link is on its way.",
+          )}
+        </p>
+      ) : (
+        <button
+          type="button"
+          onClick={onClick}
+          disabled={loading}
+          className="min-h-[44px] text-sm text-emerald-700 dark:text-emerald-400 underline"
+        >
+          {t("auth.signin.emailLink", "Email me a sign-in link")}
+        </button>
+      )}
+    </div>
+  );
+};
+
 /** Visual separator between auth options. */
 const AuthDivider: React.FC = () => {
   const { t } = useTranslation();
@@ -397,12 +427,14 @@ const AuthTrustFooter: React.FC = () => {
 
 /** Right panel content with sign-in form and wallet authentication. */
 const AuthRightPanel: React.FC = () => {
+  const { t } = useTranslation();
   const [view, setView] = useState<View>("signin");
   const [authMode, setAuthMode] = useState<AuthMode>("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [showWalletModal, setShowWalletModal] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
 
   const {
     isAuthenticated,
@@ -414,6 +446,7 @@ const AuthRightPanel: React.FC = () => {
     signInWithPasskey,
     signInWithGoogle,
     isPasskeySupported,
+    sendSignInLink,
     isWalletConnected: _isWalletConnected,
   } = useUnifiedAuth();
 
@@ -471,6 +504,30 @@ const AuthRightPanel: React.FC = () => {
     }
   }, [signInWithPasskey]);
 
+  const handleSendSignInLink = useCallback(async () => {
+    setFormError(null);
+    if (!email.includes("@")) {
+      setFormError(
+        t("auth.signin.linkNeedsEmail", "Enter your email address first."),
+      );
+      return;
+    }
+    try {
+      await sendSignInLink(email);
+      setLinkSent(true);
+    } catch (err) {
+      Logger.error("Sign-in link request failed", {
+        error: err instanceof Error ? err.message : String(err),
+      });
+      setFormError(
+        t(
+          "auth.signin.linkFailed",
+          "The link could not be sent. Please try again in a few minutes.",
+        ),
+      );
+    }
+  }, [email, sendSignInLink, t]);
+
   const handleGoogleSignIn = useCallback(async () => {
     setFormError(null);
     try {
@@ -522,6 +579,7 @@ const AuthRightPanel: React.FC = () => {
   const handleEmailChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       setEmail(e.target.value);
+      setLinkSent(false);
     },
     [],
   );
@@ -598,6 +656,12 @@ const AuthRightPanel: React.FC = () => {
                 loading={loading}
                 onGoogleSignIn={handleGoogleSignIn}
                 onPasskeySignIn={handlePasskeySignIn}
+              />
+
+              <SignInLinkButton
+                sent={linkSent}
+                loading={loading}
+                onClick={handleSendSignInLink}
               />
             </>
           ) : (

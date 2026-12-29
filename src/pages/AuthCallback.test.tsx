@@ -415,3 +415,28 @@ describe("AuthCallback", () => {
     });
   });
 });
+
+describe("AuthCallback passkey setup", () => {
+  it("offers to add a passkey before leaving, for a passkey sign-up link", () => {
+    mockedUseAuth.mockReturnValue(
+      makeAuth({
+        user: { id: "u1" } as ReturnType<typeof useAuth>["user"],
+        userType: "donor",
+      }),
+    );
+    const next = encodeURIComponent(
+      "https://giveprotocol.io/auth/callback?passkey=setup",
+    );
+    render(
+      <MemoryRouter initialEntries={[`/auth/confirm?next=${next}`]}>
+        <Routes>
+          <Route path="/auth/confirm" element={<AuthCallback />} />
+          <Route path="/give-dashboard" element={<div>dashboard</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText("dashboard")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+    expect(screen.getByText("dashboard")).toBeInTheDocument();
+  });
+});
