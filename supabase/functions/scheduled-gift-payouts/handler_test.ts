@@ -2,10 +2,12 @@
  * Run with: deno test supabase/functions/scheduled-gift-payouts
  */
 import { assertEquals } from "https://deno.land/std@0.168.0/testing/asserts.ts";
+import { createFakeDatabase } from "../_shared/testing/fake-supabase.ts";
 import {
   type GiftContract,
   payDueGifts,
   PayoutError,
+  runNetwork,
   type Schedule,
 } from "./handler.ts";
 
@@ -146,4 +148,51 @@ Deno.test("reports a network that cannot be read, without its details", async ()
   assertEquals(problems, [
     { subject: "network", problem: "The network could not be read" },
   ]);
+});
+
+/**
+ * Run a network whose contract cannot be opened
+ * @param isFree - Whether no other run is busy
+ * @returns Result, database calls and how often the contract was opened
+ */
+async function runBroken(isFree: boolean) {
+  let opened = 0;
+  const db = createFakeDatabase({
+    rpc: {
+      start_scheduled_payout_run: () => isFree,
+      finish_scheduled_payout_run: () => null,
+    },
+  });
+  const result = await runNetwork(
+    db.client,
+    "Base",
+    () => {
+      opened += 1;
+      throw new Error("invalid value 0xsecret");
+    },
+    [],
+    () => true,
+  );
+  return { result, opened, calls: db.rpcCalls };
+}
+
+Deno.test("reports a wrong wallet key without showing it", async () => {
+  const { calls } = await runBroken(true);
+  assertEquals(calls[1], {
+    name: "finish_scheduled_payout_run",
+    args: {
+      p_network: "Base",
+      p_problems: [
+        {
+          subject: "network",
+          problem: "The payout wallet key or network address is not valid",
+        },
+      ],
+    },
+  });
+});
+
+Deno.test("does nothing while another run is busy", async () => {
+  const { result, opened, calls } = await runBroken(false);
+  assertEquals([result, opened, calls.length], [null, 0, 1]);
 });

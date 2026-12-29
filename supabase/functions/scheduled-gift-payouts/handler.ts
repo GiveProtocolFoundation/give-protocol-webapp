@@ -7,6 +7,8 @@
  * @module scheduled-gift-payouts/handler
  */
 
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+
 /** One donor's gift, as stored in the contract */
 export interface Schedule {
   charity: string;
@@ -164,6 +166,64 @@ export async function payDueGifts(
     }
   } catch (error) {
     result.problems.push({ subject: NETWORK, problem: describe(error) });
+  }
+  return result;
+}
+
+/**
+ * Connect to a network's contract and pay its due gifts
+ * @param connect - Opens the network's contract
+ * @param tokens - Tokens we pay out
+ * @param hasTime - Whether there is time left to start another payment
+ * @returns Payments made, and what needs a person
+ */
+async function connectAndPay(
+  connect: () => GiftContract,
+  tokens: readonly string[],
+  hasTime: () => boolean,
+): Promise<ChainResult> {
+  let contract: GiftContract | null = null;
+  try {
+    contract = connect();
+  } catch {
+    // Not logged: the error text can hold a mistyped private key.
+    const problem = "The payout wallet key or network address is not valid";
+    return { paid: 0, problems: [{ subject: NETWORK, problem }] };
+  }
+  return await payDueGifts(contract, tokens, hasTime);
+}
+
+/**
+ * Pay a network's due gifts, unless another run is already doing so, and store
+ * what needs a person
+ * @param db - Database with the service role
+ * @param network - Network name
+ * @param connect - Opens the network's contract
+ * @param tokens - Tokens we pay out
+ * @param hasTime - Whether there is time left to start another payment
+ * @returns The result, or null when another run is busy
+ * @throws When the run could not be registered; nothing was paid
+ */
+export async function runNetwork(
+  db: SupabaseClient,
+  network: string,
+  connect: () => GiftContract,
+  tokens: readonly string[],
+  hasTime: () => boolean,
+): Promise<ChainResult | null> {
+  const started = await db.rpc("start_scheduled_payout_run", {
+    p_network: network,
+  });
+  if (started.error) throw new Error("Could not start the payout run");
+  if (started.data !== true) return null;
+
+  const result = await connectAndPay(connect, tokens, hasTime);
+  const finished = await db.rpc("finish_scheduled_payout_run", {
+    p_network: network,
+    p_problems: result.problems,
+  });
+  if (finished.error) {
+    console.error(`Could not store ${network} payout problems:`, finished.error);
   }
   return result;
 }

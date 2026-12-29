@@ -26,13 +26,13 @@ import {
   type ScheduledGiftChain,
 } from "../_shared/scheduled-gift-chains.ts";
 import { connectGiftContract } from "./contract.ts";
-import { type ChainResult, payDueGifts } from "./handler.ts";
+import { runNetwork } from "./handler.ts";
 
 /** Start no payment after this; the last one can still take 45 seconds */
 const TIME_LIMIT_MS = 90_000;
 
 /**
- * Pay the due gifts on one chain and store what needs a person
+ * Pay the due gifts on one chain
  * @param context - Database access
  * @param chain - Chain to pay on
  * @param privateKey - Wallet that pays the network fees
@@ -42,23 +42,25 @@ async function payChain(
   context: FunctionContext,
   chain: ScheduledGiftChain,
   privateKey: string,
-): Promise<ChainResult & { network: string }> {
-  const rpcUrl = designationRpcUrl(chain.chainId, (name) => Deno.env.get(name));
-  if (!rpcUrl) throw new Error(`No RPC configured for ${chain.name}`);
+) {
   const deadline = Date.now() + TIME_LIMIT_MS;
-  const result = await payDueGifts(
-    connectGiftContract(rpcUrl, chain.chainId, chain.contract, privateKey),
-    chain.tokens,
-    () => Date.now() < deadline,
-  );
-  const { error } = await context.supabase.rpc(
-    "record_scheduled_payout_problems",
-    { p_network: chain.name, p_problems: result.problems },
-  );
-  if (error) {
-    console.error(`Could not store ${chain.name} payout problems:`, error);
+  const rpcUrl =
+    designationRpcUrl(chain.chainId, (name) => Deno.env.get(name)) ?? "";
+  try {
+    const result = await runNetwork(
+      context.supabase,
+      chain.name,
+      () =>
+        connectGiftContract(rpcUrl, chain.chainId, chain.contract, privateKey),
+      chain.tokens,
+      () => Date.now() < deadline,
+    );
+    return { network: chain.name, ...(result ?? { busy: true }) };
+  } catch (error) {
+    // One network's failure must not end the others' runs.
+    console.error(`${chain.name} payout run failed:`, (error as Error).message);
+    return { network: chain.name, failed: true };
   }
-  return { network: chain.name, ...result };
 }
 
 serve(async (req: Request) => {

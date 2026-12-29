@@ -27,9 +27,44 @@ ALTER TABLE public.scheduled_payout_problems ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.scheduled_payout_problems FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.scheduled_payout_problems TO service_role;
 
--- Replaces a network's problems with those of its latest run. A problem that
--- goes on keeps the time it was first seen.
-CREATE FUNCTION public.record_scheduled_payout_problems(p_network TEXT, p_problems JSONB)
+-- One run at a time per network: two runs would send different payments with the
+-- same transaction number from the one payout wallet.
+CREATE TABLE public.scheduled_payout_runs (
+  network    TEXT PRIMARY KEY,
+  started_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+COMMENT ON TABLE public.scheduled_payout_runs IS
+  'Scheduled crypto gift payout runs in progress, one per network';
+
+ALTER TABLE public.scheduled_payout_runs ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.scheduled_payout_runs FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.scheduled_payout_runs TO service_role;
+
+-- Returns false while another run is paying on the network. A run that died is
+-- replaced after 15 minutes; an edge function cannot live that long.
+CREATE FUNCTION public.start_scheduled_payout_run(p_network TEXT)
+RETURNS BOOLEAN
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  WITH started AS (
+    INSERT INTO public.scheduled_payout_runs AS spr (network)
+    VALUES (p_network)
+    ON CONFLICT (network) DO UPDATE SET started_at = now()
+      WHERE spr.started_at < now() - INTERVAL '15 minutes'
+    RETURNING 1
+  )
+  SELECT EXISTS (SELECT 1 FROM started);
+$$;
+
+REVOKE ALL ON FUNCTION public.start_scheduled_payout_run(TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.start_scheduled_payout_run(TEXT) TO service_role;
+
+-- Ends a network's run: replaces its problems with those just found. A problem
+-- that goes on keeps the time it was first seen.
+CREATE FUNCTION public.finish_scheduled_payout_run(p_network TEXT, p_problems JSONB)
 RETURNS VOID
 LANGUAGE sql
 SECURITY DEFINER
@@ -44,10 +79,12 @@ AS $$
   SELECT p_network, found.item ->> 'subject', found.item ->> 'problem'
   FROM jsonb_array_elements(p_problems) AS found(item)
   ON CONFLICT (network, subject) DO UPDATE SET problem = EXCLUDED.problem;
+
+  DELETE FROM public.scheduled_payout_runs spr WHERE spr.network = p_network;
 $$;
 
-REVOKE ALL ON FUNCTION public.record_scheduled_payout_problems(TEXT, JSONB) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.record_scheduled_payout_problems(TEXT, JSONB) TO service_role;
+REVOKE ALL ON FUNCTION public.finish_scheduled_payout_run(TEXT, JSONB) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.finish_scheduled_payout_run(TEXT, JSONB) TO service_role;
 
 -- -----------------------------------------------------------------------------
 -- Admin alerts: fiat_payment_alerts of 20261228210000 plus the last query. A
