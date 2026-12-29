@@ -22,6 +22,22 @@ interface Env {
 }
 
 /**
+ * Build Supabase auth headers supporting both new `sb_secret_...` API keys
+ * (sent via `apikey` only) and legacy JWT `service_role` keys.
+ * @param key - Supabase secret key or legacy service role JWT
+ * @returns Request headers for REST and Storage APIs
+ */
+function supabaseAuthHeaders(key: string): Record<string, string> {
+  if (key.startsWith("sb_secret_")) {
+    return { apikey: key };
+  }
+  return {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+  };
+}
+
+/**
  * Call Supabase REST RPC to resolve an enabled alias and donor public key
  * @param env - Worker secrets and vars
  * @param alias - Normalized lowercase alias
@@ -37,8 +53,7 @@ async function resolveAlias(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+        ...supabaseAuthHeaders(env.SUPABASE_SERVICE_ROLE_KEY),
       },
       body: JSON.stringify({ p_alias: alias }),
     },
@@ -67,8 +82,7 @@ async function uploadEncrypted(
       method: "POST",
       headers: {
         "Content-Type": "application/octet-stream",
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+        ...supabaseAuthHeaders(env.SUPABASE_SERVICE_ROLE_KEY),
         "x-upsert": "false",
       },
       body: ciphertext,
@@ -97,8 +111,7 @@ async function insertInboxRow(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      ...supabaseAuthHeaders(env.SUPABASE_SERVICE_ROLE_KEY),
       Prefer: "return=minimal",
     },
     body: JSON.stringify(row),
@@ -118,10 +131,7 @@ async function deleteEncrypted(env: Env, storagePath: string): Promise<void> {
     `${env.SUPABASE_URL}/storage/v1/object/${INBOX_BUCKET}/${storagePath}`,
     {
       method: "DELETE",
-      headers: {
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-      },
+      headers: supabaseAuthHeaders(env.SUPABASE_SERVICE_ROLE_KEY),
     },
   );
 }
