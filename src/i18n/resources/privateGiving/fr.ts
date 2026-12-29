@@ -33,7 +33,8 @@ const privateGivingFr = {
   "privateGiving.email.expires": "expire",
   "privateGiving.email.open": "Ouvrir",
   "privateGiving.email.dismiss": "Ignorer",
-  "privateGiving.email.gmailTitle": "Vérification du transfert automatique Gmail",
+  "privateGiving.email.gmailTitle":
+    "Vérification du transfert automatique Gmail",
   "privateGiving.email.gmailCode": "Code de confirmation :",
   "privateGiving.email.gmailLink": "Ouvrir le lien de confirmation",
 

@@ -100,7 +100,9 @@ describe("Cloudflare Email Worker & browser HPKE interoperability", () => {
     expect(insertedRows).toHaveLength(1);
 
     const encrypted = uploadedBytes as unknown as Uint8Array;
-    expect(new TextDecoder().decode(encrypted)).not.toContain("Donation: $50.00");
+    expect(new TextDecoder().decode(encrypted)).not.toContain(
+      "Donation: $50.00",
+    );
 
     // Browser decrypts using the donor's non-extractable private key
     const decrypted = await openInboxEmail(keys.keyPair, encrypted, {
@@ -211,6 +213,8 @@ describe("Cloudflare Email Worker & browser HPKE interoperability", () => {
         generateId: () => MESSAGE_ID,
       }),
     ).rejects.toThrow("db insert failed");
-    expect(deleteEncrypted).toHaveBeenCalledWith(`${USER_ID}/${MESSAGE_ID}.bin`);
+    expect(deleteEncrypted).toHaveBeenCalledWith(
+      `${USER_ID}/${MESSAGE_ID}.bin`,
+    );
   });
 });

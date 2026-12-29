@@ -156,9 +156,8 @@ describe("EmailInboxPanel", () => {
     const decryptInboxEmail = jest.fn(() =>
       Promise.resolve(new TextEncoder().encode(rawEml)),
     );
-    const onOpenReceipt = jest.fn<
-      (read: ReadReceipt, row: ReceiptInboxRow) => void
-    >();
+    const onOpenReceipt =
+      jest.fn<(read: ReadReceipt, row: ReceiptInboxRow) => void>();
 
     render(
       <EmailInboxPanel

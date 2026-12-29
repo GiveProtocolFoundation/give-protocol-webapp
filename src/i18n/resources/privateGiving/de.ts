@@ -28,9 +28,11 @@ const privateGivingDe = {
   "privateGiving.email.disable": "E-Mail-Import deaktivieren",
   "privateGiving.email.disableConfirm":
     "Beim Deaktivieren des E-Mail-Imports werden Ihre Weiterleitungsadresse und ungeöffnete E-Mails gelöscht. Ihre bestätigten Aufzeichnungen bleiben erhalten.",
-  "privateGiving.email.disableConfirmButton": "Deaktivieren und Postfach löschen",
+  "privateGiving.email.disableConfirmButton":
+    "Deaktivieren und Postfach löschen",
   "privateGiving.email.inboxHeading": "Temporäres Postfach",
-  "privateGiving.email.inboxEmpty": "Keine ungeöffneten E-Mail-Belege vorhanden.",
+  "privateGiving.email.inboxEmpty":
+    "Keine ungeöffneten E-Mail-Belege vorhanden.",
   "privateGiving.email.expires": "läuft ab",
   "privateGiving.email.open": "Öffnen",
   "privateGiving.email.dismiss": "Verwerfen",

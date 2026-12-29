@@ -35,11 +35,9 @@ interface GmailVerificationBannerProps {
 }
 
 /** Display card for a decrypted Gmail forwarding verification email */
-export const GmailVerificationBanner: React.FC<GmailVerificationBannerProps> = ({
-  info,
-  onDismiss,
-  t,
-}) => (
+export const GmailVerificationBanner: React.FC<
+  GmailVerificationBannerProps
+> = ({ info, onDismiss, t }) => (
   <div className="mb-4 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 p-3 text-sm text-blue-900 dark:text-blue-100 space-y-2">
     <p className="font-medium">
       {t(

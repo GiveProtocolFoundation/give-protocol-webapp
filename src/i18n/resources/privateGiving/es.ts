@@ -35,7 +35,8 @@ const privateGivingEs = {
   "privateGiving.email.expires": "caduca",
   "privateGiving.email.open": "Abrir",
   "privateGiving.email.dismiss": "Descartar",
-  "privateGiving.email.gmailTitle": "Verificación de reenvío automático de Gmail",
+  "privateGiving.email.gmailTitle":
+    "Verificación de reenvío automático de Gmail",
   "privateGiving.email.gmailCode": "Código de confirmación:",
   "privateGiving.email.gmailLink": "Abrir enlace de confirmación",
 
