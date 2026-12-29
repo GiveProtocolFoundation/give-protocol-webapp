@@ -4,6 +4,7 @@ import { useWeb3 } from "@/contexts/Web3Context";
 import { getContractAddress, type ChainId } from "@/config/contracts";
 import { getTokenByAddressOnChain } from "@/config/tokens";
 import { Logger } from "@/utils/logger";
+import { assertPayoutWalletOnChain } from "@/utils/payoutWallet";
 import CharityScheduledDistributionABI from "@/contracts/CharityScheduledDistribution.sol/CharityScheduledDistribution.json";
 
 interface ScheduleParams {
@@ -125,6 +126,8 @@ export function useScheduledDonation() {
           CharityScheduledDistributionABI.abi,
           signer,
         );
+
+        await assertPayoutWalletOnChain(charityAddress, provider);
 
         // First, approve the token transfer
         const tokenContract = new ethers.Contract(
