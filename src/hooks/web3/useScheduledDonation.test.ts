@@ -11,6 +11,7 @@ import { useScheduledDonation } from "./useScheduledDonation";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { ethers } from "ethers";
 import { getContractAddress } from "@/config/contracts";
+import { supabase } from "@/lib/supabase";
 
 // Real contract address (non-dummy) for tests that reach contract call path
 const REAL_CONTRACT_ADDRESS = "0xabcdef1234567890123456789012345678abcdef";
@@ -209,6 +210,42 @@ describe("useScheduledDonation", () => {
         }
         return { approve: mockApprove } as ReturnType<typeof ethers.Contract>;
       });
+    });
+
+    it("approves nothing when the charity wallet is not on this network", async () => {
+      jest.mocked(supabase.from).mockReturnValueOnce({
+        select: () => ({
+          ilike: () => ({
+            eq: () => ({
+              limit: () =>
+                Promise.resolve({
+                  data: [{ wallet_kind: "contract" }],
+                  error: null,
+                }),
+            }),
+          }),
+        }),
+      } as unknown as ReturnType<typeof supabase.from>);
+      jest.mocked(useWeb3).mockReturnValue({
+        ...jest.mocked(useWeb3)(),
+        provider: {
+          getSigner: () => Promise.resolve({}),
+          getCode: () => Promise.resolve("0x"),
+        } as unknown as ReturnType<typeof useWeb3>["provider"],
+      });
+      const { result } = renderHook(() => useScheduledDonation());
+
+      await act(async () => {
+        await expect(
+          result.current.createSchedule({
+            charityAddress: "0xCharity",
+            tokenAddress: "0xToken",
+            totalAmount: "100",
+          }),
+        ).rejects.toThrow("not set up on this network");
+      });
+
+      expect(mockApprove).not.toHaveBeenCalled();
     });
 
     it("approves token then creates schedule, returns tx hash", async () => {

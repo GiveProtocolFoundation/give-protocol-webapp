@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useMemo } from "react";
+import { assertPayoutWalletOnChain } from "@/utils/payoutWallet";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useCurrencyContext } from "@/contexts/CurrencyContext";
 import { Button } from "@/components/ui/Button";
@@ -663,6 +664,7 @@ export function ScheduledDonationForm({
           chainId,
           charityAddress,
         );
+        await assertPayoutWalletOnChain(charityAddress, provider);
         const signer = await provider.getSigner();
         const tokenAddress = selectedToken.address;
         const parsedAmount = ethers.parseUnits(

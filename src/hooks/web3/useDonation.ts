@@ -1,3 +1,4 @@
+import { assertPayoutWalletOnChain } from "@/utils/payoutWallet";
 import { useState } from "react";
 import { useContract } from "./useContract";
 import { useWeb3 } from "@/contexts/Web3Context";
@@ -779,6 +780,14 @@ export function useDonation() {
 
       if (!signer) {
         throw new Error("Wallet signer not available");
+      }
+
+      if (provider) {
+        await assertPayoutWalletOnChain(
+          normalizedCharityAddress,
+          provider,
+          getChainName(chainId),
+        );
       }
 
       if (tokenAddress === ZeroAddress) {
