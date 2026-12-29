@@ -1881,6 +1881,8 @@ export default {
     "charity.contacts.name": "氏名",
     "charity.contacts.email": "メールアドレス",
     "charity.contacts.phone": "電話番号（任意）",
+    "charity.contacts.phoneConsent":
+      "携帯電話番号を追加すると、その番号の所有者がGive ProtocolからのSMSによるセキュリティ通知の受信に同意していることを確認したものとみなされます。メッセージ料金とデータ通信料がかかる場合があります。停止するにはSTOPと返信してください。",
     "charity.contacts.request": "変更を申請",
     "charity.contacts.loadError": "連絡先を読み込めませんでした。",
     "charity.contactLink.confirmTitle": "メールアドレスを確認",

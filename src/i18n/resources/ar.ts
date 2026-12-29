@@ -1824,6 +1824,8 @@ export default {
     "charity.contacts.name": "الاسم الكامل",
     "charity.contacts.email": "البريد الإلكتروني",
     "charity.contacts.phone": "الهاتف (اختياري)",
+    "charity.contacts.phoneConsent":
+      "بإضافة رقم جوال، فإنك تؤكد أن صاحبه يوافق على تلقي إشعارات الأمان عبر الرسائل النصية من Give Protocol. قد تُطبَّق رسوم الرسائل والبيانات. أرسل STOP لإيقافها.",
     "charity.contacts.request": "طلب التغيير",
     "charity.contacts.loadError": "تعذر تحميل جهات الاتصال.",
     "charity.contactLink.confirmTitle": "أكد بريدك الإلكتروني",

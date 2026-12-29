@@ -18,6 +18,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { textCurrentContacts } from "../_shared/security-texts.ts";
 import { sendCooldownStartedEmail } from "../_shared/wallet-designation-cooldown-emails.ts";
 
 const COOLDOWN_DURATION_MS = 72 * 60 * 60 * 1000;
@@ -218,6 +219,7 @@ serve(async (req: Request) => {
     // and the user can still cancel via the dashboard.
     console.error("Cooldown-started email failed:", err);
   }
+  await textCurrentContacts(serviceClient, profile.id, "wallet_hold_started");
 
   await serviceClient.from("charity_wallet_designations_history").insert({
     charity_profile_id: profile.id,

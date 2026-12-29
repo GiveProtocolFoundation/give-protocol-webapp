@@ -1926,6 +1926,8 @@ export default {
     "charity.contacts.name": "Nombre completo",
     "charity.contacts.email": "Correo electrónico",
     "charity.contacts.phone": "Teléfono (opcional)",
+    "charity.contacts.phoneConsent":
+      "Al añadir un número de móvil, confirmas que su titular acepta recibir avisos de seguridad por SMS de Give Protocol. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para dejar de recibirlos.",
     "charity.contacts.request": "Solicitar cambio",
     "charity.contacts.loadError": "No se pudieron cargar tus contactos.",
     "charity.contactLink.confirmTitle": "Confirma tu correo electrónico",

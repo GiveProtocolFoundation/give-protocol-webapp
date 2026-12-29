@@ -7,6 +7,7 @@
  */
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { textCurrentContacts } from "./security-texts.ts";
 import { sendWalletDesignationConfirmation } from "./wallet-designation-email.ts";
 
 export interface PromoteProfile {
@@ -120,5 +121,10 @@ export async function promoteToPendingEmail(
     toEmail: args.profile.authorized_signer_email,
     secondContactEmail: args.profile.second_contact_email,
   });
+  await textCurrentContacts(
+    args.serviceClient,
+    args.profile.id,
+    "wallet_requested",
+  );
   return true;
 }

@@ -1762,6 +1762,8 @@ export default {
     "charity.contacts.name": "姓名",
     "charity.contacts.email": "電子郵件地址",
     "charity.contacts.phone": "電話（選填）",
+    "charity.contacts.phoneConsent":
+      "新增手機號碼即表示您確認該號碼的持有人同意接收 Give Protocol 傳送的安全通知簡訊。可能會產生簡訊和數據費用。回覆 STOP 即可停止接收。",
     "charity.contacts.request": "申請變更",
     "charity.contacts.loadError": "無法載入您的聯絡人。",
     "charity.contactLink.confirmTitle": "確認您的電子郵件地址",

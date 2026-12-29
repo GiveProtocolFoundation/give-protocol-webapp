@@ -1877,6 +1877,8 @@ export default {
     "charity.contacts.name": "Họ và tên",
     "charity.contacts.email": "Địa chỉ email",
     "charity.contacts.phone": "Điện thoại (không bắt buộc)",
+    "charity.contacts.phoneConsent":
+      "Khi thêm số di động, bạn xác nhận chủ số đồng ý nhận thông báo bảo mật qua tin nhắn SMS từ Give Protocol. Có thể áp dụng cước tin nhắn và dữ liệu. Trả lời STOP để ngừng nhận.",
     "charity.contacts.request": "Yêu cầu thay đổi",
     "charity.contacts.loadError": "Không thể tải danh sách liên hệ của bạn.",
     "charity.contactLink.confirmTitle": "Xác nhận địa chỉ email của bạn",

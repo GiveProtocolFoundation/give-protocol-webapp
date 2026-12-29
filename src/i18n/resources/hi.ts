@@ -1827,6 +1827,8 @@ export default {
     "charity.contacts.name": "पूरा नाम",
     "charity.contacts.email": "ईमेल पता",
     "charity.contacts.phone": "फ़ोन (वैकल्पिक)",
+    "charity.contacts.phoneConsent":
+      "मोबाइल नंबर जोड़कर आप पुष्टि करते हैं कि उसका मालिक Give Protocol से SMS द्वारा सुरक्षा सूचनाएँ पाने के लिए सहमत है। संदेश और डेटा शुल्क लग सकते हैं। बंद करने के लिए STOP लिखकर जवाब दें।",
     "charity.contacts.request": "बदलाव का अनुरोध करें",
     "charity.contacts.loadError": "आपके संपर्क लोड नहीं हो सके।",
     "charity.contactLink.confirmTitle": "अपने ईमेल पते की पुष्टि करें",

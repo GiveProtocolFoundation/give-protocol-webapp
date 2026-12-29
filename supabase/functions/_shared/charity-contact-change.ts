@@ -21,6 +21,7 @@ import {
 } from "./charity-contact-emails.ts";
 import { HttpError, type JsonBody } from "./json-endpoint.ts";
 import { screenAndRecordSanctions } from "./ofac-screening.ts";
+import { textCurrentContacts } from "./security-texts.ts";
 import { createToken, isToken, sha256Hex } from "./secure-token.ts";
 import { buildNoticeRecipients } from "./wallet-designation-recipients.ts";
 
@@ -43,7 +44,7 @@ const DAILY_LIMIT_REACHED = "GP429";
 const DAILY_LIMIT_MESSAGE = "Too many change requests. Try again tomorrow.";
 
 const PROFILE_COLUMNS =
-  "id, name, authorized_signer_name, authorized_signer_email, authorized_signer_phone, second_contact_name, second_contact_email";
+  "id, name, authorized_signer_name, authorized_signer_email, authorized_signer_phone, second_contact_name, second_contact_email, second_contact_phone, authorized_signer_text_consent_at";
 const CHANGE_COLUMNS =
   "id, charity_profile_id, contact, new_name, new_email, effective_at";
 
@@ -55,6 +56,8 @@ interface ContactProfile {
   authorized_signer_phone: string | null;
   second_contact_name: string | null;
   second_contact_email: string | null;
+  second_contact_phone: string | null;
+  authorized_signer_text_consent_at: string | null;
 }
 
 interface ContactChange {
@@ -149,7 +152,7 @@ export function parseNewContact(body: JsonBody): NewContact {
     contact: body.contact,
     name,
     email,
-    phone: body.contact === "authorized_representative" ? phone || null : null,
+    phone: phone || null,
   };
 }
 
@@ -235,12 +238,15 @@ function assertUsefulChange(profile: ContactProfile, next: NewContact): void {
     ? {
         name: profile.authorized_signer_name,
         email: profile.authorized_signer_email,
-        phone: profile.authorized_signer_phone,
+        // Giving the same number again is how it gets consent to texts.
+        phone: profile.authorized_signer_text_consent_at
+          ? profile.authorized_signer_phone
+          : null,
       }
     : {
         name: profile.second_contact_name,
         email: profile.second_contact_email,
-        phone: null,
+        phone: profile.second_contact_phone,
       };
   if (
     current.name === next.name &&
@@ -410,7 +416,7 @@ export async function requestContactChange(
       details,
       requester.email ?? "An account that manages this charity",
     );
-    await sendContactConfirmation(env, details, token);
+    await sendContactConfirmation(env, details, token, next.phone);
   } catch (sendError) {
     console.error("Contact change emails failed:", sendError);
     await client
@@ -419,6 +425,7 @@ export async function requestContactChange(
       .eq("id", change.id);
     throw new HttpError(502, "We couldn't send the emails. Please try again.");
   }
+  await textCurrentContacts(client, profile.id, "contact_requested");
 }
 
 /**
@@ -487,6 +494,11 @@ export async function confirmContactChange(
       "We couldn't notify the current contacts. Please open the link again in a few minutes.",
     );
   }
+  await textCurrentContacts(
+    client,
+    change.charity_profile_id,
+    "contact_hold_started",
+  );
   return { effectiveAt: effectiveAt.toISOString() };
 }
 

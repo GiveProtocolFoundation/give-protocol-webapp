@@ -1837,6 +1837,8 @@ export default {
     "charity.contacts.name": "성명",
     "charity.contacts.email": "이메일 주소",
     "charity.contacts.phone": "전화번호(선택)",
+    "charity.contacts.phoneConsent":
+      "휴대전화 번호를 추가하면 해당 번호의 소유자가 Give Protocol의 보안 알림 문자 수신에 동의했음을 확인하는 것입니다. 메시지 및 데이터 요금이 부과될 수 있습니다. 수신을 중단하려면 STOP이라고 회신하세요.",
     "charity.contacts.request": "변경 요청",
     "charity.contacts.loadError": "연락처를 불러올 수 없습니다.",
     "charity.contactLink.confirmTitle": "이메일 주소 확인",

@@ -922,6 +922,8 @@ export default {
     "charity.contacts.name": "Full name",
     "charity.contacts.email": "Email address",
     "charity.contacts.phone": "Phone (optional)",
+    "charity.contacts.phoneConsent":
+      "By adding a mobile number, you confirm its owner agrees to get security notices by text from Give Protocol. Message and data rates may apply. Reply STOP to end.",
     "charity.contacts.request": "Request change",
     "charity.contacts.loadError": "Could not load your contacts.",
     "charity.contactLink.confirmTitle": "Confirm your email address",
