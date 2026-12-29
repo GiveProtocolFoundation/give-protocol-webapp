@@ -1174,6 +1174,17 @@ export default {
       "Không tìm thấy tài khoản nhà tài trợ. Email này được đăng ký dưới tài khoản tổ chức từ thiện. Vui lòng sử dụng cổng đăng nhập dành cho tổ chức từ thiện.",
     "auth.donorLogin.signingIn": "Đang đăng nhập…",
     "auth.donorLogin.redirecting": "Đang chuyển hướng sau {{count}}...",
+    "auth.signin.emailLink": "Gửi cho tôi liên kết đăng nhập qua email",
+    "auth.signin.linkSent":
+      "Nếu địa chỉ này có tài khoản, liên kết đăng nhập đang được gửi đến.",
+    "auth.signin.linkNeedsEmail": "Vui lòng nhập địa chỉ email trước.",
+    "auth.signin.linkFailed":
+      "Không gửi được liên kết. Vui lòng thử lại sau vài phút.",
+    "auth.passkeySetup.title": "Đã xác nhận email",
+    "auth.passkeySetup.body":
+      "Thêm khóa truy cập để lần sau đăng nhập bằng vân tay, khuôn mặt hoặc khóa màn hình.",
+    "auth.passkeySetup.add": "Thêm khóa truy cập",
+    "auth.passkeySetup.skip": "Để sau",
     "auth.donorReg.pleaseWait": "Vui lòng chờ…",
     "auth.donorReg.signUpPasskey": "Đăng ký bằng Passkey",
     "auth.donorReg.withGoogle": "Tiếp tục với Google",

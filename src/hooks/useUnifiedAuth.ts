@@ -65,6 +65,7 @@ interface UnifiedAuthState {
   signInWithPasskey: () => Promise<void>;
   registerPasskey: (_deviceName?: string) => Promise<void>;
   signUpWithPasskey: (_email: string) => Promise<void>;
+  sendSignInLink: (_email: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signInWithApple: () => Promise<void>;
   linkWallet: () => Promise<void>;
@@ -588,62 +589,52 @@ export function useUnifiedAuth(): UnifiedAuthState {
     [passkey],
   );
 
-  const signUpWithPasskey = useCallback(
-    async (email: string) => {
-      try {
-        setLoading(true);
-        setError(null);
+  /**
+   * Starts passkey sign-up by emailing a link. The passkey is added on the
+   * page the link opens, so an account only ever holds a verified address.
+   */
+  const signUpWithPasskey = useCallback(async (email: string) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const { error: otpError } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          data: { type: "donor", auth_method: "passkey" },
+          emailRedirectTo: `${getAppBaseUrl()}/auth/callback?passkey=setup&email=${encodeURIComponent(email)}`,
+        },
+      });
+      if (otpError) throw otpError;
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Passkey sign-up failed";
+      setError(message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-        // Step 1: Create user server-side (auto-confirmed) and get session
-        const initResponse = await fetch(
-          `${ENV.SUPABASE_URL}/functions/v1/passkey-signup-init`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: ENV.SUPABASE_ANON_KEY,
-            },
-            body: JSON.stringify({ email }),
-          },
-        );
-
-        const initData = await initResponse.json();
-
-        if (!initResponse.ok || !initData?.success) {
-          throw new Error(initData?.error ?? "Failed to create account");
-        }
-
-        // Step 2: Set the session so passkey-register-options can authenticate
-        const { error: sessionError } = await supabase.auth.setSession({
-          access_token: initData.session.access_token,
-          refresh_token: initData.session.refresh_token,
-        });
-
-        if (sessionError) {
-          throw new Error(
-            `Failed to establish session: ${sessionError.message}`,
-          );
-        }
-
-        // Step 3: Register passkey using the existing flow (now authenticated)
-        await passkey.registerPasskey();
-      } catch (err) {
-        const message =
-          err instanceof Error ? err.message : "Passkey sign-up failed";
-        if (
-          !message.includes("cancelled") &&
-          !message.includes("AbortError") &&
-          !message.includes("NotAllowedError")
-        ) {
-          setError(message);
-        }
-        throw err;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [passkey],
-  );
+  /**
+   * Emails a one-time sign-in link, the backup when a passkey cannot be used.
+   * Never creates an account, and answers the same for unknown addresses.
+   */
+  const sendSignInLink = useCallback(async (email: string) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const { error: otpError } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: `${getAppBaseUrl()}/auth/callback?email=${encodeURIComponent(email)}`,
+        },
+      });
+      if (otpError && otpError.code !== "otp_disabled") throw otpError;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   const signInWithGoogle = useCallback(async () => {
     try {
@@ -720,6 +711,7 @@ export function useUnifiedAuth(): UnifiedAuthState {
     signInWithPasskey,
     registerPasskey,
     signUpWithPasskey,
+    sendSignInLink,
     signInWithGoogle,
     signInWithApple,
     linkWallet,
