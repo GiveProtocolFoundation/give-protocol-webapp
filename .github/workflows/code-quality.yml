@@ -155,6 +155,7 @@ jobs:
           supabase/functions/process-refund/index.ts
           supabase/functions/recovery-invoice-email/index.ts
           supabase/functions/refund-receipt/index.ts
+          supabase/functions/scheduled-gift-payouts/index.ts
           supabase/functions/teos-refresh/index.ts
           supabase/functions/charity-contact-change/index.ts
           supabase/functions/wallet-designation-cancel/index.ts

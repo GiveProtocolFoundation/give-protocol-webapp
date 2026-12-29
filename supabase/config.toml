@@ -26,6 +26,12 @@ verify_jwt = false
 # charges nobody unless PAYPAL_MONTHLY_ENABLED is "true".
 verify_jwt = false
 
+[functions.scheduled-gift-payouts]
+# Invoked hourly by pg_cron with an x-cron-secret header (no Authorization JWT),
+# or by hand with the service-role key; the function checks both itself. It pays
+# nothing until SCHEDULED_GIFT_PAYOUT_KEY is set.
+verify_jwt = false
+
 [functions.gdpr-erasure-cron]
 # Invoked nightly by pg_cron with an x-cron-secret header (no Authorization JWT),
 # or by hand with the service-role key; the function checks both itself. It
