@@ -223,14 +223,15 @@ const AuthCallback: React.FC = () => {
   const handleResend = useCallback(async () => {
     setResendState("loading");
     const { error } = await supabase.functions.invoke("resend-verification", {
-      body: { email },
+      // The replacement link has to keep asking for a passkey.
+      body: needsPasskey ? { email, passkeySetup: true } : { email },
     });
     if (error) {
       setResendState("error");
     } else {
       setResendState("sent");
     }
-  }, [email]);
+  }, [email, needsPasskey]);
 
   if (timedOut && !user) {
     const hasEmail = Boolean(email);

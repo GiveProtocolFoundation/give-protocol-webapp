@@ -71,6 +71,10 @@ serve(async (req: Request) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
+  // A passkey sign-up link carries a marker that makes the callback page offer
+  // to add the passkey. The replacement link must carry it too.
+  const passkeyParam = reqObj.passkeySetup === true ? "passkey=setup&" : "";
+
   // Resend the signup verification email. Supabase enforces its own rate limits
   // and will only send if the account exists and is still unconfirmed.
   // Re-encode the email in the redirect URL so the expired-link page can
@@ -79,7 +83,7 @@ serve(async (req: Request) => {
     type: "signup",
     email,
     options: {
-      emailRedirectTo: `${siteUrl}/auth/callback?email=${encodeURIComponent(email)}`,
+      emailRedirectTo: `${siteUrl}/auth/callback?${passkeyParam}email=${encodeURIComponent(email)}`,
     },
   });
 
