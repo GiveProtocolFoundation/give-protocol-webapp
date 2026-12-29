@@ -1104,7 +1104,8 @@ export default {
     "auth.signin.linkNeedsEmail": "请先输入您的电子邮件地址。",
     "auth.signin.linkFailed": "无法发送链接，请几分钟后重试。",
     "auth.passkeySetup.title": "邮箱已确认",
-    "auth.passkeySetup.body": "添加通行密钥，下次即可用指纹、面容或屏幕锁定登录。",
+    "auth.passkeySetup.body":
+      "添加通行密钥，下次即可用指纹、面容或屏幕锁定登录。",
     "auth.passkeySetup.add": "添加通行密钥",
     "auth.passkeySetup.skip": "暂不",
     "auth.donorReg.pleaseWait": "请稍候…",

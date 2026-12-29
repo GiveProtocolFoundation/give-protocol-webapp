@@ -1129,7 +1129,8 @@ export default {
     "auth.signin.linkNeedsEmail": "กรุณากรอกอีเมลของคุณก่อน",
     "auth.signin.linkFailed": "ไม่สามารถส่งลิงก์ได้ กรุณาลองอีกครั้งในอีกสักครู่",
     "auth.passkeySetup.title": "ยืนยันอีเมลแล้ว",
-    "auth.passkeySetup.body": "เพิ่มพาสคีย์เพื่อเข้าสู่ระบบครั้งต่อไปด้วยลายนิ้วมือ ใบหน้า หรือการล็อกหน้าจอ",
+    "auth.passkeySetup.body":
+      "เพิ่มพาสคีย์เพื่อเข้าสู่ระบบครั้งต่อไปด้วยลายนิ้วมือ ใบหน้า หรือการล็อกหน้าจอ",
     "auth.passkeySetup.add": "เพิ่มพาสคีย์",
     "auth.passkeySetup.skip": "ยังไม่ใช่ตอนนี้",
     "auth.donorReg.pleaseWait": "กรุณารอสักครู่…",

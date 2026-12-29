@@ -1220,11 +1220,14 @@ export default {
     "auth.donorLogin.signingIn": "Anmeldung läuft…",
     "auth.donorLogin.redirecting": "Weiterleitung in {{count}}...",
     "auth.signin.emailLink": "Anmeldelink per E-Mail senden",
-    "auth.signin.linkSent": "Falls zu dieser Adresse ein Konto besteht, ist ein Anmeldelink unterwegs.",
+    "auth.signin.linkSent":
+      "Falls zu dieser Adresse ein Konto besteht, ist ein Anmeldelink unterwegs.",
     "auth.signin.linkNeedsEmail": "Geben Sie zuerst Ihre E-Mail-Adresse ein.",
-    "auth.signin.linkFailed": "Der Link konnte nicht gesendet werden. Bitte versuchen Sie es in einigen Minuten erneut.",
+    "auth.signin.linkFailed":
+      "Der Link konnte nicht gesendet werden. Bitte versuchen Sie es in einigen Minuten erneut.",
     "auth.passkeySetup.title": "E-Mail bestätigt",
-    "auth.passkeySetup.body": "Fügen Sie einen Passkey hinzu, um sich beim nächsten Mal per Fingerabdruck, Gesicht oder Displaysperre anzumelden.",
+    "auth.passkeySetup.body":
+      "Fügen Sie einen Passkey hinzu, um sich beim nächsten Mal per Fingerabdruck, Gesicht oder Displaysperre anzumelden.",
     "auth.passkeySetup.add": "Passkey hinzufügen",
     "auth.passkeySetup.skip": "Jetzt nicht",
     "auth.donorReg.pleaseWait": "Bitte warten…",

@@ -1228,11 +1228,14 @@ export default {
     "auth.donorLogin.signingIn": "Connexion en cours…",
     "auth.donorLogin.redirecting": "Redirection dans {{count}}...",
     "auth.signin.emailLink": "M'envoyer un lien de connexion",
-    "auth.signin.linkSent": "Si un compte existe pour cette adresse, un lien de connexion est en route.",
+    "auth.signin.linkSent":
+      "Si un compte existe pour cette adresse, un lien de connexion est en route.",
     "auth.signin.linkNeedsEmail": "Saisissez d'abord votre adresse e-mail.",
-    "auth.signin.linkFailed": "Le lien n'a pas pu être envoyé. Réessayez dans quelques minutes.",
+    "auth.signin.linkFailed":
+      "Le lien n'a pas pu être envoyé. Réessayez dans quelques minutes.",
     "auth.passkeySetup.title": "Adresse e-mail confirmée",
-    "auth.passkeySetup.body": "Ajoutez une clé d'accès pour vous connecter la prochaine fois avec votre empreinte, votre visage ou le verrouillage de l'écran.",
+    "auth.passkeySetup.body":
+      "Ajoutez une clé d'accès pour vous connecter la prochaine fois avec votre empreinte, votre visage ou le verrouillage de l'écran.",
     "auth.passkeySetup.add": "Ajouter une clé d'accès",
     "auth.passkeySetup.skip": "Pas maintenant",
     "auth.donorReg.pleaseWait": "Veuillez patienter…",

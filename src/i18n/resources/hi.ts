@@ -1147,7 +1147,8 @@ export default {
     "auth.signin.linkNeedsEmail": "पहले अपना ईमेल पता दर्ज करें।",
     "auth.signin.linkFailed": "लिंक नहीं भेजा जा सका। कुछ मिनट बाद फिर से प्रयास करें।",
     "auth.passkeySetup.title": "ईमेल की पुष्टि हो गई",
-    "auth.passkeySetup.body": "अगली बार अपने फ़िंगरप्रिंट, चेहरे या स्क्रीन लॉक से साइन इन करने के लिए पासकी जोड़ें।",
+    "auth.passkeySetup.body":
+      "अगली बार अपने फ़िंगरप्रिंट, चेहरे या स्क्रीन लॉक से साइन इन करने के लिए पासकी जोड़ें।",
     "auth.passkeySetup.add": "पासकी जोड़ें",
     "auth.passkeySetup.skip": "अभी नहीं",
     "auth.donorReg.pleaseWait": "कृपया प्रतीक्षा करें…",

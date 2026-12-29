@@ -1211,11 +1211,14 @@ export default {
     "auth.donorLogin.signingIn": "Iniciando sesión…",
     "auth.donorLogin.redirecting": "Redirigiendo en {{count}}...",
     "auth.signin.emailLink": "Enviarme un enlace de acceso",
-    "auth.signin.linkSent": "Si esa dirección tiene una cuenta, le enviamos un enlace de acceso.",
+    "auth.signin.linkSent":
+      "Si esa dirección tiene una cuenta, le enviamos un enlace de acceso.",
     "auth.signin.linkNeedsEmail": "Primero escriba su correo electrónico.",
-    "auth.signin.linkFailed": "No se pudo enviar el enlace. Inténtelo de nuevo en unos minutos.",
+    "auth.signin.linkFailed":
+      "No se pudo enviar el enlace. Inténtelo de nuevo en unos minutos.",
     "auth.passkeySetup.title": "Correo confirmado",
-    "auth.passkeySetup.body": "Añada una llave de acceso para entrar la próxima vez con su huella, su rostro o el bloqueo de pantalla.",
+    "auth.passkeySetup.body":
+      "Añada una llave de acceso para entrar la próxima vez con su huella, su rostro o el bloqueo de pantalla.",
     "auth.passkeySetup.add": "Añadir llave de acceso",
     "auth.passkeySetup.skip": "Ahora no",
     "auth.donorReg.pleaseWait": "Espere por favor…",

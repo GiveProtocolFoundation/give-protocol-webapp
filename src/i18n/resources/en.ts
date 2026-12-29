@@ -1553,11 +1553,14 @@ export default {
 
     // Donor registration
     "auth.signin.emailLink": "Email me a sign-in link",
-    "auth.signin.linkSent": "If that address has an account, a sign-in link is on its way.",
+    "auth.signin.linkSent":
+      "If that address has an account, a sign-in link is on its way.",
     "auth.signin.linkNeedsEmail": "Enter your email address first.",
-    "auth.signin.linkFailed": "The link could not be sent. Please try again in a few minutes.",
+    "auth.signin.linkFailed":
+      "The link could not be sent. Please try again in a few minutes.",
     "auth.passkeySetup.title": "Email confirmed",
-    "auth.passkeySetup.body": "Add a passkey to sign in next time with your fingerprint, face or screen lock.",
+    "auth.passkeySetup.body":
+      "Add a passkey to sign in next time with your fingerprint, face or screen lock.",
     "auth.passkeySetup.add": "Add passkey",
     "auth.passkeySetup.skip": "Not now",
     "auth.donorReg.pleaseWait": "Please wait\u2026",

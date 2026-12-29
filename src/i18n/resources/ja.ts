@@ -1172,11 +1172,14 @@ export default {
     "auth.donorLogin.signingIn": "サインイン中…",
     "auth.donorLogin.redirecting": "{{count}}秒後にリダイレクトします...",
     "auth.signin.emailLink": "ログインリンクをメールで受け取る",
-    "auth.signin.linkSent": "そのアドレスのアカウントがある場合は、ログインリンクを送信しました。",
+    "auth.signin.linkSent":
+      "そのアドレスのアカウントがある場合は、ログインリンクを送信しました。",
     "auth.signin.linkNeedsEmail": "まずメールアドレスを入力してください。",
-    "auth.signin.linkFailed": "リンクを送信できませんでした。数分後にもう一度お試しください。",
+    "auth.signin.linkFailed":
+      "リンクを送信できませんでした。数分後にもう一度お試しください。",
     "auth.passkeySetup.title": "メールアドレスを確認しました",
-    "auth.passkeySetup.body": "パスキーを追加すると、次回から指紋、顔、または画面ロックでログインできます。",
+    "auth.passkeySetup.body":
+      "パスキーを追加すると、次回から指紋、顔、または画面ロックでログインできます。",
     "auth.passkeySetup.add": "パスキーを追加",
     "auth.passkeySetup.skip": "後で",
     "auth.donorReg.pleaseWait": "お待ちください…",

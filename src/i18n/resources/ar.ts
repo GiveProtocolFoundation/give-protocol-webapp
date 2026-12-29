@@ -1137,11 +1137,13 @@ export default {
     "auth.donorLogin.signingIn": "جارٍ تسجيل الدخول…",
     "auth.donorLogin.redirecting": "إعادة التوجيه خلال {{count}}...",
     "auth.signin.emailLink": "أرسل لي رابط تسجيل الدخول",
-    "auth.signin.linkSent": "إذا كان لهذا العنوان حساب، فرابط تسجيل الدخول في الطريق إليك.",
+    "auth.signin.linkSent":
+      "إذا كان لهذا العنوان حساب، فرابط تسجيل الدخول في الطريق إليك.",
     "auth.signin.linkNeedsEmail": "أدخل بريدك الإلكتروني أولاً.",
     "auth.signin.linkFailed": "تعذّر إرسال الرابط. حاول مرة أخرى بعد بضع دقائق.",
     "auth.passkeySetup.title": "تم تأكيد البريد الإلكتروني",
-    "auth.passkeySetup.body": "أضف مفتاح مرور لتسجيل الدخول في المرة القادمة ببصمتك أو وجهك أو قفل الشاشة.",
+    "auth.passkeySetup.body":
+      "أضف مفتاح مرور لتسجيل الدخول في المرة القادمة ببصمتك أو وجهك أو قفل الشاشة.",
     "auth.passkeySetup.add": "إضافة مفتاح مرور",
     "auth.passkeySetup.skip": "ليس الآن",
     "auth.donorReg.pleaseWait": "يرجى الانتظار…",
