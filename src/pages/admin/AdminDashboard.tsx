@@ -392,6 +392,7 @@ const ALERT_ROUTES: Record<string, string> = {
   pending_validation: "/admin/volunteer-validation",
   removal_request: "/admin/donors",
   donation_flag: "/admin/donations",
+  monthly_charge_skipped: "/admin/donations",
   sanctions_flagged: "/admin/charities",
   sanctions_unavailable: "/admin/charities",
   dispute_review: "/admin/donations",

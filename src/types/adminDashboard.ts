@@ -64,7 +64,7 @@ export type AdminAlertType =
   | "paypal_event_failed"
   | "recovery_to_invoice"
   | "recovery_invoice_overdue"
-  | "scheduled_payout_problem";
+  | "monthly_charge_skipped";
 
 /** A single pending admin alert */
 export interface AdminAlert {
