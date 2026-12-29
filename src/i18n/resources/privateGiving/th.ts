@@ -18,6 +18,26 @@ const privateGivingTh = {
   "privateGiving.dashboard.selfRecorded": "บันทึกด้วยตนเอง",
   "privateGiving.dashboard.manageLink": "จัดการ",
 
+  "privateGiving.email.title": "การส่งต่ออีเมล",
+  "privateGiving.email.explain":
+    "ส่งต่อใบเสร็จการบริจาคไปยังที่อยู่ส่วนตัวของคุณ อีเมลที่ได้รับจะถูกเข้ารหัสด้วยคีย์ห้องนิรภัยของคุณและลบออกหลังยืนยันหรือปิดทิ้ง (หรือหลัง 90 วัน)",
+  "privateGiving.email.devPreviewNote":
+    "การส่งต่ออีเมลต้องใช้บัญชีจริงที่เข้าสู่ระบบและเปิดใช้งานการย้ายกล่องจดหมายแล้ว",
+  "privateGiving.email.enable": "สร้างที่อยู่ส่งต่อส่วนตัว",
+  "privateGiving.email.rotate": "เปลี่ยนที่อยู่",
+  "privateGiving.email.disable": "ปิดการนำเข้าอีเมล",
+  "privateGiving.email.disableConfirm":
+    "การปิดการนำเข้าอีเมลจะลบที่อยู่ส่งต่อและอีเมลที่ยังไม่ได้เปิดของคุณ บันทึกการบริจาคที่ยืนยันแล้วจะยังคงอยู่",
+  "privateGiving.email.disableConfirmButton": "ปิดและลบกล่องจดหมาย",
+  "privateGiving.email.inboxHeading": "กล่องจดหมายชั่วคราว",
+  "privateGiving.email.inboxEmpty": "ไม่มีใบเสร็จทางอีเมลที่ยังไม่ได้เปิด",
+  "privateGiving.email.expires": "หมดอายุ",
+  "privateGiving.email.open": "เปิด",
+  "privateGiving.email.dismiss": "ปิดทิ้ง",
+  "privateGiving.email.gmailTitle": "การยืนยันการส่งต่ออัตโนมัติของ Gmail",
+  "privateGiving.email.gmailCode": "รหัสยืนยัน:",
+  "privateGiving.email.gmailLink": "เปิดลิงก์ยืนยัน",
+
   "privateGiving.page.title": "บันทึกการบริจาคส่วนตัว",
   "privateGiving.page.subtitle":
     "บันทึกของคุณเองสำหรับการบริจาคที่ทำนอก Give Protocol เพิ่มได้จากใบเสร็จหรือกรอกเอง",

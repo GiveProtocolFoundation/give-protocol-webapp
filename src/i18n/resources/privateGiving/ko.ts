@@ -18,6 +18,26 @@ const privateGivingKo = {
   "privateGiving.dashboard.selfRecorded": "직접 기록",
   "privateGiving.dashboard.manageLink": "관리",
 
+  "privateGiving.email.title": "이메일 전달",
+  "privateGiving.email.explain":
+    "기부 영수증을 개인 주소로 전달하세요. 수신된 이메일은 볼트 키로 암호화되며 확인 또는 무시 후(또는 90일 후) 삭제됩니다.",
+  "privateGiving.email.devPreviewNote":
+    "이메일 전달 기능을 사용하려면 수신함 마이그레이션이 적용된 실제 계정으로 로그인해야 합니다.",
+  "privateGiving.email.enable": "개인 전달 주소 만들기",
+  "privateGiving.email.rotate": "주소 변경",
+  "privateGiving.email.disable": "이메일 가져오기 끄기",
+  "privateGiving.email.disableConfirm":
+    "이메일 가져오기를 끄면 전달 주소와 열지 않은 이메일이 삭제됩니다. 확인된 기부 기록은 유지됩니다.",
+  "privateGiving.email.disableConfirmButton": "끄고 수신함 삭제",
+  "privateGiving.email.inboxHeading": "임시 수신함",
+  "privateGiving.email.inboxEmpty": "열지 않은 영수증 이메일이 없습니다.",
+  "privateGiving.email.expires": "만료",
+  "privateGiving.email.open": "열기",
+  "privateGiving.email.dismiss": "무시",
+  "privateGiving.email.gmailTitle": "Gmail 자동 전달 확인",
+  "privateGiving.email.gmailCode": "확인 코드:",
+  "privateGiving.email.gmailLink": "확인 링크 열기",
+
   "privateGiving.page.title": "개인 기부 기록",
   "privateGiving.page.subtitle":
     "Give Protocol 밖에서 한 기부에 대한 나만의 기록입니다. 영수증으로 또는 직접 입력해 추가하세요.",

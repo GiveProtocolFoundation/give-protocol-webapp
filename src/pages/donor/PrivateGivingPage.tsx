@@ -14,6 +14,7 @@ import { ArrowLeft, FilePlus2, FileUp, Lock, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { BackupPanel } from "@/components/privateGiving/BackupPanel";
+import { EmailInboxPanel } from "@/components/privateGiving/EmailInboxPanel";
 import { GiftRecordForm } from "@/components/privateGiving/GiftRecordForm";
 import { GiftRecordList } from "@/components/privateGiving/GiftRecordList";
 import { PrivateGivingConsent } from "@/components/privateGiving/PrivateGivingConsent";
@@ -39,7 +40,12 @@ import {
 import {
   RECEIPT_ACCEPT,
   readReceiptFile,
+  type ReadReceipt,
 } from "@/lib/privateGiving/receipt/readReceiptFile";
+import {
+  deleteInboxItem,
+  type ReceiptInboxRow,
+} from "@/lib/privateGiving/emailInboxRepository";
 import {
   suggestRecord,
   type PrefilledField,
@@ -97,6 +103,9 @@ const PrivateGivingPage: React.FC = () => {
   const [dismissedBanner, setDismissedBanner] = useState<string | null>(
     readDismissedBanner,
   );
+  const [activeInboxItem, setActiveInboxItem] =
+    useState<ReceiptInboxRow | null>(null);
+  const [inboxRefreshToken, setInboxRefreshToken] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const changed = recordsSinceBackup(
@@ -166,13 +175,47 @@ const PrivateGivingPage: React.FC = () => {
     }
   }, []);
 
-  const closeEditor = useCallback(() => setEditor(null), []);
+  const onOpenInboxReceipt = useCallback(
+    (read: ReadReceipt, inboxItem: ReceiptInboxRow) => {
+      const suggestion = suggestRecord(read.findings);
+      setActiveInboxItem(inboxItem);
+      setEditor({
+        mode: "receipt",
+        initial: suggestion.record,
+        prefilled: suggestion.prefilled,
+        findings: read.findings,
+        kind: read.kind,
+      });
+    },
+    [],
+  );
+
+  const closeEditor = useCallback(() => {
+    setEditor(null);
+    setActiveInboxItem(null);
+  }, []);
+  const onDismissInboxReceipt = useCallback((inboxItemId: string) => {
+    setActiveInboxItem((current) => {
+      if (current?.id === inboxItemId) {
+        setEditor(null);
+        return null;
+      }
+      return current;
+    });
+  }, []);
   const onSave = useCallback(
     async (data: GiftRecordV1, addAnother: boolean) => {
       await pg.save(data, editor?.mode === "edit" ? editor.record : undefined);
+      if (activeInboxItem && !addAnother) {
+        await deleteInboxItem(activeInboxItem).catch(() => {
+          // Non-fatal: donor can still dismiss it manually
+        });
+        setActiveInboxItem(null);
+        setInboxRefreshToken((value) => value + 1);
+      }
       if (!addAnother) setEditor(null);
     },
-    [pg, editor],
+    [activeInboxItem, pg, editor],
   );
   const onEdit = useCallback(
     (record: StoredGiftRecord) => setEditor({ mode: "edit", record }),
@@ -333,6 +376,13 @@ const PrivateGivingPage: React.FC = () => {
             <ErrorMessage code={readError} />
           </Section>
         )}
+
+        <EmailInboxPanel
+          decryptInboxEmail={pg.decryptInboxEmail}
+          onOpenReceipt={onOpenInboxReceipt}
+          onDismissReceipt={onDismissInboxReceipt}
+          refreshToken={inboxRefreshToken}
+        />
 
         <GiftRecordList
           records={pg.records}

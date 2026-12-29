@@ -220,18 +220,39 @@ const SectionInformationWeCollect: React.FC = () => (
         timestamp, your language preference for backup reminder emails, the
         number of records stored, each record&apos;s identifier, created and
         updated timestamps, the approximate size of each encrypted record
-        (padded to 512-byte blocks), and the timestamps of your last backup and
-        last backup reminder email.
+        (padded to 512-byte blocks), the timestamps of your last backup and last
+        backup reminder email, and &mdash; if you turn on email forwarding
+        &mdash; your rotatable private forwarding alias (
+        <code>&lt;alias&gt;@in.giveprotocol.net</code>), its enabled and
+        daily-limit settings, and for any unopened email waiting in your
+        temporary inbox, its identifier, raw size in bytes, received timestamp,
+        and 90-day expiration timestamp (never sender, subject, or message
+        content).
       </li>
       <li>
         <strong>Encrypted data Give Protocol cannot read:</strong> every field
         of each gift record (charity name, country, tax ID number, amounts,
         currency, date, goods or services received, recurring status, platform,
         reference number, published charity registry lookup result, and notes),
-        your wrapped private key, and your recovery code (which is never sent to
-        our servers).
+        any unopened raw emails waiting in your temporary receipt inbox
+        (encrypted to your vault&apos;s public key before storage), your wrapped
+        private key, and your recovery code (which is never sent to our
+        servers).
       </li>
     </ul>
+    <p>
+      <strong>Transient processing of forwarded receipt emails.</strong> If you
+      create an optional private forwarding address (
+      <code>&lt;alias&gt;@in.giveprotocol.net</code>), an email sent to that
+      address passes transiently in readable form through Cloudflare Email
+      Routing and our Cloudflare Email Worker&apos;s memory just long enough to
+      look up your alias, encrypt the raw message to your vault&apos;s public
+      key, and write the ciphertext to your temporary inbox (see Section 5.2).
+      Cloudflare Email Routing stores no email content, our Worker does not
+      parse the email body and logs nothing from the message, and the encrypted
+      inbox item is deleted as soon as you confirm or dismiss it in your browser
+      (or automatically after 90 days if left unopened).
+    </p>
     <p>
       <strong>
         Data processed only in your browser (never sent to Give Protocol):
@@ -297,8 +318,9 @@ const SectionHowWeUseInfo: React.FC = () => (
       <li>Process transactions and send confirmations</li>
       <li>
         Provide the Private Giving Records tool (storing your encrypted records,
-        performing anonymous published charity registry lookups at your request,
-        and sending backup reminder emails)
+        receiving and encrypting emails forwarded to your optional private
+        receipt address, performing anonymous published charity registry lookups
+        at your request, and sending backup reminder emails)
       </li>
       <li>Verify charitable organizations and volunteers</li>
       <li>Communicate with you about the Service</li>
@@ -337,16 +359,21 @@ const SectionLegalBasis: React.FC = () => (
       records of outside charitable donations may reveal special-category data
       (such as religious, political, or health-related affiliations), we rely on
       your explicit consent (Article 6(1)(a) and Article 9(2)(a) GDPR) to store
-      your encrypted private giving records and vault metadata and to send
-      backup reminder emails. Before you can use the feature, a first-use screen
-      explains browser-side encryption, local receipt processing, potential
-      sensitive information, recovery-code responsibility, non-use by Give
-      Protocol, registry lookups, and deletion; you must tick an affirmative
-      checkbox to proceed, and we record the consent version and timestamp. You
-      may withdraw consent at any time by selecting{" "}
+      your encrypted private giving records and vault metadata, to operate your
+      optional private receipt-forwarding alias and temporary encrypted inbox if
+      you enable email forwarding, and to send backup reminder emails. Before
+      you can use the feature, a first-use screen explains browser-side
+      encryption, local receipt processing, potential sensitive information,
+      recovery-code responsibility, non-use by Give Protocol, registry lookups,
+      and deletion; you must tick an affirmative checkbox to proceed, and we
+      record the consent version and timestamp. You may turn off email
+      forwarding alone at any time (deleting your forwarding alias and unopened
+      inbox emails while keeping your saved records), or withdraw consent for
+      the entire feature by selecting{" "}
       <strong>Delete all private records</strong> on the page, which immediately
-      deletes all stored private giving records and your wrapped key without
-      affecting the lawfulness of prior processing (Article 7(3) GDPR).
+      deletes all stored private giving records, your forwarding alias, any
+      unopened inbox emails, and your wrapped key without affecting the
+      lawfulness of prior processing (Article 7(3) GDPR).
     </p>
     <p>
       You have the right to lodge a complaint with a supervisory authority if
@@ -470,6 +497,24 @@ const SectionHowWeShare: React.FC = () => (
     </p>
     <p>
       <strong>
+        Inbound receipt email routing for Private Giving Records (Cloudflare).
+      </strong>{" "}
+      If you enable a private receipt-forwarding address (
+      <code>&lt;alias&gt;@in.giveprotocol.net</code>) on the Private Giving
+      Records page, emails sent to that address are received by Cloudflare, Inc.
+      via Cloudflare Email Routing and handed in memory to our Cloudflare Email
+      Worker. Cloudflare states that Email Routing stores no email content. Our
+      Worker performs four steps only: it looks up the alias, fetches your
+      vault&apos;s public key, encrypts the raw email in memory to your public
+      key using HPKE, and stores the ciphertext in our private EU-hosted
+      storage. The Worker does not parse the email body and logs nothing from
+      the message; unknown and disabled aliases are rejected identically, as are
+      messages over 10 MB or over your daily or account inbox limit. This
+      processing is governed by Cloudflare&apos;s Data Processing Addendum (see
+      Section 9.2).
+    </p>
+    <p>
+      <strong>
         Published charity registry lookups for Private Giving Records
         (Supabase).
       </strong>{" "}
@@ -549,6 +594,14 @@ const SectionDataSecurity: React.FC = () => (
         stored ciphertext is padded to 512-byte blocks.
       </li>
       <li>
+        Raw emails sent to your optional private forwarding address (
+        <code>&lt;alias&gt;@in.giveprotocol.net</code>) are encrypted in Worker
+        memory to your vault&apos;s public key using the same HPKE suite (RFC
+        9180: DHKEM P-256, HKDF-SHA256, and AES-256-GCM) and cryptographically
+        bound to your account, message identifier, and key version before being
+        written to private storage.
+      </li>
+      <li>
         Database row-level security restricts donors to their own rows and
         requires records to match the account&apos;s current key version.
       </li>
@@ -607,6 +660,21 @@ const SectionDataRetention: React.FC = () => (
         are deleted with the account. Disaster-recovery backups (Section 7.2)
         contain only ciphertext. Any backup files you download (JSON, CSV,
         print/PDF) remain under your control on your own device.
+      </li>
+      <li>
+        <strong>
+          Private receipt-forwarding alias and temporary encrypted inbox
+        </strong>{" "}
+        (optional rotatable <code>@in.giveprotocol.net</code> alias and
+        HPKE-encrypted raw forwarded emails): your forwarding alias is retained
+        until you rotate it, turn off email import, select{" "}
+        <strong>Delete all private records</strong>, or delete your account.
+        Encrypted raw emails waiting in your temporary inbox are deleted as soon
+        as you confirm and save a gift from the email or dismiss it on the page,
+        when you turn off email import, when you reset your vault or select{" "}
+        <strong>Delete all private records</strong>, when you delete your
+        account, or automatically after <strong>ninety (90) days</strong> if
+        left unopened.
       </li>
       <li>
         <strong>Identity verification documents</strong> (identity-verification
@@ -769,12 +837,13 @@ const SectionYourRights: React.FC = () => (
     <ul>
       <li>
         <strong>Access and data portability:</strong> Because we cannot read
-        stored Private Giving Records, our account-level{" "}
-        <strong>Download my data</strong> export includes a{" "}
-        <code>private_giving_records</code> section containing metadata only,
-        together with a note directing you to <strong>Download backup</strong>{" "}
-        on the Private Giving Records page to export the readable contents in
-        your browser (JSON, CSV, or print/PDF).
+        stored Private Giving Records or unopened inbox emails, our
+        account-level <strong>Download my data</strong> export includes a{" "}
+        <code>private_giving_records</code> section containing metadata only
+        (vault, record, forwarding-alias, and unopened-inbox metadata), together
+        with a note directing you to <strong>Download backup</strong> on the
+        Private Giving Records page to export the readable contents in your
+        browser (JSON, CSV, or print/PDF).
       </li>
       <li>
         <strong>Correction:</strong> You can edit any field of your private
@@ -782,10 +851,14 @@ const SectionYourRights: React.FC = () => (
       </li>
       <li>
         <strong>Erasure and withdrawal of consent:</strong> You can delete
-        records individually on the page, delete all records and your wrapped
-        key at once using <strong>Delete all private records</strong> (which
-        withdraws your consent), or delete your Give Protocol account (which
-        deletes all private giving records and the vault).
+        records individually on the page, turn off email import to delete your
+        forwarding alias and any unopened inbox emails while keeping saved
+        records, delete all records, your alias, any unopened inbox emails, and
+        your wrapped key at once using{" "}
+        <strong>Delete all private records</strong> (which withdraws your
+        consent), or delete your Give Protocol account (which deletes all
+        private giving records, unopened inbox storage files, your alias, and
+        the vault).
       </li>
       <li>
         <strong>Recovery limitation:</strong> Because your records are encrypted
@@ -866,6 +939,23 @@ const SectionInternationalTransfers: React.FC = () => (
         </strong>
         : breadcrumbs from those views are dropped, and error text is replaced
         with fixed codes.
+      </li>
+      <li>
+        <strong>Inbound receipt email routing (Cloudflare)</strong>: if you
+        create an optional private receipt-forwarding address (
+        <code>&lt;alias&gt;@in.giveprotocol.net</code>), emails sent to that
+        address are received across the global edge network operated by
+        Cloudflare, Inc. (United States) via Cloudflare Email Routing and
+        encrypted in memory to your vault&apos;s public key by a Cloudflare
+        Email Worker before the ciphertext is written to our EU-hosted Supabase
+        storage. Cloudflare states that Email Routing stores no email content,
+        and our Worker logs nothing from the message. Where edge routing or
+        processing occurs outside the EEA or United Kingdom, the transfer is
+        covered by the EU&ndash;US Data Privacy Framework adequacy decision
+        (where applicable) and the Standard Contractual Clauses incorporated
+        into Cloudflare&apos;s Data Processing Addendum (Art. 45 and Art.
+        46(2)(c) GDPR), and applies only if you enable and send mail to your
+        private forwarding address.
       </li>
       <li>
         <strong>Transactional email delivery (Resend)</strong>: recipient email

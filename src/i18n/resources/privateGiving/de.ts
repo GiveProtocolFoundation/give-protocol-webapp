@@ -18,6 +18,26 @@ const privateGivingDe = {
   "privateGiving.dashboard.selfRecorded": "Selbst erfasst",
   "privateGiving.dashboard.manageLink": "Verwalten",
 
+  "privateGiving.email.title": "E-Mail-Weiterleitung",
+  "privateGiving.email.explain":
+    "Leiten Sie Spendenbescheinigungen an Ihre private Adresse weiter. Eingehende E-Mails werden mit Ihrem Tresorschlüssel verschlüsselt und nach dem Bestätigen oder Verwerfen (oder nach 90 Tagen) gelöscht.",
+  "privateGiving.email.devPreviewNote":
+    "Die E-Mail-Weiterleitung erfordert ein angemeldetes Live-Konto mit aktivierter Postfach-Migration.",
+  "privateGiving.email.enable": "Private Weiterleitungsadresse erstellen",
+  "privateGiving.email.rotate": "Adresse rotieren",
+  "privateGiving.email.disable": "E-Mail-Import deaktivieren",
+  "privateGiving.email.disableConfirm":
+    "Beim Deaktivieren des E-Mail-Imports werden Ihre Weiterleitungsadresse und ungeöffnete E-Mails gelöscht. Ihre bestätigten Aufzeichnungen bleiben erhalten.",
+  "privateGiving.email.disableConfirmButton": "Deaktivieren und Postfach löschen",
+  "privateGiving.email.inboxHeading": "Temporäres Postfach",
+  "privateGiving.email.inboxEmpty": "Keine ungeöffneten E-Mail-Belege vorhanden.",
+  "privateGiving.email.expires": "läuft ab",
+  "privateGiving.email.open": "Öffnen",
+  "privateGiving.email.dismiss": "Verwerfen",
+  "privateGiving.email.gmailTitle": "Bestätigung der Gmail-Weiterleitung",
+  "privateGiving.email.gmailCode": "Bestätigungscode:",
+  "privateGiving.email.gmailLink": "Bestätigungslink öffnen",
+
   "privateGiving.page.title": "Private Spendenaufzeichnungen",
   "privateGiving.page.subtitle":
     "Ihre eigene Aufzeichnung von Spenden außerhalb von Give Protocol. Fügen Sie sie anhand eines Belegs oder von Hand hinzu.",

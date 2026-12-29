@@ -15,6 +15,11 @@ import {
   forgetVaultKey,
   type StoredVaultKey,
 } from "@/lib/privateGiving/keyStore";
+import { openInboxEmail } from "@/lib/privateGiving/vaultCrypto";
+import {
+  clearReceiptInboxItems,
+  disableEmailImport,
+} from "@/lib/privateGiving/emailInboxRepository";
 import {
   createVault as createVaultOp,
   deleteAllPrivateGiving,
@@ -65,6 +70,10 @@ export interface PrivateGivingState {
   restore: (records: StoredGiftRecord[]) => Promise<RestoreResult>;
   markBackedUp: () => Promise<void>;
   deleteEverything: () => Promise<void>;
+  decryptInboxEmail: (
+    messageId: string,
+    encrypted: Uint8Array,
+  ) => Promise<Uint8Array>;
   reload: () => Promise<void>;
 }
 
@@ -215,6 +224,11 @@ export function usePrivateGiving(
   const resetVault = useCallback(
     async (recoveryCode: string) => {
       if (!vault) throw new PrivateGivingError("vault_missing");
+      if (!IS_PRIVATE_GIVING_DEV_PREVIEW) {
+        await clearReceiptInboxItems(vault.user_id).catch(() => {
+          // Database reset RPC clears any remaining inbox metadata rows
+        });
+      }
       const key = await resetVaultOp(repo, vault, recoveryCode);
       const row = await repo.getVault(vault.user_id);
       setVault(row);
@@ -270,6 +284,11 @@ export function usePrivateGiving(
 
   const deleteEverything = useCallback(async () => {
     if (!userId) return;
+    if (!IS_PRIVATE_GIVING_DEV_PREVIEW) {
+      await disableEmailImport(userId).catch(() => {
+        // Database deletion RPC removes alias and inbox rows as well
+      });
+    }
     await deleteAllPrivateGiving(repo, userId);
     keyRef.current = null;
     setVault(null);
@@ -277,6 +296,18 @@ export function usePrivateGiving(
     setUnreadable(0);
     setStatus("no-vault");
   }, [repo, userId]);
+
+  const decryptInboxEmail = useCallback(
+    async (messageId: string, encrypted: Uint8Array): Promise<Uint8Array> => {
+      const key = requireKey();
+      return openInboxEmail(key.keyPair, encrypted, {
+        userId: key.userId,
+        messageId,
+        keyVersion: key.keyVersion,
+      });
+    },
+    [requireKey],
+  );
 
   return {
     status,
@@ -293,6 +324,7 @@ export function usePrivateGiving(
     restore,
     markBackedUp,
     deleteEverything,
+    decryptInboxEmail,
     reload,
   };
 }
