@@ -300,11 +300,12 @@ export function usePrivateGiving(
   const decryptInboxEmail = useCallback(
     async (messageId: string, encrypted: Uint8Array): Promise<Uint8Array> => {
       const key = requireKey();
-      return openInboxEmail(key.keyPair, encrypted, {
+      const decrypted = await openInboxEmail(key.keyPair, encrypted, {
         userId: key.userId,
         messageId,
         keyVersion: key.keyVersion,
       });
+      return decrypted;
     },
     [requireKey],
   );
