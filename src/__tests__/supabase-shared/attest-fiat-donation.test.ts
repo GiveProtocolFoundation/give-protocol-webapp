@@ -251,3 +251,15 @@ describe("Edge Function Moonbase/Moonbeam cleanup contracts", () => {
     expect(source).toContain('reason: "unsupported_chain"');
   });
 });
+
+describe("attest-fiat-donation caller check", () => {
+  it("refuses callers other than our own before reading or signing anything", () => {
+    const source = fs.readFileSync(
+      path.join(FUNCTIONS_DIR, "attest-fiat-donation/index.ts"),
+      "utf8",
+    );
+    const check = source.indexOf("isScheduledCall(req, env.supabaseKey)");
+    expect(check).toBeGreaterThan(-1);
+    expect(check).toBeLessThan(source.indexOf("await fetchPendingDonations("));
+  });
+});

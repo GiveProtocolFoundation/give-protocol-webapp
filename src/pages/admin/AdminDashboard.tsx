@@ -402,6 +402,7 @@ const ALERT_ROUTES: Record<string, string> = {
   paypal_event_failed: "/admin/donations",
   recovery_to_invoice: "/admin/fiat-forwarding",
   recovery_invoice_overdue: "/admin/fiat-forwarding",
+  scheduled_payout_problem: "/admin/donations",
 };
 
 /** One priority alert banner for a grouped alert. */

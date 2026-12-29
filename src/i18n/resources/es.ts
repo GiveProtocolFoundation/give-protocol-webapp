@@ -1210,6 +1210,17 @@ export default {
       "Cuenta de Donante No Encontrada. Este correo está registrado como cuenta de organización. Utilice el inicio de sesión para organizaciones.",
     "auth.donorLogin.signingIn": "Iniciando sesión…",
     "auth.donorLogin.redirecting": "Redirigiendo en {{count}}...",
+    "auth.signin.emailLink": "Enviarme un enlace de acceso",
+    "auth.signin.linkSent":
+      "Si esa dirección tiene una cuenta, le enviamos un enlace de acceso.",
+    "auth.signin.linkNeedsEmail": "Primero escriba su correo electrónico.",
+    "auth.signin.linkFailed":
+      "No se pudo enviar el enlace. Inténtelo de nuevo en unos minutos.",
+    "auth.passkeySetup.title": "Correo confirmado",
+    "auth.passkeySetup.body":
+      "Añada una llave de acceso para entrar la próxima vez con su huella, su rostro o el bloqueo de pantalla.",
+    "auth.passkeySetup.add": "Añadir llave de acceso",
+    "auth.passkeySetup.skip": "Ahora no",
     "auth.donorReg.pleaseWait": "Espere por favor…",
     "auth.donorReg.signUpPasskey": "Registrarse con Passkey",
     "auth.donorReg.withGoogle": "Continuar con Google",
@@ -1926,6 +1937,8 @@ export default {
     "charity.contacts.name": "Nombre completo",
     "charity.contacts.email": "Correo electrónico",
     "charity.contacts.phone": "Teléfono (opcional)",
+    "charity.contacts.phoneConsent":
+      "Al añadir un número de móvil, confirmas que su titular acepta recibir avisos de seguridad por SMS de Give Protocol. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para dejar de recibirlos.",
     "charity.contacts.request": "Solicitar cambio",
     "charity.contacts.loadError": "No se pudieron cargar tus contactos.",
     "charity.contactLink.confirmTitle": "Confirma tu correo electrónico",

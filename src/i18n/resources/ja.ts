@@ -1171,6 +1171,17 @@ export default {
       "寄付者アカウントが見つかりません。このメールアドレスはチャリティアカウントとして登録されています。チャリティログインをご利用ください。",
     "auth.donorLogin.signingIn": "サインイン中…",
     "auth.donorLogin.redirecting": "{{count}}秒後にリダイレクトします...",
+    "auth.signin.emailLink": "ログインリンクをメールで受け取る",
+    "auth.signin.linkSent":
+      "そのアドレスのアカウントがある場合は、ログインリンクを送信しました。",
+    "auth.signin.linkNeedsEmail": "まずメールアドレスを入力してください。",
+    "auth.signin.linkFailed":
+      "リンクを送信できませんでした。数分後にもう一度お試しください。",
+    "auth.passkeySetup.title": "メールアドレスを確認しました",
+    "auth.passkeySetup.body":
+      "パスキーを追加すると、次回から指紋、顔、または画面ロックでログインできます。",
+    "auth.passkeySetup.add": "パスキーを追加",
+    "auth.passkeySetup.skip": "後で",
     "auth.donorReg.pleaseWait": "お待ちください…",
     "auth.donorReg.signUpPasskey": "パスキーで登録",
     "auth.donorReg.withGoogle": "Googleで続行",
@@ -1881,6 +1892,8 @@ export default {
     "charity.contacts.name": "氏名",
     "charity.contacts.email": "メールアドレス",
     "charity.contacts.phone": "電話番号（任意）",
+    "charity.contacts.phoneConsent":
+      "携帯電話番号を追加すると、その番号の所有者がGive ProtocolからのSMSによるセキュリティ通知の受信に同意していることを確認したものとみなされます。メッセージ料金とデータ通信料がかかる場合があります。停止するにはSTOPと返信してください。",
     "charity.contacts.request": "変更を申請",
     "charity.contacts.loadError": "連絡先を読み込めませんでした。",
     "charity.contactLink.confirmTitle": "メールアドレスを確認",

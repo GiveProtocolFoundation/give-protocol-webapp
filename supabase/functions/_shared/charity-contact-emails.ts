@@ -131,11 +131,13 @@ export async function sendContactChangeRequested(
  * @param env - Email settings
  * @param details - The change
  * @param token - Confirmation token
+ * @param phone - Number that will get security texts, if one was given
  */
 export async function sendContactConfirmation(
   env: ContactEmailEnv,
   details: ContactEmailDetails,
   token: string,
+  phone: string | null,
 ): Promise<void> {
   const label = CONTACT_LABELS[details.contact];
   await send(
@@ -146,6 +148,13 @@ export async function sendContactConfirmation(
     <p><strong>${escapeHtml(details.charityName)}</strong> named you as its
        ${label} on Give Protocol. You would receive its security notices,
        including changes to where its donations are paid.</p>
+    ${
+      phone === null
+        ? ""
+        : `<p>By confirming, you also agree to get these notices by text at
+       ${escapeHtml(phone)}. Message and data rates may apply. Reply STOP to a
+       text to end them.</p>`
+    }
     ${button(pageUrl(env, "confirm-contact-change", token), "Confirm my email address", "#10b981")}
     <p>The change takes effect 72 hours after you confirm.</p>
     <p style="font-size:12px;color:#6b7280;">This link expires in 24 hours and can only be used once.

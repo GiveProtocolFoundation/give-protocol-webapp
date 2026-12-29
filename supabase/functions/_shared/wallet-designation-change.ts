@@ -10,6 +10,7 @@
  */
 
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { textCurrentContacts } from "./security-texts.ts";
 import { sendChangeConfirmationEmail } from "./wallet-designation-cooldown-emails.ts";
 
 export interface ChangeProfile {
@@ -243,6 +244,11 @@ export async function startWalletChange(
     wallet_kind: args.walletKind,
     action: "change_email_sent",
   });
+  await textCurrentContacts(
+    args.serviceClient,
+    args.profile.id,
+    "wallet_requested",
+  );
 
   return true;
 }

@@ -1136,6 +1136,16 @@ export default {
       "لم يُعثر على حساب متبرع. هذا البريد الإلكتروني مسجل كحساب جمعية خيرية. يرجى استخدام بوابة تسجيل دخول الجمعيات الخيرية.",
     "auth.donorLogin.signingIn": "جارٍ تسجيل الدخول…",
     "auth.donorLogin.redirecting": "إعادة التوجيه خلال {{count}}...",
+    "auth.signin.emailLink": "أرسل لي رابط تسجيل الدخول",
+    "auth.signin.linkSent":
+      "إذا كان لهذا العنوان حساب، فرابط تسجيل الدخول في الطريق إليك.",
+    "auth.signin.linkNeedsEmail": "أدخل بريدك الإلكتروني أولاً.",
+    "auth.signin.linkFailed": "تعذّر إرسال الرابط. حاول مرة أخرى بعد بضع دقائق.",
+    "auth.passkeySetup.title": "تم تأكيد البريد الإلكتروني",
+    "auth.passkeySetup.body":
+      "أضف مفتاح مرور لتسجيل الدخول في المرة القادمة ببصمتك أو وجهك أو قفل الشاشة.",
+    "auth.passkeySetup.add": "إضافة مفتاح مرور",
+    "auth.passkeySetup.skip": "ليس الآن",
     "auth.donorReg.pleaseWait": "يرجى الانتظار…",
     "auth.donorReg.signUpPasskey": "التسجيل بمفتاح المرور",
     "auth.donorReg.withGoogle": "المتابعة مع Google",
@@ -1824,6 +1834,8 @@ export default {
     "charity.contacts.name": "الاسم الكامل",
     "charity.contacts.email": "البريد الإلكتروني",
     "charity.contacts.phone": "الهاتف (اختياري)",
+    "charity.contacts.phoneConsent":
+      "بإضافة رقم جوال، فإنك تؤكد أن صاحبه يوافق على تلقي إشعارات الأمان عبر الرسائل النصية من Give Protocol. قد تُطبَّق رسوم الرسائل والبيانات. أرسل STOP لإيقافها.",
     "charity.contacts.request": "طلب التغيير",
     "charity.contacts.loadError": "تعذر تحميل جهات الاتصال.",
     "charity.contactLink.confirmTitle": "أكد بريدك الإلكتروني",

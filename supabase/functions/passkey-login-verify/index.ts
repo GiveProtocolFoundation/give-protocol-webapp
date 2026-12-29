@@ -43,6 +43,23 @@ function errorResponse(message: string, status: number): Response {
 }
 
 /**
+ * Reads the challenge from the assertion's clientDataJSON. The value is only
+ * used to find our stored copy; the signature over it is verified afterwards.
+ */
+function readSignedChallenge(response: Record<string, unknown>): string | null {
+  try {
+    const inner = response.response as { clientDataJSON?: string } | undefined;
+    const base64 = (inner?.clientDataJSON ?? "")
+      .replaceAll("-", "+")
+      .replaceAll("_", "/");
+    const { challenge } = JSON.parse(atob(base64));
+    return typeof challenge === "string" ? challenge : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Generate a Supabase session for the given user via magic link verification.
  * Same pattern as wallet-auth/index.ts generateSession().
  */
@@ -157,14 +174,21 @@ serve(async (req: Request) => {
     }
 
     // Find matching challenge
+    // Use up the challenge this browser actually signed. Taking the newest one
+    // in the table failed whenever two people signed in at once.
+    const signedChallenge = readSignedChallenge(response);
+    if (!signedChallenge) {
+      return errorResponse("Invalid authentication response", 400);
+    }
+
     const { data: challengeRow, error: challengeError } = await supabase
       .from("passkey_challenges")
-      .select("challenge")
+      .delete()
       .eq("type", "authentication")
+      .eq("challenge", signedChallenge)
       .gt("expires_at", new Date().toISOString())
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .single();
+      .select("challenge")
+      .maybeSingle();
 
     if (challengeError || !challengeRow) {
       return errorResponse(
@@ -173,7 +197,6 @@ serve(async (req: Request) => {
       );
     }
 
-    // Decode stored public key from base64
     const publicKeyBytes = Uint8Array.from(
       atob(passkey.public_key),
       (c: string) => c.charCodeAt(0),
@@ -212,10 +235,6 @@ serve(async (req: Request) => {
       .eq("credential_id", credentialId);
 
     // Clean up the used challenge
-    await supabase
-      .from("passkey_challenges")
-      .delete()
-      .eq("challenge", challengeRow.challenge);
 
     // Generate session
     const sessionResult = await generateSession(supabase, passkey.user_id);

@@ -922,6 +922,8 @@ export default {
     "charity.contacts.name": "Full name",
     "charity.contacts.email": "Email address",
     "charity.contacts.phone": "Phone (optional)",
+    "charity.contacts.phoneConsent":
+      "By adding a mobile number, you confirm its owner agrees to get security notices by text from Give Protocol. Message and data rates may apply. Reply STOP to end.",
     "charity.contacts.request": "Request change",
     "charity.contacts.loadError": "Could not load your contacts.",
     "charity.contactLink.confirmTitle": "Confirm your email address",
@@ -1552,6 +1554,17 @@ export default {
     "auth.donorLogin.redirecting": "Redirecting in {{count}}...",
 
     // Donor registration
+    "auth.signin.emailLink": "Email me a sign-in link",
+    "auth.signin.linkSent":
+      "If that address has an account, a sign-in link is on its way.",
+    "auth.signin.linkNeedsEmail": "Enter your email address first.",
+    "auth.signin.linkFailed":
+      "The link could not be sent. Please try again in a few minutes.",
+    "auth.passkeySetup.title": "Email confirmed",
+    "auth.passkeySetup.body":
+      "Add a passkey to sign in next time with your fingerprint, face or screen lock.",
+    "auth.passkeySetup.add": "Add passkey",
+    "auth.passkeySetup.skip": "Not now",
     "auth.donorReg.pleaseWait": "Please wait\u2026",
     "auth.donorReg.signUpPasskey": "Sign up with Passkey",
     "auth.donorReg.withGoogle": "Continue with Google",

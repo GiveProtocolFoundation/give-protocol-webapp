@@ -140,18 +140,15 @@ export const DonorRegistration: React.FC = () => {
     }
     try {
       await signUpWithPasskey(email);
+      navigate(
+        `/auth/registration-success?type=donor&email=${encodeURIComponent(email)}`,
+      );
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Passkey sign-up failed";
-      if (
-        !message.includes("cancelled") &&
-        !message.includes("AbortError") &&
-        !message.includes("NotAllowedError")
-      ) {
-        setError(message);
-      }
+      setError(message);
     }
-  }, [email, signUpWithPasskey, t]);
+  }, [email, navigate, signUpWithPasskey, t]);
 
   const handleGoogleSignUp = useCallback(async () => {
     setError("");

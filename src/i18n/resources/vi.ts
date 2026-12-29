@@ -1174,6 +1174,17 @@ export default {
       "Không tìm thấy tài khoản nhà tài trợ. Email này được đăng ký dưới tài khoản tổ chức từ thiện. Vui lòng sử dụng cổng đăng nhập dành cho tổ chức từ thiện.",
     "auth.donorLogin.signingIn": "Đang đăng nhập…",
     "auth.donorLogin.redirecting": "Đang chuyển hướng sau {{count}}...",
+    "auth.signin.emailLink": "Gửi cho tôi liên kết đăng nhập qua email",
+    "auth.signin.linkSent":
+      "Nếu địa chỉ này có tài khoản, liên kết đăng nhập đang được gửi đến.",
+    "auth.signin.linkNeedsEmail": "Vui lòng nhập địa chỉ email trước.",
+    "auth.signin.linkFailed":
+      "Không gửi được liên kết. Vui lòng thử lại sau vài phút.",
+    "auth.passkeySetup.title": "Đã xác nhận email",
+    "auth.passkeySetup.body":
+      "Thêm khóa truy cập để lần sau đăng nhập bằng vân tay, khuôn mặt hoặc khóa màn hình.",
+    "auth.passkeySetup.add": "Thêm khóa truy cập",
+    "auth.passkeySetup.skip": "Để sau",
     "auth.donorReg.pleaseWait": "Vui lòng chờ…",
     "auth.donorReg.signUpPasskey": "Đăng ký bằng Passkey",
     "auth.donorReg.withGoogle": "Tiếp tục với Google",
@@ -1877,6 +1888,8 @@ export default {
     "charity.contacts.name": "Họ và tên",
     "charity.contacts.email": "Địa chỉ email",
     "charity.contacts.phone": "Điện thoại (không bắt buộc)",
+    "charity.contacts.phoneConsent":
+      "Khi thêm số di động, bạn xác nhận chủ số đồng ý nhận thông báo bảo mật qua tin nhắn SMS từ Give Protocol. Có thể áp dụng cước tin nhắn và dữ liệu. Trả lời STOP để ngừng nhận.",
     "charity.contacts.request": "Yêu cầu thay đổi",
     "charity.contacts.loadError": "Không thể tải danh sách liên hệ của bạn.",
     "charity.contactLink.confirmTitle": "Xác nhận địa chỉ email của bạn",

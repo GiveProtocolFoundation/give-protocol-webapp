@@ -28,6 +28,7 @@ const second: CharityContact = {
   contact: "second_contact",
   name: "Bob",
   email: "bob@example.org",
+  phone: "+12025550123",
 };
 
 /**
@@ -48,6 +49,7 @@ describe("CharityContactsCard", () => {
 
   it("requests a change of the representative", async () => {
     renderCard([representative, second]);
+    expect(await screen.findByText("+12025550123")).toBeTruthy();
     fireEvent.click((await screen.findAllByText("Change"))[0]);
     fireEvent.change(screen.getByLabelText("Full name"), {
       target: { value: "Dee" },
@@ -75,7 +77,10 @@ describe("CharityContactsCard", () => {
     invoke.mockResolvedValue({ data: null, error: { message: "Refused" } });
     renderCard([representative, second]);
     fireEvent.click((await screen.findAllByText("Change"))[1]);
-    expect(screen.queryByLabelText("Phone (optional)")).toBeNull();
+    // The mocked Input leaves helperText on the input as an attribute.
+    expect(
+      screen.getByLabelText("Phone (optional)").getAttribute("helpertext"),
+    ).toMatch(/agrees to get security notices by text/);
     fireEvent.submit(screen.getByRole("form"));
     expect(await screen.findByText("Refused")).toBeTruthy();
     fireEvent.click(screen.getByText("Cancel"));

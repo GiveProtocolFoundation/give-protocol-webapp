@@ -1143,6 +1143,17 @@ export default {
       "기부자 계정을 찾을 수 없습니다. 이 이메일은 자선단체 계정으로 등록되어 있습니다. 자선단체 로그인을 이용해 주세요.",
     "auth.donorLogin.signingIn": "로그인 중…",
     "auth.donorLogin.redirecting": "{{count}}초 후 이동합니다...",
+    "auth.signin.emailLink": "이메일로 로그인 링크 받기",
+    "auth.signin.linkSent":
+      "해당 주소의 계정이 있으면 로그인 링크가 발송됩니다.",
+    "auth.signin.linkNeedsEmail": "먼저 이메일 주소를 입력하세요.",
+    "auth.signin.linkFailed":
+      "링크를 보내지 못했습니다. 몇 분 후 다시 시도해 주세요.",
+    "auth.passkeySetup.title": "이메일 확인 완료",
+    "auth.passkeySetup.body":
+      "패스키를 추가하면 다음부터 지문, 얼굴 또는 화면 잠금으로 로그인할 수 있습니다.",
+    "auth.passkeySetup.add": "패스키 추가",
+    "auth.passkeySetup.skip": "나중에",
     "auth.donorReg.pleaseWait": "잠시만 기다려 주세요…",
     "auth.donorReg.signUpPasskey": "패스키로 가입",
     "auth.donorReg.withGoogle": "Google로 계속하기",
@@ -1837,6 +1848,8 @@ export default {
     "charity.contacts.name": "성명",
     "charity.contacts.email": "이메일 주소",
     "charity.contacts.phone": "전화번호(선택)",
+    "charity.contacts.phoneConsent":
+      "휴대전화 번호를 추가하면 해당 번호의 소유자가 Give Protocol의 보안 알림 문자 수신에 동의했음을 확인하는 것입니다. 메시지 및 데이터 요금이 부과될 수 있습니다. 수신을 중단하려면 STOP이라고 회신하세요.",
     "charity.contacts.request": "변경 요청",
     "charity.contacts.loadError": "연락처를 불러올 수 없습니다.",
     "charity.contactLink.confirmTitle": "이메일 주소 확인",

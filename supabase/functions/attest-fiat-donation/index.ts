@@ -13,6 +13,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { ethers } from 'https://esm.sh/ethers@6';
+import { isScheduledCall } from '../_shared/cron-auth.ts';
 import {
   loadAttestationEnvConfig,
   type AttestationEnvConfig,
@@ -402,6 +403,12 @@ async function handleAttestationRequest(req: Request): Promise<Response> {
   const envResult = loadEnvConfig();
   if (envResult instanceof Response) return envResult;
   const env = envResult;
+
+  // Signing spends the attester wallet's gas: only our own functions, the
+  // scheduler or an operator may ask for it.
+  if (!isScheduledCall(req, env.supabaseKey)) {
+    return jsonError(401, 'Unauthorized');
+  }
 
   // Parse optional donationId
   let donationId: string | undefined;

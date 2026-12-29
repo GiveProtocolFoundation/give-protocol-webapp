@@ -1227,6 +1227,17 @@ export default {
       "Compte Donateur Introuvable. Cet e-mail est enregistré en tant que compte d'organisation. Veuillez utiliser la connexion Organisation.",
     "auth.donorLogin.signingIn": "Connexion en cours…",
     "auth.donorLogin.redirecting": "Redirection dans {{count}}...",
+    "auth.signin.emailLink": "M'envoyer un lien de connexion",
+    "auth.signin.linkSent":
+      "Si un compte existe pour cette adresse, un lien de connexion est en route.",
+    "auth.signin.linkNeedsEmail": "Saisissez d'abord votre adresse e-mail.",
+    "auth.signin.linkFailed":
+      "Le lien n'a pas pu être envoyé. Réessayez dans quelques minutes.",
+    "auth.passkeySetup.title": "Adresse e-mail confirmée",
+    "auth.passkeySetup.body":
+      "Ajoutez une clé d'accès pour vous connecter la prochaine fois avec votre empreinte, votre visage ou le verrouillage de l'écran.",
+    "auth.passkeySetup.add": "Ajouter une clé d'accès",
+    "auth.passkeySetup.skip": "Pas maintenant",
     "auth.donorReg.pleaseWait": "Veuillez patienter…",
     "auth.donorReg.signUpPasskey": "S'inscrire avec une Passkey",
     "auth.donorReg.withGoogle": "Continuer avec Google",
@@ -1963,6 +1974,8 @@ export default {
     "charity.contacts.name": "Nom complet",
     "charity.contacts.email": "Adresse e-mail",
     "charity.contacts.phone": "Téléphone (facultatif)",
+    "charity.contacts.phoneConsent":
+      "En ajoutant un numéro de mobile, vous confirmez que son titulaire accepte de recevoir des avis de sécurité par SMS de Give Protocol. Des frais de messages et de données peuvent s’appliquer. Répondez STOP pour ne plus en recevoir.",
     "charity.contacts.request": "Demander le changement",
     "charity.contacts.loadError": "Impossible de charger vos contacts.",
     "charity.contactLink.confirmTitle": "Confirmez votre adresse e-mail",

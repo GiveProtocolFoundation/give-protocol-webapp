@@ -1219,6 +1219,17 @@ export default {
       "Spenderkonto nicht gefunden. Diese E-Mail ist als Organisationskonto registriert. Bitte verwenden Sie die Organisations-Anmeldung.",
     "auth.donorLogin.signingIn": "Anmeldung läuft…",
     "auth.donorLogin.redirecting": "Weiterleitung in {{count}}...",
+    "auth.signin.emailLink": "Anmeldelink per E-Mail senden",
+    "auth.signin.linkSent":
+      "Falls zu dieser Adresse ein Konto besteht, ist ein Anmeldelink unterwegs.",
+    "auth.signin.linkNeedsEmail": "Geben Sie zuerst Ihre E-Mail-Adresse ein.",
+    "auth.signin.linkFailed":
+      "Der Link konnte nicht gesendet werden. Bitte versuchen Sie es in einigen Minuten erneut.",
+    "auth.passkeySetup.title": "E-Mail bestätigt",
+    "auth.passkeySetup.body":
+      "Fügen Sie einen Passkey hinzu, um sich beim nächsten Mal per Fingerabdruck, Gesicht oder Displaysperre anzumelden.",
+    "auth.passkeySetup.add": "Passkey hinzufügen",
+    "auth.passkeySetup.skip": "Jetzt nicht",
     "auth.donorReg.pleaseWait": "Bitte warten…",
     "auth.donorReg.signUpPasskey": "Mit Passkey registrieren",
     "auth.donorReg.withGoogle": "Weiter mit Google",
@@ -1966,6 +1977,8 @@ export default {
     "charity.contacts.name": "Vollständiger Name",
     "charity.contacts.email": "E-Mail-Adresse",
     "charity.contacts.phone": "Telefon (optional)",
+    "charity.contacts.phoneConsent":
+      "Mit der Angabe einer Mobilnummer bestätigen Sie, dass deren Inhaber Sicherheitshinweise von Give Protocol per SMS erhalten möchte. Es können Nachrichten- und Datengebühren anfallen. Zum Beenden mit STOP antworten.",
     "charity.contacts.request": "Änderung beantragen",
     "charity.contacts.loadError": "Ihre Kontakte konnten nicht geladen werden.",
     "charity.contactLink.confirmTitle": "Bestätigen Sie Ihre E-Mail-Adresse",

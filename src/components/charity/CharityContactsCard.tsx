@@ -149,6 +149,9 @@ function ContactRow({ contact, onEdit, onCancelChange }: ContactRowProps) {
         {contact.email !== null && (
           <span className="block text-content-secondary">{contact.email}</span>
         )}
+        {contact.phone !== null && (
+          <span className="block text-content-secondary">{contact.phone}</span>
+        )}
       </p>
       {contact.change_status !== null && <OpenChange contact={contact} />}
       {contact.change_status === null ? (
@@ -255,14 +258,16 @@ function ContactForm({ contact, onClose, onRequested }: ContactFormProps) {
         maxLength={200}
         required
       />
-      {contact === "authorized_representative" && (
-        <Input
-          name="phone"
-          type="tel"
-          label={t("charity.contacts.phone", "Phone (optional)")}
-          maxLength={200}
-        />
-      )}
+      <Input
+        name="phone"
+        type="tel"
+        label={t("charity.contacts.phone", "Phone (optional)")}
+        helperText={t(
+          "charity.contacts.phoneConsent",
+          "By adding a mobile number, you confirm its owner agrees to get security notices by text from Give Protocol. Message and data rates may apply. Reply STOP to end.",
+        )}
+        maxLength={200}
+      />
       {error !== null && (
         <p className="text-sm text-red-600" role="alert">
           {error}
