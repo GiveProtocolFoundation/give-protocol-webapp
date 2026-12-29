@@ -1767,6 +1767,8 @@ export default {
     "charity.contacts.name": "姓名",
     "charity.contacts.email": "电子邮件地址",
     "charity.contacts.phone": "电话（选填）",
+    "charity.contacts.phoneConsent":
+      "添加手机号码即表示您确认该号码的所有者同意接收 Give Protocol 发送的安全通知短信。可能会产生短信和流量费用。回复 STOP 即可停止接收。",
     "charity.contacts.request": "申请变更",
     "charity.contacts.loadError": "无法加载您的联系人。",
     "charity.contactLink.confirmTitle": "确认您的电子邮件地址",

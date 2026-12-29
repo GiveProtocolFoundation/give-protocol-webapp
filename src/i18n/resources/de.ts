@@ -1977,6 +1977,8 @@ export default {
     "charity.contacts.name": "Vollständiger Name",
     "charity.contacts.email": "E-Mail-Adresse",
     "charity.contacts.phone": "Telefon (optional)",
+    "charity.contacts.phoneConsent":
+      "Mit der Angabe einer Mobilnummer bestätigen Sie, dass deren Inhaber Sicherheitshinweise von Give Protocol per SMS erhalten möchte. Es können Nachrichten- und Datengebühren anfallen. Zum Beenden mit STOP antworten.",
     "charity.contacts.request": "Änderung beantragen",
     "charity.contacts.loadError": "Ihre Kontakte konnten nicht geladen werden.",
     "charity.contactLink.confirmTitle": "Bestätigen Sie Ihre E-Mail-Adresse",

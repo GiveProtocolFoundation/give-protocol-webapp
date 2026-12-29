@@ -1803,6 +1803,8 @@ export default {
     "charity.contacts.name": "ชื่อ-นามสกุล",
     "charity.contacts.email": "อีเมล",
     "charity.contacts.phone": "โทรศัพท์ (ไม่บังคับ)",
+    "charity.contacts.phoneConsent":
+      "การเพิ่มหมายเลขโทรศัพท์มือถือถือเป็นการยืนยันว่าเจ้าของหมายเลขยินยอมรับการแจ้งเตือนด้านความปลอดภัยทาง SMS จาก Give Protocol อาจมีค่าบริการข้อความและอินเทอร์เน็ต ตอบกลับ STOP เพื่อหยุดรับ",
     "charity.contacts.request": "ขอเปลี่ยนแปลง",
     "charity.contacts.loadError": "ไม่สามารถโหลดผู้ติดต่อของคุณได้",
     "charity.contactLink.confirmTitle": "ยืนยันอีเมลของคุณ",

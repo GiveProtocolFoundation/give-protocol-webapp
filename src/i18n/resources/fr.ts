@@ -1974,6 +1974,8 @@ export default {
     "charity.contacts.name": "Nom complet",
     "charity.contacts.email": "Adresse e-mail",
     "charity.contacts.phone": "Téléphone (facultatif)",
+    "charity.contacts.phoneConsent":
+      "En ajoutant un numéro de mobile, vous confirmez que son titulaire accepte de recevoir des avis de sécurité par SMS de Give Protocol. Des frais de messages et de données peuvent s’appliquer. Répondez STOP pour ne plus en recevoir.",
     "charity.contacts.request": "Demander le changement",
     "charity.contacts.loadError": "Impossible de charger vos contacts.",
     "charity.contactLink.confirmTitle": "Confirmez votre adresse e-mail",
