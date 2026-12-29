@@ -21,7 +21,7 @@ import {
 } from "./charity-contact-emails.ts";
 import { HttpError, type JsonBody } from "./json-endpoint.ts";
 import { screenAndRecordSanctions } from "./ofac-screening.ts";
-import { textCurrentContacts } from "./security-texts.ts";
+import { textCurrentContacts, toDialable } from "./security-texts.ts";
 import { createToken, isToken, sha256Hex } from "./secure-token.ts";
 import { buildNoticeRecipients } from "./wallet-designation-recipients.ts";
 
@@ -148,12 +148,14 @@ export function parseNewContact(body: JsonBody): NewContact {
   if ([name, email, phone].some((text) => text.length > MAX_FIELD_LENGTH)) {
     throw new HttpError(400, "One of the fields is too long.");
   }
-  return {
-    contact: body.contact,
-    name,
-    email,
-    phone: phone || null,
-  };
+  const dialable = toDialable(phone);
+  if (phone && !dialable) {
+    throw new HttpError(
+      400,
+      "Enter a valid phone number. Outside the US and Canada, start with + and the country code.",
+    );
+  }
+  return { contact: body.contact, name, email, phone: dialable };
 }
 
 /**
@@ -387,6 +389,8 @@ export async function requestContactChange(
       new_name: next.name,
       new_email: next.email,
       new_phone: next.phone,
+      // The form asks for consent to texts beside the phone field.
+      text_consent_at: next.phone ? now.toISOString() : null,
       requested_by: requester.id,
       confirm_token_hash: await sha256Hex(token),
       confirm_expires_at: new Date(
