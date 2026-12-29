@@ -7,12 +7,7 @@ import { validateAmount } from "@/utils/validation";
 import { useToast } from "@/contexts/ToastContext";
 import { Logger } from "@/utils/logger";
 import { ethers } from "ethers";
-import {
-  getContractAddress,
-  CHAIN_IDS,
-  CHAIN_CONFIGS,
-  type ChainId,
-} from "@/config/contracts";
+import { CHAIN_IDS, CHAIN_CONFIGS, type ChainId } from "@/config/contracts";
 import { getERC20TokensForChain, type TokenConfig } from "@/config/tokens";
 import { TokenSelector } from "./TokenSelector";
 import { DualAmountInput } from "./DualAmountInput";
@@ -26,6 +21,16 @@ import {
   getRequiredWrapAmount,
   wrapNative,
 } from "@/utils/wrapNative";
+import { toTokenDecimal } from "@/utils/donationV3";
+import {
+  MINIMUM_SCHEDULE_USD,
+  ScheduleProblemError,
+  approveExactAmount,
+  getCheckedTokenPrice,
+  getReadyDistributionAddress,
+  type ScheduleProblem,
+} from "@/utils/scheduledDonation";
+import { priceFeedService } from "@/services/priceFeed";
 import {
   Loader2,
   ExternalLink,
@@ -68,8 +73,61 @@ function isUserRejection(error: unknown): boolean {
 }
 import { formatDate } from "@/utils/date";
 
-// Minimum donation amount in USD to prevent dust donations
-const MINIMUM_DONATION_USD = 10;
+/**
+ * Message for a schedule that was refused before the donor signed anything
+ * @param problem - Why it was refused
+ * @param t - Translation function
+ * @param network - Name of the connected network
+ * @returns The translated message
+ */
+function describeScheduleProblem(
+  problem: ScheduleProblem,
+  t: ReturnType<typeof useTranslation>["t"],
+  network: string,
+): string {
+  switch (problem) {
+    case "unavailable":
+      return t(
+        "donation.schedule.unavailable",
+        "Scheduled crypto gifts aren't available on {{network}} yet. Nothing was sent. Try another network.",
+        { network },
+      );
+    case "wrong_network":
+      return t(
+        "donation.schedule.wrongNetwork",
+        "Your wallet changed networks. Nothing was sent. Check the network and try again.",
+      );
+    case "paused":
+      return t(
+        "donation.schedule.paused",
+        "Scheduled crypto gifts are paused on {{network}} right now. Nothing was sent. Please try again later.",
+        { network },
+      );
+    case "charity_not_ready":
+      return t(
+        "donation.schedule.charityNotReady",
+        "This charity can't receive scheduled crypto gifts on {{network}} yet. Nothing was sent. Try another network.",
+        { network },
+      );
+    case "price_unavailable":
+      return t(
+        "donation.schedule.priceUnavailable",
+        "We couldn't get the current price of this currency. Nothing was sent. Please try again.",
+      );
+    case "below_minimum":
+      return t(
+        "donation.schedule.belowMinimum",
+        "Scheduled gifts must be worth at least {{minimum}} USD in total. Nothing was sent.",
+        { minimum: `$${MINIMUM_SCHEDULE_USD}` },
+      );
+    default:
+      return t(
+        "donation.schedule.unverified",
+        "We couldn't check the scheduled gift contract on {{network}}. Nothing was sent. Please try again.",
+        { network },
+      );
+  }
+}
 
 /**
  * Validates form inputs before submission
@@ -93,7 +151,7 @@ function validateFormInputs(
 }
 
 /**
- * Ensures token approval for the distribution contract
+ * Approves the distribution contract for the exact gift amount
  * @throws Error if approval fails or is rejected
  */
 async function ensureTokenApproval(
@@ -101,32 +159,14 @@ async function ensureTokenApproval(
   ownerAddress: string,
   spenderAddress: string,
   requiredAmount: bigint,
-  tokenSymbol: string,
 ): Promise<void> {
-  const currentAllowance = await tokenContract.allowance(
-    ownerAddress,
-    spenderAddress,
-  );
-
-  if (currentAllowance >= requiredAmount) {
-    return;
-  }
-
-  Logger.info("Requesting token approval for scheduled donation", {
-    token: tokenSymbol,
-    spender: spenderAddress,
-  });
-
   try {
-    const approveTx = await tokenContract.approve(
+    await approveExactAmount(
+      tokenContract,
+      ownerAddress,
       spenderAddress,
-      ethers.MaxUint256,
+      requiredAmount,
     );
-    await approveTx.wait();
-    Logger.info("Token approval successful", {
-      token: tokenSymbol,
-      spender: spenderAddress,
-    });
   } catch (approveError: unknown) {
     if (isUserRejection(approveError)) {
       throw new Error(
@@ -273,6 +313,7 @@ interface SuccessMessageProps {
   amount: number;
   charityName: string;
   transactionHash: string | null;
+  explorerUrl: string;
   onClose: () => void;
   tokenSymbol: string;
   numberOfMonths: number;
@@ -286,6 +327,7 @@ const SuccessMessage: React.FC<SuccessMessageProps> = ({
   amount,
   charityName,
   transactionHash,
+  explorerUrl,
   onClose,
   tokenSymbol,
   numberOfMonths,
@@ -365,7 +407,7 @@ const SuccessMessage: React.FC<SuccessMessageProps> = ({
               Transaction Hash:
             </p>
             <a
-              href={`https://basescan.org/tx/${transactionHash}`}
+              href={`${explorerUrl}/tx/${transactionHash}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 font-medium"
@@ -616,11 +658,28 @@ export function ScheduledDonationForm({
       try {
         setLoading(true);
 
-        const distributionAddress = getContractAddress("DISTRIBUTION");
+        const distributionAddress = await getReadyDistributionAddress(
+          provider,
+          chainId,
+          charityAddress,
+        );
         const signer = await provider.getSigner();
         const tokenAddress = selectedToken.address;
         const parsedAmount = ethers.parseUnits(
-          amount.toString(),
+          toTokenDecimal(amount.toString(), selectedToken.decimals),
+          selectedToken.decimals,
+        );
+
+        // The contract's $10 minimum relies on the price it is sent, so check
+        // it here on a USD price, before the donor signs anything. The prices
+        // on screen are in the donor's display currency.
+        const prices = await priceFeedService.getTokenPrices(
+          [selectedToken.coingeckoId],
+          "usd",
+        );
+        const contractPrice = getCheckedTokenPrice(
+          parsedAmount,
+          prices[selectedToken.coingeckoId],
           selectedToken.decimals,
         );
 
@@ -654,25 +713,13 @@ export function ScheduledDonationForm({
           address,
           distributionAddress,
           parsedAmount,
-          selectedToken.symbol,
         );
-
-        // Get token price for contract
-        const tokenPrice = tokenPrices[selectedToken.coingeckoId];
-        if (!tokenPrice) {
-          throw new Error(
-            "Unable to fetch current token price. Please try again.",
-          );
-        }
-
-        const tokenPriceWith8Decimals = Math.floor(tokenPrice * 10 ** 8);
 
         Logger.info("Creating scheduled donation", {
           charity: charityAddress,
           amount,
           numberOfMonths,
-          tokenPrice,
-          tokenPriceWith8Decimals,
+          contractPrice: contractPrice.toString(),
         });
 
         // Create distribution contract and execute transaction
@@ -688,7 +735,7 @@ export function ScheduledDonationForm({
             tokenAddress,
             parsedAmount,
             numberOfMonths,
-            tokenPriceWith8Decimals.toString(),
+            contractPrice,
           )
           .catch(handleTransactionError);
 
@@ -746,6 +793,14 @@ export function ScheduledDonationForm({
           transactionFee: fee,
         });
       } catch (err) {
+        if (err instanceof ScheduleProblemError) {
+          const network =
+            CHAIN_CONFIGS[chainId as ChainId]?.name ??
+            t("donation.schedule.thisNetwork", "this network");
+          setError(describeScheduleProblem(err.problem, t, network));
+          Logger.warn("Scheduled donation refused", { problem: err.problem });
+          return;
+        }
         const message =
           err instanceof Error ? err.message : "Failed to schedule donation";
         setError(message);
@@ -768,7 +823,6 @@ export function ScheduledDonationForm({
       selectedToken,
       displaySymbol,
       canWrapNative,
-      tokenPrices,
       numberOfMonths,
       showToast,
       dismissToast,
@@ -791,6 +845,10 @@ export function ScheduledDonationForm({
         amount={amount}
         charityName={charityName}
         transactionHash={transactionHash}
+        explorerUrl={
+          CHAIN_CONFIGS[chainId as ChainId]?.blockExplorerUrls[0] ??
+          "https://basescan.org"
+        }
         onClose={handleConfirmationClose}
         tokenSymbol={displaySymbol}
         numberOfMonths={numberOfMonths}
@@ -868,7 +926,7 @@ export function ScheduledDonationForm({
           <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
           <p className="text-xs text-amber-800 dark:text-amber-300">
             <span className="font-semibold">Minimum donation:</span> $
-            {MINIMUM_DONATION_USD} USD to prevent dust transactions
+            {MINIMUM_SCHEDULE_USD} USD to prevent dust transactions
           </p>
         </div>
       )}

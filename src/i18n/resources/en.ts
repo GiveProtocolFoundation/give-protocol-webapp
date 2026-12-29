@@ -2561,6 +2561,21 @@ export default {
       "Supports WalletConnect, mobile wallet apps, and browser wallets.",
     "donation.wallet.evmRequired":
       "On-chain donations require an EVM network. Connect an EVM wallet to continue.",
+    "donation.schedule.unavailable":
+      "Scheduled crypto gifts aren't available on {{network}} yet. Nothing was sent. Try another network.",
+    "donation.schedule.wrongNetwork":
+      "Your wallet changed networks. Nothing was sent. Check the network and try again.",
+    "donation.schedule.paused":
+      "Scheduled crypto gifts are paused on {{network}} right now. Nothing was sent. Please try again later.",
+    "donation.schedule.charityNotReady":
+      "This charity can't receive scheduled crypto gifts on {{network}} yet. Nothing was sent. Try another network.",
+    "donation.schedule.priceUnavailable":
+      "We couldn't get the current price of this currency. Nothing was sent. Please try again.",
+    "donation.schedule.belowMinimum":
+      "Scheduled gifts must be worth at least {{minimum}} USD in total. Nothing was sent.",
+    "donation.schedule.unverified":
+      "We couldn't check the scheduled gift contract on {{network}}. Nothing was sent. Please try again.",
+    "donation.schedule.thisNetwork": "this network",
     "donation.presets.quickAmounts": "Quick Amounts",
     "donation.presets.customPlaceholder": "Custom amount",
     "donation.currency.label": "Currency",

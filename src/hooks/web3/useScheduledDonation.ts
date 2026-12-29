@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { ethers } from "ethers";
 import { useWeb3 } from "@/contexts/Web3Context";
-import { getContractAddress } from "@/config/contracts";
+import { getContractAddress, type ChainId } from "@/config/contracts";
 import { getTokenByAddressOnChain } from "@/config/tokens";
 import { Logger } from "@/utils/logger";
 import CharityScheduledDistributionABI from "@/contracts/CharityScheduledDistribution.sol/CharityScheduledDistribution.json";
@@ -99,7 +99,10 @@ export function useScheduledDonation() {
         // Get the distribution contract address
         let distributionAddress: string;
         try {
-          distributionAddress = getContractAddress("DISTRIBUTION");
+          distributionAddress = getContractAddress(
+            "DISTRIBUTION",
+            chainId as ChainId,
+          );
         } catch (_err) {
           throw new Error(
             "Distribution contract not deployed. Please check with the development team.",
@@ -193,7 +196,7 @@ export function useScheduledDonation() {
         setLoading(false);
       }
     },
-    [provider, address],
+    [provider, address, chainId],
   );
 
   const cancelSchedule = useCallback(
@@ -209,7 +212,10 @@ export function useScheduledDonation() {
         // Get the distribution contract address
         let distributionAddress: string;
         try {
-          distributionAddress = getContractAddress("DISTRIBUTION");
+          distributionAddress = getContractAddress(
+            "DISTRIBUTION",
+            chainId as ChainId,
+          );
         } catch (_err) {
           throw new Error(
             "Distribution contract not deployed. Please check with the development team.",
@@ -269,7 +275,7 @@ export function useScheduledDonation() {
         setLoading(false);
       }
     },
-    [provider, address],
+    [provider, address, chainId],
   );
 
   const getDonorSchedules = useCallback(async (): Promise<DonorSchedule[]> => {
@@ -284,7 +290,10 @@ export function useScheduledDonation() {
       // Get the distribution contract address
       let distributionAddress: string;
       try {
-        distributionAddress = getContractAddress("DISTRIBUTION");
+        distributionAddress = getContractAddress(
+          "DISTRIBUTION",
+          chainId as ChainId,
+        );
       } catch (_err) {
         Logger.warn(
           "Distribution contract not deployed, returning empty schedules",

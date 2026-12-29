@@ -2066,6 +2066,21 @@ export default {
       "WalletConnect, मोबाइल वॉलेट ऐप्स और ब्राउज़र वॉलेट का समर्थन करता है।",
     "donation.wallet.evmRequired":
       "ऑन-चेन दान के लिए EVM नेटवर्क आवश्यक है। जारी रखने के लिए EVM वॉलेट कनेक्ट करें।",
+    "donation.schedule.unavailable":
+      "{{network}} पर निर्धारित क्रिप्टो दान अभी उपलब्ध नहीं है। कुछ भी नहीं भेजा गया। कोई दूसरा नेटवर्क आज़माएँ।",
+    "donation.schedule.wrongNetwork":
+      "आपके वॉलेट का नेटवर्क बदल गया है। कुछ भी नहीं भेजा गया। नेटवर्क जाँचें और फिर से प्रयास करें।",
+    "donation.schedule.paused":
+      "{{network}} पर निर्धारित क्रिप्टो दान अभी रुका हुआ है। कुछ भी नहीं भेजा गया। कृपया बाद में फिर से प्रयास करें।",
+    "donation.schedule.charityNotReady":
+      "यह संस्था अभी {{network}} पर निर्धारित क्रिप्टो दान प्राप्त नहीं कर सकती। कुछ भी नहीं भेजा गया। कोई दूसरा नेटवर्क आज़माएँ।",
+    "donation.schedule.priceUnavailable":
+      "हमें इस मुद्रा की मौजूदा कीमत नहीं मिल सकी। कुछ भी नहीं भेजा गया। कृपया फिर से प्रयास करें।",
+    "donation.schedule.belowMinimum":
+      "निर्धारित दान का कुल मूल्य कम से कम {{minimum}} USD होना चाहिए। कुछ भी नहीं भेजा गया।",
+    "donation.schedule.unverified":
+      "हम {{network}} पर निर्धारित दान के कॉन्ट्रैक्ट की जाँच नहीं कर सके। कुछ भी नहीं भेजा गया। कृपया फिर से प्रयास करें।",
+    "donation.schedule.thisNetwork": "यह नेटवर्क",
     "donation.presets.quickAmounts": "त्वरित राशि",
     "donation.presets.customPlaceholder": "कस्टम राशि",
     "donation.currency.label": "मुद्रा",

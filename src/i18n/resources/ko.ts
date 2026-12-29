@@ -2079,6 +2079,21 @@ export default {
       "WalletConnect, 모바일 지갑 앱 및 브라우저 지갑을 지원합니다.",
     "donation.wallet.evmRequired":
       "온체인 기부에는 EVM 네트워크가 필요합니다. 계속하려면 EVM 지갑을 연결하세요.",
+    "donation.schedule.unavailable":
+      "{{network}}에서는 아직 암호화폐 정기 기부를 이용할 수 없습니다. 전송된 금액은 없습니다. 다른 네트워크를 사용해 보세요.",
+    "donation.schedule.wrongNetwork":
+      "지갑의 네트워크가 변경되었습니다. 전송된 금액은 없습니다. 네트워크를 확인하고 다시 시도하세요.",
+    "donation.schedule.paused":
+      "현재 {{network}}에서 암호화폐 정기 기부가 일시 중지되었습니다. 전송된 금액은 없습니다. 나중에 다시 시도하세요.",
+    "donation.schedule.charityNotReady":
+      "이 단체는 아직 {{network}}에서 암호화폐 정기 기부를 받을 수 없습니다. 전송된 금액은 없습니다. 다른 네트워크를 사용해 보세요.",
+    "donation.schedule.priceUnavailable":
+      "이 통화의 현재 가격을 가져올 수 없습니다. 전송된 금액은 없습니다. 다시 시도하세요.",
+    "donation.schedule.belowMinimum":
+      "정기 기부의 총액은 최소 {{minimum}} USD 이상이어야 합니다. 전송된 금액은 없습니다.",
+    "donation.schedule.unverified":
+      "{{network}}의 정기 기부 컨트랙트를 확인할 수 없습니다. 전송된 금액은 없습니다. 다시 시도하세요.",
+    "donation.schedule.thisNetwork": "이 네트워크",
     "donation.presets.quickAmounts": "빠른 금액 선택",
     "donation.presets.customPlaceholder": "직접 입력",
     "donation.currency.label": "통화",

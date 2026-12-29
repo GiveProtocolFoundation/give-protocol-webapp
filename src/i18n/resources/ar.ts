@@ -2064,6 +2064,21 @@ export default {
       "يدعم WalletConnect وتطبيقات المحافظ على الهاتف ومحافظ المتصفح.",
     "donation.wallet.evmRequired":
       "تتطلب التبرعات على السلسلة شبكة EVM. اربط محفظة EVM للمتابعة.",
+    "donation.schedule.unavailable":
+      "التبرعات المجدولة بالعملات المشفرة غير متاحة بعد على {{network}}. لم يتم إرسال أي شيء. جرّب شبكة أخرى.",
+    "donation.schedule.wrongNetwork":
+      "غيّرت محفظتك الشبكة. لم يتم إرسال أي شيء. تحقق من الشبكة وحاول مرة أخرى.",
+    "donation.schedule.paused":
+      "التبرعات المجدولة بالعملات المشفرة متوقفة مؤقتًا على {{network}} حاليًا. لم يتم إرسال أي شيء. يرجى المحاولة لاحقًا.",
+    "donation.schedule.charityNotReady":
+      "لا يمكن لهذه المؤسسة الخيرية استلام تبرعات مجدولة بالعملات المشفرة على {{network}} بعد. لم يتم إرسال أي شيء. جرّب شبكة أخرى.",
+    "donation.schedule.priceUnavailable":
+      "تعذّر الحصول على السعر الحالي لهذه العملة. لم يتم إرسال أي شيء. يرجى المحاولة مرة أخرى.",
+    "donation.schedule.belowMinimum":
+      "يجب ألا تقل القيمة الإجمالية للتبرعات المجدولة عن {{minimum}} USD. لم يتم إرسال أي شيء.",
+    "donation.schedule.unverified":
+      "تعذّر التحقق من عقد التبرعات المجدولة على {{network}}. لم يتم إرسال أي شيء. يرجى المحاولة مرة أخرى.",
+    "donation.schedule.thisNetwork": "هذه الشبكة",
     "donation.presets.quickAmounts": "مبالغ سريعة",
     "donation.presets.customPlaceholder": "مبلغ مخصص",
     "donation.currency.label": "العملة",

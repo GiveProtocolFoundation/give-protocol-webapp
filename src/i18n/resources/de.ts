@@ -2237,6 +2237,21 @@ export default {
       "Unterstützt WalletConnect, mobile Wallet-Apps und Browser-Wallets.",
     "donation.wallet.evmRequired":
       "On-Chain-Spenden erfordern ein EVM-Netzwerk. Verbinden Sie ein EVM-Wallet, um fortzufahren.",
+    "donation.schedule.unavailable":
+      "Geplante Krypto-Spenden sind auf {{network}} noch nicht verfügbar. Es wurde nichts gesendet. Versuchen Sie es mit einem anderen Netzwerk.",
+    "donation.schedule.wrongNetwork":
+      "Ihr Wallet hat das Netzwerk gewechselt. Es wurde nichts gesendet. Prüfen Sie das Netzwerk und versuchen Sie es erneut.",
+    "donation.schedule.paused":
+      "Geplante Krypto-Spenden sind auf {{network}} derzeit pausiert. Es wurde nichts gesendet. Bitte versuchen Sie es später erneut.",
+    "donation.schedule.charityNotReady":
+      "Diese Organisation kann auf {{network}} noch keine geplanten Krypto-Spenden empfangen. Es wurde nichts gesendet. Versuchen Sie es mit einem anderen Netzwerk.",
+    "donation.schedule.priceUnavailable":
+      "Der aktuelle Preis dieser Währung konnte nicht abgerufen werden. Es wurde nichts gesendet. Bitte versuchen Sie es erneut.",
+    "donation.schedule.belowMinimum":
+      "Geplante Spenden müssen insgesamt mindestens {{minimum}} USD wert sein. Es wurde nichts gesendet.",
+    "donation.schedule.unverified":
+      "Der Vertrag für geplante Spenden auf {{network}} konnte nicht geprüft werden. Es wurde nichts gesendet. Bitte versuchen Sie es erneut.",
+    "donation.schedule.thisNetwork": "diesem Netzwerk",
     "donation.presets.quickAmounts": "Schnellbeträge",
     "donation.presets.customPlaceholder": "Eigener Betrag",
     "donation.currency.label": "Währung",

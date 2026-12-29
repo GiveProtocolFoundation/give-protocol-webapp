@@ -1992,6 +1992,21 @@ export default {
       "支援 WalletConnect、行動錢包應用程式與瀏覽器錢包。",
     "donation.wallet.evmRequired":
       "鏈上捐款需要 EVM 網路。請連接 EVM 錢包以繼續。",
+    "donation.schedule.unavailable":
+      "{{network}} 上尚未支援加密貨幣定期捐款。未送出任何款項。請嘗試其他網路。",
+    "donation.schedule.wrongNetwork":
+      "您的錢包已切換網路。未送出任何款項。請確認網路後再試一次。",
+    "donation.schedule.paused":
+      "{{network}} 上的加密貨幣定期捐款目前已暫停。未送出任何款項。請稍後再試。",
+    "donation.schedule.charityNotReady":
+      "此慈善機構尚無法在 {{network}} 上接收加密貨幣定期捐款。未送出任何款項。請嘗試其他網路。",
+    "donation.schedule.priceUnavailable":
+      "無法取得此幣種的目前價格。未送出任何款項。請再試一次。",
+    "donation.schedule.belowMinimum":
+      "定期捐款的總價值至少須為 {{minimum}} USD。未送出任何款項。",
+    "donation.schedule.unverified":
+      "無法驗證 {{network}} 上的定期捐款合約。未送出任何款項。請再試一次。",
+    "donation.schedule.thisNetwork": "此網路",
     "donation.presets.quickAmounts": "快速金額",
     "donation.presets.customPlaceholder": "自訂金額",
     "donation.currency.label": "貨幣",
