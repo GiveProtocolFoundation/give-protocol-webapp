@@ -34,22 +34,21 @@ describe("settlePayment", () => {
     jest.useRealTimers();
   });
 
-  it("sends the order and its token, and reports a recorded gift", async () => {
-    const requests = fakeBackend({ "paypal-capture-order": [recorded] });
+  it("sends the token and the transaction, and reports a recorded gift", async () => {
+    const requests = fakeBackend({ "helcim-confirm-payment": [recorded] });
     expect(await settle()).toEqual({
       status: "recorded",
       totalMinor: 2606,
       currency: "USD",
-      monthly: null,
     });
     expect(requests.map((request) => request.body)).toEqual([
-      { orderId: "ORDER-1", checkoutToken: "token-1" },
+      { checkoutToken: "token-1", transactionId: "987" },
     ]);
   });
 
   it("asks again after a lost answer, an error and a pending payment", async () => {
     const requests = fakeBackend({
-      "paypal-capture-order": [
+      "helcim-confirm-payment": [
         new Error("offline"),
         { status: 409, body: { error: "This payment is being processed" } },
         pending,
@@ -60,27 +59,23 @@ describe("settlePayment", () => {
     expect(requests).toHaveLength(4);
   });
 
-  it.each([400, 403, 409, 429, 500, 502])(
+  it.each([400, 403, 409, 410, 429, 500, 502])(
     "never says that nothing was charged after error %i",
     async (status) => {
       fakeBackend({
-        "paypal-capture-order": [{ status, body: { error: "Error" } }],
+        "helcim-confirm-payment": [{ status, body: { error: "Error" } }],
       });
       expect(await settle()).toEqual({ status: "pending" });
     },
   );
 
-  it.each([
-    [{ body: { status: "failed", reason: "declined" } }, "declined"],
-    [{ body: { status: "failed", reason: "ORDER_NOT_APPROVED" } }, "declined"],
-    [
-      { body: { status: "failed", reason: "authentication_failed" } },
-      "authentication",
-    ],
-    [{ status: 410, body: { error: "Expired" } }, "expired"],
-  ])("reports a certain failure once", async (reply, reason) => {
-    const requests = fakeBackend({ "paypal-capture-order": [reply] });
-    expect(await settle()).toEqual({ status: "failed", reason });
+  it("reports a declined payment once", async () => {
+    const requests = fakeBackend({
+      "helcim-confirm-payment": [
+        { body: { status: "failed", reason: "declined" } },
+      ],
+    });
+    expect(await settle()).toEqual({ status: "failed" });
     expect(requests).toHaveLength(1);
   });
 });

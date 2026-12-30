@@ -459,24 +459,16 @@ const SectionHowWeShare: React.FC = () => (
       appropriate technical and organisational security measures.
     </p>
     <p>
-      <strong>Payment processing (PayPal).</strong> Card, PayPal, and Venmo
-      donations are processed by PayPal, Inc. (United States) and its
-      affiliates. You give your payment details directly to PayPal; we do not
-      receive or store your full card number. To take the payment and to carry
-      out fraud-prevention checks, PayPal receives your payment details, the
-      cardholder name and postal code you enter, the payment amount, the name of
-      the recipient charity, and technical data such as your IP address and
-      device information. Unlike the service providers above, PayPal does not
-      act only on our instructions: it is an independent controller of this data
-      and uses it under its own{" "}
-      <a
-        href="https://www.paypal.com/us/legalhub/paypal/privacy-full"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        privacy statement
-      </a>
-      . The related transfer to the United States is described in Section 9.2.
+      <strong>Payment processing (Helcim).</strong> Card donations are processed
+      by Helcim Inc., a payment processor based in Calgary, Canada. You give
+      your payment details directly to Helcim; we do not receive or store your
+      full card number. To take the payment and to carry out fraud-prevention
+      checks, Helcim receives your payment details, the cardholder name and any
+      billing details you enter, the payment amount, the name of the recipient
+      charity, and technical data such as your IP address and device
+      information. Helcim acts as a data processor for this activity under a
+      data processing agreement; the related cross-border transfer to Canada and
+      the safeguards that apply to it are described in Section 9.2.
     </p>
     <p>
       <strong>Transactional email delivery (Resend).</strong> Outbound platform
@@ -697,7 +689,7 @@ const SectionDataRetention: React.FC = () => (
         active regulatory or legal dispute. This identity-only, non-AML posture
         applies while the Foundation does not take custody of donor or recipient
         funds, does not accept regulated money flows, and keeps payment
-        processing intermediated by our regulated payment processor (PayPal) and
+        processing intermediated by our regulated payment processor (Helcim) and
         on-chain transfers wallet-to-recipient; if any of those facts change,
         this retention basis will be re-assessed.
       </li>
@@ -916,14 +908,15 @@ const SectionInternationalTransfers: React.FC = () => (
         with Supabase (Art. 46(2)(c) GDPR).
       </li>
       <li>
-        <strong>Payment processing (PayPal)</strong>: where you make a card,
-        PayPal, or Venmo donation, the data listed in Section 5.2 is processed
-        by PayPal in the United States to take the payment and to perform
-        fraud-prevention checks. For card payments, this transfer is covered by
-        the Standard Contractual Clauses (Module One, controller-to-controller)
-        in PayPal&apos;s Data Protection Addendum. If you pay with a PayPal or
-        Venmo account, PayPal handles your data under its own agreement with
-        you. PayPal receives your data only when you open our payment page.
+        <strong>Payment processing (Helcim)</strong>: where you make a card
+        donation, the data listed in Section 5.2 is processed by Helcim Inc. in
+        Canada to take the payment and to perform fraud-prevention checks.
+        Transfers to Canada rely on the European Commission&apos;s adequacy
+        decision for Canadian commercial organisations subject to PIPEDA and, as
+        a supplementary safeguard, the European Commission&apos;s Standard
+        Contractual Clauses under our data processing agreement with Helcim.
+        Helcim receives your data only when you continue to payment on our
+        payment page.
       </li>
       <li>
         <strong>Error monitoring (Sentry)</strong>: application error and

@@ -559,7 +559,7 @@ export default {
       "التبرع بالبطاقة غير متاح مؤقتًا. يرجى المحاولة لاحقًا.",
     "donation.card.noRecipient":
       "التبرع بالبطاقة غير متاح في هذه الصفحة. افتح صفحة جمعية خيرية أو صندوق للتبرع بالبطاقة.",
-    "donation.card.securedBy": "تتم معالجة المدفوعات بواسطة PayPal",
+    "donation.card.securedBy": "تتم معالجة المدفوعات بواسطة Helcim",
 
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "جدولة تبرعات شهرية لـ {{charityName}}",

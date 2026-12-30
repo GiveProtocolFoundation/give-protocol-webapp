@@ -1,12 +1,12 @@
 /**
- * Currencies for card gifts. PayPal takes them all, on the checkout page.
+ * Currencies for card gifts. Helcim settles US accounts in US dollars only.
  */
 
 export interface FiatCurrencyConfig {
   code: string;
   name: string;
   symbol: string;
-  processor: "paypal";
+  processor: "helcim";
   presets: number[];
   /**
    * Smallest accepted card gift, in major units: USD 5, and roughly USD 5
@@ -15,9 +15,9 @@ export interface FiatCurrencyConfig {
    */
   minimum: number;
   /**
-   * Whether donors can pick this currency. INR, KRW and NGN are off because
-   * PayPal does not support them; their entries stay so that any amount
-   * recorded in them still formats correctly.
+   * Whether donors can pick this currency. Only US dollars are on, because
+   * Helcim takes no other currency from a US account. The other entries stay
+   * so that amounts recorded in them still format correctly.
    */
   enabled: boolean;
 }
@@ -28,7 +28,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     code: "USD",
     name: "US Dollar",
     symbol: "$",
-    processor: "paypal",
+    processor: "helcim",
     presets: [25, 50, 100, 250],
     minimum: 5,
     enabled: true,
@@ -37,61 +37,61 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     code: "EUR",
     name: "Euro",
     symbol: "€",
-    processor: "paypal",
+    processor: "helcim",
     presets: [25, 50, 100, 250],
     minimum: 5,
-    enabled: true,
+    enabled: false,
   },
   {
     code: "GBP",
     name: "British Pound",
     symbol: "£",
-    processor: "paypal",
+    processor: "helcim",
     presets: [20, 50, 100, 200],
     minimum: 5,
-    enabled: true,
+    enabled: false,
   },
   {
     code: "CAD",
     name: "Canadian Dollar",
     symbol: "C$",
-    processor: "paypal",
+    processor: "helcim",
     presets: [25, 50, 100, 250],
     minimum: 7,
-    enabled: true,
+    enabled: false,
   },
   {
     code: "AUD",
     name: "Australian Dollar",
     symbol: "A$",
-    processor: "paypal",
+    processor: "helcim",
     presets: [25, 50, 100, 250],
     minimum: 8,
-    enabled: true,
+    enabled: false,
   },
   {
     code: "JPY",
     name: "Japanese Yen",
     symbol: "¥",
-    processor: "paypal",
+    processor: "helcim",
     presets: [3000, 5000, 10000, 30000],
     minimum: 800,
-    enabled: true,
+    enabled: false,
   },
   {
     code: "CHF",
     name: "Swiss Franc",
     symbol: "CHF",
-    processor: "paypal",
+    processor: "helcim",
     presets: [25, 50, 100, 250],
     minimum: 5,
-    enabled: true,
+    enabled: false,
   },
   {
     code: "INR",
     name: "Indian Rupee",
     symbol: "₹",
-    processor: "paypal",
+    processor: "helcim",
     presets: [500, 1000, 2500, 5000],
     minimum: 450,
     enabled: false,
@@ -100,7 +100,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     code: "KRW",
     name: "Korean Won",
     symbol: "₩",
-    processor: "paypal",
+    processor: "helcim",
     presets: [10000, 30000, 50000, 100000],
     minimum: 7000,
     enabled: false,
@@ -109,7 +109,7 @@ export const FIAT_CURRENCIES: FiatCurrencyConfig[] = [
     code: "NGN",
     name: "Nigerian Naira",
     symbol: "₦",
-    processor: "paypal",
+    processor: "helcim",
     presets: [10000, 25000, 50000, 100000],
     minimum: 8000,
     enabled: false,

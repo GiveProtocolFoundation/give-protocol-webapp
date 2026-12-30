@@ -4,7 +4,7 @@
  * @description Sends a donation receipt email to the donor after a successful
  * PayPal payment. This letter serves as an official record for the donor's
  * charitable contribution and may be used for tax purposes.
- * Called fire-and-forget from paypal-capture-order and paypal-webhook after
+ * Called fire-and-forget from helcim-confirm-payment and card-webhook after
  * the donation is persisted. They send the service-role key; any other caller is
  * rejected, so the function cannot be used to send Give Protocol mail to
  * arbitrary addresses.

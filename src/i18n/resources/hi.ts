@@ -565,7 +565,7 @@ export default {
       "कार्ड से दान अभी अस्थायी रूप से उपलब्ध नहीं है। कृपया बाद में फिर कोशिश करें।",
     "donation.card.noRecipient":
       "इस पेज पर कार्ड से दान उपलब्ध नहीं है। कार्ड से दान करने के लिए किसी चैरिटी या फंड का पेज खोलें।",
-    "donation.card.securedBy": "भुगतान PayPal द्वारा संसाधित",
+    "donation.card.securedBy": "भुगतान Helcim द्वारा संसाधित",
 
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "{{charityName}} के लिए मासिक दान शेड्यूल करें",

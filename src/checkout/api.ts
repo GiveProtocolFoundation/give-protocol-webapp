@@ -8,56 +8,37 @@ import type { GiftCurrency, GiftRecipient } from "./gift";
 
 const TIMEOUT_MS = 30_000;
 
-export type PaymentMethod =
-  "card" | "paypal" | "venmo" | "google_pay" | "apple_pay";
-
-/** Who receives the gift, as paypal-create-order names them */
+/** Who receives the gift, as helcim-create-checkout names them */
 export type OrderRecipient =
   | { givingType: "direct"; charityId: string }
   | { givingType: "cef"; fundId: string };
 
-/** The gift as sent to paypal-create-order, before a method is chosen */
+/** Body of helcim-create-checkout */
 export type GiftRequest = OrderRecipient & {
   giftMinor: number;
   currency: GiftCurrency;
   coverFees: boolean;
   donor: { name: string; email: string };
   art9Consent: { version: string; locale: string };
-} & Partial<MonthlyRequest>;
+};
 
-/** What a monthly gift adds to the request */
-export interface MonthlyRequest {
-  donationType: "subscription";
-  /** The donor's agreement to be charged every month */
-  monthlyTerms: { version: string; locale: string };
-}
-
-/** Body of paypal-create-order */
-export type OrderRequest = GiftRequest & { method: PaymentMethod };
-
-/** Answer of paypal-create-order */
-export interface OrderResponse {
+/** Answer of helcim-create-checkout */
+export interface CheckoutResponse {
+  /** Our number for the payment, also shown to us by Helcim */
   orderId: string;
+  /** Proves to our backend that this browser started the payment */
   checkoutToken: string;
+  /** Opens Helcim's payment window */
+  paymentToken: string;
   expiresAt: string;
   totalMinor: number;
 }
 
-/** The monthly gift that a first payment started */
-export interface MonthlyGift {
-  /** "active" once PayPal has saved the payment method */
-  status: string;
-  nextChargeAt: string;
-}
-
-/** Answer of paypal-capture-order */
-export interface CaptureResponse {
+/** Answer of helcim-confirm-payment */
+export interface ConfirmResponse {
   status: "recorded" | "pending" | "failed";
-  reason?: string;
-  transactionId?: string | null;
   totalMinor: number;
   currency: string;
-  monthly?: MonthlyGift | null;
 }
 
 /** An answer from our backend that is not a success */
@@ -113,38 +94,42 @@ export async function request<Answer>(
 }
 
 /**
- * Create the PayPal order for a gift
+ * Store a gift and prepare its payment
  * @param config - Settings
- * @param order - The gift, donor and consent
+ * @param gift - The gift, donor and consent
  * @param accessToken - Sign-in token of the donor, if any
- * @returns Order id and the token that finishes it
+ * @returns Tokens for the payment window and for confirming the payment
  */
-export function createOrder(
+export function createCheckout(
   config: CheckoutConfig,
-  order: OrderRequest,
+  gift: GiftRequest,
   accessToken?: string,
-): Promise<OrderResponse> {
+): Promise<CheckoutResponse> {
   return request(
     config,
-    "/functions/v1/paypal-create-order",
-    { method: "POST", body: JSON.stringify(order) },
+    "/functions/v1/helcim-create-checkout",
+    { method: "POST", body: JSON.stringify(gift) },
     accessToken,
   );
 }
 
 /**
- * Take the payment of an approved order. Repeating the call never charges twice.
+ * Ask the server to check a payment with Helcim and record the gift. Asking
+ * again is safe.
  * @param config - Settings
- * @param order - Order id and token
+ * @param payment - Token of the payment, and Helcim's transaction id if known
  * @returns Result
  */
-export function captureOrder(
+export function confirmPayment(
   config: CheckoutConfig,
-  { orderId, checkoutToken }: { orderId: string; checkoutToken: string },
-): Promise<CaptureResponse> {
-  return request(config, "/functions/v1/paypal-capture-order", {
+  {
+    checkoutToken,
+    transactionId,
+  }: { checkoutToken: string; transactionId?: string },
+): Promise<ConfirmResponse> {
+  return request(config, "/functions/v1/helcim-confirm-payment", {
     method: "POST",
-    body: JSON.stringify({ orderId, checkoutToken }),
+    body: JSON.stringify({ checkoutToken, transactionId }),
   });
 }
 

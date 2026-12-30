@@ -134,7 +134,7 @@ export function buildRefundEmail(r: RefundReceiptRequest): RefundEmail {
     "Do not use it to claim a tax deduction for that amount.";
   const timing =
     "The refund has been sent to your original payment method. " +
-    "When it appears on your statement depends on your card issuer or PayPal.";
+    "When it appears on your statement depends on your card issuer.";
 
   const html = `<!DOCTYPE html>
 <html lang="en">

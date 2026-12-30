@@ -1,12 +1,12 @@
 /**
- * Run with: deno test supabase/functions/paypal-create-order/handler_test.ts
+ * Run with: deno test supabase/functions/helcim-create-checkout/handler_test.ts
  */
 import {
   assertEquals,
   assertRejects,
 } from "https://deno.land/std@0.168.0/testing/asserts.ts";
+import type { HelcimClient, HelcimObject } from "../_shared/helcim-client.ts";
 import { HttpError, type JsonBody } from "../_shared/json-endpoint.ts";
-import type { PayPalClient, PayPalObject } from "../_shared/paypal-client.ts";
 import { sha256Hex } from "../_shared/secure-token.ts";
 import {
   createFakeDatabase,
@@ -16,7 +16,7 @@ import {
   type Row,
   verifiedCharity,
 } from "../_shared/testing/fake-supabase.ts";
-import { handleCreateOrder } from "./handler.ts";
+import { handleCreateCheckout } from "./handler.ts";
 
 const CHARITY = "11111111-1111-4111-8111-111111111111";
 const FUND = "33333333-3333-4333-8333-333333333333";
@@ -28,7 +28,6 @@ const APP_TOKEN = "a".repeat(64);
 const CAUSE = "77777777-7777-4777-8777-777777777777";
 
 const GUEST_GIFT: JsonBody = {
-  method: "card",
   giftMinor: 10000,
   currency: "USD",
   coverFees: true,
@@ -76,25 +75,25 @@ function setUp(handoffs: Row[] = [], waitSeconds = 0): FakeDatabase {
  * @param db - Fake database
  * @param body - Request body
  * @param token - Bearer token
- * @param createOrder - PayPal's answer
- * @returns The response and the orders sent to PayPal
+ * @param createCheckout - Helcim's answer
+ * @returns The response and the payments opened at Helcim
  */
 async function send(
   db: FakeDatabase,
   body: JsonBody,
   token?: string,
-  createOrder: () => PayPalObject = () => ({ id: "ORDER-1" }),
+  createCheckout: () => string = () => "PAYMENT-TOKEN",
 ) {
-  const orders: PayPalObject[] = [];
-  const paypal = {
-    createOrder: (order: PayPalObject) => {
+  const orders: HelcimObject[] = [];
+  const helcim = {
+    createCheckout: (order: HelcimObject) => {
       orders.push(order);
-      return new Promise((resolve) => resolve(createOrder()));
+      return new Promise((resolve) => resolve(createCheckout()));
     },
-  } as unknown as PayPalClient;
-  const response = await handleCreateOrder(
+  } as unknown as HelcimClient;
+  const response = await handleCreateCheckout(
     { supabase: db.client, supabaseUrl: "http://db", serviceKey: "key" },
-    paypal,
+    helcim,
     fakeRequest(token),
     body,
   );
@@ -102,7 +101,7 @@ async function send(
 }
 
 /**
- * Check that a request is refused before PayPal is contacted
+ * Check that a request is refused before Helcim is contacted
  * @param status - Expected HTTP status
  * @param body - Request body
  * @param db - Fake database
@@ -124,25 +123,34 @@ Deno.test("a guest gift is stored first and priced on the server", async () => {
   const { response, orders } = await send(db, GUEST_GIFT);
   const [session] = db.tables.checkout_sessions;
 
-  assertEquals(response.totalMinor, 10275);
-  assertEquals(session.total_minor, 10275);
+  assertEquals(response.totalMinor, 10282);
+  assertEquals(session.total_minor, 10282);
   assertEquals(session.donor_id, null);
   assertEquals(session.donor_email, "guest@example.com");
   assertEquals(session.consent_version, "v1");
-  assertEquals(session.paypal_order_id, "ORDER-1");
+  assertEquals(session.provider, "helcim");
+  assertEquals(response.paymentToken, "PAYMENT-TOKEN");
   // Only the hash of the token is stored.
   assertEquals(
     session.checkout_token,
     await sha256Hex(response.checkoutToken as string),
   );
 
-  const [unit] = orders[0].purchase_units as PayPalObject[];
-  assertEquals(unit.custom_id, session.id);
-  assertEquals(
-    unit.description,
-    "Donation to Give Protocol Foundation (Test Charity)",
-  );
-  assertEquals(unit.amount, { currency_code: "USD", value: "102.75" });
+  assertEquals(/^GP-[0-9A-F]{16}$/.test(String(session.invoice_number)), true);
+  assertEquals(orders[0].paymentType, "purchase");
+  assertEquals(orders[0].amount, 102.82);
+  assertEquals(orders[0].currency, "USD");
+  assertEquals(orders[0].invoiceRequest, {
+    invoiceNumber: session.invoice_number,
+    currency: "USD",
+    lineItems: [
+      {
+        description: "Donation to Give Protocol Foundation (Test Charity)",
+        quantity: 1,
+        price: 102.82,
+      },
+    ],
+  });
 });
 
 Deno.test(
@@ -153,9 +161,11 @@ Deno.test(
     const [session] = db.tables.checkout_sessions;
     assertEquals(session.fund_id, FUND);
     assertEquals(session.charity_id, null);
-    const [unit] = orders[0].purchase_units as PayPalObject[];
+    const { lineItems } = orders[0].invoiceRequest as {
+      lineItems: HelcimObject[];
+    };
     assertEquals(
-      unit.description,
+      lineItems[0].description,
       "Donation to Give Protocol Foundation (Test Fund)",
     );
   },
@@ -223,28 +233,12 @@ Deno.test("a gift with two recipients is refused", async () => {
 
 Deno.test("the largest gift is one million", async () => {
   await assertRefused(400, { ...GUEST_GIFT, giftMinor: 100_000_001 });
-  await assertRefused(400, {
-    ...GUEST_GIFT,
-    giftMinor: 1_000_001,
-    currency: "JPY",
-  });
   const { orders } = await send(setUp(), {
     ...GUEST_GIFT,
     giftMinor: 100_000_000,
     coverFees: false,
   });
   assertEquals(orders.length, 1);
-});
-
-Deno.test("yen are sent without decimals", async () => {
-  const { orders } = await send(setUp(), {
-    ...GUEST_GIFT,
-    giftMinor: 3000,
-    currency: "JPY",
-    coverFees: false,
-  });
-  const [unit] = orders[0].purchase_units as PayPalObject[];
-  assertEquals(unit.amount, { currency_code: "JPY", value: "3000" });
 });
 
 Deno.test("a signed-in donor is taken from the token", async () => {
@@ -262,16 +256,10 @@ Deno.test(
     await assertRefused(400, { ...GUEST_GIFT, art9Consent: undefined });
     await assertRefused(400, { ...GUEST_GIFT, giftMinor: 499 });
     await assertRefused(400, { ...GUEST_GIFT, giftMinor: 1000.5 });
-    await assertRefused(400, { ...GUEST_GIFT, currency: "INR" });
+    await assertRefused(400, { ...GUEST_GIFT, currency: "EUR" });
     await assertRefused(400, { ...GUEST_GIFT, charityId: undefined });
     await assertRefused(400, { ...GUEST_GIFT, charityId: DONOR });
     await assertRefused(400, { ...GUEST_GIFT, donor: { name: "No Email" } });
-    await assertRefused(400, { ...GUEST_GIFT, method: "cash" });
-    await assertRefused(400, {
-      ...GUEST_GIFT,
-      method: "venmo",
-      currency: "EUR",
-    });
   },
 );
 
@@ -288,12 +276,12 @@ Deno.test("too many attempts are refused", async () => {
   await assertRefused(429, GUEST_GIFT, setUp([], 60));
 });
 
-Deno.test("a failed order leaves a failed session", async () => {
+Deno.test("a refused payment leaves a failed session", async () => {
   const db = setUp();
   const error = await assertRejects(
     () =>
       send(db, GUEST_GIFT, undefined, () => {
-        throw new Error("PayPal is down");
+        throw new Error("Helcim is down");
       }),
     HttpError,
   );
@@ -326,7 +314,7 @@ async function redeemedLink(): Promise<Row> {
 
 Deno.test("a gift from the app keeps the donor and the consent", async () => {
   const db = setUp([await redeemedLink()]);
-  const gift = { method: "card", handoffCheckoutToken: APP_TOKEN };
+  const gift = { handoffCheckoutToken: APP_TOKEN };
   await send(db, gift);
   const [session] = db.tables.checkout_sessions;
   assertEquals(session.donor_id, DONOR);
@@ -342,11 +330,7 @@ Deno.test("a gift from the app keeps the donor and the consent", async () => {
 Deno.test("an expired app token is refused", async () => {
   const link = await redeemedLink();
   link.checkout_expires_at = new Date(Date.now() - 1000).toISOString();
-  await assertRefused(
-    410,
-    { method: "card", handoffCheckoutToken: APP_TOKEN },
-    setUp([link]),
-  );
+  await assertRefused(410, { handoffCheckoutToken: APP_TOKEN }, setUp([link]));
 });
 
 Deno.test(
@@ -360,67 +344,12 @@ Deno.test(
     };
     await assertRefused(
       400,
-      { method: "card", handoffCheckoutToken: APP_TOKEN },
+      { handoffCheckoutToken: APP_TOKEN },
       setUp([link]),
     );
   },
 );
 
-const MONTHLY_GIFT: JsonBody = {
-  ...GUEST_GIFT,
-  donationType: "subscription",
-  monthlyTerms: { version: "monthly-v1", locale: "de" },
-};
-
-Deno.test("a monthly gift by card saves the card", async () => {
-  const db = setUp();
-  const { orders } = await send(db, MONTHLY_GIFT);
-  const [session] = db.tables.checkout_sessions;
-  assertEquals(session.donation_type, "subscription");
-  const terms = session.monthly_terms as JsonBody;
-  assertEquals([terms.version, terms.locale], ["monthly-v1", "de"]);
-  assertEquals(typeof terms.agreedAt, "string");
-
-  const { card } = orders[0].payment_source as Record<string, PayPalObject>;
-  assertEquals(card.attributes, {
-    verification: { method: "SCA_WHEN_REQUIRED" },
-    vault: { store_in_vault: "ON_SUCCESS" },
-  });
-  assertEquals(card.stored_credential, {
-    payment_initiator: "CUSTOMER",
-    payment_type: "RECURRING",
-    usage: "FIRST",
-  });
-});
-
-Deno.test("a monthly gift by PayPal saves the account", async () => {
-  const { orders } = await send(setUp(), { ...MONTHLY_GIFT, method: "paypal" });
-  const { paypal } = orders[0].payment_source as Record<string, PayPalObject>;
-  const { vault } = paypal.attributes as { vault: PayPalObject };
-  assertEquals(vault.store_in_vault, "ON_SUCCESS");
-  assertEquals(vault.usage_type, "MERCHANT");
-  assertEquals(vault.permit_multiple_payment_tokens, true);
-  const [unit] = orders[0].purchase_units as PayPalObject[];
-  assertEquals(
-    unit.description,
-    "Monthly donation to Give Protocol Foundation (Test Charity)",
-  );
-});
-
-Deno.test("a one-time gift saves nothing", async () => {
-  const db = setUp();
-  for (const method of ["card", "paypal"]) {
-    const { orders } = await send(db, { ...GUEST_GIFT, method });
-    const source = JSON.stringify(orders[0].payment_source);
-    assertEquals(/vault|stored_credential/.test(source), false);
-  }
-  assertEquals(db.tables.checkout_sessions[0].donation_type, "one-time");
-  assertEquals(db.tables.checkout_sessions[0].monthly_terms, null);
-});
-
-Deno.test("a monthly gift needs agreement and a method to save", async () => {
-  await assertRefused(400, { ...MONTHLY_GIFT, monthlyTerms: undefined });
-  for (const method of ["venmo", "google_pay", "apple_pay"]) {
-    await assertRefused(400, { ...MONTHLY_GIFT, method });
-  }
+Deno.test("a monthly gift is refused", async () => {
+  await assertRefused(400, { ...GUEST_GIFT, donationType: "subscription" });
 });

@@ -10,7 +10,7 @@
  *
  * CI requirement (same as donation-base.cy.ts): the dev server must be
  * started with VITE_BASE_DONATION_ADDRESS=0x712461A7dFc0bf480023bbCB492F97F7c9d40A54
- * and VITE_PAYPAL_CHECKOUT_ENABLED=true.
+ * and VITE_HELCIM_CHECKOUT_ENABLED=true.
  */
 
 const TEST_WALLET = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266";

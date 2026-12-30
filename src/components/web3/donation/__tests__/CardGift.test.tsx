@@ -71,17 +71,13 @@ describe("CardGift", () => {
     );
   });
 
-  it("sends other currencies to the same page", () => {
+  it("takes amounts with cents and offers no other currency", () => {
     render(<Harness recipient={CHARITY} />);
-    typeAmount("40");
-    fireEvent.change(screen.getByLabelText("Currency"), {
-      target: { value: "EUR" },
-    });
-    expect(continueLink()).toBeNull();
     typeAmount("12.5");
     expect(continueLink()?.getAttribute("href")).toBe(
-      `/checkout?charity=${ID}&amount=12.5&currency=EUR&fees=0`,
+      `/checkout?charity=${ID}&amount=12.5&currency=USD&fees=0`,
     );
+    expect(screen.queryByLabelText("Currency")).toBeNull();
   });
 
   it.each(["0", "-5", "4.99", "1000001"])(
@@ -122,7 +118,7 @@ describe("CardGift", () => {
     );
   });
 
-  it("uses 2-column mobile preset grid, >=44px touch targets, bg-none select, and multi-char symbol padding", () => {
+  it("uses 2-column mobile preset grid, >=44px touch targets", () => {
     render(<Harness recipient={CHARITY} />);
 
     const presetBtn = screen.getByRole("button", { name: "$50" });
@@ -130,24 +126,6 @@ describe("CardGift", () => {
     expect(presetBtn.className).toContain("whitespace-nowrap");
     expect(presetBtn.parentElement?.className).toContain("grid-cols-2");
     expect(presetBtn.parentElement?.className).toContain("sm:grid-cols-4");
-
-    const currencySelect = screen.getByLabelText("Currency");
-    expect(currencySelect.className).toContain("bg-none");
-    expect(currencySelect.className).toContain("min-h-[48px]");
-    expect(currencySelect.className).toContain("text-base");
-
-    // 1-char "$" -> pl-8; 2-char "C$" -> pl-10; 3-char "CHF" -> pl-14
-    expect(screen.getByPlaceholderText("Custom amount").className).toContain(
-      "pl-8",
-    );
-    fireEvent.change(currencySelect, { target: { value: "CAD" } });
-    expect(screen.getByPlaceholderText("Custom amount").className).toContain(
-      "pl-10",
-    );
-    fireEvent.change(currencySelect, { target: { value: "CHF" } });
-    expect(screen.getByPlaceholderText("Custom amount").className).toContain(
-      "pl-14",
-    );
   });
 
   it("passes frequency=monthly to /checkout and records card preference on continue", () => {

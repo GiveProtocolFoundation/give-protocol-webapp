@@ -14,6 +14,12 @@ verify_jwt = false
 # nothing unless the database has a refresh running. MVP-CHR-01.
 verify_jwt = false
 
+[functions.card-webhook]
+# Called by Helcim, which sends no Supabase JWT. The function checks the
+# signature of every delivery and rejects all of them when
+# HELCIM_WEBHOOK_VERIFIER_TOKEN is unset. MVP-OPS-06.
+verify_jwt = false
+
 [functions.paypal-webhook]
 # Called by PayPal, which sends no Supabase JWT. The function asks PayPal to
 # confirm the signature of every delivery and rejects all of them when

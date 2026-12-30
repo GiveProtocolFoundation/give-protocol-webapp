@@ -31,7 +31,7 @@ The page where donors pay has its own section, [Checkout page](#checkout-page).
 
 - **Silktide**: removed in GIV-377. `cypress/e2e/consent-ga4.cy.ts` asserts that no `silktide` script or link tags exist.
 - **A card form or payment frame**: the app has none, and its CSP allows no payment host.
-- **PayPal JS SDK**: not loaded by the app, only by the checkout page (C2).
+- **PayPal JS SDK**: not loaded by the app or by the checkout page.
 - **Google Translate widget**: not loaded; origins removed from CSP (G1 ✅).
 - **Sentry CDN loader**: not used. The SDK is bundled.
 
@@ -58,7 +58,7 @@ The page where donors pay has its own section, [Checkout page](#checkout-page).
 **Enforced today:**
 
 - `npm run validate:csp` (`scripts/validate-csp.mjs`, GIV-553) runs in CI (`.github/workflows/code-quality.yml`).
-- It checks the app (`index.html`) and the checkout page (`checkout.html`) separately. It fails the build when any CSP location diverges from the meta tag of its page, when the checkout policy contains an analytics host or the PayPal sandbox, or when `script-src` contains `'unsafe-inline'` or `'unsafe-eval'`. The checked locations include `src/utils/security/index.ts` (the `SecurityManager` runtime reference).
+- It checks the app (`index.html`) and the checkout page (`checkout.html`) separately. It fails the build when any CSP location diverges from the meta tag of its page, when the checkout policy contains an analytics host, or when `script-src` contains `'unsafe-inline'` or `'unsafe-eval'`. The checked locations include `src/utils/security/index.ts` (the `SecurityManager` runtime reference).
 - It also validates that every `script-src`, `style-src`, `img-src`, `font-src`, `connect-src`, `frame-src`, and `form-action` source is listed for its page in `scripts/csp-inventory.json` (G4 ✅).
 - A negative test (`scripts/validate-csp-negative.test.mjs`) confirms the validator rejects unlisted sources (G4 ✅).
 
@@ -81,37 +81,32 @@ The page where donors pay has its own section, [Checkout page](#checkout-page).
 
 ## Checkout page
 
-`/checkout` is the payment page of the PayPal integration. It is a separate document (`checkout.html`) from a separate build (`vite.checkout.config.ts`), so it shares no JavaScript with the app. The donation form links to it for every card gift. It opens only in a build with `VITE_PAYPAL_CHECKOUT_ENABLED` set to `true`; without it, the form shows that card gifts are unavailable. Deploy previews use PayPal's sandbox and a test database.
+`/checkout` is the payment page. It is a separate document (`checkout.html`) from a separate build (`vite.checkout.config.ts`), so it shares no JavaScript with the app. The donation form links to it for every card gift. It opens only in a build with `VITE_HELCIM_CHECKOUT_ENABLED` set to `true`; without it, the form shows that card gifts are unavailable. Deploy previews use a test database.
 
-Card details are typed into frames served by PayPal, one for each field. Scripts on our page cannot read those frames, but a malicious script could replace or cover them. The controls below reduce that risk.
+Card details are typed into a frame served by Helcim (`https://secure.helcim.app`), which covers the page while it is open. Scripts on our page cannot read that frame, but a malicious script could replace or cover it. The controls below reduce that risk.
 
 ### Scripts
 
-| #   | Script                 | Origin                                                    | Status                  | Purpose                                  | Integrity control                                                                                                                  | Authorized by   |
-| --- | ---------------------- | --------------------------------------------------------- | ----------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| C1  | Checkout bundle        | `'self'`                                                  | Loaded                  | Page text, form and calls to our backend | First-party build from reviewed `main`; hashed filenames; build check in CI                                                        | CTO / PR review |
-| C2  | PayPal JS SDK v6       | `https://www.paypal.com`, `https://www.paypalobjects.com` | Loaded when open        | Card fields, PayPal and Venmo buttons    | No fixed hash possible, because PayPal changes it without notice. Host list.                                                       | Pending ISO     |
-| C3  | Google Pay `pay.js`    | `https://pay.google.com`                                  | Loaded when switched on | Google Pay button and sheet              | As C2                                                                                                                              | Pending ISO     |
-| C4  | Apple Pay JS SDK 1.3.8 | `https://applepay.cdn-apple.com`                          | Loaded when switched on | Apple Pay button and sheet               | Fixed version with an integrity hash from Apple. The script adds `apple-pay-button.js` of the same version itself, without a hash. | Pending ISO     |
+| #   | Script or frame         | Origin                      | Status                               | Purpose                                  | Integrity control                                                           | Authorized by   |
+| --- | ----------------------- | --------------------------- | ------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------- | --------------- |
+| C1  | Checkout bundle         | `'self'`                    | Loaded                               | Page text, form and calls to our backend | First-party build from reviewed `main`; hashed filenames; build check in CI | CTO / PR review |
+| C2  | Helcim's payment window | `https://secure.helcim.app` | Frame, while a donor pays; no script | Card form                                | Served and maintained by Helcim. The only host in `frame-src`.              | Pending ISO     |
 
-**Deliberately absent:** Google Analytics and tag managers, Sentry session replay, wallet and RPC code, the full Supabase client, inline scripts, and the PayPal sandbox in production.
+**Deliberately absent:** every third-party script, including Helcim's `start.js` (the page builds the address of the frame itself), Google Analytics and tag managers, Sentry session replay, wallet and RPC code, the full Supabase client, and inline scripts.
 
 ### Controls
 
 - **Own policy.** The canonical CSP is the meta tag in `checkout.html`. `netlify.toml`, `vercel.json` and `nginx.conf` send it as a header for `/checkout`, `/checkout/*` and `/checkout.html`. `server.js` sends the same headers, taken from the meta tag. Reasons for each source are in `scripts/csp-inventory.json`.
-- **What PayPal loads.** Checked in a browser with SDK 6.74.0: the page itself loads scripts only from PayPal's main site. The SDK's fraud check (`c.paypal.com`), Venmo's messaging (`www.gstatic.com`) and 3-D Secure run inside PayPal's own frames, so our policy does not need to allow their hosts.
-- **Google Pay and Apple Pay.** Their scripts load only when `VITE_GOOGLE_PAY_ENABLED` or `VITE_APPLE_PAY_ENABLED` is `true` and PayPal offers the method. Apple Pay needs a manual update to get a newer version: change the version and the hash together in `src/checkout/paypal/applePay.ts`.
-- **Apple's domain file.** The build writes `/.well-known/apple-developer-merchantid-domain-association` from `scripts/apple-pay`, the sandbox file on previews and the live file elsewhere. Both files come from PayPal, are public by design and must not be edited.
-- **Browser storage.** The page keeps the order id, its token, the charity name and the amount for one hour, so that a donor who comes back from PayPal can finish. It stores no name, email or card data.
-- **Sandbox only in tests.** `netlify/plugins/checkout-csp` adds the PayPal sandbox on previews and fails a production build that contains it.
-- **Build check.** `npm run check:checkout-build` runs in CI. It fails when `checkout.html` loads a script other than its own bundle, or when the bundle contains analytics, session replay, wallet code or the sandbox host.
+- **Messages from the frame.** The page accepts a message only from Helcim's origin and for the payment that is open. It never trusts what the message says about the payment: the server reads the transaction from Helcim before it records a gift.
+- **Browser storage.** The page keeps the payment number, its token, the charity name and the amount for one hour, so that the outcome can be shown again after a reload. It stores no name, email or card data.
+- **Build check.** `npm run check:checkout-build` runs in CI. It fails when `checkout.html` loads a script other than its own bundle, or when the bundle contains analytics, session replay or wallet code.
 
 ### Monitoring (11.6.1)
 
 - **Check:** `npm run check:checkout-headers -- https://giveprotocol.io` compares the headers and scripts of the live pages with this repository. Add `--preview` for a deploy preview.
 - **When:** by hand on the deploy preview of every PR that changes a header or a CSP. It must run daily against the live site before the page takes payments. The daily run is not set up yet.
 - **Alert owner:** ISO. If the check fails and no reviewed change explains it, stop new payments first and investigate second.
-- **Review triggers:** any change to `checkout.html`, `vite.checkout.config.ts`, `src/checkout/`, `src/components/checkout/`, `src/services/paypal/`, `supabase/functions/paypal-*`, `netlify/plugins/` or a CSP location, a notice from PayPal, Google or Apple about their scripts, and the quarterly review.
+- **Review triggers:** any change to `checkout.html`, `vite.checkout.config.ts`, `src/checkout/`, `src/components/checkout/`, `supabase/functions/helcim-*`, `supabase/functions/card-webhook` or a CSP location, a notice from Helcim about its payment page, and the quarterly review.
 
 ## Sentry session replay controls (GIV-357)
 

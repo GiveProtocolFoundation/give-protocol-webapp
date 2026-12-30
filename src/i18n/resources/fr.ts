@@ -614,7 +614,7 @@ export default {
       "Les dons par carte sont temporairement indisponibles. Veuillez réessayer plus tard.",
     "donation.card.noRecipient":
       "Les dons par carte ne sont pas disponibles sur cette page. Ouvrez la page d'une association ou d'un fonds pour donner par carte.",
-    "donation.card.securedBy": "Paiements traités par PayPal",
+    "donation.card.securedBy": "Paiements traités par Helcim",
 
     // Modal - scheduled donation
     "modal.scheduledDonation.title":

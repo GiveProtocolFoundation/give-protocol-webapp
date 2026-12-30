@@ -1,16 +1,18 @@
 /**
- * Orders started in this browser. A donor who pays on PayPal's own page comes
- * back to /checkout/return, sometimes in a new tab; this is how that page finds
- * the token it needs to finish the payment. It holds no name, email or card.
+ * Payments made in this browser, so that reloading /checkout/return can ask for
+ * the outcome again. It holds no name, email or card.
  */
 const STORAGE_KEY = "gp-checkout-orders";
 
-/** What is needed to finish or repeat a payment */
+/** What is needed to ask about a payment or to repeat it */
 export interface StoredOrder {
+  /** Our number for the payment */
   orderId: string;
-  /** Proves that this browser created the order */
+  /** Helcim's id, once the payment window has told us */
+  transactionId?: string;
+  /** Proves that this browser started the payment */
   checkoutToken: string;
-  /** ISO time after which the server refuses the order */
+  /** ISO time after which this browser forgets the payment */
   expiresAt: string;
   charityName: string;
   /** Address of the form with this gift filled in */
@@ -45,13 +47,13 @@ export function storeOrder(order: StoredOrder): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(memory));
   } catch {
-    // Payments that stay on this page still work.
+    // The outcome is still shown until the page is left.
   }
 }
 
 /**
  * Find an order started in this browser
- * @param orderId - PayPal order id
+ * @param orderId - Our number for the payment
  * @returns The order, or undefined
  */
 export function findOrder(orderId: string): StoredOrder | undefined {

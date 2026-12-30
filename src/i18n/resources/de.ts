@@ -612,7 +612,7 @@ export default {
       "Kartenspenden sind vorübergehend nicht möglich. Bitte versuchen Sie es später erneut.",
     "donation.card.noRecipient":
       "Auf dieser Seite sind keine Kartenspenden möglich. Öffnen Sie die Seite einer Organisation oder eines Fonds, um per Karte zu spenden.",
-    "donation.card.securedBy": "Zahlungsabwicklung durch PayPal",
+    "donation.card.securedBy": "Zahlungsabwicklung durch Helcim",
 
     // Modal - scheduled donation
     "modal.scheduledDonation.title":

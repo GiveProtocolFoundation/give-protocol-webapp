@@ -553,7 +553,7 @@ export default {
       "ขณะนี้ไม่สามารถบริจาคด้วยบัตรได้ชั่วคราว โปรดลองอีกครั้งในภายหลัง",
     "donation.card.noRecipient":
       "หน้านี้ไม่รองรับการบริจาคด้วยบัตร โปรดเปิดหน้าขององค์กรการกุศลหรือกองทุนเพื่อบริจาคด้วยบัตร",
-    "donation.card.securedBy": "ชำระเงินผ่าน PayPal",
+    "donation.card.securedBy": "ชำระเงินผ่าน Helcim",
 
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "ตั้งเวลาบริจาครายเดือนให้ {{charityName}}",

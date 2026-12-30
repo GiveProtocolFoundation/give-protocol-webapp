@@ -8,10 +8,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
-import { SANDBOX_HOST } from "./checkout-csp.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const CHECKOUT_FRAMES = "frame-src https://www.paypal.com";
+const CHECKOUT_FRAMES = "frame-src https://secure.helcim.app";
 
 /** Cases: what is wrong, the file, the text to find and its replacement */
 const CASES = [
@@ -36,16 +35,16 @@ const CASES = [
     "script-src 'self' https://evil.example.com",
   ],
   [
-    "the PayPal sandbox on checkout",
+    "an unlisted frame on checkout",
     "checkout.html",
     CHECKOUT_FRAMES,
-    `${CHECKOUT_FRAMES} ${SANDBOX_HOST}`,
+    `${CHECKOUT_FRAMES} https://evil.example.com`,
   ],
   [
-    "the PayPal sandbox in a checkout header",
+    "an extra frame in a checkout header",
     "netlify.toml",
     CHECKOUT_FRAMES,
-    `${CHECKOUT_FRAMES} ${SANDBOX_HOST}`,
+    `${CHECKOUT_FRAMES} https://evil.example.com`,
   ],
   [
     "Google Tag Manager on checkout",

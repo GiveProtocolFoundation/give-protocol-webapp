@@ -380,7 +380,7 @@ const DEFAULT_USD_CURRENCY: FiatCurrencyConfig = {
   code: "USD",
   name: "US Dollar",
   symbol: "$",
-  processor: "paypal",
+  processor: "helcim",
   presets: [25, 50, 100, 250],
   minimum: 5,
   enabled: true,

@@ -17,7 +17,7 @@ interface TrustSignalsProps {
  * Security badges that change based on payment mode
  * @component TrustSignals
  * @description Displays trust indicators appropriate to the payment method.
- * Card mode names PayPal as the processor, crypto shows "Verified Contract".
+ * Card mode names Helcim as the processor, crypto shows "Verified Contract".
  * @param {Object} props - Component props
  * @param {PaymentMethod} props.paymentMethod - Current payment method
  * @param {string} [props.contractAddress] - Contract address for crypto mode

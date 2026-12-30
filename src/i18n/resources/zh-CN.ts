@@ -539,7 +539,7 @@ export default {
     "donation.card.unavailable": "银行卡捐款暂时不可用。请稍后再试。",
     "donation.card.noRecipient":
       "此页面不支持银行卡捐款。请打开慈善机构或基金的页面，使用银行卡捐款。",
-    "donation.card.securedBy": "付款由 PayPal 处理",
+    "donation.card.securedBy": "付款由 Helcim 处理",
 
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "设置每月向 {{charityName}} 的定期捐赠",
