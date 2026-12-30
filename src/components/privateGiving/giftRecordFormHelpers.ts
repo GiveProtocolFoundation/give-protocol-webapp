@@ -253,6 +253,20 @@ export function mergeBlankFormSuggestions(
   for (const [prefilledField, formKey] of PREFILLED_TO_FORM_KEY) {
     if (!suggestedFields.has(prefilledField)) continue;
     if (nextForm[formKey].trim() !== "") continue;
+    if (
+      (formKey === "amount" || formKey === "deductible") &&
+      currentForm.currency.trim() !== "" &&
+      currentForm.currency !== incoming.currency
+    ) {
+      continue;
+    }
+    if (
+      formKey === "charity_tax_id" &&
+      currentForm.charity_country.trim() !== "" &&
+      currentForm.charity_country !== incoming.charity_country
+    ) {
+      continue;
+    }
     const candidateValue = incoming[formKey];
     if (!candidateValue || candidateValue.trim() === "") continue;
     if (formKey === "goods" || formKey === "recurring") {
