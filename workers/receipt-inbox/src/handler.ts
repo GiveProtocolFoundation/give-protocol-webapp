@@ -291,9 +291,7 @@ async function finalizeUploadedEmail(
   await deps.deleteEncrypted?.(item.storage_path).catch(() => {
     // Best-effort cleanup when a concurrent delivery won the quota race
   });
-  message.setReject(
-    outcome === "quota" ? REJECT_QUOTA : REJECT_UNAVAILABLE,
-  );
+  message.setReject(outcome === "quota" ? REJECT_QUOTA : REJECT_UNAVAILABLE);
 }
 
 /**

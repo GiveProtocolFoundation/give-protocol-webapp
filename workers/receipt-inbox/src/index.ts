@@ -133,7 +133,11 @@ async function commitInboxItem(
     throw new Error(`Inbox metadata commit failed (${response.status})`);
   }
   const outcome = (await response.json()) as string;
-  if (outcome === "inserted" || outcome === "quota" || outcome === "unavailable") {
+  if (
+    outcome === "inserted" ||
+    outcome === "quota" ||
+    outcome === "unavailable"
+  ) {
     return outcome;
   }
   throw new Error("Unexpected inbox commit outcome");

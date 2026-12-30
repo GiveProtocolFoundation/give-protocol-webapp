@@ -6,10 +6,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { resetMockState, setMockResult, supabase } from "@/lib/supabase";
-import {
-  clearAllVaultKeys,
-  saveVaultKey,
-} from "@/lib/privateGiving/keyStore";
+import { clearAllVaultKeys, saveVaultKey } from "@/lib/privateGiving/keyStore";
 import {
   createVault,
   saveRecord,
@@ -323,9 +320,7 @@ describe("PrivateGivingPage", () => {
       await screen.findByRole("button", { name: "Delete all private records" }),
     );
     fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(
-      screen.getByRole("button", { name: "Delete everything" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Delete everything" }));
 
     await waitFor(() => {
       expect(mockRemove).toHaveBeenCalledWith([
