@@ -40,8 +40,7 @@ function readTransactionId(message: unknown): string | null {
   }
   const outer = content as { data?: { data?: unknown } } | null;
   const data = (outer?.data?.data ?? outer?.data) as
-    | { transactionId?: unknown }
-    | undefined;
+    { transactionId?: unknown } | undefined;
   const id = String(data?.transactionId ?? "");
   return /^\d+$/.test(id) ? id : null;
 }

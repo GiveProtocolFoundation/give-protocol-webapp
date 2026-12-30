@@ -10,11 +10,7 @@ import { type StoredOrder, storeOrder } from "./storedOrders";
  * "cancelled": closing the window can cross with a payment.
  */
 export type Problem =
-  | "cancelled"
-  | "declined"
-  | "session"
-  | "tooMany"
-  | "start";
+  "cancelled" | "declined" | "session" | "tooMany" | "start";
 
 export type CheckoutState =
   | { phase: "idle"; problem: Problem | null }
