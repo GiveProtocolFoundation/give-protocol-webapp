@@ -58,6 +58,7 @@ export default {
     "^@/components/contribution/TimeRangeFilter\\.real$":
       "<rootDir>/src/components/contribution/TimeRangeFilter.tsx",
     // Config and library mocks
+    "^@/config/env\\.real$": "<rootDir>/src/config/env.ts",
     "^@/config/env$": "<rootDir>/src/test-utils/envMock.js",
     "^@/config/docs$": "<rootDir>/src/test-utils/docsMock.js",
     "^@/lib/supabase$": "<rootDir>/src/test-utils/supabaseMock.js",

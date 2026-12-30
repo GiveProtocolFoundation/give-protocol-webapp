@@ -1,3 +1,5 @@
+import { TESTNET_DEPLOYMENTS } from "@/config/testnetDeployments";
+
 // Parse string array
 const parseStringArray = (value: string | string[]): string[] => {
   if (Array.isArray(value)) return value;
@@ -64,6 +66,8 @@ const CHAIN_ENV_PREFIX: Record<number, string> = {
 
 /**
  * Get contract addresses for a specific chain from environment variables.
+ * On test networks, the DonationV3 and test token addresses fall back to the
+ * recorded test deployment when their variable is empty.
  * @param chainId - The chain ID to get addresses for
  * @returns Contract addresses for the chain
  */
@@ -90,16 +94,17 @@ export function getChainContractAddresses(
   /** Resolves a contract address env var for the given suffix (e.g. "DONATION"). */
   const getAddr = (suffix: string): string | undefined =>
     getEnv(`${prefix}_${suffix}_ADDRESS`);
+  const testnet = TESTNET_DEPLOYMENTS[chainId];
 
   return {
     DONATION: getAddr("DONATION"),
-    DONATION_V3: getAddr("DONATION_V3"),
+    DONATION_V3: getAddr("DONATION_V3") || testnet?.DONATION_V3,
     VERIFICATION: getAddr("VERIFICATION"),
     DISTRIBUTION: getAddr("DISTRIBUTION"),
     PORTFOLIO_FUNDS: getAddr("PORTFOLIO_FUNDS"),
     EXECUTOR: getAddr("EXECUTOR"),
-    TOKEN: getAddr("TOKEN"),
-    TEST_USDC: getAddr("TEST_USDC"),
+    TOKEN: getAddr("TOKEN") || testnet?.TOKEN,
+    TEST_USDC: getAddr("TEST_USDC") || testnet?.TEST_USDC,
   };
 }
 
