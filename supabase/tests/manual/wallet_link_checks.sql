@@ -1,5 +1,5 @@
 -- =============================================================================
--- Wallet link checks (migration 20261230020000)
+-- Wallet link checks (migration 20261230040000)
 --
 -- One transaction, rolled back; nothing persists. Replace the placeholders:
 --   :user_id        auth.users.id of a person with a user_identities row
