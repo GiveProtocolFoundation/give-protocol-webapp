@@ -116,11 +116,13 @@ export function createEphemeralRateLimiter(options?: {
   };
 
   return {
-    async hit(userId: string, nowMs = Date.now()): Promise<number> {
-      const currentWindow = Math.floor(nowMs / windowMs) * windowMs;
+    async hit(userId: string, nowMs?: number): Promise<number> {
+      const digest = await hashUser(userId);
+      const effectiveNowMs = nowMs ?? Date.now();
+      const currentWindow = Math.floor(effectiveNowMs / windowMs) * windowMs;
       const waitSeconds = Math.max(
         1,
-        Math.ceil((currentWindow + windowMs - nowMs) / 1000),
+        Math.ceil((currentWindow + windowMs - effectiveNowMs) / 1000),
       );
 
       for (const [key, bucket] of userBuckets) {
@@ -136,7 +138,6 @@ export function createEphemeralRateLimiter(options?: {
         return waitSeconds;
       }
 
-      const digest = await hashUser(userId);
       const existing = userBuckets.get(digest);
       if (existing && existing.windowStartMs === currentWindow) {
         if (existing.hits >= userMax) {
