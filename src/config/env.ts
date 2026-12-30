@@ -128,6 +128,11 @@ export const ENV = {
   // covers it.
   ENABLE_PRIVATE_GIVING_RECORDS:
     getEnv("VITE_ENABLE_PRIVATE_GIVING_RECORDS") === "true",
+  // Optional TypeSafe/Jev redacted receipt helper for Private Giving Records.
+  // Off by default. Do NOT turn on until verified:
+  // [VERIFY: TypeSafe data processing addendum signed; retention of API inputs confirmed in writing; regional processing live]
+  ENABLE_PRIVATE_GIVING_JEV:
+    getEnv("VITE_ENABLE_PRIVATE_GIVING_JEV") === "true",
   // Dev-only local preview (stores ciphertext in localStorage; never active in
   // production builds).
   PRIVATE_GIVING_DEV_PREVIEW:

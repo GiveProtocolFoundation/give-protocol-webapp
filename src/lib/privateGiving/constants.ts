@@ -11,6 +11,18 @@ export const GIVE_DASHBOARD_PATH = "/give-dashboard";
 /** Route of the dedicated private giving records page */
 export const PRIVATE_GIVING_PATH = "/give-dashboard/private-records";
 
+/** Alternate donor route prefix guarded against analytics and error-tracking leaks */
+export const DONOR_PRIVATE_GIVING_PATH = "/donor/private-giving";
+
+/**
+ * Whether the optional TypeSafe/Jev redacted receipt helper is enabled.
+ * Off by default until DPA, input-retention, and regional processing are verified.
+ * @returns True only when VITE_ENABLE_PRIVATE_GIVING_JEV is explicitly "true"
+ */
+export function isPrivateGivingJevEnabled(): boolean {
+  return Boolean(ENV.ENABLE_PRIVATE_GIVING_JEV);
+}
+
 /**
  * Whether dev-only local preview mode is active (uses localStorage instead of
  * Supabase so the page can be tested before the migration is applied).
@@ -50,7 +62,10 @@ export function hasPrivateRecordsActiveInMemory(): boolean {
 export function isPrivateGivingPath(
   pathname: string | null | undefined,
 ): boolean {
-  if (pathname?.startsWith(PRIVATE_GIVING_PATH)) {
+  if (
+    pathname?.startsWith(PRIVATE_GIVING_PATH) ||
+    pathname?.startsWith(DONOR_PRIVATE_GIVING_PATH)
+  ) {
     return true;
   }
   if (privateRecordsActiveInMemory) {

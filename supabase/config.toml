@@ -93,3 +93,9 @@ verify_jwt = true
 # representative or second contact. Confirming and cancelling also work from an
 # email link. MVP-CHR-07.
 verify_jwt = true
+
+[functions.private-giving-jev]
+# Optional zero-log relay for browser-redacted receipts on the Private Giving
+# Records page. Requires a signed-in donor; off unless PRIVATE_GIVING_JEV_ENABLED
+# is "true" and TYPESAFE_API_KEY is configured.
+verify_jwt = true

@@ -3,6 +3,7 @@
  * @module components/privateGiving/giftRecordFormHelpers
  */
 
+import type { PrefilledField } from "@/lib/privateGiving/receipt/receiptExtract";
 import {
   formatMinorForInput,
   formatTaxId,
@@ -211,4 +212,70 @@ export function resolveLookupLabel(
   return translate("privateGiving.registry.lookupNamed", {
     registry: registryName,
   });
+}
+
+const PREFILLED_TO_FORM_KEY: Readonly<
+  Array<[PrefilledField, keyof Omit<FormState, "registry" | "notes">]>
+> = [
+  ["charity_name", "charity_name"],
+  ["charity_country", "charity_country"],
+  ["charity_tax_id", "charity_tax_id"],
+  ["amount_minor", "amount"],
+  ["deductible_amount_minor", "deductible"],
+  ["currency", "currency"],
+  ["donated_at", "donated_at"],
+  ["goods_or_services_provided", "goods"],
+  ["is_recurring", "recurring"],
+  ["vendor_platform", "vendor_platform"],
+  ["external_receipt_ref", "external_receipt_ref"],
+];
+
+/**
+ * Merge untrusted Jev draft suggestions into empty fields of the current form
+ * without overwriting fields already filled or edited by the donor.
+ * @param currentForm - Current text form state
+ * @param suggested - Validated draft record from Jev
+ * @param suggestedFields - Fields suggested by Jev
+ * @returns Updated form state and the subset of fields actually populated
+ */
+export function mergeBlankFormSuggestions(
+  currentForm: FormState,
+  suggested: GiftRecordV1,
+  suggestedFields: Set<PrefilledField>,
+): { nextForm: FormState; appliedFields: PrefilledField[] } {
+  const incoming = toForm(
+    suggested,
+    currentForm.charity_country || suggested.charity_country || "",
+  );
+  const nextForm: FormState = { ...currentForm };
+  const appliedFields: PrefilledField[] = [];
+
+  for (const [prefilledField, formKey] of PREFILLED_TO_FORM_KEY) {
+    if (!suggestedFields.has(prefilledField)) continue;
+    if (nextForm[formKey].trim() !== "") continue;
+    if (
+      (formKey === "amount" || formKey === "deductible") &&
+      currentForm.currency.trim() !== "" &&
+      currentForm.currency !== incoming.currency
+    ) {
+      continue;
+    }
+    if (
+      formKey === "charity_tax_id" &&
+      currentForm.charity_country.trim() !== "" &&
+      currentForm.charity_country !== incoming.charity_country
+    ) {
+      continue;
+    }
+    const candidateValue = incoming[formKey];
+    if (!candidateValue || candidateValue.trim() === "") continue;
+    if (formKey === "goods" || formKey === "recurring") {
+      nextForm[formKey] = incoming[formKey];
+    } else {
+      nextForm[formKey] = candidateValue;
+    }
+    appliedFields.push(prefilledField);
+  }
+
+  return { nextForm, appliedFields };
 }

@@ -303,6 +303,27 @@ const privateGivingZhTW = {
   "privateGiving.error.file_unreadable": "無法在此開啟這種類型的檔案。",
   "privateGiving.error.lookup_failed": "目前無法查詢慈善機構名單。請稍後再試。",
   "privateGiving.error.storage_failed": "操作未成功。請再試一次。",
+  "privateGiving.error.jev_unavailable":
+    "收據小幫手目前無法使用。您仍可手動輸入或編輯任何欄位。",
+  "privateGiving.error.jev_rate_limited":
+    "短時間內收據小幫手請求過多。請稍候幾分鐘或手動輸入詳細資料。",
+
+  "privateGiving.jev.callout":
+    "需要協助填寫空白欄位嗎？在決定是否傳送之前，請先檢視已遮蔽個資的收據文字。",
+  "privateGiving.jev.openButton": "取得額外協助（已遮蔽個資）",
+  "privateGiving.jev.title": "傳送前檢視已遮蔽個資的收據文字",
+  "privateGiving.jev.redactionExplain":
+    "您的瀏覽器已移除偵測到的個人資料（{{count}} 項：姓名、電子郵件、地址、電話號碼、卡號末碼、連結與收據編號）。請確認下方即將傳送的完整文字，並刪除任何其他不想傳送的內容。",
+  "privateGiving.jev.previewLabel": "即將傳送的完整遮蔽文字",
+  "privateGiving.jev.transferNotice":
+    "只有上方的遮蔽文字會透過我們的零日誌中繼（不含您的使用者 ID、IP 位址或帳戶資訊）傳送至處理商 TypeSafe（Jev），僅用於建議草稿欄位。保留的慈善機構名稱仍可能反映敏感信仰或所屬關係，且文字可能會在歐洲經濟區與英國以外地區（包括美國、歐盟或亞太地區）處理。",
+  "privateGiving.jev.consentCheckbox":
+    "我已確認上方的遮蔽文字，並明確同意將其傳送至 TypeSafe（包括於歐洲經濟區與英國以外地區處理），以建議此收據的欄位。",
+  "privateGiving.jev.sendButton": "核准並傳送遮蔽文字",
+  "privateGiving.jev.sending": "檢查中…",
+  "privateGiving.jev.appliedCount":
+    "已從遮蔽文字建議 {{count}} 個空白欄位。儲存前請確認所有醒目標示的欄位。",
+  "privateGiving.jev.nothingNew": "在遮蔽文字中未找到其他明確的詳細資料。",
 } as const;
 
 export default privateGivingZhTW;

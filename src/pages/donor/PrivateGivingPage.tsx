@@ -74,10 +74,12 @@ type Editor =
   | { mode: "edit"; record: StoredGiftRecord }
   | {
       mode: "receipt";
+      receiptId: number;
       initial: GiftRecordV1;
       prefilled: Set<PrefilledField>;
       findings: ReceiptFindings;
       kind: "pdf" | "email" | "text" | "image";
+      text: string;
     };
 
 /** The private giving records page */
@@ -106,6 +108,7 @@ const PrivateGivingPage: React.FC = () => {
   const [activeInboxItem, setActiveInboxItem] =
     useState<ReceiptInboxRow | null>(null);
   const [inboxRefreshToken, setInboxRefreshToken] = useState(0);
+  const receiptCounter = useRef(0);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const changed = recordsSinceBackup(
@@ -161,12 +164,15 @@ const PrivateGivingPage: React.FC = () => {
     try {
       const read = await readReceiptFile(file);
       const { record, prefilled } = suggestRecord(read.findings);
+      receiptCounter.current += 1;
       setEditor({
         mode: "receipt",
+        receiptId: receiptCounter.current,
         initial: record,
         prefilled,
         findings: read.findings,
         kind: read.kind,
+        text: read.text,
       });
     } catch (err) {
       setReadError(toPrivateGivingError(err, "file_unreadable").code);
@@ -178,13 +184,16 @@ const PrivateGivingPage: React.FC = () => {
   const onOpenInboxReceipt = useCallback(
     (read: ReadReceipt, inboxItem: ReceiptInboxRow) => {
       const suggestion = suggestRecord(read.findings);
+      receiptCounter.current += 1;
       setActiveInboxItem(inboxItem);
       setEditor({
         mode: "receipt",
+        receiptId: receiptCounter.current,
         initial: suggestion.record,
         prefilled: suggestion.prefilled,
         findings: read.findings,
         kind: read.kind,
+        text: read.text,
       });
     },
     [],
@@ -328,13 +337,20 @@ const PrivateGivingPage: React.FC = () => {
 
         {editor ? (
           <GiftRecordForm
-            key={editor.mode === "edit" ? editor.record.id : editor.mode}
+            key={
+              editor.mode === "edit"
+                ? editor.record.id
+                : editor.mode === "receipt"
+                  ? `receipt-${editor.receiptId}`
+                  : editor.mode
+            }
             initial={
               editor.mode === "edit" ? editor.record.data : editor.initial
             }
             prefilled={editor.mode === "receipt" ? editor.prefilled : undefined}
             findings={editor.mode === "receipt" ? editor.findings : null}
             receiptKind={editor.mode === "receipt" ? editor.kind : null}
+            receiptText={editor.mode === "receipt" ? editor.text : null}
             existing={editor.mode === "edit" ? editor.record : undefined}
             records={pg.records}
             onSave={onSave}

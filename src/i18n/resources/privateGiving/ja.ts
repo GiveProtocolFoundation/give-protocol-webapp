@@ -318,6 +318,28 @@ const privateGivingJa = {
     "現在、慈善団体リストを確認できません。しばらくしてから、もう一度お試しください。",
   "privateGiving.error.storage_failed":
     "うまくいきませんでした。もう一度お試しください。",
+  "privateGiving.error.jev_unavailable":
+    "現在、領収書ヘルパーを利用できません。各項目は手動で入力または編集できます。",
+  "privateGiving.error.jev_rate_limited":
+    "短時間に領収書ヘルパーへのリクエストが集中しました。数分待つか、手動で入力してください。",
+
+  "privateGiving.jev.callout":
+    "空欄の入力に補助が必要ですか？送信するかどうかを決める前に、個人情報を伏せた領収書テキストを確認できます。",
+  "privateGiving.jev.openButton": "追加の入力補助（墨消し済み）",
+  "privateGiving.jev.title": "送信前に墨消し済みテキストを確認",
+  "privateGiving.jev.redactionExplain":
+    "ブラウザが検出した個人情報（{{count}} 件：氏名、メールアドレス、住所、電話番号、カード番号、リンク、領収書番号）を削除しました。下の正確なテキストを確認し、送信したくない箇所があればさらに削除してください。",
+  "privateGiving.jev.previewLabel": "送信される正確な墨消し済みテキスト",
+  "privateGiving.jev.transferNotice":
+    "上の墨消し済みテキストのみが、ログを残さない中継機能を通じて（ユーザーID、IPアドレス、アカウント情報を一切含めず）処理委託先 TypeSafe（Jev）へ送信され、下書き項目の候補提案にのみ使われます。残っている団体名から信条や所属などのセンシティブ情報が推測される可能性があり、テキストは EEA および英国外（米国、EU、アジア太平洋地域を含む）で処理される場合があります。",
+  "privateGiving.jev.consentCheckbox":
+    "上の墨消し済みテキストを確認し、この領収書の項目候補を提案するため TypeSafe へ送信すること（EEA および英国外での処理を含む）に明示的に同意します。",
+  "privateGiving.jev.sendButton": "承認して墨消し済みテキストを送信",
+  "privateGiving.jev.sending": "確認中…",
+  "privateGiving.jev.appliedCount":
+    "墨消し済みテキストから {{count}} 個の空欄項目を提案しました。保存する前に強調表示されたすべての項目を確認してください。",
+  "privateGiving.jev.nothingNew":
+    "墨消し済みテキストから追加の明確な情報は見つかりませんでした。",
 } as const;
 
 export default privateGivingJa;

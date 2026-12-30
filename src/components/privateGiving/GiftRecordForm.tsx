@@ -35,6 +35,7 @@ import type {
 import {
   fromForm,
   getLookupReadiness,
+  mergeBlankFormSuggestions,
   resolveFormTitle,
   resolveLookupLabel,
   toForm,
@@ -45,6 +46,7 @@ import {
   GiftRecordFormFooter,
   ReceiptFindingsBanners,
 } from "./GiftRecordFormParts";
+import { JevReceiptHelper } from "./JevReceiptHelper";
 import { Section } from "./shared";
 
 const LAST_COUNTRY_STORAGE_KEY = "gp-private-giving-last-country";
@@ -120,6 +122,7 @@ interface Props {
   prefilled?: Set<PrefilledField>;
   findings?: ReceiptFindings | null;
   receiptKind?: "pdf" | "email" | "text" | "image" | null;
+  receiptText?: string | null;
   existing?: StoredGiftRecord;
   records: StoredGiftRecord[];
   onSave: (data: GiftRecordV1, addAnother: boolean) => Promise<void>;
@@ -132,6 +135,7 @@ export const GiftRecordForm: React.FC<Props> = ({
   prefilled,
   findings,
   receiptKind,
+  receiptText,
   existing,
   records,
   onSave,
@@ -142,6 +146,9 @@ export const GiftRecordForm: React.FC<Props> = ({
   const fromReceipt = Boolean(receiptKind);
   const [form, setForm] = useState<FormState>(() =>
     toForm(initial, !existing && !fromReceipt ? readLastCountry() : ""),
+  );
+  const [jevPrefilled, setJevPrefilled] = useState<Set<PrefilledField>>(
+    () => new Set(),
   );
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -222,12 +229,44 @@ export const GiftRecordForm: React.FC<Props> = ({
     [update],
   );
 
+  const combinedPrefilled = useMemo(() => {
+    const merged = new Set<PrefilledField>(prefilled);
+    for (const field of jevPrefilled) merged.add(field);
+    return merged;
+  }, [jevPrefilled, prefilled]);
+
   const highlight = useCallback(
     (field: PrefilledField, formField: keyof FormState) =>
-      prefilled?.has(field) && !checked.has(formField)
+      combinedPrefilled.has(field) && !checked.has(formField)
         ? "ring-2 ring-amber-400 dark:ring-amber-500"
         : "",
-    [prefilled, checked],
+    [combinedPrefilled, checked],
+  );
+
+  const latestForm = React.useRef(form);
+  React.useLayoutEffect(() => {
+    latestForm.current = form;
+  }, [form]);
+
+  const applyJevSuggestions = useCallback(
+    (suggested: GiftRecordV1, fields: Set<PrefilledField>): number => {
+      const { nextForm, appliedFields } = mergeBlankFormSuggestions(
+        latestForm.current,
+        suggested,
+        fields,
+      );
+      if (appliedFields.length > 0) {
+        latestForm.current = nextForm;
+        setForm(nextForm);
+        setJevPrefilled((prev) => {
+          const next = new Set(prev);
+          for (const field of appliedFields) next.add(field);
+          return next;
+        });
+      }
+      return appliedFields.length;
+    },
+    [],
   );
 
   const current = useMemo(() => fromForm(form).record, [form]);
@@ -376,9 +415,16 @@ export const GiftRecordForm: React.FC<Props> = ({
         findings={findings}
         fromReceipt={fromReceipt}
         receiptKind={receiptKind}
-        prefilled={prefilled}
+        prefilled={combinedPrefilled}
         t={t}
       />
+      {fromReceipt && !existing && (
+        <JevReceiptHelper
+          receiptText={receiptText}
+          readable={Boolean(findings?.readable)}
+          onApplySuggestions={applyJevSuggestions}
+        />
+      )}
       <form onSubmit={onSubmit} noValidate>
         <GiftRecordFieldsGrid
           form={form}

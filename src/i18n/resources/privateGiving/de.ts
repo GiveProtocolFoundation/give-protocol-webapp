@@ -333,6 +333,28 @@ const privateGivingDe = {
     "Die Liste gemeinnütziger Organisationen kann gerade nicht abgefragt werden. Bitte versuchen Sie es später erneut.",
   "privateGiving.error.storage_failed":
     "Das hat nicht funktioniert. Bitte versuchen Sie es erneut.",
+  "privateGiving.error.jev_unavailable":
+    "Die Beleghilfe ist derzeit nicht verfügbar. Sie können weiterhin jedes Feld von Hand eingeben oder bearbeiten.",
+  "privateGiving.error.jev_rate_limited":
+    "Zu viele Anfragen an die Beleghilfe in kurzer Zeit. Bitte warten Sie einige Minuten oder geben Sie die Angaben von Hand ein.",
+
+  "privateGiving.jev.callout":
+    "Benötigen Sie Hilfe beim Ausfüllen leerer Felder? Prüfen Sie eine geschwärzte Kopie dieses Belegs, bevor Sie entscheiden, ob Sie sie senden.",
+  "privateGiving.jev.openButton": "Zusätzliche Hilfe (geschwärzt)",
+  "privateGiving.jev.title": "Geschwärzten Beleg vor dem Senden prüfen",
+  "privateGiving.jev.redactionExplain":
+    "Ihr Browser hat erkannte persönliche Angaben entfernt ({{count}} Angabe(n): Namen, E-Mail-Adressen, Anschriften, Telefonnummern, Kartenziffern, Links und Belegnummern). Prüfen Sie den genauen Text unten und löschen Sie alles Weitere, was nicht gesendet werden soll.",
+  "privateGiving.jev.previewLabel": "Genauer geschwärzter Text zum Senden",
+  "privateGiving.jev.transferNotice":
+    "Nur der obige geschwärzte Text wird über unser protokollfreies Relay (ohne Benutzer-ID, IP-Adresse oder Kontodaten) an unseren Auftragsverarbeiter TypeSafe (Jev) gesendet, um Entwurfsfelder vorzuschlagen. Verbleibende Organisationsnamen können weiterhin sensible Überzeugungen oder Zugehörigkeiten erkennen lassen, und der Text kann außerhalb des EWR und des Vereinigten Königreichs (einschließlich USA, EU oder Asien-Pazifik) verarbeitet werden.",
+  "privateGiving.jev.consentCheckbox":
+    "Ich habe den obigen geschwärzten Text geprüft und willige ausdrücklich ein, ihn an TypeSafe (einschließlich einer Verarbeitung außerhalb des EWR und des Vereinigten Königreichs) zu senden, um Felder für diesen Beleg vorzuschlagen.",
+  "privateGiving.jev.sendButton": "Geschwärzten Text freigeben und senden",
+  "privateGiving.jev.sending": "Wird geprüft…",
+  "privateGiving.jev.appliedCount":
+    "{{count}} leere(s) Feld(er) aus dem geschwärzten Text vorgeschlagen. Bitte prüfen Sie alle hervorgehobenen Felder vor dem Speichern.",
+  "privateGiving.jev.nothingNew":
+    "Im geschwärzten Text wurden keine weiteren eindeutigen Angaben gefunden.",
 } as const;
 
 export default privateGivingDe;
