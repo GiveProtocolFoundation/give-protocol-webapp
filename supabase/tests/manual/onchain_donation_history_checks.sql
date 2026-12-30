@@ -80,10 +80,13 @@ BEGIN
   v_n := public.finish_onchain_index_run(999001, c_main, 200,
     jsonb_build_array(pg_temp.gift('0xt1', w_donor, w_charity)), NULL);
   PERFORM pg_temp.check_that('the same gift is not recorded twice', v_n = 0, v_n::text);
-  PERFORM public.finish_onchain_index_run(999001, c_main, 150, '[]', 'network down');
+  PERFORM public.finish_onchain_index_run(999001, c_main, 250, '[]', 'network down');
   PERFORM pg_temp.check_that('progress and the error are kept', EXISTS (
-    SELECT 1 FROM public.onchain_contracts WHERE chain_id = 999001 AND next_block = 150
+    SELECT 1 FROM public.onchain_contracts WHERE chain_id = 999001 AND next_block = 250
       AND last_error = 'network down' AND run_started_at IS NULL AND last_success_at IS NOT NULL));
+  PERFORM public.finish_onchain_index_run(999001, c_main, 180, '[]', 'network down');
+  PERFORM pg_temp.check_that('a late run does not move the position back',
+    (SELECT next_block FROM public.onchain_contracts WHERE chain_id = 999001) = 250);
   PERFORM public.finish_onchain_index_run(999002, c_test, 200,
     jsonb_build_array(pg_temp.gift('0xt5', w_donor, w_charity)), NULL);
 

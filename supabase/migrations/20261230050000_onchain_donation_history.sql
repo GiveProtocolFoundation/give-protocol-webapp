@@ -144,6 +144,8 @@ $$;
 
 -- Saves the gifts a run found together with how far it read, so neither can be
 -- saved without the other.
+-- A run that was replaced may still finish late. Its gifts count, but it cannot
+-- move the reading position back.
 CREATE FUNCTION public.finish_onchain_index_run(
   p_chain_id INTEGER, p_address TEXT, p_next_block BIGINT, p_gifts JSONB, p_error TEXT)
 RETURNS INTEGER
@@ -170,7 +172,7 @@ BEGIN
   GET DIAGNOSTICS v_new = ROW_COUNT;
 
   UPDATE public.onchain_contracts oc
-  SET next_block = p_next_block,
+  SET next_block = GREATEST(oc.next_block, p_next_block),
       run_started_at = NULL,
       last_success_at = CASE WHEN p_error IS NULL THEN now() ELSE oc.last_success_at END,
       last_error = p_error
