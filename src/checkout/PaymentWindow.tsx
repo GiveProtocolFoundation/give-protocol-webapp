@@ -2,6 +2,14 @@ import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { type HelcimMessage, paymentUrl, readHelcimMessage } from "./helcimPay";
 
+/**
+ * What Helcim's frame may do. Forms and pop-ups are for the bank's extra check
+ * of a card. It may not move our page to another address. Its scripts keep
+ * their own origin, which is not ours, so they cannot lift these limits.
+ */
+const FRAME_PERMISSIONS =
+  "allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox";
+
 interface PaymentWindowProps {
   paymentToken: string;
   /** Called with what the window reports, and when the donor cancels */
@@ -60,6 +68,7 @@ export const PaymentWindow: React.FC<PaymentWindowProps> = ({
         src={paymentUrl(paymentToken)}
         title={t("checkout.window.title")}
         allow="payment"
+        sandbox={FRAME_PERMISSIONS}
         className="w-full grow border-0"
       />
       <button
