@@ -16,12 +16,14 @@ import {
   isMonthlyCardCheckoutOpen,
 } from "@/config/cardCheckout";
 import { isScheduledCryptoOpen } from "@/config/scheduledCryptoGifts";
+import { ENV } from "@/config/env";
 import { cn } from "@/utils/cn";
 
 // Components
 import { PostDonationShare } from "@/components/social/PostDonationShare";
 import { DonationForm, type DonatedAmount } from "./DonationForm";
 import { ScheduledDonationForm } from "./ScheduledDonationForm";
+import { WalletNetworkNotice } from "./WalletNetworkNotice";
 import { CardGift } from "./CardGift";
 import { PaymentMethodToggle } from "./PaymentMethodToggle";
 import { DonationFrequencyToggle } from "./DonationFrequencyToggle";
@@ -42,6 +44,7 @@ import { getDisplaySymbol } from "@/utils/donationTokens";
 import {
   CHAIN_IDS,
   getDonationDeployment,
+  isCryptoGivingOpen,
   type ChainId,
 } from "@/config/contracts";
 import { findRecipient } from "@/checkout/gift";
@@ -301,8 +304,10 @@ interface InitialSelection {
 
 /**
  * Resolves the initial payment method according to donor context:
- * 1. Hard availability guards (`!cardAvailable` -> crypto, `!cryptoAvailable` -> card).
- * 2. Connected wallet always defaults to `"crypto"` (both Once and Monthly).
+ * 1. Hard availability guards (`!cryptoAvailable` -> card, `!cardAvailable` -> crypto).
+ *    With neither, the card step says so.
+ * 2. Connected wallet on a network that takes donations defaults to `"crypto"`
+ *    (both Once and Monthly).
  * 3. Returning donor with recorded `"crypto"` giving preference defaults to `"crypto"`.
  * 4. All other visitors (unconnected with no giving history or `"card"` preference)
  *    default directly to `"card"` for zero-friction checkout.
@@ -316,8 +321,8 @@ function resolveInitialPaymentMethod({
   InitialSelection,
   "frequency" | "monthlyCardAvailable"
 >): PaymentMethod {
-  if (!cardAvailable) return "crypto";
   if (!cryptoAvailable) return "card";
+  if (!cardAvailable) return "crypto";
   if (isWalletConnected) return "crypto";
   if (preferredMethod === "crypto") return "crypto";
   return "card";
@@ -427,12 +432,15 @@ function resolveModalTitle(
 /** Computes which toggle and link controls are visible in the modal header/footer. */
 function getModalControlsVisibility({
   isWalletDetected,
+  cryptoOpen,
   cardAvailable,
   cryptoAvailable,
   monthlyCardAvailable,
   paymentMethod,
 }: {
   isWalletDetected: boolean;
+  /** Whether any network takes crypto gifts; if none does, card is the only way */
+  cryptoOpen: boolean;
   cardAvailable: boolean;
   cryptoAvailable: boolean;
   monthlyCardAvailable: boolean;
@@ -444,7 +452,7 @@ function getModalControlsVisibility({
 } {
   return {
     showPaymentToggle:
-      isWalletDetected || !cardAvailable || paymentMethod === "crypto",
+      paymentMethod === "crypto" || (cryptoOpen && isWalletDetected),
     showFrequencyToggle: canGiveMonthly(paymentMethod, monthlyCardAvailable),
     showSecondaryCrypto:
       !isWalletDetected &&
@@ -562,6 +570,7 @@ function DonationPaymentBody({
   selectedFiatCurrency,
   onCurrencyChange,
   selectedToken,
+  walletOnClosedNetwork,
   onCryptoSuccess,
   onScheduleSuccess,
   onClose,
@@ -578,6 +587,8 @@ function DonationPaymentBody({
   selectedFiatCurrency: FiatCurrencyConfig;
   onCurrencyChange: (_currency: FiatCurrencyConfig) => void;
   selectedToken: TokenConfig;
+  /** The connected wallet is on a network that takes no donations */
+  walletOnClosedNetwork: boolean;
   onCryptoSuccess: (_donated: DonatedAmount) => void;
   onScheduleSuccess: () => void;
   onClose: () => void;
@@ -585,7 +596,9 @@ function DonationPaymentBody({
   const { t } = useTranslation();
 
   let content: React.ReactElement;
-  if (paymentMethod === "crypto" && frequency === "once") {
+  if (paymentMethod === "crypto" && walletOnClosedNetwork) {
+    content = <WalletNetworkNotice />;
+  } else if (paymentMethod === "crypto" && frequency === "once") {
     content = (
       <DonationForm
         charityAddress={charityAddress}
@@ -662,7 +675,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   onClose,
   onSuccess,
   primaryWallet,
-  cryptoAvailable = true,
+  cryptoAvailable: charityTakesCrypto = true,
 }) => {
   const { t } = useTranslation();
   const titleId = useId();
@@ -678,8 +691,14 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   );
   const cardAvailable = recipient !== null && isCardCheckoutOpen();
   const monthlyCardAvailable = cardAvailable && isMonthlyCardCheckoutOpen();
+  const cryptoOpen = isCryptoGivingOpen(ENV.SHOW_TESTNETS);
+  const cryptoAvailable = charityTakesCrypto && cryptoOpen;
   const { chainId } = useWeb3();
   const { isWalletConnected, isWalletDetected } = useWalletDetection();
+  const walletOnClosedNetwork =
+    isWalletConnected &&
+    Boolean(chainId) &&
+    getDonationDeployment(chainId as ChainId) === null;
   const [state, dispatch] = useReducer(
     donationReducer,
     {
@@ -687,7 +706,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
       cryptoAvailable,
       cardAvailable,
       monthlyCardAvailable,
-      isWalletConnected,
+      isWalletConnected: isWalletConnected && !walletOnClosedNetwork,
       preferredMethod: getPreferredPaymentMethod(),
     },
     createInitialState,
@@ -797,6 +816,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   const { showPaymentToggle, showFrequencyToggle, showSecondaryCrypto } =
     getModalControlsVisibility({
       isWalletDetected,
+      cryptoOpen,
       cardAvailable,
       cryptoAvailable,
       monthlyCardAvailable,
@@ -873,6 +893,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
           selectedFiatCurrency={selectedFiatCurrency}
           onCurrencyChange={handleCurrencyChange}
           selectedToken={selectedToken}
+          walletOnClosedNetwork={walletOnClosedNetwork}
           onCryptoSuccess={showCryptoSuccess}
           onScheduleSuccess={handleScheduleSuccess}
           onClose={onClose}

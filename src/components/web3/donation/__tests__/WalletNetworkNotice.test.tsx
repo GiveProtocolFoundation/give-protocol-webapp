@@ -2,6 +2,7 @@ import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useChain } from "@/contexts/ChainContext";
+import { getDonationDeployment } from "@/config/contracts";
 import { WalletNetworkNotice } from "../WalletNetworkNotice";
 
 const mockUseWeb3 = jest.mocked(useWeb3);
@@ -10,6 +11,17 @@ let mockSwitchChain: jest.Mock;
 
 const BASE = { id: 8453, name: "Base" };
 const OPTIMISM = { id: 10, name: "Optimism" };
+
+/** Make a listed network take no donations. */
+function closeNetwork(closedId: number) {
+  jest
+    .mocked(getDonationDeployment)
+    .mockImplementation((chainId) =>
+      chainId === closedId || chainId === undefined
+        ? null
+        : { version: "v3", address: "0x1", chainId },
+    );
+}
 
 /**
  * Set the wallet's network and the network picked at connect.
@@ -29,6 +41,7 @@ function setNetworks(walletChainId: number | null, pickedChainId: number) {
 
 beforeEach(() => {
   mockSwitchChain = jest.fn(() => Promise.resolve());
+  closeNetwork(0);
 });
 
 describe("WalletNetworkNotice", () => {
@@ -77,5 +90,26 @@ describe("WalletNetworkNotice", () => {
     expect(
       await screen.findByText(/You can switch in your wallet app instead/),
     ).toBeTruthy();
+  });
+
+  it("sends a donor on a closed network to one that takes donations", async () => {
+    closeNetwork(BASE.id);
+    setNetworks(BASE.id, BASE.id);
+    render(<WalletNetworkNotice />);
+    expect(
+      screen.getByText(/Base, which Give Protocol does not support/),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Switch to Optimism/ }));
+    await waitFor(() =>
+      expect(mockSwitchChain).toHaveBeenCalledWith(OPTIMISM.id),
+    );
+  });
+
+  it("never offers a closed network", () => {
+    closeNetwork(BASE.id);
+    setNetworks(OPTIMISM.id, BASE.id);
+    render(<WalletNetworkNotice />);
+    expect(screen.getByText("Your wallet is on Optimism.")).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });
