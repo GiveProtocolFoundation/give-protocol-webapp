@@ -18,7 +18,6 @@ export default {
     "nav.browse": "Duyệt tổ chức từ thiện",
     "nav.opportunities": "Cơ hội tình nguyện",
     "nav.contributions": "Theo dõi đóng góp",
-    "nav.governance": "Quản trị",
     "nav.dashboard": "Bảng điều khiển Give",
     "nav.about": "Giới thiệu",
     "nav.docs": "Tài liệu",
@@ -490,9 +489,9 @@ export default {
     "modal.wallet.description":
       "Kết nối ví để mở khóa tất cả tính năng của Give Protocol",
     "modal.wallet.benefit1": "Theo dõi quyên góp minh bạch trên blockchain",
-    "modal.wallet.benefit2":
-      "Nhận token GIVE như phần thưởng cho đóng góp của bạn",
-    "modal.wallet.benefit3": "Tham gia các quyết định quản trị cho giao thức",
+    "modal.wallet.benefit2": "Quyên góp thẳng vào ví của tổ chức",
+    "modal.wallet.benefit3":
+      "Giữ hồ sơ công khai cho mỗi khoản quyên góp tiền mã hóa",
     "modal.wallet.connecting": "Đang kết nối...",
     "modal.wallet.clickToConnect": "Nhấn để kết nối",
     "modal.wallet.noExtension": "Không phát hiện tiện ích mở rộng ví.",
@@ -505,11 +504,11 @@ export default {
     // Modal - wallet link
     "modal.walletLink.title": "Liên kết ví của bạn",
     "modal.walletLink.description":
-      "Liên kết ví với tài khoản của bạn để quyên góp on-chain, nhận token thưởng và quản trị",
+      "Liên kết ví với tài khoản để quyên góp tiền mã hóa trực tiếp cho các tổ chức đã xác minh",
     "modal.walletLink.benefit1":
       "Quyên góp tiền mã hóa trực tiếp cho các tổ chức từ thiện đã xác minh trên chain",
-    "modal.walletLink.benefit2Pre": "Phát triển",
-    "modal.walletLink.benefit2Post": "thông tin xác thực cho đóng góp của bạn",
+    "modal.walletLink.benefit2":
+      "Xem quyên góp bằng tiền mã hóa và thẻ trong cùng một lịch sử",
     "modal.walletLink.benefit3":
       "Đăng nhập bằng email hoặc ví \u2014 cùng một tài khoản",
     "modal.walletLink.buttonLinking": "Đang liên kết\u2026",
@@ -1051,7 +1050,7 @@ export default {
       "Hoạt động từ thiện minh bạch triệt để cho thời đại số. Được xây dựng vì tác động, được hỗ trợ bởi công nghệ có thể kiểm chứng. Mọi đóng góp đều có thể truy vết từ nhà tài trợ đến đích đến.",
     "home.hero.visionTitle": "Tầm nhìn của chúng tôi",
     "home.hero.visionText":
-      "Give Protocol đang kiến tạo tương lai của hoạt động quyên góp có tính chính trực cao. Chúng tôi tận dụng hạ tầng công nghệ tiên tiến để thu hẹp khoảng cách giữa nguồn vốn toàn cầu và tác động địa phương. Bằng cách tích hợp hỗ trợ tài sản số liền mạch với các phương thức quyên góp truyền thống, chúng tôi đang tạo ra hệ sinh thái tài trợ bền vững biến những khoản quyên góp một lần thành động lực hỗ trợ vĩnh cửu cho những mục đích quan trọng nhất trên thế giới.",
+      "Give Protocol giúp mọi người quyên góp một cách an tâm. Chúng tôi kiểm tra rằng mỗi tổ chức từ thiện là có thật và tài khoản nhận tiền thuộc về tổ chức đó. Chúng tôi nhận tài sản số và các hình thức thanh toán thông thường, và mỗi người cho đều giữ hồ sơ của riêng mình.",
     "home.comingSoon": "Sắp ra mắt",
     "home.readDocs": "Đọc tài liệu",
     "home.features.sectionTitle": "Cổng vào hoạt động từ thiện minh bạch",
@@ -1060,18 +1059,18 @@ export default {
     "home.features.highEfficiency.title": "Quyên góp hiệu quả cao",
     "home.features.highEfficiency.description":
       "Đóng góp trực tiếp cho các tổ chức đã xác minh mà không có sự mơ hồ. Sổ cái tự động của chúng tôi cung cấp xác minh theo thời gian thực, đảm bảo sự hỗ trợ của bạn được triển khai chính xác nơi cần thiết nhất.",
-    "home.features.equityFunds.title": "Quỹ cổ phần từ thiện",
-    "home.features.equityFunds.description":
-      "Vượt xa quyên góp một lần bằng cách đóng góp vào các quỹ cổ phần được quản lý thông minh. Chúng tôi sử dụng các chiến lược số hóa tinh vi, rủi ro thấp để biến vốn gốc của bạn thành dòng tài trợ vĩnh cửu, duy trì sứ mệnh từ thiện cho nhiều thế hệ.",
-    "home.features.impactFunds.title": "Quỹ tác động",
-    "home.features.impactFunds.description":
-      "Gộp nguồn lực cho các mục đích cụ thể. Môi trường, giáo dục, xóa đói giảm nghèo — khoản quyên góp của bạn được khuếch đại thông qua hành động tập thể.",
+    "home.features.programs.title": "Quyên góp cho một chương trình",
+    "home.features.programs.description":
+      "Dành khoản quyên góp cho một chương trình của tổ chức bạn chọn. Lựa chọn của bạn đi cùng khoản quyên góp và được lưu lại.",
+    "home.features.records.title": "Hồ sơ do bạn giữ",
+    "home.features.records.description":
+      "Lưu mọi khoản quyên góp ở một nơi, kể cả những khoản ở nơi khác. Hồ sơ được mã hóa và chỉ bạn mới mở được.",
     "home.features.verifiedOrgs.title": "Tổ chức đã xác minh",
     "home.features.verifiedOrgs.description":
-      "Duyệt qua bất kỳ tổ chức đã đăng ký nào, hoặc tìm huy hiệu đã xác minh. Các tổ chức tham gia quy trình thẩm định của chúng tôi sẽ nhận được xác minh on-chain mà nhà tài trợ có thể tin tưởng.",
-    "home.features.blockchainVerified.title": "Xác minh trên Blockchain",
-    "home.features.blockchainVerified.description":
-      "Token gắn liền linh hồn ghi nhận đóng góp tình nguyện. Kỹ năng, giờ làm việc và tác động — tất cả được ghi nhận vĩnh viễn trên chuỗi.",
+      "Xem mọi tổ chức đã đăng ký hoặc tìm huy hiệu xác minh. Để có huy hiệu, tổ chức phải chứng minh danh tính và chứng minh tài khoản hoặc ví thuộc về mình.",
+    "home.features.volunteerHours.title": "Giờ tình nguyện đã xác nhận",
+    "home.features.volunteerHours.description":
+      "Ghi lại thời gian bạn đóng góp. Tổ chức xác nhận, và hồ sơ là của bạn.",
     "home.features.bridgingModes.title": "Kết nối các hình thức quyên góp",
     "home.features.bridgingModes.description":
       "Dù bạn quyên góp bằng USD hay tài sản số, kiến trúc đa mạng của chúng tôi đảm bảo đóng góp của bạn di chuyển với tốc độ của thế giới hiện đại.",
@@ -1079,35 +1078,26 @@ export default {
     "home.roles.donors.title": "Dành cho nhà tài trợ",
     "home.roles.donors.item1":
       "Quyên góp bằng tiền mã hóa hoặc tiền pháp định — tùy bạn chọn",
-    "home.roles.donors.item2": "Tham gia quản trị",
-    "home.roles.donors.item3": "Xây dựng uy tín on-chain",
+    "home.roles.donors.item2": "Quyên góp cho một chương trình cụ thể",
+    "home.roles.donors.item3": "Giữ hồ sơ quyên góp của riêng bạn",
     "home.roles.nonprofits.title": "Dành cho tổ chức phi lợi nhuận",
     "home.roles.nonprofits.item1": "Tiếp cận nhóm nhà tài trợ mới",
-    "home.roles.nonprofits.item2": "Tài trợ bền vững qua CEF",
+    "home.roles.nonprofits.item2": "Một lần xác minh, một thỏa thuận",
     "home.roles.nonprofits.item3": "Báo cáo minh bạch nâng cao",
     "home.roles.volunteers.title": "Dành cho tình nguyện viên",
     "home.roles.volunteers.item1": "Hồ sơ đóng góp có thể kiểm chứng",
-    "home.roles.volunteers.item2": "Chứng chỉ kỹ năng di động (SBT)",
-    "home.roles.volunteers.item3": "Huy hiệu thành tích & ghi nhận",
-    "home.impact.title": "Quỹ tác động theo kế hoạch",
-    "home.impact.environmental.title": "Quỹ tác động môi trường",
-    "home.impact.environmental.description":
-      "Hỗ trợ trồng rừng, dọn dẹp đại dương và các sáng kiến năng lượng tái tạo. Quyên góp gộp được chuyển đến các tổ chức môi trường đã xác minh tạo ra tác động đo lường được.",
-    "home.impact.education.title": "Quỹ cơ hội giáo dục",
-    "home.impact.education.description":
-      "Cung cấp học bổng, công cụ học tập số và đào tạo giáo viên. Tài trợ tập thể được khuếch đại để hỗ trợ các sáng kiến giáo dục tại các cộng đồng thiếu thốn.",
+    "home.roles.volunteers.item2": "Giờ được tổ chức xác nhận",
+    "home.roles.volunteers.item3": "Cơ hội từ các tổ chức đã xác minh",
     "home.cta.title": "Sẵn sàng thay đổi cách quyên góp?",
     "home.cta.subtitle":
       "Hãy là một trong những người đầu tiên trải nghiệm hoạt động từ thiện minh bạch, được hỗ trợ bởi blockchain. Tham gia cộng đồng của chúng tôi để xây dựng một tương lai tốt đẹp hơn cho hoạt động từ thiện.",
     "home.cta.explore": "Khám phá mục đích",
     "home.nav.features": "Tính năng",
-    "home.nav.impact": "Tác động",
     "home.nav.charities": "Tổ chức từ thiện",
     "home.nav.volunteer": "Tình nguyện",
     "home.footer.brand.tagline":
-      "Chuyển đổi hoạt động từ thiện thông qua minh bạch blockchain và tài trợ bền vững.",
+      "Quyên góp mà bạn có thể kiểm chứng, từ người cho đến tổ chức.",
     "home.footer.product.title": "Sản phẩm",
-    "home.footer.product.impactFunds": "Quỹ tác động",
     "home.footer.product.charities": "Dành cho tổ chức từ thiện",
     "home.footer.product.volunteers": "Dành cho tình nguyện viên",
     "home.footer.resources.title": "Tài nguyên",

@@ -12,7 +12,6 @@ import { NewsUpdatesCard } from "./NewsUpdatesCard";
 import { HeroStats } from "./HeroStats";
 import { FeaturedCharitiesCarousel } from "./FeaturedCharitiesCarousel";
 import { FeaturedCausesCarousel } from "./FeaturedCausesCarousel";
-import { FeaturedPortfolioFundsCarousel } from "./FeaturedPortfolioFundsCarousel";
 import {
   DiscoveryTabs,
   getDiscoveryPanelId,
@@ -159,7 +158,6 @@ export const PublicDiscoveryView: React.FC = () => {
       >
         {activeTab === "charities" && charitiesContent}
         {activeTab === "causes" && <FeaturedCausesCarousel />}
-        {activeTab === "funds" && <FeaturedPortfolioFundsCarousel />}
       </div>
     </>
   );

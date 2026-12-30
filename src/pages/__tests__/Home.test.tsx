@@ -53,15 +53,14 @@ describe("Home", () => {
       expect(screen.getByText("High-Efficiency Giving")).toBeInTheDocument();
     });
 
-    it("renders Charitable Equity Funds feature", () => {
+    it("renders Give to a Program feature", () => {
       renderHome();
-      expect(screen.getByText("Charitable Equity Funds")).toBeInTheDocument();
+      expect(screen.getByText("Give to a Program")).toBeInTheDocument();
     });
 
-    it("renders Impact Funds feature", () => {
+    it("renders Records You Keep feature", () => {
       renderHome();
-      const items = screen.getAllByText("Impact Funds");
-      expect(items.length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText("Records You Keep")).toBeInTheDocument();
     });
 
     it("renders Verified Organizations feature", () => {
@@ -69,9 +68,9 @@ describe("Home", () => {
       expect(screen.getByText("Verified Organizations")).toBeInTheDocument();
     });
 
-    it("renders Blockchain Verified feature", () => {
+    it("renders Confirmed Volunteer Hours feature", () => {
       renderHome();
-      expect(screen.getByText("Blockchain Verified")).toBeInTheDocument();
+      expect(screen.getByText("Confirmed Volunteer Hours")).toBeInTheDocument();
     });
 
     it("renders 'Coming Soon' badges", () => {
@@ -105,25 +104,6 @@ describe("Home", () => {
       renderHome();
       const items = screen.getAllByText("For Volunteers");
       expect(items.length).toBeGreaterThanOrEqual(1);
-    });
-  });
-
-  describe("Impact funds section", () => {
-    it("renders Planned Impact Funds heading", () => {
-      renderHome();
-      expect(screen.getByText("Planned Impact Funds")).toBeInTheDocument();
-    });
-
-    it("renders Environmental Impact Fund", () => {
-      renderHome();
-      expect(screen.getByText("Environmental Impact Fund")).toBeInTheDocument();
-    });
-
-    it("renders Education Opportunity Fund", () => {
-      renderHome();
-      expect(
-        screen.getByText("Education Opportunity Fund"),
-      ).toBeInTheDocument();
     });
   });
 
@@ -202,11 +182,6 @@ describe("Home", () => {
       // "Features" appears in both nav and footer
       const items = screen.getAllByText("Features");
       expect(items.length).toBeGreaterThanOrEqual(1);
-    });
-
-    it("renders nav Impact link", () => {
-      renderHome();
-      expect(screen.getByText("Impact")).toBeInTheDocument();
     });
   });
 });

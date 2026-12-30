@@ -5,7 +5,6 @@ import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { useUnifiedAuth } from "@/hooks/useUnifiedAuth";
 import { Logger } from "@/utils/logger";
-import { DOCS_CONFIG } from "@/config/docs";
 
 interface WalletLinkModalProps {
   isOpen: boolean;
@@ -88,18 +87,7 @@ export const WalletLinkModal: React.FC<WalletLinkModalProps> = ({
 
       <ul className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4 mb-6 space-y-3">
         <BenefitItem>{t("modal.walletLink.benefit1")}</BenefitItem>
-        <BenefitItem>
-          {t("modal.walletLink.benefit2Pre")}{" "}
-          <a
-            href={`${DOCS_CONFIG.url}/docs/volunteers/earning-credentials/`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline hover:text-emerald-700 dark:hover:text-emerald-300"
-          >
-            SBT
-          </a>{" "}
-          {t("modal.walletLink.benefit2Post")}
-        </BenefitItem>
+        <BenefitItem>{t("modal.walletLink.benefit2")}</BenefitItem>
         <BenefitItem>{t("modal.walletLink.benefit3")}</BenefitItem>
       </ul>
 

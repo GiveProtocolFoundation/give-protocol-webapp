@@ -46,12 +46,12 @@ describe("FAQ", () => {
       expect(screen.getByText("For Organizations")).toBeInTheDocument();
     });
 
-    it("renders all 16 question buttons", () => {
+    it("renders all 15 question buttons", () => {
       renderFAQ();
       const questionButtons = screen
         .getAllByRole("button")
         .filter((button) => button.hasAttribute("aria-expanded"));
-      expect(questionButtons.length).toBe(16);
+      expect(questionButtons.length).toBe(15);
     });
 
     it("expands an answer when its question is clicked", () => {

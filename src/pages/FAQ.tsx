@@ -28,9 +28,8 @@ const FAQ_SECTIONS: FAQSectionData[] = [
             charitable giving and volunteering. It connects donors, non-profit
             organizations, and volunteers in one place, enabling contributions
             in both traditional currency (USD) and digital assets
-            (cryptocurrency). Every donation and volunteer hour is recorded
-            on-chain — creating an immutable, publicly verifiable record of
-            impact.
+            (cryptocurrency). Crypto donations are recorded on a public
+            blockchain, and every giver keeps a record of their own.
           </p>
         ),
       },
@@ -48,7 +47,7 @@ const FAQ_SECTIONS: FAQSectionData[] = [
             </p>
             <ul>
               <li>
-                <strong>On-chain transparency:</strong> Every donation is
+                <strong>On-chain transparency:</strong> Every crypto donation is
                 traceable from sender to recipient, visible to anyone.
               </li>
               <li>
@@ -61,9 +60,8 @@ const FAQ_SECTIONS: FAQSectionData[] = [
                 badge.
               </li>
               <li>
-                <strong>Volunteer credentials:</strong> Volunteer hours and
-                skills are recorded as Soul-Bound Tokens — a portable, permanent
-                record that belongs to you.
+                <strong>Confirmed volunteer hours:</strong> Charities confirm
+                the hours you log, and the record belongs to you.
               </li>
             </ul>
           </>
@@ -177,9 +175,10 @@ const FAQ_SECTIONS: FAQSectionData[] = [
             </p>
             <ul>
               <li>
-                <strong>On-chain records:</strong> Every donation is written to
-                the blockchain as an immutable transaction. You can look up the
-                transaction hash at any time using a public blockchain explorer.
+                <strong>On-chain records:</strong> Every crypto donation is
+                written to the blockchain as an immutable transaction. You can
+                look up the transaction hash at any time using a public
+                blockchain explorer.
               </li>
               <li>
                 <strong>Direct transfers:</strong> Funds are sent directly to
@@ -214,8 +213,8 @@ const FAQ_SECTIONS: FAQSectionData[] = [
               <li>Submission of official non-profit registration documents.</li>
               <li>Review by the Give Protocol moderation team.</li>
               <li>
-                On-chain issuance of a verification credential tied to their
-                wallet.
+                Proof that the account or wallet receiving gifts belongs to the
+                organization.
               </li>
             </ul>
             <p>
@@ -294,21 +293,6 @@ const FAQ_SECTIONS: FAQSectionData[] = [
               organizations reviewing your history.
             </p>
           </>
-        ),
-      },
-      {
-        id: "what-are-sbts",
-        question: "What are Soul-Bound Tokens (SBTs)?",
-        answer: (
-          <p>
-            Soul-Bound Tokens are a type of blockchain credential that is
-            permanently tied to your wallet — they cannot be sold or
-            transferred. Give Protocol issues SBTs to recognize verified
-            volunteer contributions: skills demonstrated, hours logged, and
-            milestones reached. Think of them as a permanent, portable digital
-            resume entry that any organization can independently verify, without
-            contacting us.
-          </p>
         ),
       },
       {
