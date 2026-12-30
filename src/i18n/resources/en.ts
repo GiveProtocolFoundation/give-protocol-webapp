@@ -2009,7 +2009,8 @@ export default {
     "charity.profile.statusClaimed": "Claimed",
     "charity.profile.statusUnclaimed":
       "Unclaimed \u2014 public registry data only",
-    "charity.profile.statusIrsVerified": "IRS-verified nonprofit",
+    "charity.profile.noConsentNotice":
+      "{{name}} has not joined Give Protocol. It has not consented to this listing and has not reviewed it. The page shows public records only, and gifts are not available.",
     "charity.profile.requestWidget.unclaimedBody":
       "This organization has not yet claimed their profile on Give Protocol. Donations become available once the organization claims its profile and completes wallet setup.",
     "charity.profile.rowEin": "Tax ID",

@@ -36,7 +36,7 @@
   "components/charity/PhotosCard.tsx": 6,
   "components/charity/RequestCharityWidget.tsx": 5,
   "components/charity/SearchBar.tsx": 13,
-  "components/charity/UnclaimedProfileBanner.tsx": 11,
+  "components/charity/UnclaimedProfileBanner.tsx": 5,
   "components/charity/VolunteerOpportunityTemplate.tsx": 16,
   "components/charity/WalletDesignationModal.tsx": 16,
   "components/charity/WithdrawalForm.tsx": 4,

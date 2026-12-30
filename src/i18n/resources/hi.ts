@@ -1534,7 +1534,8 @@ export default {
     "charity.profile.statusClaimed": "दावा किया गया",
     "charity.profile.statusUnclaimed":
       "दावा नहीं किया गया — केवल सार्वजनिक रजिस्ट्री डेटा",
-    "charity.profile.statusIrsVerified": "IRS-सत्यापित गैर-लाभकारी संगठन",
+    "charity.profile.noConsentNotice":
+      "{{name}} Give Protocol से नहीं जुड़ी है। इसने इस सूची के लिए सहमति नहीं दी है और इसकी समीक्षा नहीं की है। यह पृष्ठ केवल सार्वजनिक रिकॉर्ड दिखाता है और दान उपलब्ध नहीं है।",
     "charity.profile.requestWidget.unclaimedBody":
       "इस संगठन ने अभी तक Give Protocol पर अपनी प्रोफ़ाइल का दावा नहीं किया है। संगठन द्वारा प्रोफ़ाइल का दावा करने और वॉलेट सेटअप पूरा करने के बाद दान उपलब्ध हो जाएँगे।",
     "charity.profile.rowEin": "कर पहचान संख्या",

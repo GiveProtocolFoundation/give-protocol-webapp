@@ -1579,7 +1579,8 @@ export default {
       "登録済み501(c)(3) — 米国では寄付が税控除の対象となる場合があります",
     "charity.profile.statusClaimed": "申請済み",
     "charity.profile.statusUnclaimed": "未申請 — 公的登録データのみ",
-    "charity.profile.statusIrsVerified": "IRS認証済み非営利団体",
+    "charity.profile.noConsentNotice":
+      "{{name}}はGive Protocolに参加していません。この掲載に同意しておらず、内容も確認していません。このページは公的記録のみを表示しており、寄付はできません。",
     "charity.profile.requestWidget.unclaimedBody":
       "この組織はまだGive Protocol上でプロフィールの所有権を登録していません。プロフィールの所有権登録とウォレット設定が完了すると、寄付できるようになります。",
     "charity.profile.rowEin": "納税者番号",

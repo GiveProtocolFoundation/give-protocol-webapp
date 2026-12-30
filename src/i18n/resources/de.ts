@@ -1645,8 +1645,8 @@ export default {
     "charity.profile.statusClaimed": "Beansprucht",
     "charity.profile.statusUnclaimed":
       "Nicht beansprucht — nur öffentliche Registerdaten",
-    "charity.profile.statusIrsVerified":
-      "IRS-verifizierte gemeinnützige Organisation",
+    "charity.profile.noConsentNotice":
+      "{{name}} ist Give Protocol nicht beigetreten. Die Organisation hat diesem Eintrag nicht zugestimmt und ihn nicht geprüft. Die Seite zeigt nur öffentliche Registerdaten, Spenden sind nicht möglich.",
     "charity.profile.requestWidget.unclaimedBody":
       "Diese Organisation hat ihr Profil bei Give Protocol noch nicht beansprucht. Spenden werden verfügbar, sobald die Organisation ihr Profil beansprucht und die Wallet-Einrichtung abgeschlossen hat.",
     "charity.profile.rowEin": "Steuer-ID",

@@ -1532,8 +1532,8 @@ export default {
       "منظمة 501(c)(3) مسجّلة — قد تكون التبرعات قابلة للخصم الضريبي في الولايات المتحدة",
     "charity.profile.statusClaimed": "مُطالَب بها",
     "charity.profile.statusUnclaimed": "غير مُطالَب بها — بيانات السجل العام فقط",
-    "charity.profile.statusIrsVerified":
-      "مؤسسة غير ربحية معتمدة من مصلحة الضرائب (IRS)",
+    "charity.profile.noConsentNotice":
+      "لم تنضم {{name}} إلى Give Protocol، ولم توافق على هذا الإدراج ولم تراجعه. تعرض الصفحة سجلات عامة فقط، والتبرع غير متاح.",
     "charity.profile.requestWidget.unclaimedBody":
       "لم تطالب هذه المنظمة بعد بملفها على Give Protocol. ستتوفر التبرعات بمجرد أن تطالب المنظمة بملفها ويكتمل إعداد المحفظة.",
     "charity.profile.rowEin": "الرقم الضريبي",

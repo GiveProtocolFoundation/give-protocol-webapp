@@ -16,6 +16,7 @@ import {
 import { Card } from "@/components/ui/Card";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { CharityHeroBanner } from "@/components/charity/CharityHeroBanner";
+import { useNoIndex } from "@/hooks/useNoIndex";
 import { UnclaimedProfileBanner } from "@/components/charity/UnclaimedProfileBanner";
 import { OrgDetailsCard } from "@/components/charity/OrgDetailsCard";
 import { PhotosCard } from "@/components/charity/PhotosCard";
@@ -71,17 +72,9 @@ function ProfileSkeleton() {
 /* ------------------------------------------------------------------ */
 function StatusPill({ profile }: { profile: CharityProfile }) {
   const { t } = useTranslation();
-  if (profile.status === "verified") {
-    // A verified profile with no claimant is an IRS-registry placeholder —
-    // surface the registry verification without implying donation readiness.
-    if (!profile.claimed_by) {
-      return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
-          <CheckCircle className="h-3.5 w-3.5" />
-          {t("charity.profile.statusIrsVerified", "IRS-verified nonprofit")}
-        </span>
-      );
-    }
+  // A verified profile with no claimant is a registry placeholder: the charity
+  // has not joined, so it gets the unclaimed pill below.
+  if (profile.status === "verified" && profile.claimed_by) {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
         <CheckCircle className="h-3.5 w-3.5" />
@@ -248,6 +241,7 @@ interface ProfileDisplayData {
   photo2Url: string | null | undefined;
   description: string | null | undefined;
   missionStatement: string | null | undefined;
+  mission: string | undefined;
   contactEmail: string | null | undefined;
   website: string | null;
   claimedByUserId: string | null | undefined;
@@ -259,6 +253,15 @@ function deriveDisplayData(
   charityRecord: CharityRecord | null,
 ): ProfileDisplayData {
   const ein = profile?.ein ?? charityRecord?.ein ?? null;
+  const isUnclaimed =
+    !profile ||
+    profile.status === "unclaimed" ||
+    // Seeded/registry placeholders can carry status='verified' without a
+    // claimant — donations are gated on claim + wallet designation, so they
+    // must render the unclaimed path (request widget + claim banner).
+    (profile.status === "verified" && !profile.claimed_by);
+  // Until a charity joins, its page shows public records and nothing else.
+  const own = isUnclaimed ? null : profile;
   return {
     orgName: profile?.name ?? charityRecord?.name ?? "Unknown Organization",
     location:
@@ -266,13 +269,7 @@ function deriveDisplayData(
       [charityRecord?.city, charityRecord?.state].filter(Boolean).join(", ") ??
       "",
     rulingYear: formatRulingYear(charityRecord?.ruling),
-    isUnclaimed:
-      !profile ||
-      profile.status === "unclaimed" ||
-      // Seeded/registry placeholders can carry status='verified' without a
-      // claimant — donations are gated on claim + wallet designation, so they
-      // must render the unclaimed path (request widget + claim banner).
-      (profile.status === "verified" && !profile.claimed_by),
+    isUnclaimed,
     isClaimed:
       profile?.status === "claimed-pending" ||
       (profile?.status === "verified" && Boolean(profile.claimed_by)),
@@ -280,12 +277,13 @@ function deriveDisplayData(
     nteeCategory: getNteeCategory(charityRecord?.ntee_cd ?? profile?.ntee_code),
     walletAddress: profile?.wallet_address ?? null,
     walletDesignationStatus: profile?.wallet_designation_status ?? null,
-    bannerImageUrl: repairCharityImageUrl(profile?.banner_image_url, ein),
-    logoUrl: repairCharityImageUrl(profile?.logo_url, ein),
-    photo1Url: repairCharityImageUrl(profile?.photo_1_url, ein),
-    photo2Url: repairCharityImageUrl(profile?.photo_2_url, ein),
-    description: profile?.description,
-    missionStatement: profile?.mission_statement,
+    bannerImageUrl: repairCharityImageUrl(own?.banner_image_url, ein),
+    logoUrl: repairCharityImageUrl(own?.logo_url, ein),
+    photo1Url: repairCharityImageUrl(own?.photo_1_url, ein),
+    photo2Url: repairCharityImageUrl(own?.photo_2_url, ein),
+    description: own?.description,
+    missionStatement: own?.mission_statement,
+    mission: own?.mission,
     contactEmail: profile?.contact_email,
     website: profile?.website ?? null,
     claimedByUserId: profile?.claimed_by_user_id,
@@ -642,6 +640,9 @@ function CharityProfilePage() {
     [fetchData],
   );
 
+  const display = deriveDisplayData(profile, charityRecord);
+  useNoIndex(!loading && display.isUnclaimed);
+
   if (loading) {
     return <ProfileSkeleton />;
   }
@@ -665,11 +666,23 @@ function CharityProfilePage() {
     );
   }
 
-  const display = deriveDisplayData(profile, charityRecord);
-
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-5">
-      {display.isUnclaimed && <UnclaimedProfileBanner ein={einDigits} />}
+      {display.isUnclaimed && (
+        <>
+          <p
+            role="note"
+            className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-100"
+          >
+            {t(
+              "charity.profile.noConsentNotice",
+              "{{name}} has not joined Give Protocol. It has not consented to this listing and has not reviewed it. The page shows public records only, and gifts are not available.",
+              { name: display.orgName },
+            )}
+          </p>
+          <UnclaimedProfileBanner ein={einDigits} />
+        </>
+      )}
 
       <div>
         <CharityHeroBanner
@@ -695,19 +708,21 @@ function CharityProfilePage() {
           <AboutCard
             description={display.description}
             missionStatement={display.missionStatement}
-            mission={profile?.mission}
+            mission={display.mission}
             activity={charityRecord?.activity}
             website={display.website}
             einDigits={einDigits}
           />
 
-          <PhotosCard
-            ein={einDigits}
-            photo1Url={display.photo1Url}
-            photo2Url={display.photo2Url}
-            claimedByUserId={display.claimedByUserId}
-            onPhotoUploaded={handlePhotoUploaded}
-          />
+          {!display.isUnclaimed && (
+            <PhotosCard
+              ein={einDigits}
+              photo1Url={display.photo1Url}
+              photo2Url={display.photo2Url}
+              claimedByUserId={display.claimedByUserId}
+              onPhotoUploaded={handlePhotoUploaded}
+            />
+          )}
 
           {charityRecord && (
             <RegistryPublicRecord charityRecord={charityRecord} />
