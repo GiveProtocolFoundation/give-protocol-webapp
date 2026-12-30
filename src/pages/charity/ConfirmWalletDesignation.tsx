@@ -72,7 +72,10 @@ const ConfirmWalletDesignation: React.FC = () => {
               />
             </div>
             <h1 className="mt-4 text-lg font-semibold text-content-primary">
-              {t("wallet.designation.holdStartedTitle", "Security hold started")}
+              {t(
+                "wallet.designation.holdStartedTitle",
+                "Security hold started",
+              )}
             </h1>
             <p className="mt-2 text-sm text-content-secondary">
               {t(
