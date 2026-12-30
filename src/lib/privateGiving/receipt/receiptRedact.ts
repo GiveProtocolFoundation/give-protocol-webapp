@@ -487,10 +487,13 @@ function redactDonorHints(
     if (parts.length >= 2 || nameHint.length >= 4) {
       const pattern =
         parts.length >= 2
-          ? new RegExp(`\\b${parts.map(escapeRegExp).join("\\s+")}\\b`, "gi")
+          ? new RegExp(
+              `(?<![\\p{L}\\p{M}\\p{N}_])${parts.map(escapeRegExp).join("\\s+")}(?![\\p{L}\\p{M}\\p{N}_])`,
+              "giu",
+            )
           : new RegExp(
-              `\\b${escapeRegExp(nameHint)}\\b(?!\\s+(?:Kitchen|Chapel|Church|Foundation|Charity|Relief|Fund|Society|Trust|Bank|Shelter|Center|Centre|Ministry|Ministries))`,
-              "gi",
+              `(?<![\\p{L}\\p{M}\\p{N}_])${escapeRegExp(nameHint)}(?![\\p{L}\\p{M}\\p{N}_])(?!\\s+(?:Kitchen|Chapel|Church|Foundation|Charity|Relief|Fund|Society|Trust|Bank|Shelter|Center|Centre|Ministry|Ministries))`,
+              "giu",
             );
       const step = replaceAndCount(current, pattern, "[REDACTED_NAME]");
       current = step.text;
