@@ -243,14 +243,20 @@ export const GiftRecordForm: React.FC<Props> = ({
     [combinedPrefilled, checked],
   );
 
+  const latestForm = React.useRef(form);
+  React.useLayoutEffect(() => {
+    latestForm.current = form;
+  }, [form]);
+
   const applyJevSuggestions = useCallback(
     (suggested: GiftRecordV1, fields: Set<PrefilledField>): number => {
       const { nextForm, appliedFields } = mergeBlankFormSuggestions(
-        form,
+        latestForm.current,
         suggested,
         fields,
       );
       if (appliedFields.length > 0) {
+        latestForm.current = nextForm;
         setForm(nextForm);
         setJevPrefilled((prev) => {
           const next = new Set(prev);
@@ -260,7 +266,7 @@ export const GiftRecordForm: React.FC<Props> = ({
       }
       return appliedFields.length;
     },
-    [form],
+    [],
   );
 
   const current = useMemo(() => fromForm(form).record, [form]);
