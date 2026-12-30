@@ -145,6 +145,23 @@ async function failRefund(
 }
 
 /**
+ * Read a payment from Helcim, and whether it is settled
+ * @param helcim - Helcim client
+ * @param transactionId - The payment
+ * @returns The payment; isSettled is null when it is in no settlement batch
+ */
+async function findPayment(
+  helcim: HelcimClient,
+  transactionId: string,
+): Promise<{ payment: TransactionSummary; isSettled: boolean | null }> {
+  const payment = readTransaction(await helcim.getTransaction(transactionId));
+  const isSettled = payment.batchId
+    ? await helcim.isBatchClosed(payment.batchId)
+    : null;
+  return { payment, isSettled };
+}
+
+/**
  * Ask Helcim to give the money back. A payment that is not settled yet can only
  * be reversed as a whole; later it is refunded.
  * @param deps - Dependencies
@@ -156,13 +173,9 @@ async function askHelcim(
   refund: ApprovedRefund,
 ): Promise<HelcimTransaction | null> {
   const helcim = deps.getHelcim();
-  let payment: TransactionSummary | null = null;
-  let isSettled = false;
+  let found: Awaited<ReturnType<typeof findPayment>> | null = null;
   try {
-    payment = readTransaction(
-      await helcim.getTransaction(refund.transaction_id),
-    );
-    isSettled = await helcim.isBatchClosed(payment.batchId ?? "");
+    found = await findPayment(helcim, refund.transaction_id);
   } catch (error) {
     console.error("Helcim payment lookup failed:", refund.refund_id, error);
     return failRefund(
@@ -170,6 +183,16 @@ async function askHelcim(
       refund,
       502,
       "Helcim could not be asked about this payment. Nothing was refunded; please try again.",
+    );
+  }
+  const { payment, isSettled } = found;
+  if (isSettled === null) {
+    // Without the batch we cannot tell whether to reverse or to refund.
+    return failRefund(
+      deps,
+      refund,
+      409,
+      "Helcim has not put this payment in a settlement batch yet. Nothing was refunded; please try again later.",
     );
   }
   if (!isSettled && refund.amount_cents !== payment.amountMinor) {

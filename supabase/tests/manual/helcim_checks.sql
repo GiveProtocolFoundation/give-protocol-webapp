@@ -76,6 +76,10 @@ BEGIN
     AND (SELECT count(*) FROM public.donation_consents WHERE donation_ref = 'HE-TX-1') = 1);
 
   -- ----------------------------------------------------------------- refusals
+  PERFORM pg_temp.check_raises('refuse: a second payment for a recorded session',
+    format(v_call, s_gift, 'GP-HE-1', 10282, 'USD'), 'second payment for invoice GP-HE-1');
+  PERFORM pg_temp.check_that('refuse: the second payment leaves one gift',
+    (SELECT count(*) FROM public.fiat_donations WHERE checkout_session_id = s_gift) = 1);
   PERFORM pg_temp.check_raises('refuse: wrong amount', format(v_call, s_bare, 'GP-HE-3', 999, 'USD'), 'does not match');
   PERFORM pg_temp.check_raises('refuse: wrong currency', format(v_call, s_bare, 'GP-HE-3', 1000, 'CAD'), 'does not match');
   PERFORM pg_temp.check_raises('refuse: wrong invoice', format(v_call, s_bare, 'GP-HE-1', 1000, 'USD'), 'does not belong');

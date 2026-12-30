@@ -233,16 +233,18 @@ const HELCIM_PAYMENT: HelcimTransaction = {
 
 /**
  * Refund a gift that Helcim took
- * @param options - isSettled: whether the batch is closed; amountCents: amount
- * to refund; answer: Helcim's answer to the refund
+ * @param options - isSettled: whether the batch is closed; payment: what Helcim
+ * says about the payment; amountCents: amount to refund; answer: Helcim's answer to the refund
  * @returns Fake database, the calls to Helcim, and the promised response
  */
 function sendHelcim({
   isSettled = true,
+  payment = HELCIM_PAYMENT,
   amountCents = 2500,
   answer = () => ({ ...HELCIM_PAYMENT, transactionId: 988, type: "refund" }),
 }: {
   isSettled?: boolean;
+  payment?: HelcimTransaction;
   amountCents?: number;
   answer?: () => HelcimTransaction;
 } = {}) {
@@ -268,7 +270,7 @@ function sendHelcim({
     return new Promise((resolve) => resolve(answer()));
   };
   const helcim = {
-    getTransaction: () => Promise.resolve(HELCIM_PAYMENT),
+    getTransaction: () => Promise.resolve(payment),
     isBatchClosed: () => Promise.resolve(isSettled),
     refund: (...args: unknown[]) => move("refund", args),
     reverse: (...args: unknown[]) => move("reverse", args),
@@ -320,6 +322,18 @@ Deno.test("part of an unsettled Helcim gift must wait", async () => {
   assertEquals(asked, []);
   assertEquals(db.tables.fiat_refunds[0].status, "failed");
 });
+
+Deno.test(
+  "a payment in no batch is not touched and can be retried",
+  async () => {
+    const { cardBatchId: _batch, ...payment } = HELCIM_PAYMENT;
+    const { db, asked, response } = sendHelcim({ payment });
+    const error = await assertRejects(() => response, HttpError, "try again");
+    assertEquals(error.status, 409);
+    assertEquals(asked, []);
+    assertEquals(db.tables.fiat_refunds[0].status, "failed");
+  },
+);
 
 Deno.test("a refund Helcim refuses is marked failed", async () => {
   const refused = sendHelcim({

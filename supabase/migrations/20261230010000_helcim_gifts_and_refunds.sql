@@ -28,7 +28,9 @@ WHERE payment_processor = 'paypal';
 -- 1. Gifts
 --
 -- Writes the gift, the consent and the session state together. The browser and
--- the webhook both lead here; whichever is second finds the same gift.
+-- the webhook both lead here; whichever is second finds the same gift. A second
+-- payment for the same session is not a second gift: it raises, so that the
+-- webhook event stays open and an admin is alerted.
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.record_helcim_gift(
   p_session_id     UUID,
@@ -78,6 +80,13 @@ BEGIN
   IF FOUND THEN
     v_created := false;
   ELSE
+    -- The lock on the session makes this safe against a payment at the same time.
+    IF EXISTS (
+      SELECT 1 FROM public.fiat_donations fd WHERE fd.checkout_session_id = v_session.id
+    ) THEN
+      RAISE EXCEPTION 'Transaction % is a second payment for invoice %; check it in Helcim',
+        p_transaction_id, p_invoice_number;
+    END IF;
     IF v_session.consent_version IS NULL OR v_session.consent_locale IS NULL THEN
       RAISE EXCEPTION 'Checkout session has no recorded consent';
     END IF;
