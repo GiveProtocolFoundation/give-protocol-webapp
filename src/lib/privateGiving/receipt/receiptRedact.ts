@@ -314,7 +314,7 @@ function redactPhones(text: string): { text: string; count: number } {
 
   const rules: Array<[RegExp, string | ((...args: string[]) => string)]> = [
     [
-      /\b(Phone|Tel|Telephone|Mobile|Cell|Fax)\b\s*[:#.-]*\s*(?!\[REDACTED)(\+?\d[\d\s().-]{5,20}\d)/gi,
+      /\b(Phone|Tel|Telephone|Mobile|Cell|Fax)\b\s*[:#.-]*\s*(?!\[REDACTED)(\+?\(?\d[\d\s().-]{5,20}\d)/gi,
       (_full, label) => `${label}: [REDACTED_PHONE]`,
     ],
     [
