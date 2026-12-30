@@ -291,13 +291,18 @@ export const JevReceiptHelper: React.FC<JevReceiptHelperProps> = ({
     [],
   );
 
+  const applySuggestionsRef = React.useRef(onApplySuggestions);
+  React.useLayoutEffect(() => {
+    applySuggestionsRef.current = onApplySuggestions;
+  }, [onApplySuggestions]);
+
   const runRequest = useCallback(async () => {
     if (!consented || !redactedDraft.trim()) return;
     setBusy(true);
     setError(null);
     try {
       const result = await requestJevSuggestions(redactedDraft, requestOptions);
-      const count = onApplySuggestions(result.record, result.prefilled);
+      const count = applySuggestionsRef.current(result.record, result.prefilled);
       setAppliedCount(count);
       setOpen(false);
       setConsented(false);
@@ -306,7 +311,7 @@ export const JevReceiptHelper: React.FC<JevReceiptHelperProps> = ({
     } finally {
       setBusy(false);
     }
-  }, [consented, onApplySuggestions, redactedDraft, requestOptions]);
+  }, [consented, redactedDraft, requestOptions]);
 
   const handleSend = useCallback(() => {
     runRequest().catch(() => {
