@@ -49,7 +49,7 @@ const US_STATE_CODES =
   "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC|PR";
 
 const STREET_SUFFIXES =
-  "Street|St\\.|Avenue|Ave\\.?|Road|Rd\\.?|Boulevard|Blvd\\.?|Lane|Ln\\.?|Drive|Dr\\.|Court|Ct\\.|Parkway|Pkwy\\.?|Terrace|Ter\\.?|Trail|Trl\\.?|Highway|Hwy\\.?|Circle|Cir\\.?|Place|Square|Sq\\.?";
+  "(?:Street|St\\.?|Avenue|Ave\\.?|Road|Rd\\.?|Boulevard|Blvd\\.?|Lane|Ln\\.?|Drive|Dr\\.?|Court|Ct\\.?|Parkway|Pkwy\\.?|Terrace|Ter\\.?|Trail|Trl\\.?|Highway|Hwy\\.?|Circle|Cir\\.?|Place|Square|Sq\\.?)(?![A-Za-z])";
 
 const DONOR_BLOCK_HEADING =
   /^\s*(?:Donor(?:\s+(?:Information|Details))?|Supporter(?:\s+(?:Information|Details))?|Billed\s+To|Bill\s+To|Billing\s+(?:Information|Details|Address)|Mailing\s+Address|Donor\s+Address|Issued\s+To|Prepared\s+For|Receipt\s+(?:Issued\s+)?To)\s*:?\s*$/i;
