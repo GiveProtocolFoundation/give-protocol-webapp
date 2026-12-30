@@ -389,7 +389,13 @@ describe("CharityPortal", () => {
             token_amount: 2,
             token_symbol: "ETH",
           },
-          { ...gift, id: "d2", amount: 5, token_symbol: "USDC" },
+          {
+            ...gift,
+            id: "d2",
+            amount: 5,
+            token_amount: null,
+            token_symbol: "USDC",
+          },
         ],
         error: null,
       });

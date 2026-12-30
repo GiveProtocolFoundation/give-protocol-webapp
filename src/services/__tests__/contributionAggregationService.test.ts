@@ -270,17 +270,21 @@ describe("contributionAggregationService", () => {
             token_symbol: "ETH",
             created_at: "2026-12-30",
           },
+          { id: "d2", amount: 5, token_amount: null, created_at: "2026-12-29" },
         ],
         error: null,
       });
 
-      const [gift] = await getUnifiedContributions({ sources: ["donation"] });
+      const [gift, older] = await getUnifiedContributions({
+        sources: ["donation"],
+      });
 
       expect(gift).toMatchObject({
         amount: 2,
         tokenSymbol: "ETH",
         amountUsd: 3001,
       });
+      expect(older.amount).toBe(5);
     });
 
     it("should include fiat donations when no filter specified", async () => {
