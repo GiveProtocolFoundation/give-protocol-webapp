@@ -327,8 +327,7 @@ const privateGivingTh = {
   "privateGiving.jev.sending": "กำลังตรวจสอบ…",
   "privateGiving.jev.appliedCount":
     "แนะนำข้อมูลลงในช่องว่าง {{count}} ช่องจากข้อความที่ตัดข้อมูลแล้ว โปรดตรวจสอบช่องที่ไฮไลต์ทั้งหมดก่อนบันทึก",
-  "privateGiving.jev.nothingNew":
-    "ไม่พบรายละเอียดที่ชัดเจนเพิ่มเติมในข้อความที่ตัดข้อมูลแล้ว",
+  "privateGiving.jev.nothingNew": "ไม่พบรายละเอียดที่ชัดเจนเพิ่มเติมในข้อความที่ตัดข้อมูลแล้ว",
 } as const;
 
 export default privateGivingTh;

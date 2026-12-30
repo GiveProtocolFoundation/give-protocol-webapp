@@ -364,12 +364,14 @@ function redactNames(text: string): { text: string; count: number } {
     // Salutations: "Dear Jane Doe,", "Hello Maria!", "Hi Alex,"
     [
       /^(\s*(?:Dear|Hello|Hi|Greetings))\s+(?!\[REDACTED)(?!Friend\b|Donor\b|Supporter\b|Valued\b)([^\n,!:;]{1,70})([,!:;]|$)/gim,
-      (_full, greeting, _person, punct) => `${greeting} [REDACTED_NAME]${punct}`,
+      (_full, greeting, _person, punct) =>
+        `${greeting} [REDACTED_NAME]${punct}`,
     ],
     // Inline thank-you greetings: "Thank you, Jane Doe, for..."
     [
       /\b(Thank\s+you),\s+([A-Z][A-Za-z.'’-]+(?:\s+[A-Z][A-Za-z.'’-]+){0,3}),\s+(for\b)/g,
-      (_full, thanks, _person, wordFor) => `${thanks}, [REDACTED_NAME], ${wordFor}`,
+      (_full, thanks, _person, wordFor) =>
+        `${thanks}, [REDACTED_NAME], ${wordFor}`,
     ],
     [
       /\b(Thank(?:s|\s+you)\s+for\s+your\s+(?:donation|gift|support|contribution)),\s+([A-Z][A-Za-z.'’-]+(?:\s+[A-Z][A-Za-z.'’-]+){0,3})([!.,]|$)/gi,
@@ -379,7 +381,11 @@ function redactNames(text: string): { text: string; count: number } {
     [
       /^(\s*(?:(?:Donor|Supporter|Contributor|Customer|Payer|Cardholder|Account\s+Holder|Member|Employee)(?:\s+Name)?|Name\s+on\s+Card|Full\s+Name|First\s+Name|Last\s+Name|Billing\s+Name|Donated\s+by|Gift\s+(?:from|by)|Contribution\s+(?:from|by)|Received\s+from|Receipt\s+(?:issued\s+)?(?:to|for)|Issued\s+to|Prepared\s+for|Acknowledgement\s+to|Billed\s+to|Bill\s+to|Mail(?:ed)?\s+to|Employer(?:\s+Name)?)\s*:\s*)(?!\[REDACTED)(.+)$/gim,
       (full, prefix, value) => {
-        if (/^(?:your|a|an|the|charitable|tax|donation|gift)\b/i.test(value.trim())) {
+        if (
+          /^(?:your|a|an|the|charitable|tax|donation|gift)\b/i.test(
+            value.trim(),
+          )
+        ) {
           return full;
         }
         return `${prefix}[REDACTED_NAME]`;
@@ -423,7 +429,10 @@ function redactAddresses(text: string): { text: string; count: number } {
       /^(\s*(?:(?:Donor|Billing|Mailing|Home|Postal|Street|Your)\s+Address|Address(?:\s*Line\s*[12])?|Street|City|Postal\s+Code|Postcode|Zip(?:\s+Code)?)\s*:\s*)(?!\[REDACTED)(.+)$/gim,
       (_full, prefix) => `${prefix}[REDACTED_ADDRESS]`,
     ],
-    [/\bP\.?\s*O\.?\s*Box\s+\d+\b[A-Za-z0-9, .-]{0,30}/gi, "[REDACTED_ADDRESS]"],
+    [
+      /\bP\.?\s*O\.?\s*Box\s+\d+\b[A-Za-z0-9, .-]{0,30}/gi,
+      "[REDACTED_ADDRESS]",
+    ],
     [streetRegex, "[REDACTED_ADDRESS]"],
     [usCityStateZipRegex, "[REDACTED_ADDRESS]"],
     // Canadian postal code (A1A 1A1)

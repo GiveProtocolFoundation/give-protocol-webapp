@@ -246,8 +246,7 @@ export const JevReceiptHelper: React.FC<JevReceiptHelperProps> = ({
 
   const donorHints = useMemo(() => {
     const meta = user?.user_metadata as
-      | { full_name?: unknown; name?: unknown }
-      | undefined;
+      { full_name?: unknown; name?: unknown } | undefined;
     const rawName =
       typeof meta?.full_name === "string"
         ? meta.full_name

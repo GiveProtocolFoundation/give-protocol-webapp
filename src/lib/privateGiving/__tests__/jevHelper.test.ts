@@ -6,10 +6,7 @@ import {
   JEV_MODEL_VERSION,
   JEV_QUESTION_IDS,
 } from "../receipt/jevQuestions";
-import {
-  applyJevAnswers,
-  extractJevCandidates,
-} from "../receipt/jevSuggest";
+import { applyJevAnswers, extractJevCandidates } from "../receipt/jevSuggest";
 import { requestJevSuggestions } from "../receipt/jevClient";
 import { redactReceiptText } from "../receipt/receiptRedact";
 

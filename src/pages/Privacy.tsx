@@ -258,21 +258,21 @@ const SectionInformationWeCollect: React.FC = () => (
         Optional redacted receipt helper (TypeSafe / Jev, when enabled).
       </strong>{" "}
       Receipt reading always runs locally in your browser first, and the Private
-      Giving Records tool works completely without sending receipt text anywhere.
-      Where our optional receipt-reading helper is enabled (kept turned off by
-      default until our Data Processing Addendum, written input-retention
-      confirmation, and regional processing terms with TypeSafe are verified)
-      and you affirmatively choose to use it on a receipt, your browser first
-      redacts personal identifiers it detects &mdash; donor names, email
-      addresses, street addresses and postal codes, phone numbers, payment card
-      digits, links, and donor or receipt reference numbers &mdash; and shows
-      you the exact redacted text (which you may edit further) before anything
-      leaves your device. Only after you tick a separate affirmative consent
-      checkbox and click to send does our signed-in zero-log relay transmit that
-      approved redacted text (with no user identifier, IP address, or account
-      metadata) to TypeSafe (pinned model <code>jev-1.16.0</code>) solely to
-      suggest values for blank form fields, which remain unconfirmed drafts
-      until you review and save the record.
+      Giving Records tool works completely without sending receipt text
+      anywhere. Where our optional receipt-reading helper is enabled (kept
+      turned off by default until our Data Processing Addendum, written
+      input-retention confirmation, and regional processing terms with TypeSafe
+      are verified) and you affirmatively choose to use it on a receipt, your
+      browser first redacts personal identifiers it detects &mdash; donor names,
+      email addresses, street addresses and postal codes, phone numbers, payment
+      card digits, links, and donor or receipt reference numbers &mdash; and
+      shows you the exact redacted text (which you may edit further) before
+      anything leaves your device. Only after you tick a separate affirmative
+      consent checkbox and click to send does our signed-in zero-log relay
+      transmit that approved redacted text (with no user identifier, IP address,
+      or account metadata) to TypeSafe (pinned model <code>jev-1.16.0</code>)
+      solely to suggest values for blank form fields, which remain unconfirmed
+      drafts until you review and save the record.
     </p>
     <p>
       <strong>
@@ -404,14 +404,15 @@ const SectionLegalBasis: React.FC = () => (
       </strong>{" "}
       Consenting to Private Giving Records never authorizes automatic external
       processing of uploaded receipt files or opened inbox emails. Where the
-      optional TypeSafe / Jev receipt helper is enabled, sending browser-redacted
-      receipt text requires a <strong>separate affirmative opt-in consent</strong>{" "}
-      (Article 6(1)(a) and Article 9(2)(a) GDPR) given only after you inspect
-      the exact redacted text in your browser, because organization names left
-      in a redacted receipt may still reflect special-category beliefs or
-      affiliations and the redacted text may be processed outside the EEA and
-      United Kingdom (see Section 9.2). If you do not opt in, local on-device
-      receipt reading and manual entry remain available in full.
+      optional TypeSafe / Jev receipt helper is enabled, sending
+      browser-redacted receipt text requires a{" "}
+      <strong>separate affirmative opt-in consent</strong> (Article 6(1)(a) and
+      Article 9(2)(a) GDPR) given only after you inspect the exact redacted text
+      in your browser, because organization names left in a redacted receipt may
+      still reflect special-category beliefs or affiliations and the redacted
+      text may be processed outside the EEA and United Kingdom (see Section
+      9.2). If you do not opt in, local on-device receipt reading and manual
+      entry remain available in full.
     </p>
     <p>
       You have the right to lodge a complaint with a supervisory authority if
@@ -571,13 +572,15 @@ const SectionHowWeShare: React.FC = () => (
       <code>api.typesafe.ai</code>, pinned model <code>jev-1.16.0</code>). Our
       relay verifies your sign-in and applies an ephemeral in-memory rate limit,
       stores and logs nothing (no request or response bodies and no user
-      metadata), and sends TypeSafe <strong>no user identifier, IP address,
-      cookies, or account metadata</strong>. TypeSafe states that API inputs and
-      outputs are not used to train or modify model weights without explicit
-      consent. This feature flag remains turned off by default until our Data
-      Processing Addendum with TypeSafe is signed, written confirmation of API
-      input retention is verified, and regional processing commitments are live
-      (see Sections 7.1 and 9.2).
+      metadata), and sends TypeSafe{" "}
+      <strong>
+        no user identifier, IP address, cookies, or account metadata
+      </strong>
+      . TypeSafe states that API inputs and outputs are not used to train or
+      modify model weights without explicit consent. This feature flag remains
+      turned off by default until our Data Processing Addendum with TypeSafe is
+      signed, written confirmation of API input retention is verified, and
+      regional processing commitments are live (see Sections 7.1 and 9.2).
     </p>
     <p>
       Other named processors &mdash; including our error-monitoring provider

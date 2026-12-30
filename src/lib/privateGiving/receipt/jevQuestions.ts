@@ -363,7 +363,8 @@ function addOrganizationQuestions(
         "Does `receipt_text` state the tax ID or registered charity number of the organization issuing the receipt?",
       criteria: {
         true: "The receipt states the charity's EIN, registered charity number, or tax identification number.",
-        false: "The text does not state a charity tax ID or registration number.",
+        false:
+          "The text does not state a charity tax ID or registration number.",
       },
     };
     const taxCriteria: Record<string, string> = {};
