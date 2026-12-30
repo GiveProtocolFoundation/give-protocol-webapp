@@ -72,14 +72,14 @@ async function setUp(
 /**
  * Send one request
  * @param db - Fake database
- * @param find - Helcim's answer about the transaction
  * @param body - Request body
+ * @param find - Helcim's answer about the transaction
  * @returns Response body
  */
 function send(
   db: FakeDatabase,
+  body: JsonBody = REQUEST,
   find: () => HelcimTransaction = () => PAID,
-  body = REQUEST,
 ): Promise<JsonBody> {
   const helcim = {
     getTransaction: () => new Promise((resolve) => resolve(find())),
@@ -132,7 +132,7 @@ Deno.test("a paid transaction is recorded", OPTIONS, async () => {
 
 Deno.test("a recorded gift is not looked up again", async () => {
   const db = await setUp({ state: "recorded" });
-  const response = await send(db, () => {
+  const response = await send(db, REQUEST, () => {
     throw new Error("must not be called");
   });
   assertEquals(response.status, "recorded");
@@ -141,14 +141,17 @@ Deno.test("a recorded gift is not looked up again", async () => {
 
 Deno.test("without a transaction only the known state is told", async () => {
   const db = await setUp();
-  const response = await send(db, undefined, { checkoutToken: TOKEN });
+  const response = await send(db, { checkoutToken: TOKEN });
   assertEquals(response.status, "pending");
   assertEquals(db.tables.checkout_sessions[0].state, "created");
 });
 
 Deno.test("a declined card may be tried again", async () => {
   const db = await setUp();
-  const response = await send(db, () => ({ ...PAID, status: "DECLINED" }));
+  const response = await send(db, REQUEST, () => ({
+    ...PAID,
+    status: "DECLINED",
+  }));
   assertEquals(response.status, "failed");
   assertEquals(recordings(db), []);
   assertEquals(db.tables.checkout_sessions[0].state, "created");
@@ -156,14 +159,17 @@ Deno.test("a declined card may be tried again", async () => {
 
 Deno.test("another payment never counts for this gift", async () => {
   const db = await setUp();
-  const response = await send(db, () => ({ ...PAID, invoiceNumber: "GP-2" }));
+  const response = await send(db, REQUEST, () => ({
+    ...PAID,
+    invoiceNumber: "GP-2",
+  }));
   assertEquals(response.status, "pending");
   assertEquals(recordings(db), []);
 });
 
 Deno.test("an unanswered lookup is pending and kept", async () => {
   const db = await setUp();
-  const response = await send(db, () => {
+  const response = await send(db, REQUEST, () => {
     throw new HelcimError(500, "down");
   });
   assertEquals(response.status, "pending");
@@ -190,10 +196,7 @@ Deno.test("unknown tokens and malformed ids are refused", async () => {
   ];
   for (const [status, body] of cases) {
     const db = await setUp();
-    const error = await assertRejects(
-      () => send(db, undefined, body),
-      HttpError,
-    );
+    const error = await assertRejects(() => send(db, body), HttpError);
     assertEquals(error.status, status);
   }
 });

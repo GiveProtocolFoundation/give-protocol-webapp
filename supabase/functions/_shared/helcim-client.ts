@@ -32,6 +32,10 @@ export interface HelcimTransaction {
 export class HelcimError extends Error {
   readonly status: number;
 
+  /**
+   * @param status - HTTP status, or the one that says how to treat the answer
+   * @param message - What Helcim said
+   */
   constructor(status: number, message: string) {
     super(message);
     this.name = "HelcimError";
@@ -148,6 +152,7 @@ export function createHelcimClient(
   }
 
   return {
+    /** Open a payment window session */
     async createCheckout(request) {
       const { checkoutToken } = await send(
         "POST",
@@ -159,8 +164,10 @@ export function createHelcimClient(
       }
       return checkoutToken;
     },
+    /** Read one transaction */
     getTransaction: (id) =>
       send("GET", `/card-transactions/${encodeURIComponent(id)}`),
+    /** Ask whether a batch is settled */
     async isBatchClosed(batchId) {
       const { closed } = await send(
         "GET",
@@ -173,12 +180,14 @@ export function createHelcimClient(
       }
       return closed;
     },
+    /** Refund a settled payment */
     refund: (transactionId, amount, { idempotencyKey, ipAddress }) =>
       sendPayment(
         "/payment/refund",
         { originalTransactionId: Number(transactionId), amount, ipAddress },
         idempotencyKey,
       ),
+    /** Undo a payment that is not settled yet */
     reverse: (transactionId, { idempotencyKey, ipAddress }) =>
       sendPayment(
         "/payment/reverse",

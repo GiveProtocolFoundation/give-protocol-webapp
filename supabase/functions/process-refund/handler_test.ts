@@ -262,18 +262,16 @@ function sendHelcim({
     },
   });
   const asked: unknown[][] = [];
-  /** Answer one call that moves money */
-  const move =
-    (name: string) =>
-    (...args: unknown[]) => {
-      asked.push([name, ...args]);
-      return new Promise((resolve) => resolve(answer()));
-    };
+  /** Note one call that moves money, and answer it */
+  const move = (name: string, args: unknown[]) => {
+    asked.push([name, ...args]);
+    return new Promise((resolve) => resolve(answer()));
+  };
   const helcim = {
     getTransaction: () => Promise.resolve(HELCIM_PAYMENT),
     isBatchClosed: () => Promise.resolve(isSettled),
-    refund: move("refund"),
-    reverse: move("reverse"),
+    refund: (...args: unknown[]) => move("refund", args),
+    reverse: (...args: unknown[]) => move("reverse", args),
   } as unknown as HelcimClient;
   const response = handleRefund(
     {
