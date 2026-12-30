@@ -524,11 +524,11 @@ export function redactReceiptText(
     "[REDACTED_EMAIL]",
   );
   const cardStep = redactCards(emailStep.text);
-  const refStep = redactReferences(cardStep.text);
+  const blockStep = redactDonorBlocks(cardStep.text);
+  const refStep = redactReferences(blockStep.text);
   const phoneStep = redactPhones(refStep.text);
   const nameStep = redactNames(phoneStep.text);
-  const blockStep = redactDonorBlocks(nameStep.text);
-  const addressStep = redactAddresses(blockStep.text);
+  const addressStep = redactAddresses(nameStep.text);
   const hintStep = redactDonorHints(addressStep.text, hints);
 
   const summary: RedactionSummary = {
