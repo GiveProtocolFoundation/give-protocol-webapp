@@ -1,6 +1,14 @@
 import React from "react";
 import type { LucideIcon } from "lucide-react";
-import { Users, Target, Heart, Shield, Globe, TrendingUp } from "lucide-react";
+import {
+  Users,
+  Target,
+  Heart,
+  Shield,
+  ShieldCheck,
+  Globe,
+  TrendingUp,
+} from "lucide-react";
 import { StaticPageLayout } from "@/components/layout/StaticPageLayout";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -49,10 +57,9 @@ const HowWeHelpSection: React.FC = () => (
           meaningful opportunities and provide a reliable way to celebrate and
           verify the time they&apos;ve invested in their communities.
         </FeatureHighlight>
-        <FeatureHighlight icon={TrendingUp} title="Collective Impact Funds">
-          Why choose just one? Our curated funds allow you to support an entire
-          sector — like clean water or education — spreading your impact across
-          multiple high-performing organizations at once.
+        <FeatureHighlight icon={ShieldCheck} title="Verified Destinations">
+          Before a charity can receive a gift, it proves who it is and that the
+          account or wallet receiving the money belongs to it.
         </FeatureHighlight>
       </div>
     </section>

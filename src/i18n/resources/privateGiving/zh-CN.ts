@@ -300,6 +300,27 @@ const privateGivingZhCN = {
   "privateGiving.error.file_unreadable": "无法在此处打开此类型的文件。",
   "privateGiving.error.lookup_failed": "目前无法查询慈善机构名单。请稍后重试。",
   "privateGiving.error.storage_failed": "操作未成功。请重试。",
+  "privateGiving.error.jev_unavailable":
+    "收据助手目前不可用。您仍可手动输入或编辑任何字段。",
+  "privateGiving.error.jev_rate_limited":
+    "短时间内收据助手请求过多。请稍候几分钟或手动输入详情。",
+
+  "privateGiving.jev.callout":
+    "需要帮助填写空白字段吗？在决定是否发送前，请先查看已隐去个人信息的收据副本。",
+  "privateGiving.jev.openButton": "获取额外帮助（已脱敏）",
+  "privateGiving.jev.title": "发送前检查已脱敏的收据文本",
+  "privateGiving.jev.redactionExplain":
+    "您的浏览器已移除检测到的个人详情（{{count}} 项：姓名、电子邮件、地址、电话号码、卡号数字、链接及收据编号）。请检查下方将发送的准确文本，并删除任何其他您不希望发送的内容。",
+  "privateGiving.jev.previewLabel": "将要发送的准确脱敏文本",
+  "privateGiving.jev.transferNotice":
+    "仅上方脱敏文本会通过我们的零日志中继（不附带您的用户 ID、IP 地址或账户信息）发送至处理方 TypeSafe（Jev），仅用于建议草稿字段。保留的慈善机构名称仍可能反映敏感信仰或归属信息，且文本可能在欧洲经济区和英国以外地区（包括美国、欧盟或亚太地区）处理。",
+  "privateGiving.jev.consentCheckbox":
+    "我已检查上方脱敏文本，并明确同意将其发送至 TypeSafe（包括在欧洲经济区和英国以外地区处理）以建议此收据的字段。",
+  "privateGiving.jev.sendButton": "批准并发送脱敏文本",
+  "privateGiving.jev.sending": "正在检查…",
+  "privateGiving.jev.appliedCount":
+    "已根据脱敏文本建议 {{count}} 个空白字段。保存前请检查所有突出显示的字段。",
+  "privateGiving.jev.nothingNew": "在脱敏文本中未找到更多明确的详情。",
 } as const;
 
 export default privateGivingZhCN;

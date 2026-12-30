@@ -19,7 +19,6 @@ export default {
     "nav.browse": "Parcourir les Organisations",
     "nav.opportunities": "Opportunités de Bénévolat",
     "nav.contributions": "Suivi des Contributions",
-    "nav.governance": "Gouvernance",
     "nav.dashboard": "Tableau de Bord",
     "nav.about": "À Propos",
     "nav.docs": "Documentation",
@@ -521,9 +520,9 @@ export default {
     "modal.wallet.benefit1":
       "Suivez vos dons de manière transparente sur la blockchain",
     "modal.wallet.benefit2":
-      "Recevez des jetons GIVE en récompense de vos contributions",
+      "Donner directement au portefeuille de l’organisme",
     "modal.wallet.benefit3":
-      "Participez aux décisions de gouvernance du protocole",
+      "Conserver une trace publique de chaque don en crypto",
     "modal.wallet.connecting": "Connexion...",
     "modal.wallet.clickToConnect": "Cliquez pour connecter",
     "modal.wallet.noExtension": "Aucune extension de portefeuille détectée.",
@@ -536,11 +535,11 @@ export default {
     // Modal - wallet link
     "modal.walletLink.title": "Lier Votre Portefeuille",
     "modal.walletLink.description":
-      "Liez un portefeuille à votre compte pour les dons on-chain, les récompenses en jetons et la gouvernance",
+      "Associez un portefeuille à votre compte pour donner des cryptos directement à des organismes vérifiés",
     "modal.walletLink.benefit1":
       "Donnez des cryptomonnaies directement aux organisations vérifiées on-chain",
-    "modal.walletLink.benefit2Pre": "Développez",
-    "modal.walletLink.benefit2Post": "des credentials pour vos contributions",
+    "modal.walletLink.benefit2":
+      "Voir vos dons en crypto et par carte dans un seul historique",
     "modal.walletLink.benefit3":
       "Connectez-vous par e-mail ou portefeuille \u2014 même compte",
     "modal.walletLink.buttonLinking": "Liaison\u2026",
@@ -1094,7 +1093,7 @@ export default {
       "Une philanthropie radicalement transparente pour l'ère numérique. Conçue pour l'impact, soutenue par une technologie vérifiable. Chaque contribution traçable du donateur au bénéficiaire.",
     "home.hero.visionTitle": "Notre Vision",
     "home.hero.visionText":
-      "Give Protocol conçoit l'avenir de la générosité à haute intégrité. Nous exploitons une infrastructure technologique avancée pour combler le fossé entre les capitaux mondiaux et l'impact local. En intégrant la prise en charge fluide des actifs numériques aux méthodes de don traditionnelles, nous créons des écosystèmes de financement résilients qui transforment les dons ponctuels en moteurs perpétuels de soutien pour les causes les plus vitales au monde.",
+      "Give Protocol aide chacun à donner en confiance. Nous vérifions que chaque organisme est réel et que le compte qui reçoit le don lui appartient. Nous acceptons les actifs numériques et les paiements classiques, et chaque donateur conserve son propre registre.",
     "home.comingSoon": "Bientôt disponible",
     "home.readDocs": "Lire la Documentation",
     "home.features.sectionTitle":
@@ -1104,18 +1103,18 @@ export default {
     "home.features.highEfficiency.title": "Dons à Haute Efficacité",
     "home.features.highEfficiency.description":
       "Contribuez directement à des organisations vérifiées sans aucune ambiguïté. Notre registre automatisé fournit une vérification en temps réel, garantissant que votre soutien est déployé exactement là où il est le plus nécessaire.",
-    "home.features.equityFunds.title": "Fonds d'Équité Caritatifs",
-    "home.features.equityFunds.description":
-      "Allez au-delà du don ponctuel en contribuant à des fonds d'équité gérés intelligemment. Nous utilisons des stratégies numériques sophistiquées et à faible risque pour transformer votre capital en un flux perpétuel de financement, soutenant les missions caritatives pour les générations à venir.",
-    "home.features.impactFunds.title": "Fonds d'Impact",
-    "home.features.impactFunds.description":
-      "Mutualisez les ressources pour des causes spécifiques. Environnement, éducation, lutte contre la pauvreté — votre don amplifié par l'action collective.",
+    "home.features.programs.title": "Donner à un programme",
+    "home.features.programs.description":
+      "Affectez votre don à un programme de l’organisme de votre choix. Votre choix accompagne le don et reste consigné.",
+    "home.features.records.title": "Un registre qui vous appartient",
+    "home.features.records.description":
+      "Réunissez vos dons au même endroit, y compris ceux faits ailleurs. Vos données sont chiffrées et vous seul pouvez les ouvrir.",
     "home.features.verifiedOrgs.title": "Organisations Vérifiées",
     "home.features.verifiedOrgs.description":
-      "Parcourez toutes les organisations enregistrées, ou recherchez le badge de vérification. Les organisations qui participent à notre processus de vérification obtiennent une certification on-chain à laquelle les donateurs peuvent faire confiance.",
-    "home.features.blockchainVerified.title": "Vérification Blockchain",
-    "home.features.blockchainVerified.description":
-      "Les jetons non transférables (SBT) reconnaissent les contributions bénévoles. Compétences, heures et impact — tout enregistré de manière permanente on-chain.",
+      "Parcourez tous les organismes enregistrés ou cherchez le badge de vérification. Pour l’obtenir, un organisme prouve son identité et que son compte ou son portefeuille lui appartient.",
+    "home.features.volunteerHours.title": "Heures de bénévolat confirmées",
+    "home.features.volunteerHours.description":
+      "Notez le temps que vous donnez. L’organisme le confirme et le registre vous appartient.",
     "home.features.bridgingModes.title": "Relier les Modes de Don",
     "home.features.bridgingModes.description":
       "Que vous donniez en USD ou en actifs numériques, notre architecture multi-réseaux garantit que votre contribution circule à la vitesse du monde moderne.",
@@ -1123,38 +1122,27 @@ export default {
     "home.roles.donors.title": "Pour les Donateurs",
     "home.roles.donors.item1":
       "Donnez en crypto ou en monnaie fiduciaire — à vous de choisir",
-    "home.roles.donors.item2": "Participation à la gouvernance",
-    "home.roles.donors.item3": "Construction de réputation on-chain",
+    "home.roles.donors.item2": "Donner à un programme précis",
+    "home.roles.donors.item3": "Conserver votre propre registre de dons",
     "home.roles.nonprofits.title": "Pour les Organisations à But Non Lucratif",
     "home.roles.nonprofits.item1":
       "Accédez à de nouvelles catégories de donateurs",
-    "home.roles.nonprofits.item2": "Financement durable via les CEF",
+    "home.roles.nonprofits.item2": "Une vérification, un accord",
     "home.roles.nonprofits.item3": "Rapports de transparence améliorés",
     "home.roles.volunteers.title": "Pour les Bénévoles",
     "home.roles.volunteers.item1": "Registres de contributions vérifiables",
-    "home.roles.volunteers.item2":
-      "Certifications de compétences portables (SBT)",
-    "home.roles.volunteers.item3": "Badges de réussite et reconnaissance",
-    "home.impact.title": "Fonds d'Impact Prévus",
-    "home.impact.environmental.title": "Fonds d'Impact Environnemental",
-    "home.impact.environmental.description":
-      "Soutien au reboisement, au nettoyage des océans et aux initiatives d'énergie renouvelable. Des dons mutualisés dirigés vers des organisations environnementales vérifiées ayant un impact mesurable.",
-    "home.impact.education.title":
-      "Fonds pour l'Égalité des Chances Éducatives",
-    "home.impact.education.description":
-      "Bourses d'études, outils d'apprentissage numérique et formation des enseignants. Un financement collectif amplifié pour soutenir les initiatives éducatives dans les communautés mal desservies.",
+    "home.roles.volunteers.item2": "Heures confirmées par l’organisme",
+    "home.roles.volunteers.item3": "Missions d’organismes vérifiés",
     "home.cta.title": "Prêt à Transformer la Générosité ?",
     "home.cta.subtitle":
       "Soyez parmi les premiers à découvrir une philanthropie transparente, propulsée par la blockchain. Rejoignez notre communauté qui bâtit un avenir meilleur pour les dons caritatifs.",
     "home.cta.explore": "Explorer les Causes",
     "home.nav.features": "Fonctionnalités",
-    "home.nav.impact": "Impact",
     "home.nav.charities": "Organisations",
     "home.nav.volunteer": "Bénévolat",
     "home.footer.brand.tagline":
-      "Transformer la philanthropie grâce à la transparence blockchain et au financement durable.",
+      "Des dons vérifiables, du donateur à l’organisme.",
     "home.footer.product.title": "Produit",
-    "home.footer.product.impactFunds": "Fonds d'Impact",
     "home.footer.product.charities": "Pour les Organisations",
     "home.footer.product.volunteers": "Pour les Bénévoles",
     "home.footer.resources.title": "Ressources",

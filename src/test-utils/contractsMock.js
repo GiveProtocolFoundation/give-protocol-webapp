@@ -275,6 +275,8 @@ export const getDonationDeployment = jest.fn((chainId = CHAIN_IDS.BASE) => ({
   chainId,
 }));
 
+export const isCryptoGivingOpen = jest.fn(() => true);
+
 // Re-export network constants (used by some tests)
 export const SUPPORTED_NETWORKS = {
   LOCAL: "local",

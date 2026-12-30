@@ -18,7 +18,6 @@ export default {
     "nav.browse": "チャリティを検索",
     "nav.opportunities": "ボランティア機会",
     "nav.contributions": "貢献トラッカー",
-    "nav.governance": "ガバナンス",
     "nav.dashboard": "Give ダッシュボード",
     "nav.about": "概要",
     "nav.docs": "ドキュメント",
@@ -488,9 +487,8 @@ export default {
     "modal.wallet.description":
       "ウォレットを接続して Give Protocol のすべての機能を利用しましょう",
     "modal.wallet.benefit1": "ブロックチェーン上で寄付を透明に追跡できます",
-    "modal.wallet.benefit2":
-      "貢献に対する報酬として GIVE トークンを受け取れます",
-    "modal.wallet.benefit3": "プロトコルのガバナンス決定に参加できます",
+    "modal.wallet.benefit2": "団体自身のウォレットに直接寄付",
+    "modal.wallet.benefit3": "暗号資産による寄付ごとに公開記録を保存",
     "modal.wallet.connecting": "接続中...",
     "modal.wallet.clickToConnect": "クリックして接続",
     "modal.wallet.noExtension": "ウォレット拡張機能が検出されませんでした。",
@@ -503,11 +501,10 @@ export default {
     // Modal - wallet link
     "modal.walletLink.title": "ウォレットをリンク",
     "modal.walletLink.description":
-      "オンチェーン寄付、トークン報酬、ガバナンスのためにウォレットをアカウントにリンクします",
+      "ウォレットをアカウントに連携して、認証済み団体に暗号資産を直接寄付できます",
     "modal.walletLink.benefit1":
       "検証済みチャリティにオンチェーンで直接暗号通貨を寄付できます",
-    "modal.walletLink.benefit2Pre": "貢献に対する",
-    "modal.walletLink.benefit2Post": "クレデンシャルを構築できます",
+    "modal.walletLink.benefit2": "暗号資産とカードの寄付を一つの履歴で確認",
     "modal.walletLink.benefit3":
       "メールまたはウォレットでサインイン \u2014 同じアカウントです",
     "modal.walletLink.buttonLinking": "リンク中\u2026",
@@ -1049,7 +1046,7 @@ export default {
       "デジタル時代のための徹底的に透明なフィランソロピー。インパクトのために構築され、検証可能な技術に支えられています。すべての寄付が寄付者から届け先まで追跡可能です。",
     "home.hero.visionTitle": "私たちのビジョン",
     "home.hero.visionText":
-      "Give Protocolは、高い信頼性を備えた寄付の未来を構築しています。先進的な技術基盤を活用し、世界の資本とローカルなインパクトの間のギャップを埋めます。シームレスなデジタル資産サポートと従来の寄付方法を統合することで、一度きりの寄付を、世界で最も重要な活動を支える永続的な支援エンジンへと変える、持続可能な資金調達エコシステムを構築しています。",
+      "Give Protocolは、安心して寄付できる環境をつくります。各団体が実在すること、寄付を受け取る口座がその団体のものであることを確認します。デジタル資産と従来の決済の両方に対応し、寄付者は自分の記録を手元に残せます。",
     "home.comingSoon": "近日公開",
     "home.readDocs": "ドキュメントを読む",
     "home.features.sectionTitle": "透明なフィランソロピーへのゲートウェイ",
@@ -1058,53 +1055,43 @@ export default {
     "home.features.highEfficiency.title": "高効率な寄付",
     "home.features.highEfficiency.description":
       "認証済みの団体に曖昧さなく直接寄付できます。自動化された台帳がリアルタイムの検証を提供し、あなたの支援が最も必要とされる場所に確実に届けられます。",
-    "home.features.equityFunds.title": "チャリタブル・エクイティ・ファンド",
-    "home.features.equityFunds.description":
-      "一度きりの寄付を超え、スマート運用のエクイティファンドに寄付しましょう。低リスクのデジタル戦略を活用し、元本を永続的な資金の流れに変え、慈善活動を世代を超えて支えます。",
-    "home.features.impactFunds.title": "インパクトファンド",
-    "home.features.impactFunds.description":
-      "特定の活動に資金をプールできます。環境、教育、貧困救済など、集団的な行動を通じてあなたの寄付が増幅されます。",
+    "home.features.programs.title": "プログラムを指定して寄付",
+    "home.features.programs.description":
+      "選んだ団体の特定のプログラムに寄付できます。指定内容は寄付とともに引き継がれ、記録に残ります。",
+    "home.features.records.title": "自分で持つ記録",
+    "home.features.records.description":
+      "他のサービスでの寄付も含めて、一か所にまとめられます。記録は暗号化され、開けるのはご本人だけです。",
     "home.features.verifiedOrgs.title": "認証済み団体",
     "home.features.verifiedOrgs.description":
-      "登録済みのすべての団体を閲覧したり、認証バッジを探したりできます。審査プロセスに参加した団体は、寄付者が信頼できるオンチェーン認証を取得しています。",
-    "home.features.blockchainVerified.title": "ブロックチェーン認証",
-    "home.features.blockchainVerified.description":
-      "ソウルバウンドトークンがボランティアの貢献を認証します。スキル、活動時間、インパクトのすべてがオンチェーンに永続的に記録されます。",
+      "登録団体を自由に閲覧するか、認証バッジを目印にしてください。バッジを得るには、団体が身元と、口座またはウォレットが自らのものであることを証明します。",
+    "home.features.volunteerHours.title": "確認済みのボランティア時間",
+    "home.features.volunteerHours.description":
+      "活動時間を記録すると団体が確認します。その記録はあなたのものです。",
     "home.features.bridgingModes.title": "寄付方法の架け橋",
     "home.features.bridgingModes.description":
       "USDでもデジタル資産でも、マルチネットワークアーキテクチャにより、現代のスピードであなたの寄付が届けられます。",
     "home.roles.title": "世界を変えるすべての人のために",
     "home.roles.donors.title": "寄付者の方へ",
     "home.roles.donors.item1": "暗号資産でも法定通貨でも — お好みの方法で",
-    "home.roles.donors.item2": "ガバナンスへの参加",
-    "home.roles.donors.item3": "オンチェーンでのレピュテーション構築",
+    "home.roles.donors.item2": "特定のプログラムに寄付",
+    "home.roles.donors.item3": "自分の寄付記録を保管",
     "home.roles.nonprofits.title": "非営利団体の方へ",
     "home.roles.nonprofits.item1": "新しい寄付者層へのアクセス",
-    "home.roles.nonprofits.item2": "CEFによる持続可能な資金調達",
+    "home.roles.nonprofits.item2": "一度の確認、一つの契約",
     "home.roles.nonprofits.item3": "強化された透明性レポート",
     "home.roles.volunteers.title": "ボランティアの方へ",
     "home.roles.volunteers.item1": "検証可能な活動記録",
-    "home.roles.volunteers.item2": "ポータブルなスキル証明（SBT）",
-    "home.roles.volunteers.item3": "実績バッジと表彰",
-    "home.impact.title": "インパクトファンド計画",
-    "home.impact.environmental.title": "環境インパクトファンド",
-    "home.impact.environmental.description":
-      "森林再生、海洋清掃、再生可能エネルギーの取り組みを支援します。プールされた寄付金が、測定可能なインパクトを生み出す認証済み環境団体に届けられます。",
-    "home.impact.education.title": "教育機会ファンド",
-    "home.impact.education.description":
-      "奨学金、デジタル学習ツール、教員研修を提供します。集約された資金が、教育機会の乏しい地域の教育活動を支援するために活用されます。",
+    "home.roles.volunteers.item2": "団体が確認した活動時間",
+    "home.roles.volunteers.item3": "認証済み団体の活動募集",
     "home.cta.title": "寄付を変革する準備はできましたか？",
     "home.cta.subtitle":
       "透明でブロックチェーンを活用したフィランソロピーをいち早く体験しましょう。慈善活動のより良い未来を築くコミュニティにご参加ください。",
     "home.cta.explore": "活動を探す",
     "home.nav.features": "特長",
-    "home.nav.impact": "インパクト",
     "home.nav.charities": "チャリティ",
     "home.nav.volunteer": "ボランティア",
-    "home.footer.brand.tagline":
-      "ブロックチェーンの透明性と持続可能な資金調達を通じてフィランソロピーを変革します。",
+    "home.footer.brand.tagline": "寄付者から団体まで、確かめられる寄付を。",
     "home.footer.product.title": "プロダクト",
-    "home.footer.product.impactFunds": "インパクトファンド",
     "home.footer.product.charities": "チャリティ向け",
     "home.footer.product.volunteers": "ボランティア向け",
     "home.footer.resources.title": "リソース",

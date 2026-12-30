@@ -76,9 +76,9 @@ describe("About", () => {
       expect(screen.getByText("Making Time Count")).toBeInTheDocument();
     });
 
-    it("renders Collective Impact Funds feature", () => {
+    it("renders Verified Destinations feature", () => {
       renderAbout();
-      expect(screen.getByText("Collective Impact Funds")).toBeInTheDocument();
+      expect(screen.getByText("Verified Destinations")).toBeInTheDocument();
     });
   });
 

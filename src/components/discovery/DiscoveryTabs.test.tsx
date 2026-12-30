@@ -17,8 +17,8 @@ describe("readTabParam", () => {
     expect(readTabParam(new URLSearchParams("tab=causes"))).toBe("causes");
   });
 
-  it("should return 'funds' when tab=funds", () => {
-    expect(readTabParam(new URLSearchParams("tab=funds"))).toBe("funds");
+  it("should send old links to pooled funds to 'charities'", () => {
+    expect(readTabParam(new URLSearchParams("tab=funds"))).toBe("charities");
   });
 
   it("should fall back to 'charities' for invalid tab values", () => {
@@ -27,7 +27,7 @@ describe("readTabParam", () => {
 });
 
 describe("DiscoveryTabs", () => {
-  it("should render three tabs", () => {
+  it("should render the Charities and Causes tabs, without pooled funds", () => {
     const onTabChange = jest.fn();
     render(
       <MemoryRouter>
@@ -37,9 +37,7 @@ describe("DiscoveryTabs", () => {
 
     expect(screen.getByRole("tab", { name: "Charities" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Causes" })).toBeInTheDocument();
-    expect(
-      screen.getByRole("tab", { name: "Portfolio Funds" }),
-    ).toBeInTheDocument();
+    expect(screen.getAllByRole("tab")).toHaveLength(2);
   });
 
   it("should mark the active tab as selected", () => {
@@ -70,9 +68,6 @@ describe("DiscoveryTabs", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "Causes" }));
     expect(onTabChange).toHaveBeenCalledWith("causes");
-
-    fireEvent.click(screen.getByRole("tab", { name: "Portfolio Funds" }));
-    expect(onTabChange).toHaveBeenCalledWith("funds");
   });
 
   it("exposes a labelled tablist", () => {
@@ -118,10 +113,10 @@ describe("DiscoveryTabs", () => {
     expect(onTabChange).toHaveBeenLastCalledWith("causes");
 
     fireEvent.keyDown(charities, { key: "ArrowLeft" });
-    expect(onTabChange).toHaveBeenLastCalledWith("funds");
+    expect(onTabChange).toHaveBeenLastCalledWith("causes");
 
     fireEvent.keyDown(charities, { key: "End" });
-    expect(onTabChange).toHaveBeenLastCalledWith("funds");
+    expect(onTabChange).toHaveBeenLastCalledWith("causes");
 
     fireEvent.keyDown(screen.getByRole("tab", { name: "Causes" }), {
       key: "Home",

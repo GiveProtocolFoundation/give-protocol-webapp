@@ -328,6 +328,28 @@ const privateGivingFr = {
     "La liste d'organismes caritatifs ne peut pas être consultée pour le moment. Veuillez réessayer plus tard.",
   "privateGiving.error.storage_failed":
     "Cela n'a pas fonctionné. Veuillez réessayer.",
+  "privateGiving.error.jev_unavailable":
+    "L'assistant de reçu est indisponible pour le moment. Vous pouvez toujours saisir ou modifier chaque champ manuellement.",
+  "privateGiving.error.jev_rate_limited":
+    "Trop de demandes à l'assistant de reçu en peu de temps. Veuillez patienter quelques minutes ou saisir les détails manuellement.",
+
+  "privateGiving.jev.callout":
+    "Besoin d'aide pour remplir les champs vides ? Vérifiez une copie caviardée de ce reçu avant de décider de l'envoyer.",
+  "privateGiving.jev.openButton": "Aide supplémentaire (caviardée)",
+  "privateGiving.jev.title": "Vérifier le reçu caviardé avant l'envoi",
+  "privateGiving.jev.redactionExplain":
+    "Votre navigateur a retiré les informations personnelles détectées ({{count}} élément(s) : noms, e-mails, adresses, numéros de téléphone, chiffres de carte, liens et numéros de reçu). Vérifiez le texte exact ci-dessous et supprimez tout autre élément que vous ne souhaitez pas envoyer.",
+  "privateGiving.jev.previewLabel": "Texte caviardé exact à envoyer",
+  "privateGiving.jev.transferNotice":
+    "Seul le texte caviardé ci-dessus est transmis via notre relais sans journalisation (sans votre identifiant, adresse IP ni données de compte) à notre sous-traitant TypeSafe (Jev) pour suggérer des champs provisoires. Les noms d'organismes restants peuvent encore révéler des convictions ou affiliations sensibles, et le texte peut être traité hors de l'EEE et du Royaume-Uni (notamment aux États-Unis, dans l'UE ou en Asie-Pacifique).",
+  "privateGiving.jev.consentCheckbox":
+    "J'ai vérifié le texte caviardé ci-dessus et je consens explicitement à son envoi à TypeSafe (y compris un traitement hors de l'EEE et du Royaume-Uni) afin de suggérer des champs pour ce reçu.",
+  "privateGiving.jev.sendButton": "Approuver et envoyer le texte caviardé",
+  "privateGiving.jev.sending": "Vérification…",
+  "privateGiving.jev.appliedCount":
+    "{{count}} champ(s) vide(s) suggéré(s) à partir du texte caviardé. Veuillez vérifier tous les champs en surbrillance avant d'enregistrer.",
+  "privateGiving.jev.nothingNew":
+    "Aucun détail clair supplémentaire n'a été trouvé dans le texte caviardé.",
 } as const;
 
 export default privateGivingFr;

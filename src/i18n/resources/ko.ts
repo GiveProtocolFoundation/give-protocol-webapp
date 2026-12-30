@@ -18,7 +18,6 @@ export default {
     "nav.browse": "자선단체 찾기",
     "nav.opportunities": "봉사 기회",
     "nav.contributions": "기여 추적기",
-    "nav.governance": "거버넌스",
     "nav.dashboard": "Give 대시보드",
     "nav.about": "소개",
     "nav.docs": "문서",
@@ -479,8 +478,8 @@ export default {
     "modal.wallet.description":
       "Give Protocol의 모든 기능을 사용하려면 지갑을 연결하세요",
     "modal.wallet.benefit1": "블록체인에서 기부 내역을 투명하게 추적하세요",
-    "modal.wallet.benefit2": "기여에 대한 보상으로 GIVE 토큰을 받으세요",
-    "modal.wallet.benefit3": "프로토콜 거버넌스 의사결정에 참여하세요",
+    "modal.wallet.benefit2": "단체의 지갑으로 직접 기부",
+    "modal.wallet.benefit3": "모든 암호화폐 기부의 공개 기록 보관",
     "modal.wallet.connecting": "연결 중...",
     "modal.wallet.clickToConnect": "클릭하여 연결",
     "modal.wallet.noExtension": "지갑 확장 프로그램이 감지되지 않았습니다.",
@@ -493,11 +492,10 @@ export default {
     // Modal - wallet link
     "modal.walletLink.title": "지갑 연동",
     "modal.walletLink.description":
-      "온체인 기부, 토큰 보상, 거버넌스를 위해 계정에 지갑을 연동하세요",
+      "지갑을 계정에 연결해 인증된 단체에 암호화폐를 직접 기부하세요",
     "modal.walletLink.benefit1":
       "인증된 자선단체에 직접 온체인으로 암호화폐를 기부하세요",
-    "modal.walletLink.benefit2Pre": "기여에 대한",
-    "modal.walletLink.benefit2Post": "자격 증명을 획득하세요",
+    "modal.walletLink.benefit2": "암호화폐와 카드 기부를 한 내역에서 확인",
     "modal.walletLink.benefit3": "이메일 또는 지갑으로 로그인 — 동일한 계정",
     "modal.walletLink.buttonLinking": "연동 중\u2026",
     "modal.walletLink.buttonLink": "지갑 연동",
@@ -1023,7 +1021,7 @@ export default {
       "디지털 시대를 위한 혁신적으로 투명한 자선 활동. 임팩트를 위해 설계되고, 검증 가능한 기술로 뒷받침됩니다. 모든 기부금이 기부자에서 수혜자까지 추적 가능합니다.",
     "home.hero.visionTitle": "우리의 비전",
     "home.hero.visionText":
-      "Give Protocol은 고신뢰 나눔의 미래를 설계하고 있습니다. 우리는 첨단 기술 인프라를 활용하여 글로벌 자본과 지역 임팩트 사이의 격차를 해소합니다. 원활한 디지털 자산 지원과 전통적인 기부 방식을 통합함으로써, 일회성 기부를 세계에서 가장 중요한 대의를 위한 영구적인 지원 엔진으로 전환하는 회복력 있는 자금 생태계를 구축하고 있습니다.",
+      "Give Protocol은 안심하고 기부할 수 있도록 돕습니다. 각 단체가 실재하는지, 기부금을 받는 계좌가 그 단체의 것인지 확인합니다. 디지털 자산과 일반 결제를 모두 받으며, 기부자는 자신의 기록을 직접 보관합니다.",
     "home.comingSoon": "출시 예정",
     "home.readDocs": "문서 읽기",
     "home.features.sectionTitle": "투명한 자선 활동의 관문",
@@ -1032,53 +1030,43 @@ export default {
     "home.features.highEfficiency.title": "고효율 기부",
     "home.features.highEfficiency.description":
       "검증된 단체에 모호함 없이 직접 기부하세요. 자동화된 원장이 실시간 검증을 제공하여 귀하의 지원이 가장 필요한 곳에 정확히 전달되도록 보장합니다.",
-    "home.features.equityFunds.title": "자선 지분 펀드",
-    "home.features.equityFunds.description":
-      "일회성 기부를 넘어 스마트 관리 지분 펀드에 기여하세요. 정교하고 저위험 디지털 전략을 활용하여 귀하의 원금을 지속적인 자금 흐름으로 전환하며, 자선 사업을 대대로 지원합니다.",
-    "home.features.impactFunds.title": "임팩트 펀드",
-    "home.features.impactFunds.description":
-      "특정 대의를 위해 자원을 모으세요. 환경, 교육, 빈곤 구제 — 집단적 행동을 통해 귀하의 기부가 증폭됩니다.",
+    "home.features.programs.title": "프로그램에 기부하기",
+    "home.features.programs.description":
+      "선택한 단체의 특정 프로그램에 기부하세요. 선택한 내용은 기부금과 함께 전달되고 기록에 남습니다.",
+    "home.features.records.title": "내가 보관하는 기록",
+    "home.features.records.description":
+      "다른 곳에서 한 기부까지 한곳에 모아 두세요. 기록은 암호화되며 본인만 열 수 있습니다.",
     "home.features.verifiedOrgs.title": "인증된 단체",
     "home.features.verifiedOrgs.description":
-      "등록된 모든 단체를 검색하거나 인증 배지를 확인하세요. 당사의 심사 절차에 참여하는 단체는 기부자가 신뢰할 수 있는 온체인 인증을 획득합니다.",
-    "home.features.blockchainVerified.title": "블록체인 인증",
-    "home.features.blockchainVerified.description":
-      "소울바운드 토큰이 봉사 기여를 인정합니다. 기술, 시간, 임팩트 — 모두 온체인에 영구적으로 기록됩니다.",
+      "등록된 단체를 자유롭게 둘러보거나 인증 배지를 확인하세요. 배지를 받으려면 단체가 신원과 계좌 또는 지갑의 소유를 증명해야 합니다.",
+    "home.features.volunteerHours.title": "확인된 봉사 시간",
+    "home.features.volunteerHours.description":
+      "봉사한 시간을 기록하면 단체가 확인합니다. 그 기록은 본인의 것입니다.",
     "home.features.bridgingModes.title": "기부 방식의 연결",
     "home.features.bridgingModes.description":
       "USD든 디지털 자산이든, 멀티 네트워크 아키텍처가 귀하의 기부를 현대 세계의 속도로 전달합니다.",
     "home.roles.title": "세상을 변화시키는 모든 분을 위해",
     "home.roles.donors.title": "기부자를 위해",
     "home.roles.donors.item1": "암호화폐 또는 법정화폐로 기부 — 자유롭게 선택",
-    "home.roles.donors.item2": "거버넌스 참여",
-    "home.roles.donors.item3": "온체인 평판 구축",
+    "home.roles.donors.item2": "특정 프로그램에 기부",
+    "home.roles.donors.item3": "나만의 기부 기록 보관",
     "home.roles.nonprofits.title": "비영리단체를 위해",
     "home.roles.nonprofits.item1": "새로운 기부자층 확보",
-    "home.roles.nonprofits.item2": "CEF를 통한 지속 가능한 자금 조달",
+    "home.roles.nonprofits.item2": "한 번의 확인, 하나의 약정",
     "home.roles.nonprofits.item3": "강화된 투명성 보고",
     "home.roles.volunteers.title": "봉사자를 위해",
     "home.roles.volunteers.item1": "검증 가능한 기여 기록",
-    "home.roles.volunteers.item2": "이동 가능한 기술 자격 증명 (SBT)",
-    "home.roles.volunteers.item3": "성취 배지 및 인정",
-    "home.impact.title": "계획된 임팩트 펀드",
-    "home.impact.environmental.title": "환경 임팩트 펀드",
-    "home.impact.environmental.description":
-      "산림 복원, 해양 정화, 재생 에너지 이니셔티브를 지원합니다. 모금된 기부금은 측정 가능한 임팩트를 만드는 인증된 환경 단체에 전달됩니다.",
-    "home.impact.education.title": "교육 기회 펀드",
-    "home.impact.education.description":
-      "장학금, 디지털 학습 도구, 교사 연수를 제공합니다. 소외된 지역사회의 교육 이니셔티브를 지원하기 위해 집단 기금이 증폭됩니다.",
+    "home.roles.volunteers.item2": "단체가 확인한 봉사 시간",
+    "home.roles.volunteers.item3": "인증된 단체의 봉사 기회",
     "home.cta.title": "기부를 혁신할 준비가 되셨나요?",
     "home.cta.subtitle":
       "투명하고 블록체인 기반의 자선 활동을 먼저 경험하세요. 더 나은 자선 기부의 미래를 함께 만들어 나갈 커뮤니티에 참여하세요.",
     "home.cta.explore": "대의 탐색하기",
     "home.nav.features": "기능",
-    "home.nav.impact": "임팩트",
     "home.nav.charities": "자선단체",
     "home.nav.volunteer": "봉사",
-    "home.footer.brand.tagline":
-      "블록체인 투명성과 지속 가능한 자금 조달로 자선 활동을 혁신합니다.",
+    "home.footer.brand.tagline": "기부자부터 단체까지, 확인할 수 있는 기부.",
     "home.footer.product.title": "서비스",
-    "home.footer.product.impactFunds": "임팩트 펀드",
     "home.footer.product.charities": "자선단체를 위해",
     "home.footer.product.volunteers": "봉사자를 위해",
     "home.footer.resources.title": "자료",

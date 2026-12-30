@@ -18,7 +18,6 @@ export default {
     "nav.browse": "تصفح المؤسسات الخيرية",
     "nav.opportunities": "فرص التطوع",
     "nav.contributions": "متتبع المساهمات",
-    "nav.governance": "الحوكمة",
     "nav.dashboard": "لوحة العطاء",
     "nav.about": "حول",
     "nav.docs": "الوثائق",
@@ -476,8 +475,8 @@ export default {
     "modal.wallet.title": "ربط محفظتك",
     "modal.wallet.description": "اربط محفظة لفتح جميع ميزات Give Protocol",
     "modal.wallet.benefit1": "تتبع تبرعاتك بشفافية على سلسلة الكتل",
-    "modal.wallet.benefit2": "احصل على رموز GIVE كمكافآت لمساهماتك",
-    "modal.wallet.benefit3": "شارك في قرارات الحوكمة الخاصة بالبروتوكول",
+    "modal.wallet.benefit2": "تبرّع مباشرة إلى محفظة الجمعية نفسها",
+    "modal.wallet.benefit3": "احتفظ بسجل علني لكل تبرع بالعملات الرقمية",
     "modal.wallet.connecting": "جارٍ الاتصال...",
     "modal.wallet.clickToConnect": "انقر للاتصال",
     "modal.wallet.noExtension": "لم يتم اكتشاف إضافة محفظة.",
@@ -489,11 +488,11 @@ export default {
     // Modal - wallet link
     "modal.walletLink.title": "ربط محفظتك",
     "modal.walletLink.description":
-      "اربط محفظة بحسابك للتبرعات على السلسلة، ومكافآت الرموز، والحوكمة",
+      "اربط محفظة بحسابك للتبرع بالعملات الرقمية مباشرة لجمعيات تم التحقق منها",
     "modal.walletLink.benefit1":
       "تبرع بالعملات الرقمية مباشرة للمؤسسات الخيرية الموثقة على السلسلة",
-    "modal.walletLink.benefit2Pre": "طوّر",
-    "modal.walletLink.benefit2Post": "أوراق اعتماد لمساهماتك",
+    "modal.walletLink.benefit2":
+      "اطّلع على تبرعاتك بالعملات الرقمية والبطاقة في سجل واحد",
     "modal.walletLink.benefit3":
       "سجّل الدخول بالبريد الإلكتروني أو المحفظة — نفس الحساب",
     "modal.walletLink.buttonLinking": "جارٍ الربط\u2026",
@@ -1015,7 +1014,7 @@ export default {
       "عمل خيري شفاف بشكل جذري للعصر الرقمي. مصمم لتحقيق الأثر، مدعوم بتقنية قابلة للتحقق. كل مساهمة قابلة للتتبع من المتبرع إلى الوجهة.",
     "home.hero.visionTitle": "رؤيتنا",
     "home.hero.visionText":
-      "يقوم Give Protocol ببناء مستقبل العطاء عالي النزاهة. نستفيد من البنية التحتية التقنية المتقدمة لسد الفجوة بين رأس المال العالمي والأثر المحلي. من خلال دمج دعم الأصول الرقمية السلس مع أساليب العطاء التقليدية، نبني منظومات تمويل مرنة تحوّل التبرعات لمرة واحدة إلى محركات دائمة لدعم أهم القضايا في العالم.",
+      "يساعد Give Protocol الناس على العطاء بثقة. نتحقق من أن كل جمعية خيرية حقيقية وأن الحساب الذي يتلقى التبرع يعود إليها. نقبل الأصول الرقمية ووسائل الدفع التقليدية، ويحتفظ كل متبرع بسجله الخاص.",
     "home.comingSoon": "قريبًا",
     "home.readDocs": "اقرأ الوثائق",
     "home.features.sectionTitle": "بوابتك إلى العمل الخيري الشفاف",
@@ -1024,53 +1023,44 @@ export default {
     "home.features.highEfficiency.title": "عطاء عالي الكفاءة",
     "home.features.highEfficiency.description":
       "ساهم مباشرة في المنظمات المعتمدة دون أي غموض. يوفر سجلنا الآلي تحققًا فوريًا، مما يضمن توجيه دعمك تمامًا حيث تدعو الحاجة.",
-    "home.features.equityFunds.title": "صناديق الأسهم الخيرية",
-    "home.features.equityFunds.description":
-      "تجاوز التبرعات لمرة واحدة من خلال المساهمة في صناديق أسهم مُدارة بذكاء. نستخدم استراتيجيات رقمية متطورة منخفضة المخاطر لتحويل رأس مالك إلى تدفق تمويل دائم، يدعم المهام الخيرية للأجيال القادمة.",
-    "home.features.impactFunds.title": "صناديق الأثر",
-    "home.features.impactFunds.description":
-      "اجمع الموارد لقضايا محددة. البيئة، التعليم، مكافحة الفقر — تبرعك يتضاعف من خلال العمل الجماعي.",
+    "home.features.programs.title": "تبرّع لبرنامج محدد",
+    "home.features.programs.description":
+      "وجّه تبرعك إلى برنامج واحد لجمعية تختارها. يرافق اختيارك التبرع ويبقى مسجلاً.",
+    "home.features.records.title": "سجلات تحتفظ بها أنت",
+    "home.features.records.description":
+      "اجمع تبرعاتك في مكان واحد، بما فيها ما قدمته في أماكن أخرى. سجلاتك مشفّرة ولا يفتحها أحد سواك.",
     "home.features.verifiedOrgs.title": "منظمات معتمدة",
     "home.features.verifiedOrgs.description":
-      "تصفح أي منظمة مسجلة، أو ابحث عن شارة التحقق. المنظمات التي تشارك في عملية التدقيق لدينا تحصل على توثيق على السلسلة يثق به المتبرعون.",
-    "home.features.blockchainVerified.title": "موثّق على البلوكتشين",
-    "home.features.blockchainVerified.description":
-      "رموز مرتبطة بالهوية تُكرّم مساهمات المتطوعين. المهارات والساعات والأثر — كلها مسجلة بشكل دائم على السلسلة.",
+      "تصفح أي منظمة مسجلة، أو ابحث عن شارة التحقق. للحصول عليها تثبت الجمعية هويتها وأن حسابها أو محفظتها يعود إليها.",
+    "home.features.volunteerHours.title": "ساعات تطوع مؤكدة",
+    "home.features.volunteerHours.description":
+      "سجّل الوقت الذي تقدمه، وتؤكده الجمعية، ويبقى السجل ملكاً لك.",
     "home.features.bridgingModes.title": "جسر بين أساليب العطاء",
     "home.features.bridgingModes.description":
       "سواء كنت تتبرع بالدولار الأمريكي أو بالأصول الرقمية، تضمن بنيتنا متعددة الشبكات أن مساهمتك تسير بسرعة العالم الحديث.",
     "home.roles.title": "مصمم لكل من يغيّر العالم",
     "home.roles.donors.title": "للمتبرعين",
     "home.roles.donors.item1": "تبرع بالعملات الرقمية أو التقليدية — اختيارك",
-    "home.roles.donors.item2": "المشاركة في الحوكمة",
-    "home.roles.donors.item3": "بناء سمعة على السلسلة",
+    "home.roles.donors.item2": "التبرع لبرنامج محدد",
+    "home.roles.donors.item3": "الاحتفاظ بسجل تبرعاتك الخاص",
     "home.roles.nonprofits.title": "للمنظمات غير الربحية",
     "home.roles.nonprofits.item1": "الوصول إلى شرائح جديدة من المتبرعين",
-    "home.roles.nonprofits.item2": "تمويل مستدام عبر CEF",
+    "home.roles.nonprofits.item2": "تحقق واحد واتفاقية واحدة",
     "home.roles.nonprofits.item3": "تقارير شفافية معززة",
     "home.roles.volunteers.title": "للمتطوعين",
     "home.roles.volunteers.item1": "سجلات مساهمات قابلة للتحقق",
-    "home.roles.volunteers.item2": "شهادات مهارات محمولة (SBT)",
-    "home.roles.volunteers.item3": "شارات إنجاز وتقدير",
-    "home.impact.title": "صناديق الأثر المخطط لها",
-    "home.impact.environmental.title": "صندوق الأثر البيئي",
-    "home.impact.environmental.description":
-      "دعم إعادة التشجير وتنظيف المحيطات ومبادرات الطاقة المتجددة. تبرعات مجمّعة موجهة إلى منظمات بيئية معتمدة تحقق أثرًا قابلًا للقياس.",
-    "home.impact.education.title": "صندوق الفرص التعليمية",
-    "home.impact.education.description":
-      "تقديم المنح الدراسية وأدوات التعلم الرقمي وتدريب المعلمين. تمويل جماعي مضاعف لدعم المبادرات التعليمية في المجتمعات المحرومة.",
+    "home.roles.volunteers.item2": "ساعات تؤكدها الجمعية",
+    "home.roles.volunteers.item3": "فرص من جمعيات تم التحقق منها",
     "home.cta.title": "مستعد لتغيير مفهوم العطاء؟",
     "home.cta.subtitle":
       "كن من أوائل المستفيدين من العمل الخيري الشفاف المدعوم بتقنية البلوكتشين. انضم إلى مجتمعنا الذي يبني مستقبلًا أفضل للعطاء الخيري.",
     "home.cta.explore": "استكشف القضايا",
     "home.nav.features": "المزايا",
-    "home.nav.impact": "الأثر",
     "home.nav.charities": "الجمعيات الخيرية",
     "home.nav.volunteer": "التطوع",
     "home.footer.brand.tagline":
-      "تحويل العمل الخيري من خلال شفافية البلوكتشين والتمويل المستدام.",
+      "عطاء يمكنك التحقق منه، من المتبرع إلى الجمعية.",
     "home.footer.product.title": "المنتج",
-    "home.footer.product.impactFunds": "صناديق الأثر",
     "home.footer.product.charities": "للجمعيات الخيرية",
     "home.footer.product.volunteers": "للمتطوعين",
     "home.footer.resources.title": "الموارد",

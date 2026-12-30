@@ -4,9 +4,9 @@ import { cn } from "@/utils/cn";
 import { useTranslation } from "@/hooks/useTranslation";
 
 /** Tab identifiers for the browse discovery page. */
-export type DiscoveryTab = "charities" | "causes" | "funds";
+export type DiscoveryTab = "charities" | "causes";
 
-const TAB_IDS: DiscoveryTab[] = ["charities", "causes", "funds"];
+const TAB_IDS: DiscoveryTab[] = ["charities", "causes"];
 
 const VALID_TABS = new Set<string>(TAB_IDS);
 
@@ -81,8 +81,8 @@ interface DiscoveryTabsProps {
 }
 
 /**
- * Tab bar for switching between Charities, Causes, and Portfolio Funds
- * on the /browse discovery page. Implements the WAI-ARIA tabs pattern: a
+ * Tab bar for switching between Charities and Causes on the /browse discovery
+ * page. Implements the WAI-ARIA tabs pattern: a
  * `tablist` of `tab` buttons with roving tabindex, arrow/Home/End key support,
  * and `aria-controls` pointing at the matching `tabpanel`.
  * @param props - Active tab and change handler
@@ -103,10 +103,6 @@ export const DiscoveryTabs: React.FC<DiscoveryTabsProps> = ({
       {
         id: "causes" as DiscoveryTab,
         label: t("browse.tabs.causes", "Causes"),
-      },
-      {
-        id: "funds" as DiscoveryTab,
-        label: t("browse.tabs.funds", "Portfolio Funds"),
       },
     ],
     [t],
