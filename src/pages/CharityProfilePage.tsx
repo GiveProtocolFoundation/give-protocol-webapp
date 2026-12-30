@@ -263,9 +263,14 @@ function deriveDisplayData(
   // Until a charity joins, its page shows public records and nothing else.
   const own = isUnclaimed ? null : profile;
   return {
-    orgName: profile?.name ?? charityRecord?.name ?? "Unknown Organization",
+    // The profile's name is the fallback for a charity missing from the registry
+    orgName:
+      own?.name ??
+      charityRecord?.name ??
+      profile?.name ??
+      "Unknown Organization",
     location:
-      profile?.location ??
+      own?.location ??
       [charityRecord?.city, charityRecord?.state].filter(Boolean).join(", ") ??
       "",
     rulingYear: formatRulingYear(charityRecord?.ruling),
@@ -284,8 +289,8 @@ function deriveDisplayData(
     description: own?.description,
     missionStatement: own?.mission_statement,
     mission: own?.mission,
-    contactEmail: profile?.contact_email,
-    website: profile?.website ?? null,
+    contactEmail: own?.contact_email,
+    website: own?.website ?? null,
     claimedByUserId: profile?.claimed_by_user_id,
   };
 }
@@ -616,17 +621,6 @@ function CharityProfilePage() {
     fetchData();
   }, [fetchData]);
 
-  // Set page title
-  useEffect(() => {
-    const name = profile?.name ?? charityRecord?.name;
-    if (name) {
-      document.title = `${name} | Give Protocol`;
-    }
-    return () => {
-      document.title = "Give Protocol";
-    };
-  }, [profile?.name, charityRecord?.name]);
-
   const handleShare = useCallback(() => {
     navigator.clipboard.writeText(window.location.href);
     setCopied(true);
@@ -642,6 +636,17 @@ function CharityProfilePage() {
 
   const display = deriveDisplayData(profile, charityRecord);
   useNoIndex(!loading && display.isUnclaimed);
+
+  // Set page title
+  const pageName = profile || charityRecord ? display.orgName : null;
+  useEffect(() => {
+    if (pageName) {
+      document.title = `${pageName} | Give Protocol`;
+    }
+    return () => {
+      document.title = "Give Protocol";
+    };
+  }, [pageName]);
 
   if (loading) {
     return <ProfileSkeleton />;
