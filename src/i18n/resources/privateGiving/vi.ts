@@ -18,6 +18,26 @@ const privateGivingVi = {
   "privateGiving.dashboard.selfRecorded": "Tự ghi nhận",
   "privateGiving.dashboard.manageLink": "Quản lý",
 
+  "privateGiving.email.title": "Chuyển tiếp email",
+  "privateGiving.email.explain":
+    "Chuyển tiếp biên nhận quyên góp đến địa chỉ riêng của bạn. Email đến sẽ được mã hóa bằng khóa kho lưu trữ của bạn và bị xóa sau khi xác nhận hoặc bỏ qua (hoặc sau 90 ngày).",
+  "privateGiving.email.devPreviewNote":
+    "Chuyển tiếp email yêu cầu đăng nhập tài khoản thực đã bật tính năng hộp thư đến.",
+  "privateGiving.email.enable": "Tạo địa chỉ chuyển tiếp riêng",
+  "privateGiving.email.rotate": "Đổi địa chỉ",
+  "privateGiving.email.disable": "Tắt nhập qua email",
+  "privateGiving.email.disableConfirm":
+    "Tắt nhập qua email sẽ xóa địa chỉ chuyển tiếp và mọi email chưa mở. Hồ sơ đã xác nhận của bạn vẫn được giữ lại.",
+  "privateGiving.email.disableConfirmButton": "Tắt và xóa hộp thư",
+  "privateGiving.email.inboxHeading": "Hộp thư tạm thời",
+  "privateGiving.email.inboxEmpty": "Không có biên nhận email nào chưa mở.",
+  "privateGiving.email.expires": "hết hạn",
+  "privateGiving.email.open": "Mở",
+  "privateGiving.email.dismiss": "Bỏ qua",
+  "privateGiving.email.gmailTitle": "Xác minh tự động chuyển tiếp Gmail",
+  "privateGiving.email.gmailCode": "Mã xác nhận:",
+  "privateGiving.email.gmailLink": "Mở liên kết xác nhận",
+
   "privateGiving.page.title": "Hồ sơ quyên góp riêng tư",
   "privateGiving.page.subtitle":
     "Hồ sơ của riêng bạn về các khoản quyên góp ngoài Give Protocol. Thêm từ biên nhận hoặc nhập thủ công.",

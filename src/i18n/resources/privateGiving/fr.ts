@@ -17,6 +17,27 @@ const privateGivingFr = {
   "privateGiving.dashboard.selfRecorded": "Auto-enregistré",
   "privateGiving.dashboard.manageLink": "Gérer",
 
+  "privateGiving.email.title": "Transfert par e-mail",
+  "privateGiving.email.explain":
+    "Transférez vos reçus fiscaux à votre adresse privée. Les e-mails entrants sont chiffrés avec la clé de votre coffre et supprimés après confirmation ou rejet (ou après 90 jours).",
+  "privateGiving.email.devPreviewNote":
+    "Le transfert par e-mail nécessite un compte réel connecté avec la migration de boîte de réception activée.",
+  "privateGiving.email.enable": "Créer une adresse privée de transfert",
+  "privateGiving.email.rotate": "Renouveler l'adresse",
+  "privateGiving.email.disable": "Désactiver l'import par e-mail",
+  "privateGiving.email.disableConfirm":
+    "La désactivation supprime votre adresse de transfert et les e-mails non ouverts. Vos dons confirmés sont conservés.",
+  "privateGiving.email.disableConfirmButton": "Désactiver et vider la boîte",
+  "privateGiving.email.inboxHeading": "Boîte temporaire",
+  "privateGiving.email.inboxEmpty": "Aucun reçu par e-mail non ouvert.",
+  "privateGiving.email.expires": "expire",
+  "privateGiving.email.open": "Ouvrir",
+  "privateGiving.email.dismiss": "Ignorer",
+  "privateGiving.email.gmailTitle":
+    "Vérification du transfert automatique Gmail",
+  "privateGiving.email.gmailCode": "Code de confirmation :",
+  "privateGiving.email.gmailLink": "Ouvrir le lien de confirmation",
+
   "privateGiving.page.title": "Registre privé de dons",
   "privateGiving.page.subtitle":
     "Votre propre registre des dons faits en dehors de Give Protocol. Ajoutez-les à partir d'un reçu ou à la main.",

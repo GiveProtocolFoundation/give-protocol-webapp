@@ -17,6 +17,26 @@ const privateGivingZhCN = {
   "privateGiving.dashboard.selfRecorded": "自行记录",
   "privateGiving.dashboard.manageLink": "管理",
 
+  "privateGiving.email.title": "邮件转发",
+  "privateGiving.email.explain":
+    "将慈善捐款收据转发到您的私人地址。收到的邮件会使用您的保险库密钥加密，并在确认或忽略后（或90天后）删除。",
+  "privateGiving.email.devPreviewNote":
+    "邮件转发需要登录已启用收件箱迁移的正式账户。",
+  "privateGiving.email.enable": "创建私人转发地址",
+  "privateGiving.email.rotate": "更换地址",
+  "privateGiving.email.disable": "关闭邮件导入",
+  "privateGiving.email.disableConfirm":
+    "关闭邮件导入将删除您的转发地址及所有未打开的收件箱邮件。已确认的捐赠记录会保留。",
+  "privateGiving.email.disableConfirmButton": "关闭并删除收件箱",
+  "privateGiving.email.inboxHeading": "临时收件箱",
+  "privateGiving.email.inboxEmpty": "没有未打开的收据邮件。",
+  "privateGiving.email.expires": "到期",
+  "privateGiving.email.open": "打开",
+  "privateGiving.email.dismiss": "忽略",
+  "privateGiving.email.gmailTitle": "Gmail 自动转发验证",
+  "privateGiving.email.gmailCode": "确认码：",
+  "privateGiving.email.gmailLink": "打开确认链接",
+
   "privateGiving.page.title": "个人捐赠记录",
   "privateGiving.page.subtitle":
     "这是您在 Give Protocol 之外进行的捐赠的个人记录。可从收据添加或手动添加。",

@@ -19,6 +19,27 @@ const privateGivingEs = {
   "privateGiving.dashboard.selfRecorded": "Registrado por ti",
   "privateGiving.dashboard.manageLink": "Gestionar",
 
+  "privateGiving.email.title": "Reenvío por correo",
+  "privateGiving.email.explain":
+    "Reenvía los recibos fiscales a tu dirección privada. Los correos entrantes se cifran con la clave de tu bóveda y se eliminan tras confirmarlos o descartarlos (o después de 90 días).",
+  "privateGiving.email.devPreviewNote":
+    "El reenvío por correo requiere una cuenta activa con la migración de bandeja habilitada.",
+  "privateGiving.email.enable": "Crear dirección privada de reenvío",
+  "privateGiving.email.rotate": "Rotar dirección",
+  "privateGiving.email.disable": "Desactivar importación por correo",
+  "privateGiving.email.disableConfirm":
+    "Al desactivar la importación por correo se eliminan tu dirección de reenvío y los correos sin abrir. Tus registros confirmados se conservan.",
+  "privateGiving.email.disableConfirmButton": "Desactivar y eliminar bandeja",
+  "privateGiving.email.inboxHeading": "Bandeja temporal",
+  "privateGiving.email.inboxEmpty": "No hay recibos por correo sin abrir.",
+  "privateGiving.email.expires": "caduca",
+  "privateGiving.email.open": "Abrir",
+  "privateGiving.email.dismiss": "Descartar",
+  "privateGiving.email.gmailTitle":
+    "Verificación de reenvío automático de Gmail",
+  "privateGiving.email.gmailCode": "Código de confirmación:",
+  "privateGiving.email.gmailLink": "Abrir enlace de confirmación",
+
   "privateGiving.page.title": "Registros privados de donaciones",
   "privateGiving.page.subtitle":
     "Tu propio registro de donaciones hechas fuera de Give Protocol. Añádelas desde un recibo o a mano.",

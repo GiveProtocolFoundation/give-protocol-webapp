@@ -8,6 +8,7 @@ import { EXPORT_BUCKET, EXPORT_TIMEOUT_MS } from "../_shared/export-files.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
+const RECEIPT_INBOX_BUCKET = "receipt-inbox";
 
 interface DueRequest {
   id: string;
@@ -28,6 +29,7 @@ export interface ErasureRun {
     expiredPasskeyChallenges: number;
     expiredExports: number;
     staleExportRequests: number;
+    expiredReceiptInbox: number;
   };
 }
 
@@ -149,6 +151,78 @@ async function claimRequest(
 }
 
 /**
+ * Delete unopened encrypted receipt inbox files for a person being erased
+ * @param supabase - Service-role client
+ * @param userId - Person to erase
+ * @throws Error when a file may be left behind
+ */
+async function deleteReceiptInboxFiles(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<void> {
+  const { data, error } = await supabase
+    .from("receipt_inbox")
+    .select("storage_path")
+    .eq("user_id", userId);
+  if (error) {
+    throw new Error(`Could not read receipt inbox: ${error.message}`);
+  }
+  const paths = (data ?? []).flatMap((row) => row.storage_path ?? []);
+  if (paths.length === 0) return;
+  const { error: removeError } = await supabase.storage
+    .from(RECEIPT_INBOX_BUCKET)
+    .remove(paths);
+  if (removeError) {
+    throw new Error(`Could not delete receipt inbox: ${removeError.message}`);
+  }
+}
+
+/**
+ * Delete unopened encrypted receipt inbox emails whose 90-day timer passed
+ * @param supabase - Service-role client
+ * @returns How many inbox items were deleted
+ * @throws Error when an expired inbox file may be left behind
+ */
+async function deleteExpiredReceiptInbox(
+  supabase: SupabaseClient,
+): Promise<number> {
+  const { data, error } = await supabase
+    .from("receipt_inbox")
+    .select("id, storage_path")
+    .lt("expires_at", new Date().toISOString());
+  if (error) {
+    throw new Error(`Could not read expired receipt inbox: ${error.message}`);
+  }
+  const rows = data ?? [];
+  if (rows.length === 0) return 0;
+
+  const paths = rows.flatMap((row) => row.storage_path ?? []);
+  if (paths.length > 0) {
+    const { error: removeError } = await supabase.storage
+      .from(RECEIPT_INBOX_BUCKET)
+      .remove(paths);
+    if (removeError) {
+      throw new Error(
+        `Could not delete expired receipt inbox: ${removeError.message}`,
+      );
+    }
+  }
+  const { error: deleteError } = await supabase
+    .from("receipt_inbox")
+    .delete()
+    .in(
+      "id",
+      rows.map((row) => row.id),
+    );
+  if (deleteError) {
+    throw new Error(
+      `Could not delete expired receipt inbox rows: ${deleteError.message}`,
+    );
+  }
+  return rows.length;
+}
+
+/**
  * Erase one person. Monthly gifts stop first, so that a later failure never
  * leaves a gift charging someone who asked to be forgotten. The account itself
  * is deleted in one transaction, last.
@@ -168,6 +242,7 @@ async function eraseAccount(
   }
 
   await deleteExportFiles(supabase, request.user_id);
+  await deleteReceiptInboxFiles(supabase, request.user_id);
 
   const { error } = await supabase.rpc("erase_account", {
     p_request_id: request.id,
@@ -226,10 +301,13 @@ async function deleteExpiredRecords(
     console.error(`Export cleanup failed: ${exports.error.message}`);
   }
 
+  const expiredReceiptInbox = await deleteExpiredReceiptInbox(supabase);
+
   return {
     expiredPasskeyChallenges: challenges.data?.length ?? 0,
     expiredExports,
     staleExportRequests: exports.data?.length ?? 0,
+    expiredReceiptInbox,
   };
 }
 
