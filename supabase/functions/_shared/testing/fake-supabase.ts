@@ -93,6 +93,12 @@ class FakeQuery {
     return this.eq(column, value);
   }
 
+  /** Handlers only ask for "is not" */
+  not(column: string, _operator: "is", value: unknown): this {
+    this.filters.push((row) => row[column] !== value);
+    return this;
+  }
+
   gt(column: string, value: string): this {
     this.filters.push((row) => String(row[column]) > value);
     return this;

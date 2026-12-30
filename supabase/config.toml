@@ -38,6 +38,12 @@ verify_jwt = false
 # nothing until SCHEDULED_GIFT_PAYOUT_KEY is set.
 verify_jwt = false
 
+[functions.index-onchain-donations]
+# Invoked every ten minutes by pg_cron with an x-cron-secret header (no
+# Authorization JWT), or by hand with the service-role key; the function checks
+# both itself. It reads the donation contracts and sends nothing to them.
+verify_jwt = false
+
 [functions.gdpr-erasure-cron]
 # Invoked nightly by pg_cron with an x-cron-secret header (no Authorization JWT),
 # or by hand with the service-role key; the function checks both itself. It

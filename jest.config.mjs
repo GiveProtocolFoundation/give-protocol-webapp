@@ -325,6 +325,7 @@ export default {
     "(.*)/utils/validation(\\.tsx?)?$":
       "<rootDir>/src/test-utils/validationMock.js",
     // Chainlink config mock
+    "^@/config/chainlink\\.real$": "<rootDir>/src/config/chainlink.ts",
     "^@/config/chainlink$": "<rootDir>/src/test-utils/chainlinkMock.js",
     "(.*)/config/chainlink(\\.tsx?)?$":
       "<rootDir>/src/test-utils/chainlinkMock.js",
