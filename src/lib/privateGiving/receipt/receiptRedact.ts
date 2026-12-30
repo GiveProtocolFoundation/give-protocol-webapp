@@ -418,7 +418,7 @@ function redactAddresses(text: string): { text: string; count: number } {
 
   const streetRegex = new RegExp(
     `\\b\\d{1,6}\\s+(?:[NSEW]\\.\\s+)?(?:[A-Z0-9][A-Za-z0-9.'’-]*\\s+){1,4}(?:${STREET_SUFFIXES})(?:[.,]?\\s*(?:(?:Apt|Apartment|Suite|Ste|Unit|Fl|Floor|#)\\.?\\s*[A-Za-z0-9-]+))?`,
-    "g",
+    "gi",
   );
   const usCityStateZipRegex = new RegExp(
     `(?:[A-Z][A-Za-z .'-]{1,30},\\s*)?\\b(?:${US_STATE_CODES})\\s+\\d{5}(?:-\\d{4})?\\b`,
