@@ -292,7 +292,7 @@ function PendingEmailPanel({
           )}{" "}
           {t(
             "wallet.designation.holdAfterClick",
-            "The wallet goes live 72 hours after the link is clicked.",
+            "The wallet goes live 72 hours after the link is clicked. If it replaces another wallet, it takes 10 days.",
           )}
         </p>
       </div>

@@ -1,7 +1,7 @@
 /**
  * Start a payout wallet CHANGE once the new wallet's signature is verified:
  * stamp the pending_wallet_* columns, send the change-confirmation email, and
- * write the audit rows. Confirming that email starts the 72h cooldown; the
+ * write the audit rows. Confirming that email starts the 10-day hold; the
  * current wallet keeps receiving donations until the cooldown ends.
  *
  * Shared by wallet-designation-submit (signature verified at once) and

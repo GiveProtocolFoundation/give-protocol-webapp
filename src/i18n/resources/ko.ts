@@ -1817,7 +1817,7 @@ export default {
       "Safe는 모든 거래를 승인하기 위해 여러 서명자가 필요하며, 자선단체 자금에 최고 수준의 보안을 제공합니다.",
     "wallet.safe.title": "Safe 멀티시그 지갑 설정",
     "wallet.designation.holdAfterClick":
-      "링크를 클릭하고 72시간 후에 지갑이 활성화됩니다.",
+      "링크를 클릭한 지 72시간 후에 지갑이 활성화됩니다. 다른 지갑을 교체하는 경우에는 10일이 걸립니다.",
     "wallet.designation.clickWithinDay":
       "24시간 이내에 클릭하여 이 지갑을 확인하세요.",
     "wallet.designation.firstHoldTitle": "{{time}} 후 지갑이 활성화됩니다",
@@ -1828,7 +1828,9 @@ export default {
       "대기 기간에도 기부금은 현재 지갑으로 계속 들어옵니다. 승인하지 않은 변경이라면 아래에서 취소하세요.",
     "wallet.designation.newWallet": "새 지갑:",
     "wallet.designation.cancelHold": "이 지갑 취소",
-    "wallet.designation.holdStartedTitle": "72시간 대기가 시작되었습니다",
+    "wallet.designation.changeNotice":
+      "이 지갑을 변경하는 데는 10일이 걸리며, IRS 신고서에 있는 주소로 편지를 보냅니다. 그때까지 기부금은 현재 지갑으로 들어갑니다.",
+    "wallet.designation.holdStartedTitle": "보안 대기 시작됨",
     "wallet.designation.holdStartedBody":
       "이 지갑은 {{date}}에 활성화됩니다. 연락처에 취소 링크를 이메일로 보냈습니다.",
     "wallet.designation.cancelledBody":

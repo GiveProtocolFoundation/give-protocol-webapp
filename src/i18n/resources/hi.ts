@@ -1806,7 +1806,7 @@ export default {
       "एक Safe को हर लेनदेन को स्वीकृत करने के लिए कई हस्ताक्षरकर्ताओं की आवश्यकता होती है, जो आपकी चैरिटी की धनराशि के लिए उच्चतम स्तर की सुरक्षा प्रदान करता है।",
     "wallet.safe.title": "एक Safe मल्टीसिग वॉलेट सेट करें",
     "wallet.designation.holdAfterClick":
-      "लिंक पर क्लिक करने के 72 घंटे बाद वॉलेट सक्रिय होता है।",
+      "लिंक पर क्लिक करने के 72 घंटे बाद वॉलेट चालू होता है। यदि यह किसी दूसरे वॉलेट की जगह लेता है, तो 10 दिन लगते हैं।",
     "wallet.designation.clickWithinDay":
       "इस वॉलेट की पुष्टि के लिए 24 घंटे के भीतर उस पर क्लिक करें।",
     "wallet.designation.firstHoldTitle": "आपका वॉलेट {{time}} में सक्रिय होगा",
@@ -1817,7 +1817,9 @@ export default {
       "प्रतीक्षा अवधि के दौरान दान आपके मौजूदा वॉलेट में आते रहेंगे। यदि यह बदलाव अधिकृत नहीं था, तो नीचे रद्द करें।",
     "wallet.designation.newWallet": "नया वॉलेट:",
     "wallet.designation.cancelHold": "यह वॉलेट रद्द करें",
-    "wallet.designation.holdStartedTitle": "72 घंटे की प्रतीक्षा शुरू हुई",
+    "wallet.designation.changeNotice":
+      "इस वॉलेट को बदलने में 10 दिन लगते हैं, और हम आपकी IRS फ़ाइलिंग में दिए पते पर पत्र भेजते हैं। तब तक दान मौजूदा वॉलेट में आता रहेगा।",
+    "wallet.designation.holdStartedTitle": "सुरक्षा प्रतीक्षा शुरू हुई",
     "wallet.designation.holdStartedBody":
       "यह वॉलेट {{date}} को सक्रिय होगा। हमने आपके संपर्कों को इसे रद्द करने का लिंक ईमेल किया है।",
     "wallet.designation.cancelledBody":

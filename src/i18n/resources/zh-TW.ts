@@ -1742,7 +1742,8 @@ export default {
     "wallet.safe.subtitle":
       "Safe 需要多方簽署人核准每筆交易，為您慈善機構的資金提供最高等級的安全保障。",
     "wallet.safe.title": "設定 Safe 多重簽署錢包",
-    "wallet.designation.holdAfterClick": "點擊連結 72 小時後，錢包將生效。",
+    "wallet.designation.holdAfterClick":
+      "點擊連結 72 小時後錢包生效。如果是替換另一個錢包，則需要 10 天。",
     "wallet.designation.clickWithinDay": "請在 24 小時內點擊以確認此錢包。",
     "wallet.designation.firstHoldTitle": "您的錢包將在 {{time}} 後生效",
     "wallet.designation.firstHoldBody":
@@ -1752,7 +1753,9 @@ export default {
       "等待期內，捐款會繼續進入您目前的錢包。如果此變更未經授權，請在下方取消。",
     "wallet.designation.newWallet": "新錢包：",
     "wallet.designation.cancelHold": "取消此錢包",
-    "wallet.designation.holdStartedTitle": "72 小時等待期已開始",
+    "wallet.designation.changeNotice":
+      "更換此錢包需要 10 天，我們會向貴機構 IRS 申報表上的地址寄一封信。在此之前，捐款仍會進入目前的錢包。",
+    "wallet.designation.holdStartedTitle": "安全等待期已開始",
     "wallet.designation.holdStartedBody":
       "此錢包將於 {{date}} 生效。我們已透過電子郵件向您的聯絡人傳送取消連結。",
     "wallet.designation.cancelledBody":

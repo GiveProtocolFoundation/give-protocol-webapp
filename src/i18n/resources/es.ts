@@ -1907,7 +1907,7 @@ export default {
       "Una Safe requiere que varios firmantes aprueben cada transacción, proporcionando el mayor nivel de seguridad para los fondos de su organización.",
     "wallet.safe.title": "Configurar una billetera multifirma Safe",
     "wallet.designation.holdAfterClick":
-      "La billetera se activa 72 horas después de hacer clic en el enlace.",
+      "La billetera se activa 72 horas después de abrir el enlace. Si reemplaza a otra, tarda 10 días.",
     "wallet.designation.clickWithinDay":
       "Haz clic en él en un plazo de 24 horas para confirmar esta billetera.",
     "wallet.designation.firstHoldTitle": "Tu billetera se activa en {{time}}",
@@ -1918,7 +1918,9 @@ export default {
       "Las donaciones siguen llegando a tu billetera actual durante la espera. Cancela abajo si este cambio no fue autorizado.",
     "wallet.designation.newWallet": "Nueva billetera:",
     "wallet.designation.cancelHold": "Cancelar esta billetera",
-    "wallet.designation.holdStartedTitle": "Comenzó la espera de 72 horas",
+    "wallet.designation.changeNotice":
+      "Cambiar esta billetera tarda 10 días y enviamos una carta a la dirección que figura en su declaración ante el IRS. Hasta entonces, las donaciones siguen llegando a la billetera actual.",
+    "wallet.designation.holdStartedTitle": "Comenzó la retención de seguridad",
     "wallet.designation.holdStartedBody":
       "Esta billetera se activa el {{date}}. Enviamos a tus contactos un enlace para cancelarla.",
     "wallet.designation.cancelledBody":

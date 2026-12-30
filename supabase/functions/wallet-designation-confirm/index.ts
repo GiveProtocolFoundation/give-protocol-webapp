@@ -2,15 +2,16 @@
  * Supabase Edge Function: wallet-designation-confirm
  *
  * Consumes the single-use confirmation token from the email magic link.
- * Confirming starts the 72-hour hold; the new wallet waits on pending_wallet_*
- * and is applied by wallet-designation-promote-cooldown when the hold ends.
+ * Confirming starts the hold (72 hours for a first wallet, 10 days for a
+ * change); the new wallet waits on pending_wallet_* and is applied by wallet-designation-promote-cooldown when the hold ends.
  *
  *  - purpose = 'initial': the charity's first wallet. The profile moves from
  *    'pending_email_confirmation' to 'pending_initial_cooldown'.
  *  - purpose = 'change': the profile moves from 'active' to
  *    'pending_change_cooldown', and wallet_address stays in use.
  *
- * Both send the "hold started" email with the cancel magic link.
+ * Both send the "hold started" email with the cancel magic link. A change is
+ * also announced by a letter to the Address of Record.
  *
  * Unauthenticated: the token itself is the proof. Public CORS so the
  * link works from any browser / email client.
@@ -19,9 +20,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { textCurrentContacts } from "../_shared/security-texts.ts";
+import { mailWalletChangeLetter } from "../_shared/wallet-change-letter.ts";
 import { sendCooldownStartedEmail } from "../_shared/wallet-designation-cooldown-emails.ts";
-
-const COOLDOWN_DURATION_MS = 72 * 60 * 60 * 1000;
+import {
+  FIRST_WALLET_HOLD_MS,
+  WALLET_CHANGE_HOLD_MS,
+} from "../_shared/wallet-hold.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -162,7 +166,10 @@ serve(async (req: Request) => {
   }
 
   const startedAt = new Date();
-  const effectiveAt = new Date(startedAt.getTime() + COOLDOWN_DURATION_MS);
+  const effectiveAt = new Date(
+    startedAt.getTime() +
+      (isFirstWallet ? FIRST_WALLET_HOLD_MS : WALLET_CHANGE_HOLD_MS),
+  );
 
   // Guard the transition on the exact state we loaded. A
   // newer submission (or a concurrent confirmation) may have replaced the
@@ -219,7 +226,21 @@ serve(async (req: Request) => {
     // and the user can still cancel via the dashboard.
     console.error("Cooldown-started email failed:", err);
   }
-  await textCurrentContacts(serviceClient, profile.id, "wallet_hold_started");
+  await textCurrentContacts(
+    serviceClient,
+    profile.id,
+    isFirstWallet ? "wallet_hold_started" : "wallet_change_hold_started",
+  );
+  const letter = isFirstWallet
+    ? "off"
+    : await mailWalletChangeLetter(serviceClient, {
+        charityProfileId: profile.id,
+        charityName: profile.name,
+        currentWalletAddress: profile.wallet_address ?? "(unknown)",
+        newWalletAddress: profile.pending_wallet_address,
+        startedAt,
+        effectiveAt,
+      });
 
   await serviceClient.from("charity_wallet_designations_history").insert({
     charity_profile_id: profile.id,
@@ -227,6 +248,15 @@ serve(async (req: Request) => {
     new_address: profile.pending_wallet_address,
     action: "change_cooldown_started",
   });
+  if (letter !== "off") {
+    // The team can then see which charities got no letter.
+    await serviceClient.from("charity_wallet_designations_history").insert({
+      charity_profile_id: profile.id,
+      new_address: profile.pending_wallet_address,
+      action:
+        letter === "sent" ? "change_letter_sent" : "change_letter_not_sent",
+    });
+  }
 
   return jsonResponse(
     {

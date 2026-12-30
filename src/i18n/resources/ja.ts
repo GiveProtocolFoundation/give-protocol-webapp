@@ -1859,7 +1859,7 @@ export default {
       "Safeはすべての取引に複数の署名者による承認を必要とし、慈善団体の資金に最高レベルのセキュリティを提供します。",
     "wallet.safe.title": "Safeマルチシグウォレットを設定",
     "wallet.designation.holdAfterClick":
-      "リンクをクリックしてから72時間後にウォレットが有効になります。",
+      "リンクをクリックしてから72時間後にウォレットが有効になります。別のウォレットを置き換える場合は10日かかります。",
     "wallet.designation.clickWithinDay":
       "24時間以内にクリックしてこのウォレットを確認してください。",
     "wallet.designation.firstHoldTitle":
@@ -1872,7 +1872,9 @@ export default {
       "待機期間中も、寄付は現在のウォレットに届きます。この変更を承認していない場合は、下からキャンセルしてください。",
     "wallet.designation.newWallet": "新しいウォレット:",
     "wallet.designation.cancelHold": "このウォレットをキャンセル",
-    "wallet.designation.holdStartedTitle": "72時間の待機期間が始まりました",
+    "wallet.designation.changeNotice":
+      "このウォレットの変更には10日かかり、IRSへの申告にある住所に手紙をお送りします。それまで寄付は現在のウォレットに届きます。",
+    "wallet.designation.holdStartedTitle": "セキュリティ保留を開始しました",
     "wallet.designation.holdStartedBody":
       "このウォレットは{{date}}に有効になります。キャンセル用のリンクを連絡先にメールで送信しました。",
     "wallet.designation.cancelledBody":

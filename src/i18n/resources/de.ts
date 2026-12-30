@@ -1947,7 +1947,7 @@ export default {
       "Ein Safe erfordert mehrere Unterzeichner, um jede Transaktion zu genehmigen, und bietet so das höchste Sicherheitsniveau für die Gelder Ihrer Organisation.",
     "wallet.safe.title": "Ein Safe-Multisig-Wallet einrichten",
     "wallet.designation.holdAfterClick":
-      "Die Wallet wird 72 Stunden nach dem Klick auf den Link aktiv.",
+      "Die Wallet wird 72 Stunden nach dem Klick auf den Link aktiv. Ersetzt sie eine andere, dauert es 10 Tage.",
     "wallet.designation.clickWithinDay":
       "Klicken Sie innerhalb von 24 Stunden darauf, um diese Wallet zu bestätigen.",
     "wallet.designation.firstHoldTitle": "Ihre Wallet wird in {{time}} aktiv",
@@ -1958,7 +1958,9 @@ export default {
       "Spenden gehen während der Wartezeit weiter an Ihre aktuelle Wallet. Brechen Sie unten ab, falls dieser Wechsel nicht autorisiert wurde.",
     "wallet.designation.newWallet": "Neue Wallet:",
     "wallet.designation.cancelHold": "Diese Wallet abbrechen",
-    "wallet.designation.holdStartedTitle": "72-stündige Wartezeit gestartet",
+    "wallet.designation.changeNotice":
+      "Ein Wechsel dieser Wallet dauert 10 Tage, und wir schicken einen Brief an die Adresse aus Ihrer IRS-Erklärung. Bis dahin gehen Spenden weiter an die aktuelle Wallet.",
+    "wallet.designation.holdStartedTitle": "Sicherheitsfrist gestartet",
     "wallet.designation.holdStartedBody":
       "Diese Wallet wird am {{date}} aktiv. Wir haben Ihren Kontakten einen Link zum Abbrechen gesendet.",
     "wallet.designation.cancelledBody":

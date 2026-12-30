@@ -14,7 +14,7 @@
  * PR2: when the profile is already 'active' and the caller signs from a
  * different (or same) wallet, this is treated as a CHANGE request — the
  * confirmation email is reworded for a change and confirmation activates the
- * 72h cooldown rather than the new wallet directly. wallet_address is
+ * hold rather than the new wallet directly. wallet_address is
  * preserved until cooldown elapses.
  *
  * Multisig: the body may carry chainId (the chain the Safe lives on; Base
@@ -23,7 +23,7 @@
  * Safe owner may submit signature "0x": the designation is parked and
  * wallet-designation-recheck finds the owners' signature later (on-chain
  * approval or Safe{Wallet}'s off-chain message). A change to a parked Safe
- * keeps the current wallet active and still goes through the 72h cooldown.
+ * keeps the current wallet active and still goes through the hold.
  *
  * Transaction proof (Safe{Wallet} phone app, which cannot sign messages):
  * the body carries proofMethod "safe_tx" instead of a signature, plus the
@@ -315,7 +315,7 @@ serve(async (req: Request) => {
       {
         success: false,
         error:
-          "A wallet is already in its 72-hour hold. Cancel it before submitting another.",
+          "A wallet is already on hold. Cancel it before submitting another.",
       },
       409,
     );
