@@ -1531,7 +1531,8 @@ export default {
       "등록된 501(c)(3) — 미국에서 기부금이 세금 공제 대상이 될 수 있습니다",
     "charity.profile.statusClaimed": "인수됨",
     "charity.profile.statusUnclaimed": "미인수 — 공공 등록 데이터만 제공",
-    "charity.profile.statusIrsVerified": "IRS 인증 비영리단체",
+    "charity.profile.noConsentNotice":
+      "{{name}}은(는) Give Protocol에 가입하지 않았습니다. 이 게시에 동의하지 않았으며 내용을 검토하지도 않았습니다. 이 페이지는 공개 기록만 보여 주며 기부는 받지 않습니다.",
     "charity.profile.requestWidget.unclaimedBody":
       "이 단체는 아직 Give Protocol에서 프로필을 인수하지 않았습니다. 단체가 프로필을 인수하고 지갑 설정을 완료하면 기부할 수 있습니다.",
     "charity.profile.rowEin": "납세자 번호",

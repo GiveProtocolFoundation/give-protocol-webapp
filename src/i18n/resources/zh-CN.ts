@@ -1468,7 +1468,8 @@ export default {
       "已注册 501(c)(3) — 在美国捐款可能可以抵扣税款",
     "charity.profile.statusClaimed": "已认领",
     "charity.profile.statusUnclaimed": "未认领 — 仅含公共登记数据",
-    "charity.profile.statusIrsVerified": "IRS已认证非营利组织",
+    "charity.profile.noConsentNotice":
+      "{{name}} 尚未加入 Give Protocol，未同意此页面的展示，也未审阅其内容。本页面仅显示公开记录，不接受捐款。",
     "charity.profile.requestWidget.unclaimedBody":
       "该组织尚未在 Give Protocol 上认领其主页。该组织完成主页认领和钱包设置后，即可接受捐赠。",
     "charity.profile.rowEin": "税务编号",

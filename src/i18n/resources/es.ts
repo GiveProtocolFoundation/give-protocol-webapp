@@ -1615,8 +1615,8 @@ export default {
     "charity.profile.statusClaimed": "Reclamada",
     "charity.profile.statusUnclaimed":
       "No reclamada — solo datos del registro público",
-    "charity.profile.statusIrsVerified":
-      "Organización sin fines de lucro verificada por el IRS",
+    "charity.profile.noConsentNotice":
+      "{{name}} no se ha unido a Give Protocol. No ha dado su consentimiento para esta ficha ni la ha revisado. La página muestra solo registros públicos y no admite donaciones.",
     "charity.profile.requestWidget.unclaimedBody":
       "Esta organización todavía no ha reclamado su perfil en Give Protocol. Las donaciones estarán disponibles cuando la organización reclame su perfil y complete la configuración de su billetera.",
     "charity.profile.rowEin": "ID fiscal",

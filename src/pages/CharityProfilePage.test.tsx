@@ -113,13 +113,13 @@ describe("CharityProfilePage — verified-but-unclaimed charity (GIV-986)", () =
     jest.clearAllMocks();
   });
 
-  it("renders the IRS-verified pill, not the donation-ready Verified pill", async () => {
+  it("renders the unclaimed pill, never a verified one", async () => {
     mockGetProfile.mockResolvedValue(makeProfile());
 
     renderPage();
 
     expect(
-      await screen.findByText("IRS-verified nonprofit"),
+      await screen.findByText("Unclaimed — public registry data only"),
     ).toBeInTheDocument();
     expect(screen.queryByText("Verified nonprofit")).not.toBeInTheDocument();
   });
@@ -159,9 +159,8 @@ describe("CharityProfilePage — claimed charity", () => {
     renderPage();
 
     expect(await screen.findByText("Verified nonprofit")).toBeInTheDocument();
-    expect(
-      screen.queryByText("IRS-verified nonprofit"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
     expect(await screen.findByTestId("donate-widget")).toBeInTheDocument();
     expect(
       screen.queryByTestId("request-charity-widget"),
@@ -194,5 +193,37 @@ describe("CharityProfilePage — status=unclaimed charity", () => {
     expect(
       await screen.findByTestId("request-charity-widget"),
     ).toBeInTheDocument();
+  });
+
+  it("says the charity has not consented and keeps the page out of search", async () => {
+    mockGetProfile.mockResolvedValue(makeProfile({ status: "unclaimed" }));
+    const { unmount } = renderPage();
+
+    const notice = await screen.findByRole("note");
+    expect(notice).toHaveTextContent(
+      "Green Earth Conservation Network has not joined Give Protocol. It has not consented to this listing and has not reviewed it.",
+    );
+    expect(document.head.querySelector('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex",
+    );
+    unmount();
+  });
+
+  it("shows public records only, without texts or images on file", async () => {
+    mockGetProfile.mockResolvedValue(
+      makeProfile({
+        status: "unclaimed",
+        mission: "Our own words",
+        description: "Our own description",
+        logo_url: "https://example.org/logo.png",
+      }),
+    );
+    renderPage();
+
+    await screen.findByRole("note");
+    expect(screen.queryByText("Our own words")).not.toBeInTheDocument();
+    expect(screen.queryByText("Our own description")).not.toBeInTheDocument();
+    expect(document.querySelector('img[src*="logo.png"]')).toBeNull();
   });
 });
