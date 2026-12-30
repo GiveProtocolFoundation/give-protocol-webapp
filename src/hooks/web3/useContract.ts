@@ -16,9 +16,6 @@ const DONATION_ABIS: Record<DonationContractVersion, InterfaceAbi> = {
   v3: DONATION_V3_ABI,
 };
 
-// skipcq: SCT-A000 - This is a placeholder development Ethereum address, not a real secret
-const DEV_DONATION_ADDRESS = "0x1234567890123456789012345678901234567890";
-
 type ContractType = "donation";
 
 interface ContractConfig {
@@ -59,11 +56,13 @@ export function useContract(
     if (!provider || !chainId) return;
 
     try {
-      let current = getDonationDeployment(chainId as ChainId);
+      const current = getDonationDeployment(chainId as ChainId);
       if (!current) {
-        // Use development address if contract address is not found
-        Logger.warn("Using development contract address", { contractType });
-        current = { version: "legacy", address: DEV_DONATION_ADDRESS, chainId };
+        // Drop the contract of the network the donor came from
+        setContract(null);
+        setDeployment(null);
+        setError(new Error("This network does not take donations yet"));
+        return;
       }
       const { address, version } = current;
 

@@ -12,6 +12,7 @@ import {
 import { render, screen, fireEvent } from "@testing-library/react";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useMultiChainContext } from "@/contexts/MultiChainContext";
+import { isCryptoGivingOpen } from "@/config/contracts";
 import { PREFERRED_PAYMENT_METHOD_KEY } from "@/utils/givingPreference";
 import type { DonationFrequency } from "../types/donation";
 
@@ -76,6 +77,7 @@ describe("DonationModal adaptive defaults and frequency", () => {
     isCardCheckoutOpen.mockReturnValue(true);
     isMonthlyCardCheckoutOpen.mockReturnValue(false);
     isScheduledCryptoOpen.mockReturnValue(false);
+    jest.mocked(isCryptoGivingOpen).mockReturnValue(true);
     mockUseWeb3.mockReturnValue({
       isConnected: false,
       connect: jest.fn(),
@@ -270,6 +272,19 @@ describe("DonationModal adaptive defaults and frequency", () => {
   });
 
   describe("availability fallbacks and dialog accessibility", () => {
+    it("offers card only, with no wallet choice, while no network takes crypto", () => {
+      jest.mocked(isCryptoGivingOpen).mockReturnValue(false);
+      (window as Window & { ethereum?: unknown }).ethereum = {
+        isMetaMask: true,
+      };
+      renderModal("once");
+      expect(screen.getByTestId("card-gift")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Wallet" })).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "Pay with Crypto / Wallet" }),
+      ).toBeNull();
+    });
+
     it("opens on the wallet while card gifts are switched off", () => {
       isCardCheckoutOpen.mockReturnValueOnce(false);
       renderModal("once");

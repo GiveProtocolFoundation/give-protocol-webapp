@@ -16,6 +16,7 @@ import {
   isMonthlyCardCheckoutOpen,
 } from "@/config/cardCheckout";
 import { isScheduledCryptoOpen } from "@/config/scheduledCryptoGifts";
+import { ENV } from "@/config/env";
 import { cn } from "@/utils/cn";
 
 // Components
@@ -42,6 +43,7 @@ import { getDisplaySymbol } from "@/utils/donationTokens";
 import {
   CHAIN_IDS,
   getDonationDeployment,
+  isCryptoGivingOpen,
   type ChainId,
 } from "@/config/contracts";
 import { findRecipient } from "@/checkout/gift";
@@ -427,12 +429,15 @@ function resolveModalTitle(
 /** Computes which toggle and link controls are visible in the modal header/footer. */
 function getModalControlsVisibility({
   isWalletDetected,
+  cryptoOpen,
   cardAvailable,
   cryptoAvailable,
   monthlyCardAvailable,
   paymentMethod,
 }: {
   isWalletDetected: boolean;
+  /** Whether any network takes crypto gifts; if none does, card is the only way */
+  cryptoOpen: boolean;
   cardAvailable: boolean;
   cryptoAvailable: boolean;
   monthlyCardAvailable: boolean;
@@ -444,7 +449,9 @@ function getModalControlsVisibility({
 } {
   return {
     showPaymentToggle:
-      isWalletDetected || !cardAvailable || paymentMethod === "crypto",
+      !cardAvailable ||
+      paymentMethod === "crypto" ||
+      (cryptoOpen && isWalletDetected),
     showFrequencyToggle: canGiveMonthly(paymentMethod, monthlyCardAvailable),
     showSecondaryCrypto:
       !isWalletDetected &&
@@ -662,7 +669,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   onClose,
   onSuccess,
   primaryWallet,
-  cryptoAvailable = true,
+  cryptoAvailable: charityTakesCrypto = true,
 }) => {
   const { t } = useTranslation();
   const titleId = useId();
@@ -678,6 +685,8 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   );
   const cardAvailable = recipient !== null && isCardCheckoutOpen();
   const monthlyCardAvailable = cardAvailable && isMonthlyCardCheckoutOpen();
+  const cryptoOpen = isCryptoGivingOpen(ENV.SHOW_TESTNETS);
+  const cryptoAvailable = charityTakesCrypto && cryptoOpen;
   const { chainId } = useWeb3();
   const { isWalletConnected, isWalletDetected } = useWalletDetection();
   const [state, dispatch] = useReducer(
@@ -797,6 +806,7 @@ export const DonationModal: React.FC<DonationModalProps> = ({
   const { showPaymentToggle, showFrequencyToggle, showSecondaryCrypto } =
     getModalControlsVisibility({
       isWalletDetected,
+      cryptoOpen,
       cardAvailable,
       cryptoAvailable,
       monthlyCardAvailable,
