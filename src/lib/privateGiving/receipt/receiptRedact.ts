@@ -206,7 +206,7 @@ function redactUrls(text: string): { text: string; count: number } {
   );
   const wwwResult = replaceAndCount(
     httpResult.text,
-    /\bwww\.[a-z0-9.-]+\.[a-z]{2,}\/[^\s<>)"']*/gi,
+    /\bwww\.[a-z0-9.-]+\.[a-z]{2,}(?:[/?#][^\s<>)"']*)?/gi,
     "[REDACTED_URL]",
   );
   return {
