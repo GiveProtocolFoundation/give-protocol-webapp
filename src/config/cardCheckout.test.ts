@@ -15,20 +15,13 @@ describe("isCardCheckoutOpen", () => {
   ])("is %s -> %s", (value, expected) => {
     getEnv.mockReturnValue(value);
     expect(isCardCheckoutOpen()).toBe(expected);
-    expect(getEnv).toHaveBeenCalledWith("VITE_PAYPAL_CHECKOUT_ENABLED");
+    expect(getEnv).toHaveBeenCalledWith("VITE_HELCIM_CHECKOUT_ENABLED");
   });
 });
 
 describe("isMonthlyCardCheckoutOpen", () => {
-  it.each([
-    ["true", "true", true],
-    ["true", "false", false],
-    ["false", "true", false],
-    [undefined, "true", false],
-  ])("card=%s, monthly=%s -> %s", (cardEnabled, monthlyEnabled, expected) => {
-    getEnv.mockImplementation((key: string) =>
-      key === "VITE_PAYPAL_CHECKOUT_ENABLED" ? cardEnabled : monthlyEnabled,
-    );
-    expect(isMonthlyCardCheckoutOpen()).toBe(expected);
+  it("is off even when card gifts are on", () => {
+    getEnv.mockReturnValue("true");
+    expect(isMonthlyCardCheckoutOpen()).toBe(false);
   });
 });

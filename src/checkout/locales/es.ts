@@ -6,11 +6,7 @@ export const es: CheckoutMessages = {
   "checkout.notCharged": "No se te ha cobrado nada.",
   "checkout.back": "Volver a Give Protocol",
   "checkout.giftTo": "Tu donación a {{charity}}",
-  "checkout.frequency": "Frecuencia",
-  "checkout.frequency.once": "Una vez",
-  "checkout.frequency.monthly": "Mensual",
   "checkout.amount": "Importe de la donación",
-  "checkout.currency": "Moneda",
   "checkout.coverFees":
     "Añadir {{amount}} para ayudar a cubrir los costes de procesamiento",
   "checkout.total": "Total",
@@ -20,26 +16,12 @@ export const es: CheckoutMessages = {
   "checkout.consent":
     "Entiendo que mi registro de donación me vincula con {{charity}}. En la medida en que esto pueda indicar una afiliación religiosa, política o filosófica, consiento expresamente que Give Protocol procese este registro para completar y administrar mi donación.",
   "checkout.privacy": "Política de privacidad",
-  "checkout.oneTime": "Es un pago único. Tu tarjeta no se guarda.",
-  "checkout.monthly.agree":
-    "Acepto que Give Protocol me cobre {{amount}} hoy y después cada mes en este mismo día hasta que lo cancele. En los meses más cortos, el cobro se hace el último día.",
-  "checkout.monthly.saved":
-    "PayPal guarda tu método de pago para los pagos mensuales. Give Protocol nunca ve el número de tu tarjeta.",
-  "checkout.card.number": "Número de tarjeta",
-  "checkout.card.expiry": "Fecha de caducidad",
-  "checkout.card.cvv": "Código de seguridad",
-  "checkout.card.postalCode": "Código postal de facturación (opcional)",
-  "checkout.card.incomplete":
-    "Revisa el número de tarjeta, la fecha de caducidad y el código de seguridad.",
+  "checkout.oneTime":
+    "Es un pago único. Give Protocol nunca ve el número de tu tarjeta.",
   "checkout.payCard": "Donar con tarjeta",
   "checkout.payCardAmount": "Donar {{amount}} con tarjeta",
-  "checkout.payCardMonthly": "Donar {{amount}} al mes con tarjeta",
-  "checkout.methods.loading": "Cargando las opciones de pago…",
-  "checkout.methods.failed":
-    "No pudimos cargar las opciones de pago. Revisa tu conexión y si usas un bloqueador de anuncios.",
-  "checkout.methods.none":
-    "No hay ninguna opción de pago para esta moneda. Elige otra.",
-  "checkout.methods.orCard": "O paga con tarjeta",
+  "checkout.window.title": "Pago con tarjeta",
+  "checkout.window.cancel": "Cancelar y volver",
   "checkout.tryAgain": "Intentar de nuevo",
   "checkout.loading": "Cargando…",
   "checkout.busy": "Estamos procesando tu pago. Mantén esta página abierta.",
@@ -48,14 +30,9 @@ export const es: CheckoutMessages = {
   "checkout.error.name": "Introduce tu nombre completo.",
   "checkout.error.email": "Introduce un correo electrónico válido.",
   "checkout.error.consent": "Marca las dos casillas para continuar.",
-  "checkout.error.monthly": "Acepta los pagos mensuales para continuar.",
   "checkout.problem.cancelled": "El pago se canceló.",
   "checkout.problem.declined":
     "El pago fue rechazado. Inténtalo de nuevo o usa otro método de pago.",
-  "checkout.problem.authentication":
-    "Tu banco no pudo confirmar el pago. Inténtalo de nuevo o usa otro método de pago.",
-  "checkout.problem.expired":
-    "Esta página de pago ha caducado. Empieza de nuevo.",
   "checkout.problem.session":
     "Tu sesión ha caducado. Vuelve a iniciar sesión en Give Protocol.",
   "checkout.problem.tooMany":
@@ -64,10 +41,6 @@ export const es: CheckoutMessages = {
   "checkout.done.title": "Gracias por tu donación",
   "checkout.done.received": "Recibimos tu pago de {{amount}} para {{charity}}.",
   "checkout.done.receipt": "Te enviaremos el recibo por correo electrónico.",
-  "checkout.done.monthly":
-    "Tu donación mensual está configurada. El próximo pago es el {{date}}.",
-  "checkout.done.monthlyPending":
-    "Todavía estamos configurando tu donación mensual. No tienes que hacer nada.",
   "checkout.failed.title": "Tu donación no se completó",
   "checkout.pending.title": "Estamos confirmando tu pago",
   "checkout.pending.text":

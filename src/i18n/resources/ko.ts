@@ -565,7 +565,7 @@ export default {
       "카드 기부를 일시적으로 이용할 수 없습니다. 나중에 다시 시도해 주세요.",
     "donation.card.noRecipient":
       "이 페이지에서는 카드 기부를 이용할 수 없습니다. 카드로 기부하려면 자선단체나 기금 페이지를 여세요.",
-    "donation.card.securedBy": "PayPal에서 결제 처리",
+    "donation.card.securedBy": "Helcim에서 결제 처리",
 
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "{{charityName}}에 월간 기부 예약",

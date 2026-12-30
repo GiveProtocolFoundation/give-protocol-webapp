@@ -2,13 +2,12 @@
  * Records a captured PayPal payment and sends its receipt once.
  * @module _shared/record-fiat-donation
  *
- * Used by paypal-capture-order and paypal-webhook, so both write the same gift
- * the same way.
+ * Used by paypal-webhook for payments made while PayPal was the card processor.
  */
 
 import type { FunctionContext } from "./function-context.ts";
+import { sendGiftReceipt } from "./gift-receipt.ts";
 import { createGiftLink } from "./monthly-gift-link.ts";
-import { callFunction } from "./internal-functions.ts";
 import {
   type CardSummary,
   type FundingSource,
@@ -17,11 +16,6 @@ import {
   readFundingSource,
   readSavedMethod,
 } from "./paypal-capture.ts";
-import {
-  FOUNDATION_COUNTRY,
-  FOUNDATION_EIN,
-  FOUNDATION_NAME,
-} from "./foundation.ts";
 import { type DonationType, resolveNames } from "./receipt-context.ts";
 
 /** Row of checkout_sessions, as far as PayPal gifts use it */
@@ -171,27 +165,20 @@ export async function recordPayPalGift(
   async function notify(): Promise<void> {
     if (!created) return;
     const cancelUrl = monthly && (await findCancelLink(context, session.id));
-    await Promise.all([
-      callFunction(context, "donation-receipt", {
-        donorEmail: session.donor_email,
-        donorName: session.donor_name,
-        charityName: FOUNDATION_NAME,
-        charityEin: FOUNDATION_EIN,
-        charityCountryCode: FOUNDATION_COUNTRY,
-        recommendedCharity: names.charityName ?? names.causeName,
-        causeName: names.causeName,
-        fundName: names.fundName,
-        amountCents: capture.amountMinor,
+    await sendGiftReceipt(
+      context,
+      session,
+      names,
+      {
+        donationId,
+        amountMinor: capture.amountMinor,
         currency: capture.currency,
         transactionId: capture.id,
         paymentMethod: describePayment(fundingSource, card),
         processor: "PayPal",
-        donationDate: new Date().toISOString(),
-        locale: session.consent_locale,
-        ...(monthly && { nextChargeAt: monthly.nextChargeAt, cancelUrl }),
-      }),
-      callFunction(context, "attest-fiat-donation", { donationId }),
-    ]);
+      },
+      monthly ? { nextChargeAt: monthly.nextChargeAt, cancelUrl } : {},
+    );
   }
 
   return { donationId, created, monthly, notify };

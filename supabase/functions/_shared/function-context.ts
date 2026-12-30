@@ -7,6 +7,7 @@ import {
   createClient,
   type SupabaseClient,
 } from "https://esm.sh/@supabase/supabase-js@2";
+import { createHelcimClient, type HelcimClient } from "./helcim-client.ts";
 import { HttpError } from "./json-endpoint.ts";
 import { createPayPalClient, type PayPalClient } from "./paypal-client.ts";
 
@@ -47,6 +48,14 @@ export function getContext(): FunctionContext {
     supabaseUrl,
     serviceKey,
   };
+}
+
+/**
+ * Create a Helcim client
+ * @returns Helcim client
+ */
+export function getHelcim(): HelcimClient {
+  return createHelcimClient(requireEnv("HELCIM_API_TOKEN"));
 }
 
 /**

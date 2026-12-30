@@ -597,7 +597,7 @@ export default {
       "Card gifts are temporarily unavailable. Please try again later.",
     "donation.card.noRecipient":
       "Card gifts aren't available on this page. Open the page of a charity or fund to give by card.",
-    "donation.card.securedBy": "Payments processed by PayPal",
+    "donation.card.securedBy": "Payments processed by Helcim",
 
     // Modal - scheduled donation
     "modal.scheduledDonation.title":

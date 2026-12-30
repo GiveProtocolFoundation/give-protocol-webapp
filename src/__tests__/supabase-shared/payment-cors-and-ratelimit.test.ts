@@ -23,8 +23,8 @@ const FUNCTIONS_DIR = path.resolve(
   "../../../supabase/functions",
 );
 const PAYMENT_FUNCTIONS = [
-  "paypal-create-order",
-  "paypal-capture-order",
+  "helcim-create-checkout",
+  "helcim-confirm-payment",
   "checkout-handoff",
 ] as const;
 

@@ -12,7 +12,7 @@ export type WalletDesignationStatus =
   | "pending_initial_cooldown"
   | "pending_change_cooldown";
 
-export type PaymentProcessor = "paypal";
+export type PaymentProcessor = "helcim";
 
 /** Full charity profile record as stored in the database. */
 export interface CharityProfile {

@@ -20,9 +20,9 @@ describe("fiatCurrencies", () => {
       expect(usd.enabled).toBe(true);
     });
 
-    it("should send every currency to PayPal", () => {
+    it("should send every currency to Helcim", () => {
       FIAT_CURRENCIES.forEach((currency) => {
-        expect(currency.processor).toBe("paypal");
+        expect(currency.processor).toBe("helcim");
       });
     });
 
@@ -73,9 +73,9 @@ describe("fiatCurrencies", () => {
       expect(enabled.some((c) => c.code === "USD")).toBe(true);
     });
 
-    it("should leave out currencies PayPal does not support", () => {
+    it("should offer US dollars only", () => {
       const codes = getEnabledCurrencies().map((currency) => currency.code);
-      expect(codes).toEqual(["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "CHF"]);
+      expect(codes).toEqual(["USD"]);
     });
 
     it("should still resolve disabled currencies by code", () => {
@@ -113,7 +113,7 @@ describe("fiatCurrencies", () => {
         code: "USD",
         name: "US Dollar",
         symbol: "$",
-        processor: "paypal",
+        processor: "helcim",
         presets: [25, 50, 100],
         minimum: 5,
         enabled: true,
@@ -126,7 +126,7 @@ describe("fiatCurrencies", () => {
         code: "JPY",
         name: "Japanese Yen",
         symbol: "¥",
-        processor: "paypal",
+        processor: "helcim",
         presets: [3000, 5000],
         minimum: 5,
         enabled: true,
@@ -139,7 +139,7 @@ describe("fiatCurrencies", () => {
         code: "USD",
         name: "US Dollar",
         symbol: "$",
-        processor: "paypal",
+        processor: "helcim",
         presets: [25],
         minimum: 5,
         enabled: true,
@@ -152,7 +152,7 @@ describe("fiatCurrencies", () => {
         code: "KRW",
         name: "Korean Won",
         symbol: "₩",
-        processor: "paypal",
+        processor: "helcim",
         presets: [10000],
         minimum: 5,
         enabled: true,

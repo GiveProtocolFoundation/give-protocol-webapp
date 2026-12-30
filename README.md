@@ -94,8 +94,8 @@ VITE_BASE_SEPOLIA_DONATION_V3_ADDRESS=0x...
 # VITE_BASE_RPC_URL=https://base-mainnet.g.alchemy.com/v2/YOUR_KEY
 # VITE_OPTIMISM_RPC_URL=https://opt-mainnet.g.alchemy.com/v2/YOUR_KEY
 
-# --- PayPal card gifts (public client ID only) ---
-VITE_PAYPAL_CLIENT_ID=
+# --- Card gifts through Helcim ("true" opens /checkout) ---
+# VITE_HELCIM_CHECKOUT_ENABLED=
 # API credentials are server-side secrets set in Supabase Dashboard,
 # not in this file. See .env.example for details.
 
@@ -192,7 +192,7 @@ The app supports a broad range of wallet providers for EVM-compatible chains:
 | Rich text     | Tiptap editor                                                |
 | Blockchain    | ethers.js v6, viem v2                                        |
 | Database/Auth | Supabase (PostgreSQL, Auth, Realtime)                        |
-| Fiat payments | PayPal (on `/checkout`, via Supabase Edge Functions)         |
+| Fiat payments | Helcim (on `/checkout`, via Supabase Edge Functions)         |
 | Monitoring    | Sentry 9, custom performance monitoring                      |
 | Testing       | Jest 30 (unit), Cypress 13 (E2E)                             |
 | Code quality  | ESLint 8, SonarCloud, DeepSource                             |
@@ -253,9 +253,10 @@ src/
 └── i18n/                 # Internationalization
 supabase/
 └── functions/            # Supabase Edge Functions (Deno)
-    ├── paypal-create-order/  # Prices a card gift and creates the PayPal order
-    ├── paypal-capture-order/ # Takes the payment and records the gift
-    ├── paypal-webhook/       # Late payments, refunds and disputes
+    ├── helcim-create-checkout/ # Prices a card gift and opens the payment
+    ├── helcim-confirm-payment/ # Checks the payment and records the gift
+    ├── card-webhook/         # Payments the browser lost, and refunds, from Helcim
+    ├── paypal-webhook/       # Refunds and disputes of earlier PayPal gifts
     ├── process-refund/       # Refunds requested by an admin
     └── donation-receipt/     # Receipt email
 ```

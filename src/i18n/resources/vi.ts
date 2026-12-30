@@ -578,7 +578,7 @@ export default {
       "Quyên góp bằng thẻ tạm thời không khả dụng. Vui lòng thử lại sau.",
     "donation.card.noRecipient":
       "Trang này không hỗ trợ quyên góp bằng thẻ. Hãy mở trang của một tổ chức từ thiện hoặc quỹ để quyên góp bằng thẻ.",
-    "donation.card.securedBy": "Thanh toán được xử lý bởi PayPal",
+    "donation.card.securedBy": "Thanh toán được xử lý bởi Helcim",
 
     // Modal - scheduled donation
     "modal.scheduledDonation.title":

@@ -6,11 +6,7 @@ export const fr: CheckoutMessages = {
   "checkout.notCharged": "Vous n'avez pas été débité.",
   "checkout.back": "Retour à Give Protocol",
   "checkout.giftTo": "Votre don à {{charity}}",
-  "checkout.frequency": "Fréquence",
-  "checkout.frequency.once": "Une seule fois",
-  "checkout.frequency.monthly": "Tous les mois",
   "checkout.amount": "Montant du don",
-  "checkout.currency": "Devise",
   "checkout.coverFees":
     "Ajouter {{amount}} pour aider à couvrir les frais de traitement",
   "checkout.total": "Total",
@@ -21,26 +17,11 @@ export const fr: CheckoutMessages = {
     "Je comprends que mon enregistrement de don me lie à {{charity}}. Dans la mesure où cela pourrait indiquer une affiliation religieuse, politique ou philosophique, je consens expressément à ce que Give Protocol traite cet enregistrement afin de compléter et d'administrer mon don.",
   "checkout.privacy": "Politique de confidentialité",
   "checkout.oneTime":
-    "Il s'agit d'un paiement unique. Votre carte n'est pas enregistrée.",
-  "checkout.monthly.agree":
-    "J'accepte que Give Protocol débite {{amount}} aujourd'hui, puis chaque mois à cette date jusqu'à ce que j'annule. Les mois plus courts, le débit a lieu le dernier jour.",
-  "checkout.monthly.saved":
-    "PayPal enregistre votre moyen de paiement pour les paiements mensuels. Give Protocol ne voit jamais votre numéro de carte.",
-  "checkout.card.number": "Numéro de carte",
-  "checkout.card.expiry": "Date d'expiration",
-  "checkout.card.cvv": "Code de sécurité",
-  "checkout.card.postalCode": "Code postal de facturation (facultatif)",
-  "checkout.card.incomplete":
-    "Vérifiez le numéro de carte, la date d'expiration et le code de sécurité.",
+    "Il s'agit d'un paiement unique. Give Protocol ne voit jamais votre numéro de carte.",
   "checkout.payCard": "Donner par carte",
   "checkout.payCardAmount": "Donner {{amount}} par carte",
-  "checkout.payCardMonthly": "Donner {{amount}} par mois par carte",
-  "checkout.methods.loading": "Chargement des moyens de paiement…",
-  "checkout.methods.failed":
-    "Impossible de charger les moyens de paiement. Vérifiez votre connexion et votre bloqueur de publicités.",
-  "checkout.methods.none":
-    "Aucun moyen de paiement n'est disponible pour cette devise. Choisissez-en une autre.",
-  "checkout.methods.orCard": "Ou payez par carte",
+  "checkout.window.title": "Paiement par carte",
+  "checkout.window.cancel": "Annuler et revenir",
   "checkout.tryAgain": "Réessayer",
   "checkout.loading": "Chargement…",
   "checkout.busy": "Votre paiement est en cours. Gardez cette page ouverte.",
@@ -49,14 +30,9 @@ export const fr: CheckoutMessages = {
   "checkout.error.name": "Saisissez votre nom complet.",
   "checkout.error.email": "Saisissez une adresse e-mail valide.",
   "checkout.error.consent": "Cochez les deux cases pour continuer.",
-  "checkout.error.monthly": "Acceptez les paiements mensuels pour continuer.",
   "checkout.problem.cancelled": "Le paiement a été annulé.",
   "checkout.problem.declined":
     "Le paiement a été refusé. Réessayez ou utilisez un autre moyen de paiement.",
-  "checkout.problem.authentication":
-    "Votre banque n'a pas pu confirmer le paiement. Réessayez ou utilisez un autre moyen de paiement.",
-  "checkout.problem.expired":
-    "Cette page de paiement a expiré. Veuillez recommencer.",
   "checkout.problem.session":
     "Votre connexion a expiré. Reconnectez-vous à Give Protocol.",
   "checkout.problem.tooMany":
@@ -67,10 +43,6 @@ export const fr: CheckoutMessages = {
   "checkout.done.received":
     "Nous avons reçu votre paiement de {{amount}} pour {{charity}}.",
   "checkout.done.receipt": "Nous vous enverrons votre reçu par e-mail.",
-  "checkout.done.monthly":
-    "Votre don mensuel est en place. Prochain paiement : {{date}}.",
-  "checkout.done.monthlyPending":
-    "Nous finissons de mettre en place votre don mensuel. Vous n'avez rien à faire.",
   "checkout.failed.title": "Votre don n'a pas été finalisé",
   "checkout.pending.title": "Nous confirmons votre paiement",
   "checkout.pending.text":

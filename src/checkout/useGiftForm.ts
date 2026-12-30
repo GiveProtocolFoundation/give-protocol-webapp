@@ -11,8 +11,6 @@ export interface FormValues {
   email: string;
   isOldEnough: boolean;
   hasConsented: boolean;
-  /** Agreement to be charged every month; asked for monthly gifts only */
-  hasAgreedMonthly: boolean;
 }
 
 /** Changes the form from its current values */
@@ -23,7 +21,6 @@ interface FormErrors {
   name: string | null;
   email: string | null;
   consent: string | null;
-  monthly: string | null;
 }
 
 interface GiftForm {
@@ -50,7 +47,6 @@ export function useGiftForm(initialGift: GiftDraft): GiftForm {
     email: "",
     isOldEnough: false,
     hasConsented: false,
-    hasAgreedMonthly: false,
   });
   const [areErrorsShown, setAreErrorsShown] = useState(false);
 
@@ -74,10 +70,6 @@ export function useGiftForm(initialGift: GiftDraft): GiftForm {
         values.isOldEnough && values.hasConsented
           ? null
           : t("checkout.error.consent"),
-      monthly:
-        gift.isMonthly && !values.hasAgreedMonthly
-          ? t("checkout.error.monthly")
-          : null,
     }),
     [giftMinor, gift, values, t, i18n.language],
   );

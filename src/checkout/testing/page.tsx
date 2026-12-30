@@ -1,23 +1,16 @@
-import { expect, jest } from "@jest/globals";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { CheckoutPage } from "../CheckoutPage";
-import type { PayPalNamespace } from "../paypal/types";
-import { CHARITY_ID, config, type FakeRequest, type FakeSdk } from "./fakes";
+import { HELCIM_ORIGIN } from "../helcimPay";
+import { CHARITY_ID, config, type FakeRequest } from "./fakes";
 
 /** A gift that was charged and recorded */
 export const RECORDED = {
   body: { status: "recorded", totalMinor: 2500, currency: "USD" },
 };
-/** A gift that was not charged */
-export const DECLINED = { body: { status: "failed", reason: "declined" } };
+/** A payment that is not known yet */
+export const PENDING = { body: { status: "pending" } };
 /** The charity of every test gift */
 export const CHARITY = { body: [{ name: "Green Earth" }] };
-
-/** The SDK is loaded once per page, so all tests share this object */
-let currentSdk: FakeSdk;
-const namespace: PayPalNamespace = {
-  createInstance: () => Promise.resolve(currentSdk.sdk),
-};
 
 /**
  * Open the page at an address
@@ -28,36 +21,18 @@ export function open(path: string): void {
   render(<CheckoutPage config={config} />);
 }
 
-/** Report every added script as loaded, because jsdom loads none */
-export function fakeScripts(): void {
-  /** Report a script as loaded */
-  const append = <Added extends Node>(node: Added): Added => {
-    setTimeout(() => node.dispatchEvent(new Event("load")));
-    return node;
-  };
-  jest.spyOn(document.head, "appendChild").mockImplementation(append);
-}
-
 /**
- * Open the form for a $25 gift with a fake PayPal SDK
- * @param paypal - The fake
+ * Open the form for a $25 gift
  * @param path - Path and query of the gift
  */
 export async function openForm(
-  paypal: FakeSdk,
   path = `/checkout?charity=${CHARITY_ID}&amount=25&currency=USD&fees=0`,
 ): Promise<void> {
-  currentSdk = paypal;
-  window.paypal = namespace;
-  fakeScripts();
   open(path);
   await screen.findByText(/one-time payment/);
-  await waitFor(() =>
-    expect(screen.queryByText("Loading the payment options…")).toBeNull(),
-  );
 }
 
-/** Fill in everything except the card */
+/** Fill in the form */
 export function fillForm(): void {
   fireEvent.change(screen.getByLabelText("Full name"), {
     target: { value: "Ana Donor" },
@@ -69,6 +44,47 @@ export function fillForm(): void {
   fireEvent.click(
     screen.getByLabelText(/links me to (Green Earth|Give Protocol)/),
   );
+}
+
+/** Press the pay button */
+export function pay(): void {
+  fireEvent.click(screen.getByRole("button", { name: /by card/ }));
+}
+
+/**
+ * Wait for Helcim's payment window
+ * @returns The frame
+ */
+export async function findWindow(): Promise<HTMLIFrameElement> {
+  return await screen.findByTitle<HTMLIFrameElement>("Card payment");
+}
+
+/**
+ * Send messages as Helcim's payment window does
+ * @param orderId - Our number for the payment
+ * @param messages - Status, and content of each message
+ */
+export async function report(
+  orderId: string,
+  ...messages: Array<[string, unknown?]>
+): Promise<void> {
+  /** Send all messages before React can react to the first */
+  const send = async (): Promise<void> => {
+    for (const [eventStatus, eventMessage] of messages) {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: HELCIM_ORIGIN,
+          data: {
+            eventName: `helcim-pay-js-payment-${orderId}`,
+            eventStatus,
+            eventMessage,
+          },
+        }),
+      );
+    }
+    await Promise.resolve();
+  };
+  await act(send);
 }
 
 /**

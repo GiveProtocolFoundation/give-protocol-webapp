@@ -13,8 +13,18 @@
  */
 
 import type { FunctionContext } from "../_shared/function-context.ts";
+import {
+  type HelcimClient,
+  HelcimError,
+  type HelcimTransaction,
+} from "../_shared/helcim-client.ts";
+import {
+  readTransaction,
+  recordHelcimRefund,
+  type TransactionSummary,
+} from "../_shared/helcim-payment.ts";
 import { HttpError, type JsonBody } from "../_shared/json-endpoint.ts";
-import { toPayPalValue } from "../_shared/money.ts";
+import { toMajorUnits, toPayPalValue } from "../_shared/money.ts";
 import {
   type PayPalClient,
   PayPalError,
@@ -26,7 +36,10 @@ import { parseRefundRequest } from "./refund-request.ts";
 /** What the handler needs besides the request */
 export interface RefundDeps {
   context: FunctionContext;
+  getHelcim: () => HelcimClient;
   getPayPal: () => PayPalClient;
+  /** Address of the admin's computer, which Helcim asks for */
+  ipAddress: string;
   /** Runs work after the response is sent */
   background: (task: Promise<unknown>) => void;
 }
@@ -111,24 +124,138 @@ async function refundPayPalGift(
 }
 
 /**
- * Refuse a refund that PayPal did not take the payment for
+ * Close a refund that was certainly not made, so that it can be tried again
+ * @param deps - Dependencies
+ * @param refund - Approved refund
+ * @param status - HTTP status
+ * @param message - Why, for the admin
+ * @throws HttpError, always
+ */
+async function failRefund(
+  deps: RefundDeps,
+  refund: ApprovedRefund,
+  status: number,
+  message: string,
+): Promise<never> {
+  await updateRefund(deps.context, refund.refund_id, {
+    status: "failed",
+    processor_response: { error: message },
+  });
+  throw new HttpError(status, message);
+}
+
+/**
+ * Ask Helcim to give the money back. A payment that is not settled yet can only
+ * be reversed as a whole; later it is refunded.
+ * @param deps - Dependencies
+ * @param refund - Approved refund
+ * @returns Helcim's transaction, or null when the outcome is not known
+ */
+async function askHelcim(
+  deps: RefundDeps,
+  refund: ApprovedRefund,
+): Promise<HelcimTransaction | null> {
+  const helcim = deps.getHelcim();
+  let payment: TransactionSummary | null = null;
+  let isSettled = false;
+  try {
+    payment = readTransaction(
+      await helcim.getTransaction(refund.transaction_id),
+    );
+    isSettled = await helcim.isBatchClosed(payment.batchId ?? "");
+  } catch (error) {
+    console.error("Helcim payment lookup failed:", refund.refund_id, error);
+    return failRefund(
+      deps,
+      refund,
+      502,
+      "Helcim could not be asked about this payment. Nothing was refunded; please try again.",
+    );
+  }
+  if (!isSettled && refund.amount_cents !== payment.amountMinor) {
+    return failRefund(
+      deps,
+      refund,
+      422,
+      "Helcim can refund part of a payment only after it has settled, normally the next day.",
+    );
+  }
+
+  const details = {
+    idempotencyKey: refund.refund_id,
+    ipAddress: deps.ipAddress,
+  };
+  try {
+    return isSettled
+      ? await helcim.refund(
+          refund.transaction_id,
+          toMajorUnits(refund.amount_cents, refund.currency),
+          details,
+        )
+      : await helcim.reverse(refund.transaction_id, details);
+  } catch (error) {
+    console.error("Helcim refund failed:", refund.refund_id, error);
+    if (error instanceof HelcimError && error.isRefusal) {
+      return failRefund(
+        deps,
+        refund,
+        502,
+        `Helcim refused the refund: ${error.message}`,
+      );
+    }
+    return null;
+  }
+}
+
+/**
+ * Refund through Helcim and record the result
+ * @param deps - Dependencies
+ * @param refund - Approved refund
+ * @returns Status and Helcim's transaction id. "processing" means that Helcim
+ * did not answer clearly: the webhook completes it, or an admin looks it up in
+ * Helcim. It is never sent again, because Helcim forgets request ids.
+ */
+async function refundHelcimGift(
+  deps: RefundDeps,
+  refund: ApprovedRefund,
+): Promise<JsonBody> {
+  const answer = await askHelcim(deps, refund);
+  if (!answer) return { status: "processing", processorRefundId: null };
+  if (String(answer.status).toUpperCase() === "DECLINED") {
+    return failRefund(deps, refund, 502, "Helcim declined the refund");
+  }
+  const made = readTransaction(answer);
+  const notify = await recordHelcimRefund(
+    deps.context,
+    { transactionId: refund.transaction_id },
+    made,
+    refund.refund_id,
+  );
+  if (!notify) throw new Error("The refunded gift was not found");
+  deps.background(notify());
+  return { status: "completed", processorRefundId: made.id };
+}
+
+/**
+ * Refuse a refund of a processor we do not know
  * @param deps - Dependencies
  * @param refund - Approved refund
  * @throws HttpError 422, always
  */
-async function refuseUnknownProcessor(
+function refuseUnknownProcessor(
   deps: RefundDeps,
   refund: ApprovedRefund,
 ): Promise<never> {
-  await updateRefund(deps.context, refund.refund_id, {
-    status: "failed",
-    processor_response: { error: "unsupported_processor" },
-  });
-  throw new HttpError(
+  return failRefund(
+    deps,
+    refund,
     422,
     `This gift was paid through ${refund.processor}, which can no longer be refunded here. Refund it in that processor's own account.`,
   );
 }
+
+const REFUNDERS = { helcim: refundHelcimGift, paypal: refundPayPalGift };
+type FiatProcessor = keyof typeof REFUNDERS;
 
 /**
  * Handle a process-refund request
@@ -170,10 +297,9 @@ export async function handleRefund(
     throw new HttpError(409, "Refund is already being processed");
   }
 
-  if (refund.processor !== "paypal") {
-    return refuseUnknownProcessor(deps, refund);
-  }
-  const outcome = await refundPayPalGift(deps, refund);
+  const refundGift =
+    REFUNDERS[refund.processor as FiatProcessor] ?? refuseUnknownProcessor;
+  const outcome = await refundGift(deps, refund);
   return {
     refundId: refund.refund_id,
     donationId: refund.donation_id,

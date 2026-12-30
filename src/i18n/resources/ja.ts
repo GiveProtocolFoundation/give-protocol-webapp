@@ -577,7 +577,7 @@ export default {
       "現在、カードでの寄付は一時的にご利用いただけません。しばらくしてからもう一度お試しください。",
     "donation.card.noRecipient":
       "このページではカードでの寄付をご利用いただけません。カードで寄付するには、団体またはファンドのページを開いてください。",
-    "donation.card.securedBy": "決済処理：PayPal",
+    "donation.card.securedBy": "決済処理：Helcim",
 
     // Modal - scheduled donation
     "modal.scheduledDonation.title": "{{charityName}}への月額寄付を設定",

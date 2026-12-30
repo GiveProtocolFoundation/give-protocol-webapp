@@ -602,7 +602,7 @@ export default {
       "Las donaciones con tarjeta no están disponibles por el momento. Inténtalo más tarde.",
     "donation.card.noRecipient":
       "Las donaciones con tarjeta no están disponibles en esta página. Abre la página de una organización o de un fondo para donar con tarjeta.",
-    "donation.card.securedBy": "Pagos procesados por PayPal",
+    "donation.card.securedBy": "Pagos procesados por Helcim",
 
     // Modal - scheduled donation
     "modal.scheduledDonation.title":

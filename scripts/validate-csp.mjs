@@ -8,7 +8,7 @@
  *     vercel.json, nginx.conf and, for the app only, src/utils/security/index.ts
  *   - no policy allows inline or evaluated scripts
  *   - every source is listed for its document in scripts/csp-inventory.json
- *   - the checkout policy allows no analytics and no PayPal sandbox
+ *   - the checkout policy allows no analytics
  *   - checkout rules come after the global rule, because the last match wins
  *
  * Run via `node scripts/validate-csp.mjs`. Exits 0 on success, throws otherwise.
@@ -17,7 +17,6 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SANDBOX_HOST } from "./checkout-csp.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
@@ -148,7 +147,7 @@ const DOCUMENTS = [
   {
     name: "checkout",
     file: "checkout.html",
-    forbiddenSources: [SANDBOX_HOST, "google-analytics", "googletagmanager"],
+    forbiddenSources: ["google-analytics", "googletagmanager"],
     locations: {
       "nginx.conf /checkout": checkoutFromNginx,
       ...Object.fromEntries(

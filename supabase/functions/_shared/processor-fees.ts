@@ -2,25 +2,18 @@
  * The one formula for covering payment processing costs.
  * @module _shared/processor-fees
  *
- * One published rate is used for every payment method, so the total does not
- * change after the donor picks one. Confirm the rate with PayPal before the
- * cutover (PR 2.3).
+ * Helcim charges the card network's own cost plus a margin, so the exact fee is
+ * not known before the payment. This is an estimate for a typical online card.
  */
 
 import { type GiftCurrency, toMinorUnits } from "./money.ts";
 
 /** Share of the total charge */
-const FEE_RATE = 0.022;
+const FEE_RATE = 0.025;
 
-/** Fixed fee per payment, in major units (PayPal US fees, November 23, 2026) */
+/** Fixed fee per payment, in major units */
 const FIXED_FEES: Readonly<Record<GiftCurrency, number>> = {
-  USD: 0.49,
-  EUR: 0.39,
-  GBP: 0.39,
-  CAD: 0.59,
-  AUD: 0.59,
-  JPY: 49,
-  CHF: 0.49,
+  USD: 0.25,
 };
 
 /**

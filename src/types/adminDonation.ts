@@ -1,13 +1,13 @@
 /**
  * Payment method for a donation in the admin view.
  * - crypto: on-chain donation via the smart contract
- * - fiat: off-chain donation via PayPal or similar processor
+ * - fiat: off-chain donation through a card processor
  */
 export type DonationPaymentMethod = "crypto" | "fiat";
 
 /**
- * Payment processor that took a fiat donation. New gifts use "paypal";
- * "helcim" stays because the database still accepts rows with that value.
+ * Payment processor that took a fiat donation. New gifts use "helcim";
+ * "paypal" is on gifts made while PayPal was the processor.
  */
 export type FiatProcessor = "helcim" | "paypal";
 
@@ -98,7 +98,11 @@ export interface AdminResolveFlagInput {
 
 /** Group-by options for admin_donation_summary */
 export type DonationSummaryGroupBy =
-  "charity" | "day" | "week" | "month" | "payment_method";
+  | "charity"
+  | "day"
+  | "week"
+  | "month"
+  | "payment_method";
 
 /** Raw database row returned by admin_list_donations RPC (snake_case) */
 export interface AdminDonationListRow {

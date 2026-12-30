@@ -18,14 +18,13 @@ Deno.test("yen have no decimals, dollars have two", () => {
   assertEquals(toPayPalValue(3000, "JPY"), "3000");
 });
 
-Deno.test("currencies PayPal cannot take are refused", () => {
-  assertEquals(isGiftCurrency("CHF"), true);
-  assertEquals(isGiftCurrency("INR"), false);
+Deno.test("card gifts are made in US dollars only", () => {
+  assertEquals(isGiftCurrency("USD"), true);
+  assertEquals(isGiftCurrency("EUR"), false);
   assertEquals(isGiftCurrency("usd"), false);
 });
 
 Deno.test("fee cover follows (gift + fixed) / (1 - rate)", () => {
-  assertEquals(feeCoverMinor(10000, "USD"), 275);
-  assertEquals(feeCoverMinor(500, "USD"), 61);
-  assertEquals(feeCoverMinor(3000, "JPY"), 118);
+  assertEquals(feeCoverMinor(10000, "USD"), 282);
+  assertEquals(feeCoverMinor(500, "USD"), 38);
 });

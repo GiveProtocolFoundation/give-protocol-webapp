@@ -6,16 +6,14 @@ import { getEnv } from "./env";
  * @returns True when the checkout page is open
  */
 export function isCardCheckoutOpen(): boolean {
-  return getEnv("VITE_PAYPAL_CHECKOUT_ENABLED") === "true";
+  return getEnv("VITE_HELCIM_CHECKOUT_ENABLED") === "true";
 }
 
 /**
- * Whether monthly card/PayPal gifts are open on /checkout.
- * Requires both VITE_PAYPAL_CHECKOUT_ENABLED and VITE_MONTHLY_GIFTS_ENABLED.
- * @returns True when /checkout accepts recurring monthly card/PayPal gifts
+ * Whether /checkout takes monthly card gifts. It takes one-time gifts only: no
+ * monthly charges are set up with Helcim.
+ * @returns False
  */
 export function isMonthlyCardCheckoutOpen(): boolean {
-  return (
-    isCardCheckoutOpen() && getEnv("VITE_MONTHLY_GIFTS_ENABLED") === "true"
-  );
+  return false;
 }

@@ -17,7 +17,6 @@
 /scripts/check-checkout-headers.mjs   @drigobl @civicmastery
 /scripts/checkout-server.test.mjs     @drigobl @civicmastery
 /server.js                            @drigobl @civicmastery
-/netlify/plugins/                     @drigobl @civicmastery
 /vite.checkout.config.ts              @drigobl @civicmastery
 
 # CSP violation reporting collector
@@ -35,7 +34,9 @@
 # Payment integrations
 /src/checkout/                        @drigobl @civicmastery
 /src/components/checkout/             @drigobl @civicmastery
-/src/services/paypal/                 @drigobl @civicmastery
+/supabase/functions/helcim-*/         @drigobl @civicmastery
+/supabase/functions/card-webhook/     @drigobl @civicmastery
+/supabase/functions/process-refund/   @drigobl @civicmastery
 /supabase/functions/paypal-*/         @drigobl @civicmastery
 /src/config/cardCheckout.ts           @drigobl @civicmastery
 

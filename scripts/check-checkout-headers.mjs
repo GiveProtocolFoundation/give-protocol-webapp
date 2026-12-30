@@ -1,20 +1,14 @@
 /**
  * Checks a deployed site (PCI DSS 11.6.1): each page must come with exactly one
  * Content-Security-Policy header, the one in netlify.toml, and the checkout
- * page must run only its own scripts. Apple's domain file must arrive unchanged.
+ * page must run only its own scripts.
  *
  * Usage: node scripts/check-checkout-headers.mjs https://host [--preview]
- * With --preview the checkout policy must also allow the PayPal sandbox, and
- * the toolbar that Netlify adds to previews is accepted.
+ * With --preview the toolbar that Netlify adds to previews is accepted.
  */
 
 import { readFileSync } from "node:fs";
 import { get } from "node:https";
-import {
-  addSandbox,
-  APPLE_PAY_PATH,
-  readApplePayFile,
-} from "./checkout-csp.mjs";
 
 const [origin, mode] = process.argv.slice(2);
 if (!origin) throw new Error("Give the site to check, e.g. https://host");
@@ -37,12 +31,11 @@ const NETLIFY_TOOLBAR = '<script async src="/.netlify/scripts/cdp">';
 const toml = readFileSync(new URL("../netlify.toml", import.meta.url), "utf8");
 
 /** Read the policy that netlify.toml sets for a header rule */
-function readExpected({ rule, isCheckout }) {
+function readExpected({ rule }) {
   const block = toml
     .split("[[headers]]")
     .find((entry) => entry.includes(`for = "${rule}"`));
-  const csp = block.match(/Content-Security-Policy = "([^"]+)"/)[1];
-  return isCheckout && mode === "--preview" ? addSandbox(csp) : csp;
+  return block.match(/Content-Security-Policy = "([^"]+)"/)[1];
 }
 
 /** Find scripts of a checkout document that are not its own bundle */
@@ -90,14 +83,6 @@ for (const page of PAGES) {
   if (problem) problems.push(`${page.path}: ${problem}`);
   else console.log(`✓ ${page.path}`);
 }
-
-// Apple refuses a redirect, and a missing file would come back as the app.
-const file = await download(origin + APPLE_PAY_PATH);
-const isExpectedFile =
-  file.statusCode === 200 &&
-  file.body === readApplePayFile(mode === "--preview").toString();
-if (isExpectedFile) console.log(`✓ ${APPLE_PAY_PATH}`);
-else problems.push(`${APPLE_PAY_PATH}: wrong file (${file.statusCode})`);
 
 if (problems.length > 0) {
   throw new Error(`Header check FAILED:\n- ${problems.join("\n- ")}`);

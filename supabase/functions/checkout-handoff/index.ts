@@ -10,7 +10,7 @@
  *     Returns a token that works once, for 10 minutes. The app opens
  *     /checkout#h=<token>.
  *   redeem: the page exchanges it for a checkout token to pass to
- *     paypal-create-order. That token is not a sign-in and cannot read the
+ *     helcim-create-checkout. That token is not a sign-in and cannot read the
  *     account.
  */
 

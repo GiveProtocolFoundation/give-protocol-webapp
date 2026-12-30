@@ -5,6 +5,11 @@ import {
   assertEquals,
   assertRejects,
 } from "https://deno.land/std@0.168.0/testing/asserts.ts";
+import {
+  type HelcimClient,
+  HelcimError,
+  type HelcimTransaction,
+} from "../_shared/helcim-client.ts";
 import { HttpError } from "../_shared/json-endpoint.ts";
 import {
   type PayPalClient,
@@ -80,7 +85,11 @@ async function send(db: FakeDatabase, answer: () => PayPalObject) {
         supabaseUrl: "http://localhost:1",
         serviceKey: "key",
       },
+      getHelcim: () => {
+        throw new Error("Helcim must not be asked");
+      },
       getPayPal: () => paypal,
+      ipAddress: "192.0.2.1",
       background: (task) => void task,
     },
     "admin-1",
@@ -210,4 +219,132 @@ Deno.test("a gift from another processor is refused", async () => {
   );
   assertEquals(calls, 0);
   assertEquals(db.tables.fiat_refunds[0].status, "failed");
+});
+
+/** A settled Helcim payment of $25 */
+const HELCIM_PAYMENT: HelcimTransaction = {
+  transactionId: 987,
+  cardBatchId: 12,
+  status: "APPROVED",
+  type: "purchase",
+  amount: 25,
+  currency: "USD",
+};
+
+/**
+ * Refund a gift that Helcim took
+ * @param options - isSettled: whether the batch is closed; amountCents: amount
+ * to refund; answer: Helcim's answer to the refund
+ * @returns Fake database, the calls to Helcim, and the promised response
+ */
+function sendHelcim({
+  isSettled = true,
+  amountCents = 2500,
+  answer = () => ({ ...HELCIM_PAYMENT, transactionId: 988, type: "refund" }),
+}: {
+  isSettled?: boolean;
+  amountCents?: number;
+  answer?: () => HelcimTransaction;
+} = {}) {
+  const db = createFakeDatabase({
+    tables: { fiat_refunds: [{ id: REFUND_ID, status: "approved" }] },
+    rpc: {
+      admin_process_refund: () => ({
+        success: true,
+        refund_id: REFUND_ID,
+        resumed: false,
+        amount_cents: amountCents,
+        currency: "USD",
+        processor: "helcim",
+        transaction_id: "987",
+      }),
+      record_helcim_refund: () => ({ found: true, completed_now: true }),
+    },
+  });
+  const asked: unknown[][] = [];
+  /** Answer one call that moves money */
+  const move =
+    (name: string) =>
+    (...args: unknown[]) => {
+      asked.push([name, ...args]);
+      return new Promise((resolve) => resolve(answer()));
+    };
+  const helcim = {
+    getTransaction: () => Promise.resolve(HELCIM_PAYMENT),
+    isBatchClosed: () => Promise.resolve(isSettled),
+    refund: move("refund"),
+    reverse: move("reverse"),
+  } as unknown as HelcimClient;
+  const response = handleRefund(
+    {
+      context: {
+        supabase: db.client,
+        supabaseUrl: "http://localhost:1",
+        serviceKey: "key",
+      },
+      getHelcim: () => helcim,
+      getPayPal: () => {
+        throw new Error("PayPal must not be asked");
+      },
+      ipAddress: "192.0.2.1",
+      background: (task) => void task,
+    },
+    "admin-1",
+    REQUEST,
+  );
+  return { db, asked, response };
+}
+
+const HELCIM_DETAILS = { idempotencyKey: REFUND_ID, ipAddress: "192.0.2.1" };
+
+Deno.test("a settled Helcim gift is refunded", OPTIONS, async () => {
+  const { db, asked, response } = sendHelcim({ amountCents: 1000 });
+  assertEquals((await response).status, "completed");
+  assertEquals(asked, [["refund", "987", 10, HELCIM_DETAILS]]);
+  const call = db.rpcCalls.find(({ name }) => name === "record_helcim_refund");
+  assertEquals(call?.args.p_transaction_id, "987");
+  assertEquals(call?.args.p_refund_transaction_id, "988");
+  assertEquals(call?.args.p_local_refund_id, REFUND_ID);
+});
+
+Deno.test("an unsettled Helcim gift is reversed", OPTIONS, async () => {
+  const { asked, response } = sendHelcim({ isSettled: false });
+  assertEquals((await response).status, "completed");
+  assertEquals(asked, [["reverse", "987", HELCIM_DETAILS]]);
+});
+
+Deno.test("part of an unsettled Helcim gift must wait", async () => {
+  const { db, asked, response } = sendHelcim({
+    isSettled: false,
+    amountCents: 1000,
+  });
+  await assertRejects(() => response, HttpError, "after it has settled");
+  assertEquals(asked, []);
+  assertEquals(db.tables.fiat_refunds[0].status, "failed");
+});
+
+Deno.test("a refund Helcim refuses is marked failed", async () => {
+  const refused = sendHelcim({
+    answer: () => {
+      throw new HelcimError(400, "Card transaction cannot be refunded");
+    },
+  });
+  await assertRejects(() => refused.response, HttpError, "cannot be refunded");
+  assertEquals(refused.db.tables.fiat_refunds[0].status, "failed");
+
+  const declined = sendHelcim({
+    answer: () => ({ ...HELCIM_PAYMENT, status: "DECLINED" }),
+  });
+  await assertRejects(() => declined.response, HttpError, "declined");
+  assertEquals(declined.db.tables.fiat_refunds[0].status, "failed");
+});
+
+Deno.test("no answer from Helcim leaves the refund processing", async () => {
+  const { db, response } = sendHelcim({
+    answer: () => {
+      throw new TypeError("timeout");
+    },
+  });
+  assertEquals((await response).status, "processing");
+  assertEquals(db.tables.fiat_refunds[0].status, "processing");
 });

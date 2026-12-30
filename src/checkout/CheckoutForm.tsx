@@ -20,18 +20,13 @@ import {
   giftUrl,
 } from "./gift";
 import { GiftFields } from "./GiftFields";
-import { MonthlyAgreement } from "./MonthlyAgreement";
 import { Notice } from "./Notice";
 import { PageFrame } from "./PageFrame";
-import { PaymentMethods } from "./PaymentMethods";
 import { PaymentOutcome } from "./PaymentOutcome";
-import { findOrder } from "./storedOrders";
+import { PaymentWindow } from "./PaymentWindow";
 import { TextField } from "./TextField";
+import { useCheckout } from "./useCheckout";
 import { useGiftForm } from "./useGiftForm";
-import { usePayPalCheckout } from "./usePayPalCheckout";
-
-/** Change this when the text of checkout.monthly.agree changes */
-const MONTHLY_TERMS_VERSION = "monthly-v1";
 
 interface CheckoutFormProps {
   config: CheckoutConfig;
@@ -64,9 +59,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   const { t, i18n } = useTranslation();
   const [donor, setDonor] = useState<Donor | null>(null);
   const { values, change, errors, giftMinor, isComplete, showErrors } =
-    useGiftForm(
-      config.hasMonthly ? initialGift : { ...initialGift, isMonthly: false },
-    );
+    useGiftForm(initialGift);
   const { gift } = values;
 
   useEffect(
@@ -107,13 +100,6 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
                 version: ART9_DONATION_CONSENT.version,
                 locale: i18n.language,
               },
-              ...(gift.isMonthly && {
-                donationType: "subscription" as const,
-                monthlyTerms: {
-                  version: MONTHLY_TERMS_VERSION,
-                  locale: i18n.language,
-                },
-              }),
             },
             totalMinor,
             charityName,
@@ -133,20 +119,23 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
       i18n.language,
     ],
   );
-  const checkout = usePayPalCheckout(config, confirmed);
-  const { state } = checkout;
+  const { state, start, handleMessage } = useCheckout(config, confirmed);
 
   const fields = useRef<HTMLFieldSetElement>(null);
-  const canPay = useCallback(() => {
-    if (!isComplete) {
-      // The errors must be on the page before the first one can get focus.
-      flushSync(showErrors);
-      fields.current
-        ?.querySelector<HTMLInputElement>('[aria-invalid="true"]')
-        ?.focus();
+  const handlePay = useCallback(() => {
+    if (isComplete) {
+      start();
+      return;
     }
-    return isComplete;
-  }, [isComplete, showErrors]);
+    // The errors must be on the page before the first one can get focus.
+    flushSync(showErrors);
+    fields.current
+      ?.querySelector<HTMLInputElement>('[aria-invalid="true"]')
+      ?.focus();
+  }, [isComplete, showErrors, start]);
+  const handleCancel = useCallback(() => {
+    handleMessage({ status: "closed" });
+  }, [handleMessage]);
 
   const handleName = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -163,12 +152,11 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
     [change],
   );
 
-  const order = state.phase === "done" ? findOrder(state.orderId) : null;
-  if (state.phase === "done" && order) {
+  if (state.phase === "done") {
     return (
       <PaymentOutcome
         config={config}
-        order={order}
+        order={state.order}
         settlement={state.settlement}
       />
     );
@@ -186,7 +174,6 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
           values={values}
           change={change}
           error={errors?.amount ?? null}
-          hasMonthly={config.hasMonthly}
           giftMinor={giftMinor}
         />
         <TextField
@@ -212,47 +199,37 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
           error={errors?.consent ?? null}
           charityName={charityName}
         />
-        {gift.isMonthly && totalText && (
-          <MonthlyAgreement
-            hasAgreed={values.hasAgreedMonthly}
-            change={change}
-            error={errors?.monthly ?? null}
-            totalText={totalText}
-          />
-        )}
       </fieldset>
       {problem && (
         <Notice tone="error">
-          {t(`checkout.problem.${problem}`)} {t("checkout.notCharged")}
+          {t(`checkout.problem.${problem}`)}{" "}
+          {problem !== "cancelled" && t("checkout.notCharged")}
         </Notice>
       )}
       {isBusy && <Notice tone="info">{t("checkout.busy")}</Notice>}
-      <PaymentMethods
-        config={config}
-        currency={gift.currency}
-        totalMinor={totalMinor}
-        checkout={checkout}
-        donorName={name}
-        canPay={canPay}
-        isBusy={isBusy}
-        isMonthly={gift.isMonthly}
-        payLabel={
-          totalText
-            ? t(
-                gift.isMonthly
-                  ? "checkout.payCardMonthly"
-                  : "checkout.payCardAmount",
-                { amount: totalText },
-              )
-            : t("checkout.payCard")
-        }
-      />
+      <button
+        type="button"
+        onClick={handlePay}
+        disabled={isBusy}
+        className="w-full rounded-md bg-emerald-700 px-5 py-3 text-lg font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
+      >
+        {totalText
+          ? t("checkout.payCardAmount", { amount: totalText })
+          : t("checkout.payCard")}
+      </button>
       <p className="text-center text-xs text-gray-600">
-        {t(gift.isMonthly ? "checkout.monthly.saved" : "checkout.oneTime")}{" "}
+        {t("checkout.oneTime")}{" "}
         <a href="/privacy" target="_blank" rel="noopener" className="underline">
           {t("checkout.privacy")}
         </a>
       </p>
+      {state.phase === "paying" && (
+        <PaymentWindow
+          paymentToken={state.paymentToken}
+          onMessage={handleMessage}
+          onCancel={handleCancel}
+        />
+      )}
     </PageFrame>
   );
 };

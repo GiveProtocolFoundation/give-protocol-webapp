@@ -21,7 +21,7 @@ const enabledCurrencies = getEnabledCurrencies();
  * Native select dropdown for fiat currency selection.
  * Format: "USD — US Dollar"
  * @param {FiatCurrencySelectorProps} props - Component props
- * @returns {React.ReactElement} The FiatCurrencySelector component
+ * @returns {React.ReactElement | null} The selector, or null when there is one currency
  */
 export const FiatCurrencySelector: React.FC<FiatCurrencySelectorProps> = ({
   value,
@@ -39,6 +39,8 @@ export const FiatCurrencySelector: React.FC<FiatCurrencySelectorProps> = ({
     [onChange],
   );
 
+  // There is nothing to choose while card gifts use one currency.
+  if (enabledCurrencies.length < 2) return null;
   return (
     <div className="space-y-1.5">
       <label

@@ -33,9 +33,9 @@ describe("Privacy", () => {
     );
   });
 
-  it("names PayPal as the card processor", () => {
+  it("names Helcim as the card processor", () => {
     const { container } = render(<Privacy />);
-    expect(container.textContent).toContain("Payment processing (PayPal)");
-    expect(container.textContent).not.toContain("Helcim");
+    expect(container.textContent).toContain("Payment processing (Helcim)");
+    expect(container.textContent).not.toContain("PayPal");
   });
 });

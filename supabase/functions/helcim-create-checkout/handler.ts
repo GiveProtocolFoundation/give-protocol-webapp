@@ -1,9 +1,8 @@
 /**
- * Creating a PayPal order for a gift.
- * @module paypal-create-order/handler
+ * Starting a card gift with Helcim.
+ * @module helcim-create-checkout/handler
  */
 
-import { resolveAllowedOrigin, getAllowedOrigins } from "../_shared/cors.ts";
 import {
   type DonorAccount,
   identifyDonor,
@@ -21,28 +20,22 @@ import {
   readRecipient,
   type Recipient,
 } from "../_shared/gift-details.ts";
+import type { HelcimClient } from "../_shared/helcim-client.ts";
+import { createInvoiceNumber } from "../_shared/helcim-payment.ts";
 import { HttpError, type JsonBody } from "../_shared/json-endpoint.ts";
-import { toMajorUnits, toPayPalValue } from "../_shared/money.ts";
+import { toMajorUnits } from "../_shared/money.ts";
 import { limitAttempts } from "../_shared/payment-rate-limit.ts";
-import type { PayPalClient, PayPalObject } from "../_shared/paypal-client.ts";
 import { feeCoverMinor } from "../_shared/processor-fees.ts";
-import { type DonationType, resolveNames } from "../_shared/receipt-context.ts";
+import { resolveNames } from "../_shared/receipt-context.ts";
 import { createToken, isToken, sha256Hex } from "../_shared/secure-token.ts";
 
 const MAX_ATTEMPTS = 20;
-const METHODS = ["card", "paypal", "venmo", "google_pay", "apple_pay"] as const;
-type Method = (typeof METHODS)[number];
-/** Methods that PayPal can charge again without the donor */
-const MONTHLY_METHODS: readonly Method[] = ["card", "paypal"];
-
-const BRAND_NAME = "Give Protocol";
-const DEFAULT_SITE = "https://giveprotocol.io";
-/** PayPal cuts descriptions here */
+/** Keeps the invoice line readable */
 const MAX_DESCRIPTION = 127;
 /** Sessions in these states already took, or may have taken, a payment */
 const PAID_STATES = ["capturing", "captured", "pending", "recorded"];
 
-/** Everything known about the gift before the order is created */
+/** Everything known about the gift before the payment starts */
 interface Gift {
   donor: DonorAccount | null;
   recipient: Recipient;
@@ -50,38 +43,6 @@ interface Gift {
   coverFees: boolean;
   consent: Consent & { consentedAt: string };
   handoffId: string | null;
-}
-
-/**
- * Read the payment method
- * @param body - Request body
- * @returns Payment method
- */
-function readMethod(body: JsonBody): Method {
-  const method = METHODS.find((entry) => entry === body.method);
-  if (!method) throw new HttpError(400, "Invalid method");
-  return method;
-}
-
-/** The donor's agreement to be charged every month */
-type MonthlyTerms = Consent & { agreedAt: string };
-
-/**
- * Read whether this is a monthly gift
- * @param body - Request body
- * @param method - Payment method
- * @returns The agreement to monthly charges, or null for a one-time gift
- */
-function readMonthlyTerms(body: JsonBody, method: Method): MonthlyTerms | null {
-  if (body.donationType !== "subscription") return null;
-  if (!MONTHLY_METHODS.includes(method)) {
-    throw new HttpError(400, "Monthly gifts can be paid by card or PayPal");
-  }
-  const terms = readConsent(body.monthlyTerms);
-  if (!terms) {
-    throw new HttpError(400, "Agreement to monthly payments is required");
-  }
-  return { ...terms, agreedAt: new Date().toISOString() };
 }
 
 /**
@@ -239,152 +200,66 @@ function readWallet(body: JsonBody): string | null {
 }
 
 /**
- * Tell PayPal how the donor will pay. Google Pay adds its card in the browser;
- * Apple Pay sends everything from there.
- * @param method - Payment method
- * @param site - Origin of the checkout page
- * @param isMonthly - Whether PayPal must save the payment method
- * @returns payment_source, or nothing
- */
-function buildPaymentSource(
-  method: Method,
-  site: string,
-  isMonthly: boolean,
-): PayPalObject {
-  const urls = {
-    return_url: `${site}/checkout/return`,
-    cancel_url: `${site}/checkout/return?cancelled=1`,
-  };
-  const wallet = {
-    brand_name: BRAND_NAME,
-    shipping_preference: "NO_SHIPPING",
-    user_action: "PAY_NOW",
-  };
-  const saving = isMonthly ? buildSaving(method) : {};
-  switch (method) {
-    case "card":
-      return {
-        payment_source: {
-          card: {
-            attributes: { verification: { method: "SCA_WHEN_REQUIRED" } },
-            experience_context: urls,
-            ...saving,
-          },
-        },
-      };
-    case "paypal":
-      return {
-        payment_source: {
-          paypal: { experience_context: { ...wallet, ...urls }, ...saving },
-        },
-      };
-    case "venmo":
-      return { payment_source: { venmo: { experience_context: wallet } } };
-    case "google_pay":
-      return {
-        payment_source: {
-          google_pay: {
-            attributes: { verification: { method: "SCA_WHEN_REQUIRED" } },
-            experience_context: urls,
-          },
-        },
-      };
-    default:
-      return {};
-  }
-}
-
-/**
- * Tell PayPal to save the payment method when the first payment succeeds, and
- * that the donor agreed to monthly charges
- * @param method - Card or PayPal
- * @returns Attributes and stored_credential for payment_source
- */
-function buildSaving(method: Method): PayPalObject {
-  if (method === "card") {
-    return {
-      attributes: {
-        verification: { method: "SCA_WHEN_REQUIRED" },
-        vault: { store_in_vault: "ON_SUCCESS" },
-      },
-      stored_credential: {
-        payment_initiator: "CUSTOMER",
-        payment_type: "RECURRING",
-        usage: "FIRST",
-      },
-    };
-  }
-  return {
-    attributes: {
-      vault: {
-        store_in_vault: "ON_SUCCESS",
-        usage_type: "MERCHANT",
-        customer_type: "CONSUMER",
-        usage_pattern: "RECURRING_PREPAID",
-        description: `Monthly donation to ${BRAND_NAME}`,
-        // One token per monthly gift, so that ending one keeps the others.
-        permit_multiple_payment_tokens: true,
-      },
-    },
-  };
-}
-
-/**
- * Create the PayPal order and tie it to the session
+ * Open the HelcimPay.js session for a stored gift
  * @param context - Database and settings
- * @param paypal - PayPal client
- * @param sessionId - Checkout session, sent to PayPal as custom_id
- * @param order - Order without its custom_id
- * @returns PayPal order id
+ * @param helcim - Helcim client
+ * @param session - Checkout session, with the invoice number that ties the
+ * payment to it
+ * @param gift - Total in major units, and text for the invoice
+ * @returns Token for the payment window
  */
-async function placeOrder(
+async function openPayment(
   context: FunctionContext,
-  paypal: PayPalClient,
-  sessionId: string,
-  order: PayPalObject,
+  helcim: HelcimClient,
+  session: { id: string; invoiceNumber: string },
+  gift: { total: number; currency: string; description: string },
 ): Promise<string> {
-  let orderId: string;
+  const { total, currency, description } = gift;
   try {
-    const created = await paypal.createOrder(order, sessionId);
-    if (typeof created.id !== "string") throw new Error("PayPal sent no order");
-    orderId = created.id;
+    return await helcim.createCheckout({
+      paymentType: "purchase",
+      paymentMethod: "cc",
+      amount: total,
+      currency,
+      // Part of a gift would not match the session.
+      allowPartial: 0,
+      invoiceRequest: {
+        invoiceNumber: session.invoiceNumber,
+        currency,
+        lineItems: [{ description, quantity: 1, price: total }],
+      },
+      customStyling: { brandColor: "047857", ctaButtonText: "donate" },
+    });
   } catch (error) {
-    console.error("PayPal order was not created:", error);
+    console.error("Helcim checkout was not created:", error);
     await context.supabase
       .from("checkout_sessions")
       .update({ state: "failed" })
-      .eq("id", sessionId);
+      .eq("id", session.id);
     throw new HttpError(502, "The payment could not be started");
   }
-
-  const { error } = await context.supabase
-    .from("checkout_sessions")
-    .update({ paypal_order_id: orderId })
-    .eq("id", sessionId);
-  // Without this link the order can never be captured, so nobody is charged.
-  if (error) throw error;
-  return orderId;
 }
 
 /**
- * Handle a paypal-create-order request
+ * Handle a helcim-create-checkout request
  * @param context - Database and settings
- * @param paypal - PayPal client
+ * @param helcim - Helcim client
  * @param req - Incoming request
  * @param body - Request body
- * @returns Order id, session token and the total computed here
+ * @returns Tokens for the payment window and for confirming the payment, and
+ * the total computed here
  */
-export async function handleCreateOrder(
+export async function handleCreateCheckout(
   context: FunctionContext,
-  paypal: PayPalClient,
+  helcim: HelcimClient,
   req: Request,
   body: JsonBody,
 ): Promise<JsonBody> {
   const { supabase, serviceKey } = context;
   rejectClientDonorId(body);
-  const method = readMethod(body);
-  const monthlyTerms = readMonthlyTerms(body, method);
-  const donationType: DonationType = monthlyTerms ? "subscription" : "one-time";
+  if (body.donationType === "subscription") {
+    throw new HttpError(400, "Monthly gifts are not available yet");
+  }
   const wallet = readWallet(body);
   await limitAttempts(supabase, req, "create", MAX_ATTEMPTS, serviceKey);
 
@@ -394,21 +269,20 @@ export async function handleCreateOrder(
   const contact = readContact(body, gift.donor);
 
   const { giftMinor, currency } = gift.amount;
-  if (method === "venmo" && currency !== "USD") {
-    throw new HttpError(400, "Venmo gifts must be in USD");
-  }
   const feeMinor = gift.coverFees ? feeCoverMinor(giftMinor, currency) : 0;
   const totalMinor = giftMinor + feeMinor;
+  const total = toMajorUnits(totalMinor, currency);
 
   const checkoutToken = createToken();
+  const invoiceNumber = createInvoiceNumber();
   const { data: session, error } = await supabase
     .from("checkout_sessions")
     .insert({
       checkout_token: await sha256Hex(checkoutToken),
-      provider: "paypal",
-      donation_type: donationType,
-      monthly_terms: monthlyTerms,
-      amount: toMajorUnits(totalMinor, currency),
+      provider: "helcim",
+      invoice_number: invoiceNumber,
+      donation_type: "one-time",
+      amount: total,
       currency,
       gift_minor: giftMinor,
       fee_cover_minor: feeMinor,
@@ -436,38 +310,27 @@ export async function handleCreateOrder(
     causeId: gift.recipient.causeId ?? undefined,
     fundId: gift.recipient.fundId ?? undefined,
     amountUsd: 0,
-    donationType,
+    donationType: "one-time",
   });
   const recipientName = withRecommendation(
     FOUNDATION_NAME,
     names.charityName ?? names.causeName ?? names.fundName,
   );
-  const site =
-    resolveAllowedOrigin(req.headers.get("origin"), getAllowedOrigins()) ??
-    DEFAULT_SITE;
-
-  const orderId = await placeOrder(context, paypal, session.id, {
-    intent: "CAPTURE",
-    purchase_units: [
-      {
-        custom_id: session.id,
-        description:
-          `${monthlyTerms ? "Monthly donation" : "Donation"} to ${recipientName}`.slice(
-            0,
-            MAX_DESCRIPTION,
-          ),
-        amount: {
-          currency_code: currency,
-          value: toPayPalValue(totalMinor, currency),
-        },
-      },
-    ],
-    ...buildPaymentSource(method, site, monthlyTerms !== null),
-  });
+  const paymentToken = await openPayment(
+    context,
+    helcim,
+    { id: session.id, invoiceNumber },
+    {
+      total,
+      currency,
+      description: `Donation to ${recipientName}`.slice(0, MAX_DESCRIPTION),
+    },
+  );
 
   return {
-    orderId,
+    orderId: invoiceNumber,
     checkoutToken,
+    paymentToken,
     expiresAt: session.expires_at,
     giftMinor,
     feeCoverMinor: feeMinor,

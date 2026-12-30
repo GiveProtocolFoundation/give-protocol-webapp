@@ -23,16 +23,11 @@ export const ZERO_DECIMAL_CURRENCIES = [
   "XPF",
 ];
 
-/** Currencies a card gift can be made in; matches src/config/fiatCurrencies.ts */
-export const GIFT_CURRENCIES = [
-  "USD",
-  "EUR",
-  "GBP",
-  "CAD",
-  "AUD",
-  "JPY",
-  "CHF",
-] as const;
+/**
+ * Currencies a card gift can be made in; matches src/config/fiatCurrencies.ts.
+ * Helcim settles US accounts in US dollars only.
+ */
+export const GIFT_CURRENCIES = ["USD"] as const;
 
 export type GiftCurrency = (typeof GIFT_CURRENCIES)[number];
 

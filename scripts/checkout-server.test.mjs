@@ -11,7 +11,6 @@ import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { addSandbox } from "./checkout-csp.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PATHS = [
@@ -105,8 +104,7 @@ async function checkServer({ mode, cwd, port, paths, expected }) {
   }
 }
 
-const live = { ...readRule("/*"), ...readRule("/checkout") };
-const sandbox = { ...live, [CSP]: addSandbox(live[CSP]) };
+const expected = { ...readRule("/*"), ...readRule("/checkout") };
 
 // Production reads dist/client from the working directory, so a copy of the
 // checkout page is enough and the full server build is not needed.
@@ -122,14 +120,14 @@ try {
       cwd: site,
       port: 5391,
       paths: [...PATHS, ENCODED_PATH],
-      expected: live,
+      expected,
     })),
     ...(await checkServer({
       mode: "development",
       cwd: root,
       port: 5392,
       paths: PATHS,
-      expected: sandbox,
+      expected,
     })),
   ];
   if (problems.length > 0) {

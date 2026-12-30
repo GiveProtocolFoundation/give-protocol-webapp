@@ -1,44 +1,38 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  jest,
-} from "@jest/globals";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "@jest/globals";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { CheckoutPage } from "../CheckoutPage";
 import { initCheckoutI18n } from "../i18n";
 import { findOrder, storeOrder } from "../storedOrders";
 import {
   CHARITY_ID,
   fakeBackend,
-  fakePayPal,
   orderReply,
   storedOrder,
 } from "../testing/fakes";
 import {
   CHARITY,
-  DECLINED,
   fillForm,
+  findWindow,
   open,
   openForm,
+  pay,
+  PENDING,
   RECORDED,
+  report,
   sentTo,
 } from "../testing/page";
 
-/** Press the card button */
-function payByCard(): void {
-  fireEvent.click(screen.getByRole("button", { name: /by card/ }));
-}
+const CREATE = "helcim-create-checkout";
+const CONFIRM = "helcim-confirm-payment";
+const PAID: [string, unknown] = [
+  "SUCCESS",
+  { data: { data: { transactionId: 987 }, hash: "x" } },
+];
 
 describe("CheckoutPage", () => {
   beforeEach(() => {
     localStorage.clear();
     initCheckoutI18n();
-  });
-  afterEach(() => {
-    jest.restoreAllMocks();
   });
 
   it("stays closed without settings", () => {
@@ -55,37 +49,37 @@ describe("CheckoutPage", () => {
     expect(await screen.findByText(/doesn't name a charity/)).toBeTruthy();
   });
 
-  it("shows what is missing and creates no order", async () => {
+  it("shows what is missing and starts no payment", async () => {
     const requests = fakeBackend({ charity_profiles: [CHARITY] });
-    await openForm(fakePayPal());
-    payByCard();
+    await openForm();
+    pay();
     expect(screen.getByText("Enter your full name.")).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByLabelText("Full name"));
-    fillForm();
-    payByCard();
-    expect(screen.getByText(/Check the card number/)).toBeTruthy();
-    expect(sentTo(requests, "paypal-create-order")).toHaveLength(0);
+    expect(sentTo(requests, CREATE)).toHaveLength(0);
   });
 
-  it("creates a new order after a declined card", async () => {
+  it("starts a new payment after a declined card", async () => {
     const requests = fakeBackend({
       charity_profiles: [CHARITY],
-      "paypal-create-order": [orderReply("A"), orderReply("B")],
-      "paypal-capture-order": [DECLINED, RECORDED],
+      [CREATE]: [orderReply("A"), orderReply("B")],
+      [CONFIRM]: [RECORDED],
     });
-    const paypal = fakePayPal();
-    await openForm(paypal);
+    await openForm();
     fillForm();
-    act(() => paypal.setCardValid(true));
-    payByCard();
+    pay();
+    expect((await findWindow()).src).toContain("/helcim-pay/payment-A?");
+    await report("A", ["ABORTED", "Declined"]);
     expect(
       await screen.findByText(/was declined.*You have not been charged/),
     ).toBeTruthy();
-    payByCard();
+    expect(sentTo(requests, CONFIRM)).toHaveLength(0);
+
+    pay();
+    expect((await findWindow()).src).toContain("/helcim-pay/payment-B?");
+    // Helcim's window also reports that it closes.
+    await report("B", PAID, ["HIDE"]);
     expect(await screen.findByText(/payment of \$25\.00/)).toBeTruthy();
-    expect(paypal.submittedOrders).toEqual(["A", "B"]);
-    expect(sentTo(requests, "paypal-create-order")[0].body).toEqual({
-      method: "card",
+    expect(sentTo(requests, CREATE)[0].body).toEqual({
       giftMinor: 2500,
       currency: "USD",
       coverFees: false,
@@ -94,165 +88,106 @@ describe("CheckoutPage", () => {
       donor: { name: "Ana Donor", email: "ana@example.com" },
       art9Consent: { version: "art9-donation-v1", locale: "en" },
     });
-    expect(window.location.search).toBe("?token=B");
+    expect(sentTo(requests, CONFIRM).map(({ body }) => body)).toEqual([
+      { checkoutToken: "token-B", transactionId: "987" },
+    ]);
+    expect(window.location.search).toBe("?order=B");
+    expect(findOrder("B")?.transactionId).toBe("987");
   });
 
   it("sends a fund gift with the Foundation as the recipient", async () => {
     const requests = fakeBackend({
       portfolio_funds: [{ body: [{ name: "Green Fund" }] }],
-      "paypal-create-order": [orderReply("A")],
-      "paypal-capture-order": [RECORDED],
+      [CREATE]: [orderReply("A")],
     });
-    const paypal = fakePayPal();
     await openForm(
-      paypal,
       `/checkout?fund=${CHARITY_ID}&amount=25&currency=USD&fees=0`,
     );
     expect(
       screen.getAllByText(/Give Protocol Foundation \(Green Fund\)/).length,
     ).toBeGreaterThan(0);
     fillForm();
-    act(() => paypal.setCardValid(true));
-    payByCard();
-    expect(await screen.findByText(/payment of \$25\.00/)).toBeTruthy();
-    const [{ body }] = sentTo(requests, "paypal-create-order");
+    pay();
+    await findWindow();
+    const [{ body }] = sentTo(requests, CREATE);
     expect(body).toMatchObject({ givingType: "cef", fundId: CHARITY_ID });
     expect(body).not.toHaveProperty("charityId");
   });
 
-  it("takes no payment when the bank check fails or is closed", async () => {
-    const requests = fakeBackend({
+  it("returns to the form when the donor closes the window", async () => {
+    fakeBackend({
       charity_profiles: [CHARITY],
-      "paypal-create-order": [orderReply("A")],
+      [CREATE]: [orderReply("A")],
+      [CONFIRM]: [PENDING],
     });
-    const paypal = fakePayPal();
-    paypal.cardResults.push(
-      { state: "canceled" },
-      { state: "failed", data: { liabilityShift: "NO" } },
-    );
-    await openForm(paypal);
+    await openForm();
     fillForm();
-    act(() => paypal.setCardValid(true));
-    payByCard();
+    pay();
+    await findWindow();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel and go back" }));
     expect(await screen.findByText(/was cancelled/)).toBeTruthy();
-    payByCard();
-    expect(await screen.findByText(/bank couldn't confirm/)).toBeTruthy();
-    expect(sentTo(requests, "paypal-capture-order")).toHaveLength(0);
+    // The donor may have closed it just after paying.
+    expect(document.body.textContent).not.toMatch(/not been charged/);
+    expect(screen.queryByTitle("Card payment")).toBeNull();
+  });
+
+  it("shows a payment that was recorded before the window closed", async () => {
+    fakeBackend({
+      charity_profiles: [CHARITY],
+      [CREATE]: [orderReply("A")],
+      [CONFIRM]: [RECORDED],
+    });
+    await openForm();
+    fillForm();
+    pay();
+    await findWindow();
+    await report("A", ["HIDE"]);
+    expect(await screen.findByText(/payment of \$25\.00/)).toBeTruthy();
   });
 
   it("stops when the server's total is not the one shown", async () => {
     fakeBackend({
       charity_profiles: [CHARITY],
-      "paypal-create-order": [orderReply("A", 2600)],
+      [CREATE]: [orderReply("A", 2600)],
     });
-    const paypal = fakePayPal();
-    await openForm(paypal);
+    await openForm();
     fillForm();
-    act(() => paypal.setCardValid(true));
-    payByCard();
+    pay();
     expect(await screen.findByText(/couldn't start the payment/)).toBeTruthy();
-    expect(paypal.submittedOrders).toEqual([]);
+    expect(screen.queryByTitle("Card payment")).toBeNull();
   });
 
-  it("opens PayPal at once and ignores errors while it takes the payment", async () => {
-    fakeBackend({
-      charity_profiles: [CHARITY],
-      "paypal-create-order": [orderReply("A")],
-      "paypal-capture-order": [RECORDED],
-    });
-    const paypal = fakePayPal(["paypal"]);
-    paypal.startWallet.mockReturnValue(new Promise(jest.fn()));
-    await openForm(paypal);
-    const button = document.querySelector("paypal-button");
-    if (!button) throw new Error("No PayPal button");
-    fillForm();
-    fireEvent.click(button);
-    // Synchronous, or the browser would block the pop-up.
-    expect(paypal.startWallet).toHaveBeenCalledTimes(1);
-    const [options, order] = paypal.startWallet.mock.calls[0];
-    expect(options).toEqual({ presentationMode: "auto" });
-    await act(async () => {
-      const { orderId } = await order;
-      const approval = paypal.wallet.callbacks?.onApprove({ orderId });
-      paypal.wallet.callbacks?.onError(new Error("Window closed"));
-      await approval;
-    });
-    expect(screen.getByText(/payment of \$25\.00/)).toBeTruthy();
-  });
-
-  it("clears a stale SDK instance on Try again and enforces >=44px retry touch target", async () => {
+  it("treats a monthly link as a one-time gift", async () => {
     fakeBackend({ charity_profiles: [CHARITY] });
-    const brokenPayPal = fakePayPal();
-    const freshPayPal = fakePayPal();
-    const brokenFindEligible = jest.fn(() =>
-      Promise.reject(new Error("Eligibility check failed")),
-    );
-    brokenPayPal.sdk.findEligibleMethods = brokenFindEligible;
-
-    let instanceCalls = 0;
-    window.paypal = {
-      createInstance: () => {
-        instanceCalls += 1;
-        return Promise.resolve(
-          instanceCalls === 1 ? brokenPayPal.sdk : freshPayPal.sdk,
-        );
-      },
-    };
-    const appendSpy = jest
-      .spyOn(document.head, "appendChild")
-      .mockImplementation(<Added extends Node>(node: Added): Added => {
-        setTimeout(() => node.dispatchEvent(new Event("load")));
-        return node;
-      });
-
-    open(`/checkout?charity=${CHARITY_ID}&amount=25&currency=USD&fees=0`);
-
-    const retryBtn = await screen.findByRole("button", { name: "Try again" });
-    expect(retryBtn.className).toContain("min-h-11");
-    expect(brokenFindEligible).toHaveBeenCalledTimes(1);
-
-    fireEvent.click(retryBtn);
-
-    // Must create a fresh SDK instance without re-querying the stale broken SDK
-    expect(await screen.findByRole("button", { name: /by card/ })).toBeTruthy();
-    expect(brokenFindEligible).toHaveBeenCalledTimes(1);
-    expect(instanceCalls).toBe(2);
-    appendSpy.mockRestore();
+    await openForm(`/checkout?charity=${CHARITY_ID}&frequency=monthly`);
+    expect(document.body.textContent).not.toMatch(/monthly/i);
   });
 });
 
-describe("Return from PayPal", () => {
+describe("Reloading the outcome", () => {
   beforeEach(() => {
     localStorage.clear();
     initCheckoutI18n();
   });
 
-  it("takes the payment of an order from this browser", async () => {
-    const requests = fakeBackend({ "paypal-capture-order": [RECORDED] });
+  it("asks again about a payment from this browser", async () => {
+    const requests = fakeBackend({ [CONFIRM]: [RECORDED] });
     storeOrder(storedOrder);
-    open("/checkout/return?token=ORDER-1&PayerID=X");
+    open("/checkout/return?order=GP-1");
     expect(await screen.findByText(/\$25\.00 for Green Earth/)).toBeTruthy();
-    expect(requests[0].body.checkoutToken).toBe("token-1");
-  });
-
-  it("does nothing for a cancelled payment and offers the same gift", () => {
-    const requests = fakeBackend({});
-    storeOrder(storedOrder);
-    open("/checkout/return?cancelled=1&token=ORDER-1");
-    expect(screen.getByText(/cancelled.*not been charged/)).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: "Try again" }).getAttribute("href"),
-    ).toBe(storedOrder.formUrl);
-    expect(requests).toHaveLength(0);
+    expect(requests[0].body).toEqual({
+      checkoutToken: "token-1",
+      transactionId: "987",
+    });
   });
 
   it("does not claim that an unknown payment was not charged", () => {
-    open("/checkout/return?token=OTHER");
+    open("/checkout/return?order=OTHER");
     expect(screen.getByRole("status").textContent).toMatch(/no record/);
     expect(document.body.textContent).not.toMatch(/not been charged/);
   });
 
-  it("forgets orders that the server no longer accepts", () => {
+  it("forgets old payments", () => {
     const expiresAt = new Date(0).toISOString();
     storeOrder({ ...storedOrder, orderId: "OLD", expiresAt });
     expect(findOrder("OLD")).toBeUndefined();

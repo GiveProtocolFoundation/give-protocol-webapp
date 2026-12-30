@@ -1,13 +1,6 @@
-import React, { useCallback, useId } from "react";
+import React, { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  formatMoney,
-  GIFT_CURRENCIES,
-  type GiftCurrency,
-  type GiftDraft,
-  giftTotals,
-} from "./gift";
-import { FrequencyFields } from "./FrequencyFields";
+import { formatMoney, type GiftDraft, giftTotals } from "./gift";
 import { TextField } from "./TextField";
 import type { ChangeForm, FormValues } from "./useGiftForm";
 
@@ -15,12 +8,11 @@ interface GiftFieldsProps {
   values: FormValues;
   change: ChangeForm;
   error: string | null;
-  hasMonthly: boolean;
   giftMinor: number | null;
 }
 
 /**
- * Amount, currency, fee cover and total
+ * Amount, fee cover and total
  * @param props - Form values and how to change them
  * @returns Fields
  */
@@ -28,11 +20,9 @@ export const GiftFields: React.FC<GiftFieldsProps> = ({
   values,
   change,
   error,
-  hasMonthly,
   giftMinor,
 }) => {
   const { t, i18n } = useTranslation();
-  const currencyId = useId();
   const { gift } = values;
 
   const changeGift = useCallback(
@@ -40,19 +30,12 @@ export const GiftFields: React.FC<GiftFieldsProps> = ({
       change((current) => ({
         ...current,
         gift: { ...current.gift, ...update },
-        // The agreement was for the earlier amount.
-        hasAgreedMonthly: false,
       })),
     [change],
   );
   const handleAmount = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) =>
       changeGift({ amount: event.target.value }),
-    [changeGift],
-  );
-  const handleCurrency = useCallback(
-    (event: React.ChangeEvent<HTMLSelectElement>) =>
-      changeGift({ currency: event.target.value as GiftCurrency }),
     [changeGift],
   );
   const handleFees = useCallback(
@@ -64,37 +47,14 @@ export const GiftFields: React.FC<GiftFieldsProps> = ({
   const totals = giftMinor === null ? null : giftTotals(giftMinor, gift);
   return (
     <>
-      {hasMonthly && (
-        <FrequencyFields isMonthly={gift.isMonthly} onChange={changeGift} />
-      )}
-      <div className="grid grid-cols-[1fr_auto] gap-4">
-        <TextField
-          label={t("checkout.amount")}
-          inputMode="decimal"
-          value={gift.amount}
-          onChange={handleAmount}
-          error={error}
-          autoComplete="off"
-        />
-        <div>
-          <label
-            htmlFor={currencyId}
-            className="mb-1 block text-sm font-medium text-gray-700"
-          >
-            {t("checkout.currency")}
-          </label>
-          <select
-            id={currencyId}
-            value={gift.currency}
-            onChange={handleCurrency}
-            className="h-12 rounded-md border border-gray-300 bg-white px-3 text-base text-gray-900"
-          >
-            {GIFT_CURRENCIES.map((currency) => (
-              <option key={currency}>{currency}</option>
-            ))}
-          </select>
-        </div>
-      </div>
+      <TextField
+        label={`${t("checkout.amount")} (${gift.currency})`}
+        inputMode="decimal"
+        value={gift.amount}
+        onChange={handleAmount}
+        error={error}
+        autoComplete="off"
+      />
       {totals && (
         <>
           <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5 text-sm text-gray-700">
