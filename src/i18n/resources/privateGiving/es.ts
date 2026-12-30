@@ -326,6 +326,28 @@ const privateGivingEs = {
   "privateGiving.error.lookup_failed":
     "No se pudo consultar la lista de organizaciones benéficas en este momento. Inténtalo de nuevo más tarde.",
   "privateGiving.error.storage_failed": "No ha funcionado. Inténtalo de nuevo.",
+  "privateGiving.error.jev_unavailable":
+    "El asistente de recibos no está disponible en este momento. Aún puedes introducir o editar cualquier campo a mano.",
+  "privateGiving.error.jev_rate_limited":
+    "Demasiadas solicitudes al asistente de recibos en poco tiempo. Espera unos minutos o introduce los datos a mano.",
+
+  "privateGiving.jev.callout":
+    "¿Necesitas ayuda para completar campos vacíos? Revisa una copia redactada de este recibo antes de decidir si enviarla.",
+  "privateGiving.jev.openButton": "Ayuda adicional (texto redactado)",
+  "privateGiving.jev.title": "Revisar recibo redactado antes de enviarlo",
+  "privateGiving.jev.redactionExplain":
+    "Tu navegador eliminó los datos personales detectados ({{count}} elemento(s): nombres, correos, direcciones, teléfonos, dígitos de tarjeta, enlaces y números de recibo). Revisa el texto exacto a continuación y borra cualquier otro dato que no quieras enviar.",
+  "privateGiving.jev.previewLabel": "Texto redactado exacto que se enviará",
+  "privateGiving.jev.transferNotice":
+    "Solo el texto redactado anterior se envía a través de nuestro relé sin registros (sin tu ID de usuario, dirección IP ni datos de cuenta) a nuestro encargado TypeSafe (Jev) para sugerir campos en borrador. Los nombres de organizaciones restantes aún pueden reflejar creencias o afiliaciones sensibles, y el texto puede procesarse fuera del EEE y del Reino Unido (incluidos EE. UU., la UE o Asia-Pacífico).",
+  "privateGiving.jev.consentCheckbox":
+    "He revisado el texto redactado anterior y doy mi consentimiento explícito para enviarlo a TypeSafe (incluido su procesamiento fuera del EEE y del Reino Unido) para sugerir campos de este recibo.",
+  "privateGiving.jev.sendButton": "Aprobar y enviar texto redactado",
+  "privateGiving.jev.sending": "Comprobando…",
+  "privateGiving.jev.appliedCount":
+    "Se sugirieron {{count}} campo(s) vacío(s) a partir del texto redactado. Revisa todos los campos resaltados antes de guardar.",
+  "privateGiving.jev.nothingNew":
+    "No se encontraron detalles claros adicionales en el texto redactado.",
 } as const;
 
 export default privateGivingEs;

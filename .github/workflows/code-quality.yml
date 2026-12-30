@@ -153,6 +153,7 @@ jobs:
           supabase/functions/pii-crypto/index.ts
           supabase/functions/privacy-erasure/index.ts
           supabase/functions/privacy-export/index.ts
+          supabase/functions/private-giving-jev/index.ts
           supabase/functions/process-refund/index.ts
           supabase/functions/recovery-invoice-email/index.ts
           supabase/functions/refund-receipt/index.ts

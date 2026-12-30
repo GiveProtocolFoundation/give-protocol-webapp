@@ -184,6 +184,24 @@ const privateGivingEn = {
   "privateGiving.form.saveAndAddAnother":
     "Save and add another gift from this receipt",
   "privateGiving.form.doneWithReceipt": "Done with this receipt",
+
+  "privateGiving.jev.callout":
+    "Need help filling blank fields? Review a redacted copy of this receipt before deciding whether to send it.",
+  "privateGiving.jev.openButton": "Get extra help (redacted)",
+  "privateGiving.jev.title": "Review redacted receipt before sending",
+  "privateGiving.jev.redactionExplain":
+    "Your browser removed personal details it detected ({{count}} item(s): names, emails, addresses, phone numbers, card digits, links, and receipt numbers). Check the exact text below and delete anything else you do not want sent.",
+  "privateGiving.jev.previewLabel": "Exact redacted text to send",
+  "privateGiving.jev.transferNotice":
+    "Only the redacted text above is sent through our zero-log relay (without your user ID, IP address, or account details) to our processor TypeSafe (Jev) to suggest draft fields. Remaining charity names may still reflect sensitive beliefs or affiliations, and the text may be processed outside the EEA and UK (including in the US, EU, or Asia-Pacific).",
+  "privateGiving.jev.consentCheckbox":
+    "I have checked the redacted text above and explicitly consent to sending it to TypeSafe (including processing outside the EEA and UK) to suggest fields for this receipt.",
+  "privateGiving.jev.sendButton": "Approve and send redacted text",
+  "privateGiving.jev.sending": "Checking…",
+  "privateGiving.jev.appliedCount":
+    "Suggested {{count}} blank field(s) from the redacted text. Please check all highlighted fields before saving.",
+  "privateGiving.jev.nothingNew":
+    "No additional clear details were found in the redacted text.",
   "privateGiving.form.invalid.charity_tax_id":
     "Enter a valid tax ID or charity registration number.",
   "privateGiving.form.invalid.charity_tax_id_us":
@@ -320,6 +338,10 @@ const privateGivingEn = {
   "privateGiving.error.lookup_failed":
     "The charity list could not be checked right now. Please try again later.",
   "privateGiving.error.storage_failed": "That did not work. Please try again.",
+  "privateGiving.error.jev_unavailable":
+    "Receipt helper is unavailable right now. You can still enter or edit any field by hand.",
+  "privateGiving.error.jev_rate_limited":
+    "Too many receipt helper requests in a short time. Please wait a few minutes or type the details in by hand.",
 } as const;
 
 export default privateGivingEn;

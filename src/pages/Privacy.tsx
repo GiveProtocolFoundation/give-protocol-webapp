@@ -255,6 +255,27 @@ const SectionInformationWeCollect: React.FC = () => (
     </p>
     <p>
       <strong>
+        Optional redacted receipt helper (TypeSafe / Jev, when enabled).
+      </strong>{" "}
+      Receipt reading always runs locally in your browser first, and the Private
+      Giving Records tool works completely without sending receipt text anywhere.
+      Where our optional receipt-reading helper is enabled (kept turned off by
+      default until our Data Processing Addendum, written input-retention
+      confirmation, and regional processing terms with TypeSafe are verified)
+      and you affirmatively choose to use it on a receipt, your browser first
+      redacts personal identifiers it detects &mdash; donor names, email
+      addresses, street addresses and postal codes, phone numbers, payment card
+      digits, links, and donor or receipt reference numbers &mdash; and shows
+      you the exact redacted text (which you may edit further) before anything
+      leaves your device. Only after you tick a separate affirmative consent
+      checkbox and click to send does our signed-in zero-log relay transmit that
+      approved redacted text (with no user identifier, IP address, or account
+      metadata) to TypeSafe (pinned model <code>jev-1.16.0</code>) solely to
+      suggest values for blank form fields, which remain unconfirmed drafts
+      until you review and save the record.
+    </p>
+    <p>
+      <strong>
         Data processed only in your browser (never sent to Give Protocol):
       </strong>
     </p>
@@ -320,7 +341,9 @@ const SectionHowWeUseInfo: React.FC = () => (
         Provide the Private Giving Records tool (storing your encrypted records,
         receiving and encrypting emails forwarded to your optional private
         receipt address, performing anonymous published charity registry lookups
-        at your request, and sending backup reminder emails)
+        at your request, relaying browser-redacted receipt text to suggest draft
+        fields only when enabled and separately approved by you per receipt, and
+        sending backup reminder emails)
       </li>
       <li>Verify charitable organizations and volunteers</li>
       <li>Communicate with you about the Service</li>
@@ -374,6 +397,21 @@ const SectionLegalBasis: React.FC = () => (
       deletes all stored private giving records, your forwarding alias, any
       unopened inbox emails, and your wrapped key without affecting the
       lawfulness of prior processing (Article 7(3) GDPR).
+    </p>
+    <p>
+      <strong>
+        Separate explicit consent for the optional redacted receipt helper.
+      </strong>{" "}
+      Consenting to Private Giving Records never authorizes automatic external
+      processing of uploaded receipt files or opened inbox emails. Where the
+      optional TypeSafe / Jev receipt helper is enabled, sending browser-redacted
+      receipt text requires a <strong>separate affirmative opt-in consent</strong>{" "}
+      (Article 6(1)(a) and Article 9(2)(a) GDPR) given only after you inspect
+      the exact redacted text in your browser, because organization names left
+      in a redacted receipt may still reflect special-category beliefs or
+      affiliations and the redacted text may be processed outside the EEA and
+      United Kingdom (see Section 9.2). If you do not opt in, local on-device
+      receipt reading and manual entry remain available in full.
     </p>
     <p>
       You have the right to lodge a complaint with a supervisory authority if
@@ -519,6 +557,27 @@ const SectionHowWeShare: React.FC = () => (
       Supabase still sees your IP address and browser details. This processing
       is governed by our Data Processing Agreement with Supabase (see Section
       9.2).
+    </p>
+    <p>
+      <strong>
+        Optional redacted receipt helper for Private Giving Records (TypeSafe,
+        when enabled).
+      </strong>{" "}
+      Where the optional receipt helper is enabled and you inspect a
+      browser-redacted receipt, tick the separate consent checkbox, and approve
+      sending it, our Supabase Edge Function relay (
+      <code>private-giving-jev</code>) forwards only the approved redacted
+      receipt text and fixed field-selection questions to TypeSafe AI (
+      <code>api.typesafe.ai</code>, pinned model <code>jev-1.16.0</code>). Our
+      relay verifies your sign-in and applies an ephemeral in-memory rate limit,
+      stores and logs nothing (no request or response bodies and no user
+      metadata), and sends TypeSafe <strong>no user identifier, IP address,
+      cookies, or account metadata</strong>. TypeSafe states that API inputs and
+      outputs are not used to train or modify model weights without explicit
+      consent. This feature flag remains turned off by default until our Data
+      Processing Addendum with TypeSafe is signed, written confirmation of API
+      input retention is verified, and regional processing commitments are live
+      (see Sections 7.1 and 9.2).
     </p>
     <p>
       Other named processors &mdash; including our error-monitoring provider
@@ -667,6 +726,18 @@ const SectionDataRetention: React.FC = () => (
         <strong>Delete all private records</strong>, when you delete your
         account, or automatically after <strong>ninety (90) days</strong> if
         left unopened.
+      </li>
+      <li>
+        <strong>
+          Optional redacted receipt helper requests (TypeSafe / Jev, when
+          enabled)
+        </strong>
+        : Give Protocol&apos;s relay Edge Function stores and logs{" "}
+        <strong>nothing</strong> &mdash; zero retention of redacted receipt
+        text, questions, or suggested field answers in our databases or logs,
+        with ephemeral hashed rate-limit counters held only in process memory
+        for up to ten (10) minutes. TypeSafe processes the redacted payload
+        under our processor terms once enabled (see Sections 5.2 and 9.2).
       </li>
       <li>
         <strong>Identity verification documents</strong> (identity-verification
@@ -949,6 +1020,28 @@ const SectionInternationalTransfers: React.FC = () => (
         into Cloudflare&apos;s Data Processing Addendum (Art. 45 and Art.
         46(2)(c) GDPR), and applies only if you enable and send mail to your
         private forwarding address.
+      </li>
+      <li>
+        <strong>
+          Optional redacted receipt helper for Private Giving Records (TypeSafe,
+          when enabled)
+        </strong>
+        : when enabled and separately approved by you after reviewing the
+        browser-redacted receipt text, our zero-log relay sends the redacted
+        text (without your user identifier, IP address, or account metadata) to
+        TypeSafe AI (<code>api.typesafe.ai</code>, pinned model{" "}
+        <code>jev-1.16.0</code>). TypeSafe routes requests across multi-region
+        compute infrastructure &mdash; including the European Union, the United
+        States, and Asia-Pacific (excluding China) &mdash; by location and
+        service load (the only locked single-region endpoint TypeSafe currently
+        offers is US-only; no EU-only endpoint is offered today), so approved
+        redacted text may leave the EEA and United Kingdom. Transfers are
+        governed by the European Commission&apos;s Standard Contractual Clauses
+        (Art. 46(2)(c) GDPR) under our Data Processing Addendum with TypeSafe
+        together with your separate explicit opt-in consent per redacted
+        receipt, and the feature flag remains turned off until the signed Data
+        Processing Addendum, written input-retention confirmation, and regional
+        processing terms are verified.
       </li>
       <li>
         <strong>Transactional email delivery (Resend)</strong>: recipient email

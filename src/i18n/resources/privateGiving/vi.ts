@@ -325,6 +325,28 @@ const privateGivingVi = {
     "Hiện không thể kiểm tra danh sách tổ chức từ thiện. Vui lòng thử lại sau.",
   "privateGiving.error.storage_failed":
     "Thao tác không thành công. Vui lòng thử lại.",
+  "privateGiving.error.jev_unavailable":
+    "Trợ lý biên lai hiện không khả dụng. Bạn vẫn có thể tự nhập hoặc chỉnh sửa bất kỳ trường nào.",
+  "privateGiving.error.jev_rate_limited":
+    "Quá nhiều yêu cầu trợ lý biên lai trong thời gian ngắn. Vui lòng đợi vài phút hoặc tự nhập thông tin.",
+
+  "privateGiving.jev.callout":
+    "Cần hỗ trợ điền các trường còn trống? Hãy xem lại bản biên lai đã ẩn thông tin cá nhân trước khi quyết định gửi.",
+  "privateGiving.jev.openButton": "Nhận thêm hỗ trợ (đã ẩn thông tin)",
+  "privateGiving.jev.title": "Xem lại biên lai đã ẩn thông tin trước khi gửi",
+  "privateGiving.jev.redactionExplain":
+    "Trình duyệt của bạn đã xóa các thông tin cá nhân phát hiện được ({{count}} mục: tên, email, địa chỉ, số điện thoại, số thẻ, liên kết và mã biên lai). Hãy kiểm tra văn bản chính xác bên dưới và xóa thêm bất kỳ nội dung nào bạn không muốn gửi.",
+  "privateGiving.jev.previewLabel": "Văn bản đã ẩn thông tin chính xác sẽ gửi",
+  "privateGiving.jev.transferNotice":
+    "Chỉ văn bản đã ẩn thông tin ở trên được gửi qua trạm chuyển tiếp không lưu nhật ký của chúng tôi (không kèm ID người dùng, địa chỉ IP hay thông tin tài khoản của bạn) tới đơn vị xử lý TypeSafe (Jev) để gợi ý các trường nháp. Tên tổ chức từ thiện còn lại vẫn có thể phản ánh niềm tin hoặc mối liên kết nhạy cảm, và văn bản có thể được xử lý bên ngoài EEA và Vương quốc Anh (bao gồm Hoa Kỳ, EU hoặc Châu Á - Thái Bình Dương).",
+  "privateGiving.jev.consentCheckbox":
+    "Tôi đã kiểm tra văn bản đã ẩn thông tin ở trên và đồng ý rõ ràng việc gửi văn bản đó cho TypeSafe (bao gồm cả việc xử lý ngoài EEA và Vương quốc Anh) để gợi ý các trường cho biên lai này.",
+  "privateGiving.jev.sendButton": "Phê duyệt và gửi văn bản đã ẩn thông tin",
+  "privateGiving.jev.sending": "Đang kiểm tra…",
+  "privateGiving.jev.appliedCount":
+    "Đã gợi ý {{count}} trường trống từ văn bản đã ẩn thông tin. Vui lòng kiểm tra tất cả các trường được đánh dấu trước khi lưu.",
+  "privateGiving.jev.nothingNew":
+    "Không tìm thấy chi tiết rõ ràng nào khác trong văn bản đã ẩn thông tin.",
 } as const;
 
 export default privateGivingVi;

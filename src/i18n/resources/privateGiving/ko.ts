@@ -317,6 +317,28 @@ const privateGivingKo = {
     "지금은 자선단체 목록을 확인할 수 없습니다. 나중에 다시 시도해 주세요.",
   "privateGiving.error.storage_failed":
     "처리하지 못했습니다. 다시 시도해 주세요.",
+  "privateGiving.error.jev_unavailable":
+    "지금은 영수증 도우미를 사용할 수 없습니다. 모든 항목을 직접 입력하거나 수정할 수 있습니다.",
+  "privateGiving.error.jev_rate_limited":
+    "짧은 시간에 영수증 도우미 요청이 너무 많습니다. 잠시 기다리거나 직접 세부 정보를 입력해 주세요.",
+
+  "privateGiving.jev.callout":
+    "빈 항목을 채우는 데 도움이 필요하신가요? 전송 여부를 결정하기 전에 개인정보가 가려진 영수증 사본을 먼저 확인하세요.",
+  "privateGiving.jev.openButton": "추가 도움 받기(비식별화됨)",
+  "privateGiving.jev.title": "전송 전 비식별화된 영수증 검토",
+  "privateGiving.jev.redactionExplain":
+    "브라우저가 감지한 개인정보({{count}}개 항목: 이름, 이메일, 주소, 전화번호, 카드 번호, 링크, 영수증 번호)를 제거했습니다. 아래의 정확한 텍스트를 확인하고 보내고 싶지 않은 내용은 추가로 삭제하세요.",
+  "privateGiving.jev.previewLabel": "전송할 정확한 비식별화 텍스트",
+  "privateGiving.jev.transferNotice":
+    "위의 비식별화 텍스트만 무로그 릴레이를 통해(사용자 ID, IP 주소 또는 계정 정보 없이) 처리업체 TypeSafe(Jev)로 전송되어 초안 항목을 제안하는 데 사용됩니다. 남아 있는 단체 이름은 여전히 민감한 신념이나 소속을 드러낼 수 있으며, 텍스트는 EEA 및 영국 외부(미국, EU, 아시아 태평양 포함)에서 처리될 수 있습니다.",
+  "privateGiving.jev.consentCheckbox":
+    "위의 비식별화 텍스트를 확인했으며, 이 영수증의 항목을 제안받기 위해 TypeSafe로 전송하는 것(EEA 및 영국 외부에서의 처리 포함)에 명시적으로 동의합니다.",
+  "privateGiving.jev.sendButton": "승인 및 비식별화 텍스트 전송",
+  "privateGiving.jev.sending": "확인 중…",
+  "privateGiving.jev.appliedCount":
+    "비식별화 텍스트에서 빈 항목 {{count}}개를 제안했습니다. 저장하기 전에 강조 표시된 항목을 모두 확인해 주세요.",
+  "privateGiving.jev.nothingNew":
+    "비식별화 텍스트에서 추가로 명확한 세부 정보를 찾지 못했습니다.",
 } as const;
 
 export default privateGivingKo;

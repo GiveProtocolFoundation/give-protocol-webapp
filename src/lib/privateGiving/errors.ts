@@ -19,7 +19,9 @@ export type PrivateGivingErrorCode =
   | "file_too_large"
   | "file_unreadable"
   | "lookup_failed"
-  | "storage_failed";
+  | "storage_failed"
+  | "jev_unavailable"
+  | "jev_rate_limited";
 
 /** An error whose message is a fixed code, never user data */
 export class PrivateGivingError extends Error {

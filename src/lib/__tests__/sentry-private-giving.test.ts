@@ -21,6 +21,8 @@ describe("Sentry on the private giving page", () => {
     expect(filterPrivateGivingBreadcrumb(crumb)).toBe(crumb);
     window.history.pushState({}, "", "/give-dashboard/private-records");
     expect(filterPrivateGivingBreadcrumb(crumb)).toBeNull();
+    window.history.pushState({}, "", "/donor/private-giving");
+    expect(filterPrivateGivingBreadcrumb(crumb)).toBeNull();
     window.history.pushState({}, "", "/give-dashboard");
     expect(filterPrivateGivingBreadcrumb(crumb)).toBe(crumb);
     setPrivateRecordsActiveInMemory(true);
