@@ -1,6 +1,8 @@
 import React, { useCallback } from "react";
 import { DonationButton } from "@/components/web3/donation/DonationButton";
 import { ScheduledDonationButton } from "@/components/web3/donation/ScheduledDonationButton";
+import { isMonthlyCardCheckoutOpen } from "@/config/cardCheckout";
+import { isScheduledCryptoOpen } from "@/config/scheduledCryptoGifts";
 
 const SYNE_BUTTON_STYLE: React.CSSProperties = {
   fontFamily: "'DM Sans', sans-serif",
@@ -29,7 +31,8 @@ interface GivingOptionsCardProps {
 }
 
 /**
- * Card with branded one-time and monthly donation buttons.
+ * Card with branded one-time and monthly donation buttons. The monthly button
+ * shows only while some way to give monthly is open.
  *
  * @param props - Component props
  * @returns Rendered giving options card
@@ -73,19 +76,23 @@ export function GivingOptionsCard({
     [],
   );
 
+  const isMonthlyOpen = isScheduledCryptoOpen() || isMonthlyCardCheckoutOpen();
+
   return (
     <div className="bg-white dark:bg-[#111110] p-6 rounded-2xl shadow-sm">
       <h2 className="text-xl font-semibold text-gray-900 dark:text-[#f2f0ec] mb-4">
         {heading}
       </h2>
       <div className="flex flex-col gap-4">
-        <ScheduledDonationButton
-          charityName={charityName}
-          charityAddress={charityAddress}
-          charityId={charityId}
-          fundId={fundId}
-          renderTrigger={renderGiveMonthly}
-        />
+        {isMonthlyOpen && (
+          <ScheduledDonationButton
+            charityName={charityName}
+            charityAddress={charityAddress}
+            charityId={charityId}
+            fundId={fundId}
+            renderTrigger={renderGiveMonthly}
+          />
+        )}
         <DonationButton
           charityName={charityName}
           charityAddress={charityAddress}

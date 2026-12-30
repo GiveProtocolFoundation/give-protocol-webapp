@@ -35,6 +35,10 @@ jest.unstable_mockModule("@/config/cardCheckout", () => ({
   isCardCheckoutOpen,
   isMonthlyCardCheckoutOpen,
 }));
+const isScheduledCryptoOpen = jest.fn(() => false);
+jest.unstable_mockModule("@/config/scheduledCryptoGifts", () => ({
+  isScheduledCryptoOpen,
+}));
 jest.unstable_mockModule("../TrustSignals", () => ({
   /** Stand-in for the trust signals footer. */
   TrustSignals: () => <div />,
@@ -71,6 +75,7 @@ describe("DonationModal adaptive defaults and frequency", () => {
     delete (window as Window & { ethereum?: unknown }).ethereum;
     isCardCheckoutOpen.mockReturnValue(true);
     isMonthlyCardCheckoutOpen.mockReturnValue(false);
+    isScheduledCryptoOpen.mockReturnValue(false);
     mockUseWeb3.mockReturnValue({
       isConnected: false,
       connect: jest.fn(),
@@ -185,9 +190,7 @@ describe("DonationModal adaptive defaults and frequency", () => {
       fireEvent.click(screen.getByRole("button", { name: "Wallet" }));
       expect(localStorage.getItem(PREFERRED_PAYMENT_METHOD_KEY)).toBe("crypto");
       expect(screen.getByTestId("wallet-once-form")).toBeTruthy();
-
-      fireEvent.click(screen.getByRole("button", { name: "Monthly" }));
-      expect(screen.getByTestId("wallet-monthly-form")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Monthly" })).toBeNull();
 
       fireEvent.click(screen.getByRole("button", { name: "Card" }));
       expect(localStorage.getItem(PREFERRED_PAYMENT_METHOD_KEY)).toBe("card");
@@ -243,9 +246,26 @@ describe("DonationModal adaptive defaults and frequency", () => {
       expect(screen.getByRole("button", { name: "Card" })).toBeTruthy();
     });
 
-    it("defaults Give Monthly to Wallet monthly schedule", () => {
+    it("offers no monthly wallet gift while scheduled crypto gifts are closed", () => {
+      renderModal("monthly");
+      expect(screen.getByTestId("wallet-once-form")).toBeTruthy();
+      expect(screen.queryByTestId("wallet-monthly-form")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Monthly" })).toBeNull();
+    });
+
+    it("opens the monthly schedule when scheduled crypto gifts are open", () => {
+      isScheduledCryptoOpen.mockReturnValue(true);
       renderModal("monthly");
       expect(screen.getByTestId("wallet-monthly-form")).toBeTruthy();
+    });
+
+    it("drops monthly when moving from an open monthly card gift to the wallet", () => {
+      isMonthlyCardCheckoutOpen.mockReturnValue(true);
+      renderModal("monthly");
+      fireEvent.click(screen.getByRole("button", { name: "Card" }));
+      fireEvent.click(screen.getByRole("button", { name: "Monthly" }));
+      fireEvent.click(screen.getByRole("button", { name: "Wallet" }));
+      expect(screen.getByTestId("wallet-once-form")).toBeTruthy();
     });
   });
 

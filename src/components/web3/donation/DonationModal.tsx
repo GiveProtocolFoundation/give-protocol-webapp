@@ -15,6 +15,7 @@ import {
   isCardCheckoutOpen,
   isMonthlyCardCheckoutOpen,
 } from "@/config/cardCheckout";
+import { isScheduledCryptoOpen } from "@/config/scheduledCryptoGifts";
 import { cn } from "@/utils/cn";
 
 // Components
@@ -323,13 +324,28 @@ function resolveInitialPaymentMethod({
 }
 
 /**
+ * Whether a payment method can take a monthly gift now
+ * @param method - Card or crypto
+ * @param monthlyCardAvailable - Whether monthly card gifts are open
+ * @returns True when monthly is on offer
+ */
+function canGiveMonthly(
+  method: PaymentMethod,
+  monthlyCardAvailable: boolean,
+): boolean {
+  return method === "crypto" ? isScheduledCryptoOpen() : monthlyCardAvailable;
+}
+
+/**
  * Creates the initial reducer state for the donation modal based on wallet
  * connection state, recorded giving preference, and card/monthly availability.
  */
 function createInitialState(selection: InitialSelection): DonationModalState {
   const paymentMethod = resolveInitialPaymentMethod(selection);
-  const canKeepMonthly =
-    paymentMethod === "crypto" || selection.monthlyCardAvailable;
+  const canKeepMonthly = canGiveMonthly(
+    paymentMethod,
+    selection.monthlyCardAvailable,
+  );
   return {
     paymentMethod,
     frequency:
@@ -348,8 +364,10 @@ function donationReducer(
 ): DonationModalState {
   switch (action.type) {
     case "SET_PAYMENT_METHOD": {
-      const canKeepMonthly =
-        action.payload === "crypto" || isMonthlyCardCheckoutOpen();
+      const canKeepMonthly = canGiveMonthly(
+        action.payload,
+        isMonthlyCardCheckoutOpen(),
+      );
       return {
         ...state,
         paymentMethod: action.payload,
@@ -427,7 +445,7 @@ function getModalControlsVisibility({
   return {
     showPaymentToggle:
       isWalletDetected || !cardAvailable || paymentMethod === "crypto",
-    showFrequencyToggle: paymentMethod === "crypto" || monthlyCardAvailable,
+    showFrequencyToggle: canGiveMonthly(paymentMethod, monthlyCardAvailable),
     showSecondaryCrypto:
       !isWalletDetected &&
       cardAvailable &&
