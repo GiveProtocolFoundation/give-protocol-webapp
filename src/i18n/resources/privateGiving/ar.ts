@@ -17,6 +17,26 @@ const privateGivingAr = {
   "privateGiving.dashboard.selfRecorded": "مسجَّل ذاتيًا",
   "privateGiving.dashboard.manageLink": "إدارة",
 
+  "privateGiving.email.title": "إعادة توجيه البريد الإلكتروني",
+  "privateGiving.email.explain":
+    "أعد توجيه إيصالات التبرعات الضريبية إلى عنوانك الخاص. تُشفَّر الرسائل الواردة بمفتاح خزنتك وتُحذف بعد تأكيدها أو تجاهلها (أو بعد 90 يومًا).",
+  "privateGiving.email.devPreviewNote":
+    "تتطلب إعادة توجيه البريد الإلكتروني حسابًا حقيقيًا مع تفعيل ترحيل صندوق الوارد.",
+  "privateGiving.email.enable": "إنشاء عنوان إعادة توجيه خاص",
+  "privateGiving.email.rotate": "تغيير العنوان",
+  "privateGiving.email.disable": "إيقاف الاستيراد عبر البريد",
+  "privateGiving.email.disableConfirm":
+    "يؤدي إيقاف الاستيراد عبر البريد إلى حذف عنوانك والرسائل غير المفتوحة. تبقى سجلات التبرعات المؤكدة محفوظة.",
+  "privateGiving.email.disableConfirmButton": "إيقاف وحذف الصندوق",
+  "privateGiving.email.inboxHeading": "صندوق الوارد المؤقت",
+  "privateGiving.email.inboxEmpty": "لا توجد إيصالات بريد إلكتروني غير مفتوحة.",
+  "privateGiving.email.expires": "ينتهي في",
+  "privateGiving.email.open": "فتح",
+  "privateGiving.email.dismiss": "تجاهل",
+  "privateGiving.email.gmailTitle": "التحقق من إعادة التوجيه التلقائي في Gmail",
+  "privateGiving.email.gmailCode": "رمز التأكيد:",
+  "privateGiving.email.gmailLink": "فتح رابط التأكيد",
+
   "privateGiving.page.title": "سجلات التبرعات الخاصة",
   "privateGiving.page.subtitle":
     "سجلك الخاص للتبرعات المقدّمة خارج Give Protocol. أضفها من إيصال أو يدويًا.",

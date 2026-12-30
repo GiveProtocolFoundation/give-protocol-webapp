@@ -17,6 +17,26 @@ const privateGivingJa = {
   "privateGiving.dashboard.selfRecorded": "自己記録",
   "privateGiving.dashboard.manageLink": "管理",
 
+  "privateGiving.email.title": "メール転送",
+  "privateGiving.email.explain":
+    "寄付の領収書を専用アドレスに転送できます。受信メールはボルト鍵で暗号化され、確認・破棄後（または90日後）に削除されます。",
+  "privateGiving.email.devPreviewNote":
+    "メール転送には受信箱マイグレーションが有効な実アカウントでのログインが必要です。",
+  "privateGiving.email.enable": "専用の転送アドレスを作成",
+  "privateGiving.email.rotate": "アドレスを変更",
+  "privateGiving.email.disable": "メール取り込みをオフにする",
+  "privateGiving.email.disableConfirm":
+    "オフにすると転送アドレスと未開封の受信メールが削除されます。確認済みの寄付記録は保持されます。",
+  "privateGiving.email.disableConfirmButton": "オフにして受信箱を削除",
+  "privateGiving.email.inboxHeading": "一時受信箱",
+  "privateGiving.email.inboxEmpty": "未開封の領収書メールはありません。",
+  "privateGiving.email.expires": "期限",
+  "privateGiving.email.open": "開く",
+  "privateGiving.email.dismiss": "破棄",
+  "privateGiving.email.gmailTitle": "Gmail 自動転送の確認",
+  "privateGiving.email.gmailCode": "確認コード:",
+  "privateGiving.email.gmailLink": "確認リンクを開く",
+
   "privateGiving.page.title": "個人の寄付記録",
   "privateGiving.page.subtitle":
     "Give Protocol 以外で行った寄付の、あなた自身の記録です。領収書から、または手入力で追加できます。",

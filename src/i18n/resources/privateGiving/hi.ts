@@ -17,6 +17,26 @@ const privateGivingHi = {
   "privateGiving.dashboard.selfRecorded": "स्वयं दर्ज",
   "privateGiving.dashboard.manageLink": "प्रबंधित करें",
 
+  "privateGiving.email.title": "ईमेल फ़ॉरवर्डिंग",
+  "privateGiving.email.explain":
+    "दान की रसीदें अपने निजी पते पर फ़ॉरवर्ड करें। आने वाले ईमेल आपकी वॉल्ट कुंजी से एन्क्रिप्ट होते हैं और पुष्टि या खारिज करने के बाद (या 90 दिनों के बाद) हटा दिए जाते हैं।",
+  "privateGiving.email.devPreviewNote":
+    "ईमेल फ़ॉरवर्डिंग के लिए इनबॉक्स माइग्रेशन सक्षम वाला लाइव खाता आवश्यक है।",
+  "privateGiving.email.enable": "निजी फ़ॉरवर्डिंग पता बनाएँ",
+  "privateGiving.email.rotate": "पता बदलें",
+  "privateGiving.email.disable": "ईमेल आयात बंद करें",
+  "privateGiving.email.disableConfirm":
+    "ईमेल आयात बंद करने से आपका फ़ॉरवर्डिंग पता और न खोले गए ईमेल हट जाएँगे। आपके पुष्टि किए गए दान रिकॉर्ड सुरक्षित रहेंगे।",
+  "privateGiving.email.disableConfirmButton": "बंद करें और इनबॉक्स हटाएँ",
+  "privateGiving.email.inboxHeading": "अस्थायी इनबॉक्स",
+  "privateGiving.email.inboxEmpty": "कोई अनखोली ईमेल रसीद नहीं है।",
+  "privateGiving.email.expires": "समाप्त",
+  "privateGiving.email.open": "खोलें",
+  "privateGiving.email.dismiss": "खारिज करें",
+  "privateGiving.email.gmailTitle": "Gmail ऑटो-फ़ॉरवर्डिंग सत्यापन",
+  "privateGiving.email.gmailCode": "पुष्टि कोड:",
+  "privateGiving.email.gmailLink": "पुष्टि लिंक खोलें",
+
   "privateGiving.page.title": "निजी दान रिकॉर्ड",
   "privateGiving.page.subtitle":
     "Give Protocol के बाहर किए गए दानों का आपका अपना रिकॉर्ड। इन्हें रसीद से या हाथ से जोड़ें।",

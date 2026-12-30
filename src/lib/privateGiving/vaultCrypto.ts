@@ -37,6 +37,7 @@ const PAYLOAD_VERSION = 1;
 const ENC_LENGTH = 65; // Uncompressed P-256 point
 const PAD_BLOCK = 512; // Records are padded so their size says less
 const RECORD_INFO = utf8("give-protocol/private-giving/record/v1");
+const INBOX_INFO = utf8("give-protocol/private-giving/inbox/v1");
 const ECDH_PARAMS = { name: "ECDH", namedCurve: "P-256" } as const;
 
 /** A public and private key used together */
@@ -329,6 +330,59 @@ export async function openRecord(
       recordAad(binding),
     );
     return fromUtf8(plaintext).trimEnd();
+  } catch {
+    throw new PrivateGivingError("record_unreadable");
+  }
+}
+
+/** What an encrypted inbox email is bound to, so it cannot be moved */
+export interface InboxBinding {
+  userId: string;
+  messageId: string;
+  keyVersion: number;
+}
+
+/**
+ * Authenticated data binding an encrypted inbox email to its row
+ * @param binding - Account, inbox row id and key version
+ * @returns UTF-8 AAD bytes
+ */
+function inboxAad(binding: InboxBinding): ArrayBuffer {
+  return toArrayBuffer(
+    utf8(
+      `give-protocol/inbox/v1\0${binding.userId}\0${binding.messageId}\0${binding.keyVersion}`,
+    ),
+  );
+}
+
+/**
+ * Open a raw emailed receipt encrypted by the Cloudflare Email Worker
+ * @param keyPair - Unlocked key pair of the donor's vault
+ * @param encrypted - Binary blob from receipt-inbox storage
+ * @param binding - Row the email belongs to
+ * @returns Raw RFC 5322 email bytes
+ * @throws PrivateGivingError record_unreadable when decryption fails
+ */
+export async function openInboxEmail(
+  keyPair: VaultKeyPair,
+  encrypted: Uint8Array,
+  binding: InboxBinding,
+): Promise<Uint8Array> {
+  try {
+    if (
+      encrypted[0] !== PAYLOAD_VERSION ||
+      encrypted.byteLength <= 1 + ENC_LENGTH
+    ) {
+      throw new Error("format");
+    }
+    const enc = encrypted.slice(1, 1 + ENC_LENGTH);
+    const ciphertext = encrypted.slice(1 + ENC_LENGTH);
+    const plaintext = await suite().open(
+      { recipientKey: keyPair, enc: toArrayBuffer(enc), info: INBOX_INFO },
+      toArrayBuffer(ciphertext),
+      inboxAad(binding),
+    );
+    return new Uint8Array(plaintext);
   } catch {
     throw new PrivateGivingError("record_unreadable");
   }

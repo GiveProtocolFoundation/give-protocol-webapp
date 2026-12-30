@@ -18,6 +18,26 @@ const privateGivingEn = {
   "privateGiving.dashboard.selfRecorded": "Self-recorded",
   "privateGiving.dashboard.manageLink": "Manage",
 
+  "privateGiving.email.title": "Email forwarding",
+  "privateGiving.email.explain":
+    "Forward charity tax receipts to your private address. Incoming emails are encrypted to your vault key and deleted after you confirm or dismiss them (or after 90 days).",
+  "privateGiving.email.devPreviewNote":
+    "Email forwarding requires a signed-in live account with the receipt inbox migration enabled.",
+  "privateGiving.email.enable": "Create private forwarding address",
+  "privateGiving.email.rotate": "Rotate address",
+  "privateGiving.email.disable": "Turn off email import",
+  "privateGiving.email.disableConfirm":
+    "Turning off email import deletes your forwarding address and any unopened inbox emails. Your confirmed giving records stay saved.",
+  "privateGiving.email.disableConfirmButton": "Turn off and delete inbox",
+  "privateGiving.email.inboxHeading": "Temporary inbox",
+  "privateGiving.email.inboxEmpty": "No unopened emailed receipts waiting.",
+  "privateGiving.email.expires": "expires",
+  "privateGiving.email.open": "Open",
+  "privateGiving.email.dismiss": "Dismiss",
+  "privateGiving.email.gmailTitle": "Gmail auto-forwarding verification",
+  "privateGiving.email.gmailCode": "Confirmation code:",
+  "privateGiving.email.gmailLink": "Open confirmation link",
+
   "privateGiving.page.title": "Private giving records",
   "privateGiving.page.subtitle":
     "Your own record of gifts made outside Give Protocol. Add them from a receipt or by hand.",

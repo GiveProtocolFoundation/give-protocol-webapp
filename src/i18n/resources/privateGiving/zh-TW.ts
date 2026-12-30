@@ -17,6 +17,26 @@ const privateGivingZhTW = {
   "privateGiving.dashboard.selfRecorded": "自行紀錄",
   "privateGiving.dashboard.manageLink": "管理",
 
+  "privateGiving.email.title": "電子郵件轉寄",
+  "privateGiving.email.explain":
+    "將捐款收據轉寄至您的私人地址。收到的郵件會使用您的保險庫金鑰加密，並在確認或忽略後（或 90 天後）刪除。",
+  "privateGiving.email.devPreviewNote":
+    "電子郵件轉寄需要登入已啟用收件匣遷移的正式帳號。",
+  "privateGiving.email.enable": "建立私人轉寄地址",
+  "privateGiving.email.rotate": "更換地址",
+  "privateGiving.email.disable": "關閉電子郵件匯入",
+  "privateGiving.email.disableConfirm":
+    "關閉電子郵件匯入將刪除您的轉寄地址與所有未開啟的收件匣郵件。已確認的捐款紀錄會保留。",
+  "privateGiving.email.disableConfirmButton": "關閉並刪除收件匣",
+  "privateGiving.email.inboxHeading": "暫存收件匣",
+  "privateGiving.email.inboxEmpty": "沒有未開啟的收據郵件。",
+  "privateGiving.email.expires": "到期",
+  "privateGiving.email.open": "開啟",
+  "privateGiving.email.dismiss": "忽略",
+  "privateGiving.email.gmailTitle": "Gmail 自動轉寄驗證",
+  "privateGiving.email.gmailCode": "確認碼：",
+  "privateGiving.email.gmailLink": "開啟確認連結",
+
   "privateGiving.page.title": "私人捐款紀錄",
   "privateGiving.page.subtitle":
     "您在 Give Protocol 以外捐款的個人紀錄。可從收據新增，或手動輸入。",
