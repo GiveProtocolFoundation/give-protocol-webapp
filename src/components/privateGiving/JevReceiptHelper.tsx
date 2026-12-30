@@ -302,7 +302,10 @@ export const JevReceiptHelper: React.FC<JevReceiptHelperProps> = ({
     setError(null);
     try {
       const result = await requestJevSuggestions(redactedDraft, requestOptions);
-      const count = applySuggestionsRef.current(result.record, result.prefilled);
+      const count = applySuggestionsRef.current(
+        result.record,
+        result.prefilled,
+      );
       setAppliedCount(count);
       setOpen(false);
       setConsented(false);
