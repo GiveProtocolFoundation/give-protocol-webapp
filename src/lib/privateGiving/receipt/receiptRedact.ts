@@ -39,7 +39,7 @@ const FORWARD_MARKER =
 /** Patterns matching charity tax IDs and registration numbers to shield from redaction */
 const CHARITY_TAX_ID_PATTERNS: readonly RegExp[] = [
   /\b(?:EIN|E\.I\.N\.|Federal Tax ID|Tax Identification Number|Tax[\s-]?ID|TIN)\b[^\d\n]{0,20}\d{2}-?\d{7}\b/gi,
-  /(?<![\d-])\d{2}-\d{7}(?![\d-])/g,
+  // Donor and receipt IDs can share the EIN format; require tax-ID context.
   /\b\d{9}\s*RR\s*\d{4}\b/gi,
   /\bRFC\b[:\s#-]*[A-ZÑ&]{3,4}-?\d{6}-?[A-Z0-9]{3}\b/gi,
   /\b(?:registered charity|charity)\s*(?:registration\s*)?(?:number|no)\.?[:\s#-]*[A-Z0-9-]{5,12}\b/gi,
