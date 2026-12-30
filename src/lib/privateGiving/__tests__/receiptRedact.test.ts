@@ -264,7 +264,8 @@ describe("redactReceiptText", () => {
   });
 
   it("uses optional in-browser donor hints without clobbering a charity that shares a first-name word", () => {
-    const receipt = `Receipt issued for Hope Smith\nUnlabelled note: Hope Smith contributed $80.00 to Hope Kitchen on 2026-08-01.`;
+    const receipt =
+      "Receipt issued for Hope Smith\nUnlabelled note: Hope Smith contributed $80.00 to Hope Kitchen on 2026-08-01.";
     const { redactedText } = redactReceiptText(receipt, {
       name: "Hope Smith",
       email: "hope.smith@example.com",

@@ -374,7 +374,7 @@ function redactNames(text: string): { text: string; count: number } {
         `${thanks}, [REDACTED_NAME], ${wordFor}`,
     ],
     [
-      /\b(Thank(?:s|\s+you)\s+for\s+your\s+(?:donation|gift|support|contribution)),\s+([A-Z][A-Za-z.'’-]+(?:\s+[A-Z][A-Za-z.'’-]+){0,3})([!.,]|$)/gi,
+      /\b(Thank(?:s|\s+you)\s+for\s+your\s+(?:donation|gift|support|contribution)),\s+([A-Z][A-Za-z.'’-]+(?:\s+[A-Z][A-Za-z.'’-]+){0,3})([!.,]|$)/giu,
       (_full, phrase, _person, punct) => `${phrase}, [REDACTED_NAME]${punct}`,
     ],
     // Labelled donor / payer / billing / employer names

@@ -153,7 +153,8 @@ describe("Jev 1.16.0 questions and suggestion mapper", () => {
   });
 
   it("populates deductible_amount_minor when companion Noul states_deductible_amount is >= 0.7", () => {
-    const raw = `Doctors Without Borders USA (EIN 13-3433452)\nDonation Amount: $250.00 USD\nTax-Deductible Amount: $215.00 USD\nFair market value of tote bag: $35.00 USD\nDate: 2026-11-28`;
+    const raw =
+      "Doctors Without Borders USA (EIN 13-3433452)\nDonation Amount: $250.00 USD\nTax-Deductible Amount: $215.00 USD\nFair market value of tote bag: $35.00 USD\nDate: 2026-11-28";
     const { redactedText } = redactReceiptText(raw);
     const candidates = extractJevCandidates(redactedText);
 
