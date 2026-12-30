@@ -35,8 +35,8 @@ import {
 } from "../_shared/ofac-screening.ts";
 import { applyDueContactChanges } from "../_shared/charity-contact-change.ts";
 
-// The two reminders, by how long before the hold ends they go out. The names
-// match the columns that record them.
+// The two reminders, by how long before the hold ends they go out. Each is
+// recorded in the column named for the hours it announces as remaining.
 const FIRST_REMINDER_BEFORE_MS = 48 * 60 * 60 * 1000;
 const LAST_REMINDER_BEFORE_MS = 24 * 60 * 60 * 1000;
 
@@ -255,12 +255,12 @@ async function maybeSendReminder(
     milestone === "first" ? FIRST_REMINDER_BEFORE_MS : LAST_REMINDER_BEFORE_MS;
   const alreadySentField =
     milestone === "first"
-      ? "pending_wallet_reminder_24h_at"
-      : "pending_wallet_reminder_48h_at";
+      ? "pending_wallet_reminder_48h_at"
+      : "pending_wallet_reminder_24h_at";
   const alreadySent =
     milestone === "first"
-      ? profile.pending_wallet_reminder_24h_at
-      : profile.pending_wallet_reminder_48h_at;
+      ? profile.pending_wallet_reminder_48h_at
+      : profile.pending_wallet_reminder_24h_at;
 
   if (remainingMs > thresholdMs || alreadySent) return null;
 
