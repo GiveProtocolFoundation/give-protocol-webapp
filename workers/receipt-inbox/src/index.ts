@@ -9,6 +9,7 @@ import {
   DEFAULT_MAX_EMAIL_BYTES,
   handleIncomingEmail,
   INBOX_BUCKET,
+  type CommitInboxOutcome,
   type IncomingEmailMessage,
   type ResolvedAlias,
 } from "./handler";
@@ -94,31 +95,48 @@ async function uploadEncrypted(
 }
 
 /**
- * Insert the non-sensitive metadata row into public.receipt_inbox
+ * Atomically validate quota under lock and insert the receipt_inbox row
  * @param env - Worker secrets and vars
- * @param row - Metadata row
+ * @param item - Inbox item metadata and account cap
+ * @returns Commit outcome ("inserted" | "quota" | "unavailable")
  */
-async function insertInboxRow(
+async function commitInboxItem(
   env: Env,
-  row: {
+  item: {
+    alias: string;
     id: string;
-    user_id: string;
+    key_version: number;
     storage_path: string;
     size_bytes: number;
+    max_account_bytes: number;
   },
-): Promise<void> {
-  const response = await fetch(`${env.SUPABASE_URL}/rest/v1/receipt_inbox`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...supabaseAuthHeaders(env.SUPABASE_SERVICE_ROLE_KEY),
-      Prefer: "return=minimal",
+): Promise<CommitInboxOutcome> {
+  const response = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/rpc/create_receipt_inbox_item`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...supabaseAuthHeaders(env.SUPABASE_SERVICE_ROLE_KEY),
+      },
+      body: JSON.stringify({
+        p_alias: item.alias,
+        p_id: item.id,
+        p_key_version: item.key_version,
+        p_storage_path: item.storage_path,
+        p_size_bytes: item.size_bytes,
+        p_max_account_bytes: item.max_account_bytes,
+      }),
     },
-    body: JSON.stringify(row),
-  });
+  );
   if (!response.ok) {
-    throw new Error(`Inbox metadata insert failed (${response.status})`);
+    throw new Error(`Inbox metadata commit failed (${response.status})`);
   }
+  const outcome = (await response.json()) as string;
+  if (outcome === "inserted" || outcome === "quota" || outcome === "unavailable") {
+    return outcome;
+  }
+  throw new Error("Unexpected inbox commit outcome");
 }
 
 /**
@@ -149,7 +167,7 @@ export default {
       resolveAlias: (alias) => resolveAlias(env, alias),
       uploadEncrypted: (path, bytes) => uploadEncrypted(env, path, bytes),
       deleteEncrypted: (path) => deleteEncrypted(env, path),
-      insertInboxRow: (row) => insertInboxRow(env, row),
+      commitInboxItem: (item) => commitInboxItem(env, item),
     });
   },
 };

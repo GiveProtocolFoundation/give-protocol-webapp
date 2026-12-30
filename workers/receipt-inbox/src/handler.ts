@@ -48,6 +48,9 @@ export interface IncomingEmailMessage {
   setReject: (reason: string) => void;
 }
 
+/** Atomic server-side inbox row commit outcome */
+export type CommitInboxOutcome = "inserted" | "quota" | "unavailable";
+
 /** Dependencies injected into the handler for testability */
 export interface InboxWorkerDeps {
   receiptDomain: string;
@@ -59,12 +62,14 @@ export interface InboxWorkerDeps {
     ciphertext: Uint8Array,
   ) => Promise<void>;
   deleteEncrypted?: (storagePath: string) => Promise<void>;
-  insertInboxRow: (row: {
+  commitInboxItem: (item: {
+    alias: string;
     id: string;
-    user_id: string;
+    key_version: number;
     storage_path: string;
     size_bytes: number;
-  }) => Promise<void>;
+    max_account_bytes: number;
+  }) => Promise<CommitInboxOutcome>;
   generateId?: () => string;
 }
 
@@ -214,12 +219,12 @@ async function encryptRawEmail(
  * Validate recipient alias and quota limits before reading the message stream
  * @param message - Cloudflare EmailMessage
  * @param deps - Configured domain, limits, and resolver
- * @returns Resolved alias metadata, or null after calling message.setReject
+ * @returns Resolved alias and normalized local-part, or null after setReject
  */
 async function resolveValidTarget(
   message: IncomingEmailMessage,
   deps: InboxWorkerDeps,
-): Promise<ResolvedAlias | null> {
+): Promise<{ alias: string; resolved: ResolvedAlias } | null> {
   const maxEmailBytes = deps.maxEmailBytes ?? DEFAULT_MAX_EMAIL_BYTES;
   const maxAccountBytes = deps.maxAccountBytes ?? DEFAULT_MAX_ACCOUNT_BYTES;
 
@@ -249,7 +254,46 @@ async function resolveValidTarget(
     return null;
   }
 
-  return resolved;
+  return { alias, resolved };
+}
+
+/**
+ * Atomically commit inbox metadata under row lock, cleaning up storage if
+ * concurrent deliveries exhausted quota or invalidated the alias/key.
+ * @param message - Cloudflare EmailMessage
+ * @param deps - Worker dependencies
+ * @param item - Inbox item parameters
+ */
+async function finalizeUploadedEmail(
+  message: IncomingEmailMessage,
+  deps: InboxWorkerDeps,
+  item: {
+    alias: string;
+    id: string;
+    key_version: number;
+    storage_path: string;
+    size_bytes: number;
+    max_account_bytes: number;
+  },
+): Promise<void> {
+  let outcome: CommitInboxOutcome;
+  try {
+    outcome = await deps.commitInboxItem(item);
+  } catch (error) {
+    await deps.deleteEncrypted?.(item.storage_path).catch(() => {
+      // Best-effort orphan cleanup before propagating for SMTP retry
+    });
+    throw error;
+  }
+
+  if (outcome === "inserted") return;
+
+  await deps.deleteEncrypted?.(item.storage_path).catch(() => {
+    // Best-effort cleanup when a concurrent delivery won the quota race
+  });
+  message.setReject(
+    outcome === "quota" ? REJECT_QUOTA : REJECT_UNAVAILABLE,
+  );
 }
 
 /**
@@ -262,8 +306,9 @@ export async function handleIncomingEmail(
   deps: InboxWorkerDeps,
 ): Promise<void> {
   const maxEmailBytes = deps.maxEmailBytes ?? DEFAULT_MAX_EMAIL_BYTES;
-  const resolved = await resolveValidTarget(message, deps);
-  if (!resolved) return;
+  const maxAccountBytes = deps.maxAccountBytes ?? DEFAULT_MAX_ACCOUNT_BYTES;
+  const target = await resolveValidTarget(message, deps);
+  if (!target) return;
 
   const rawBytes = await readStreamWithLimit(message.raw, maxEmailBytes);
   if (!rawBytes || rawBytes.byteLength === 0) {
@@ -271,6 +316,7 @@ export async function handleIncomingEmail(
     return;
   }
 
+  const { alias, resolved } = target;
   const messageId = (deps.generateId ?? (() => crypto.randomUUID()))();
   const storagePath = `${resolved.user_id}/${messageId}.bin`;
   const encrypted = await encryptRawEmail(
@@ -281,19 +327,14 @@ export async function handleIncomingEmail(
     resolved.key_version,
   );
 
-  // If storage or DB insert fails, let the error propagate so the sender retries
+  // If storage or DB commit fails transiently, let the error propagate so SMTP retries
   await deps.uploadEncrypted(storagePath, encrypted);
-  try {
-    await deps.insertInboxRow({
-      id: messageId,
-      user_id: resolved.user_id,
-      storage_path: storagePath,
-      size_bytes: rawBytes.byteLength,
-    });
-  } catch (error) {
-    await deps.deleteEncrypted?.(storagePath).catch(() => {
-      // Best-effort orphan cleanup before propagating for SMTP retry
-    });
-    throw error;
-  }
+  await finalizeUploadedEmail(message, deps, {
+    alias,
+    id: messageId,
+    key_version: resolved.key_version,
+    storage_path: storagePath,
+    size_bytes: rawBytes.byteLength,
+    max_account_bytes: maxAccountBytes,
+  });
 }

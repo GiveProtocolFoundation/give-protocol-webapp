@@ -225,9 +225,7 @@ export function usePrivateGiving(
     async (recoveryCode: string) => {
       if (!vault) throw new PrivateGivingError("vault_missing");
       if (!IS_PRIVATE_GIVING_DEV_PREVIEW) {
-        await clearReceiptInboxItems(vault.user_id).catch(() => {
-          // Database reset RPC clears any remaining inbox metadata rows
-        });
+        await clearReceiptInboxItems(vault.user_id);
       }
       const key = await resetVaultOp(repo, vault, recoveryCode);
       const row = await repo.getVault(vault.user_id);
@@ -285,9 +283,7 @@ export function usePrivateGiving(
   const deleteEverything = useCallback(async () => {
     if (!userId) return;
     if (!IS_PRIVATE_GIVING_DEV_PREVIEW) {
-      await disableEmailImport(userId).catch(() => {
-        // Database deletion RPC removes alias and inbox rows as well
-      });
+      await disableEmailImport(userId);
     }
     await deleteAllPrivateGiving(repo, userId);
     keyRef.current = null;

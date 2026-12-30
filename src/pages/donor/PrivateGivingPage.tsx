@@ -206,11 +206,13 @@ const PrivateGivingPage: React.FC = () => {
   const onSave = useCallback(
     async (data: GiftRecordV1, addAnother: boolean) => {
       await pg.save(data, editor?.mode === "edit" ? editor.record : undefined);
-      if (activeInboxItem && !addAnother) {
-        await deleteInboxItem(activeInboxItem).catch(() => {
-          // Non-fatal: donor can still dismiss it manually
-        });
-        setActiveInboxItem(null);
+      if (activeInboxItem) {
+        const deleted = await deleteInboxItem(activeInboxItem)
+          .then(() => true)
+          .catch(() => false);
+        if (deleted || !addAnother) {
+          setActiveInboxItem(null);
+        }
         setInboxRefreshToken((value) => value + 1);
       }
       if (!addAnother) setEditor(null);

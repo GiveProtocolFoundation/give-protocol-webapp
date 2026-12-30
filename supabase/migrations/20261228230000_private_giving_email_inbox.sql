@@ -88,7 +88,7 @@ COMMENT ON TABLE public.receipt_inbox IS
 ALTER TABLE public.receipt_inbox ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.receipt_inbox FROM anon, authenticated;
 GRANT SELECT, DELETE ON public.receipt_inbox TO authenticated;
-GRANT SELECT, INSERT, DELETE ON public.receipt_inbox TO service_role;
+GRANT SELECT, DELETE ON public.receipt_inbox TO service_role;
 
 CREATE POLICY "Donors read own receipt inbox"
   ON public.receipt_inbox FOR SELECT
@@ -168,6 +168,72 @@ $$;
 
 REVOKE ALL ON FUNCTION public.resolve_receipt_alias(TEXT) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.resolve_receipt_alias(TEXT) TO service_role;
+
+-- -----------------------------------------------------------------------------
+-- Atomic server-only inbox quota check and row creation
+-- Locks the donor's alias and vault rows so concurrent deliveries cannot exceed
+-- daily_limit or p_max_account_bytes, or insert against a disabled/rotated
+-- alias or stale vault key_version.
+-- -----------------------------------------------------------------------------
+CREATE FUNCTION public.create_receipt_inbox_item(
+  p_alias             TEXT,
+  p_id                UUID,
+  p_key_version       INTEGER,
+  p_storage_path      TEXT,
+  p_size_bytes        INTEGER,
+  p_max_account_bytes BIGINT DEFAULT 104857600
+)
+RETURNS TEXT
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_user_id     UUID;
+  v_enabled     BOOLEAN;
+  v_daily_limit INTEGER;
+  v_key_version INTEGER;
+  v_today_count INTEGER;
+  v_total_bytes BIGINT;
+BEGIN
+  SELECT a.user_id, a.enabled, a.daily_limit, v.key_version
+  INTO v_user_id, v_enabled, v_daily_limit, v_key_version
+  FROM public.donor_receipt_aliases a
+  JOIN public.donor_vaults v ON v.user_id = a.user_id
+  WHERE a.alias = lower(btrim(COALESCE(p_alias, '')))
+  FOR NO KEY UPDATE OF a, v;
+
+  IF NOT FOUND OR NOT v_enabled OR v_key_version <> p_key_version THEN
+    RETURN 'unavailable';
+  END IF;
+
+  IF p_storage_path <> v_user_id::text || '/' || p_id::text || '.bin' THEN
+    RAISE EXCEPTION 'Invalid inbox storage path' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT
+    count(*) FILTER (WHERE ri.received_at >= now() - INTERVAL '24 hours')::integer,
+    COALESCE(sum(ri.size_bytes), 0)::bigint
+  INTO v_today_count, v_total_bytes
+  FROM public.receipt_inbox ri
+  WHERE ri.user_id = v_user_id;
+
+  IF v_today_count >= v_daily_limit
+     OR v_total_bytes + p_size_bytes > p_max_account_bytes THEN
+    RETURN 'quota';
+  END IF;
+
+  INSERT INTO public.receipt_inbox (id, user_id, storage_path, size_bytes)
+  VALUES (p_id, v_user_id, p_storage_path, p_size_bytes);
+
+  RETURN 'inserted';
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.create_receipt_inbox_item(TEXT, UUID, INTEGER, TEXT, INTEGER, BIGINT)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_receipt_inbox_item(TEXT, UUID, INTEGER, TEXT, INTEGER, BIGINT)
+  TO service_role;
 
 -- -----------------------------------------------------------------------------
 -- Keep vault reset and full deletion consistent with the temporary inbox
