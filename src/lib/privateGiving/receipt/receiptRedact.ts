@@ -382,6 +382,7 @@ function redactNames(text: string): { text: string; count: number } {
       /^(\s*(?:(?:Donor|Supporter|Contributor|Customer|Payer|Cardholder|Account\s+Holder|Member|Employee)(?:\s+Name)?|Name\s+on\s+Card|Full\s+Name|First\s+Name|Last\s+Name|Billing\s+Name|Donated\s+by|Gift\s+(?:from|by)|Contribution\s+(?:from|by)|Received\s+from|Receipt\s+(?:issued\s+)?(?:to|for)|Issued\s+to|Prepared\s+for|Acknowledgement\s+to|Billed\s+to|Bill\s+to|Mail(?:ed)?\s+to|Employer(?:\s+Name)?)\s*:\s*)(?!\[REDACTED)(.+)$/gim,
       (full, prefix, value) => {
         if (
+          /^\s*Receipt\s+for\s*:/i.test(prefix) &&
           /^(?:your|a|an|the|charitable|tax|donation|gift)\b/i.test(
             value.trim(),
           )
