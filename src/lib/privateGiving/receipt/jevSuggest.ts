@@ -313,9 +313,10 @@ function readChoiceTop(
   }
   const probability = answer.probabilities?.[answer.choice];
   if (
-    typeof probability === "number" &&
-    !Number.isNaN(probability) &&
-    probability < JEV_CHOICE_MIN_PROBABILITY
+    typeof probability !== "number" ||
+    !Number.isFinite(probability) ||
+    probability < JEV_CHOICE_MIN_PROBABILITY ||
+    probability > 1
   ) {
     return null;
   }
