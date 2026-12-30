@@ -158,6 +158,24 @@ describe("receipt reading", () => {
     expect(findings.isGiveProtocolReceipt).toBe(true);
   });
 
+  it("skips generic sender display names instead of pre-filling them as the charity", () => {
+    for (const from of [
+      "mail <mail@example.org>",
+      '"No-Reply" <noreply@example.org>',
+      "Receipts <receipts@example.org>",
+      "Info <info@example.org>",
+      "email <email@example.org>",
+    ]) {
+      const { record, prefilled } = suggestRecord(
+        analyzeReceipt("Direct Relief EIN 95-1831116\nDonation: $50.00", {
+          from,
+        }),
+      );
+      expect(record.charity_name).toBeUndefined();
+      expect(prefilled.has("charity_name")).toBe(false);
+    }
+  });
+
   it("treats empty text, as from a scanned PDF, as unreadable and fills nothing", () => {
     const findings = analyzeReceipt("   ");
     expect(findings.readable).toBe(false);

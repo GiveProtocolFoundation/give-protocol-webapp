@@ -421,8 +421,36 @@ export function dateFromHeader(
   return new Date(parsed).toISOString().slice(0, 10);
 }
 
+const GENERIC_SENDER_NAMES = new Set([
+  "mail",
+  "email",
+  "e-mail",
+  "info",
+  "noreply",
+  "no-reply",
+  "no reply",
+  "donotreply",
+  "do-not-reply",
+  "do not reply",
+  "receipt",
+  "receipts",
+  "donation",
+  "donations",
+  "giving",
+  "support",
+  "hello",
+  "contact",
+  "admin",
+  "team",
+  "billing",
+  "finance",
+  "notification",
+  "notifications",
+]);
+
 /**
- * The display name of a sender, e.g. "Red Cross" from "Red Cross <x@y.org>"
+ * The display name of a sender, e.g. "Red Cross" from "Red Cross <x@y.org>",
+ * skipping generic mailbox names such as "mail", "noreply", or "receipts".
  * @param sender - From header
  * @returns The name, or null
  */
@@ -430,7 +458,9 @@ function senderName(sender: string | null): string | null {
   if (!sender) return null;
   const match = /^\s*"?([^"<]+?)"?\s*</.exec(sender);
   const name = match?.[1]?.trim() ?? null;
-  return name && !/@/.test(name) && name.length <= 120 ? name : null;
+  if (!name || /@/.test(name) || name.length > 120) return null;
+  if (GENERIC_SENDER_NAMES.has(name.toLowerCase())) return null;
+  return name;
 }
 
 /**
