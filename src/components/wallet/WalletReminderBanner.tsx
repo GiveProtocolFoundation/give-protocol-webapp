@@ -111,8 +111,8 @@ export const WalletReminderBanner: React.FC<WalletReminderBannerProps> = ({
                     Connect your wallet to unlock all features
                   </p>
                   <p className="text-xs text-gray-600 dark:text-gray-400 hidden sm:block">
-                    Track donations, earn GIVE tokens, and participate in
-                    governance
+                    Give crypto directly to verified charities and track every
+                    gift
                   </p>
                 </div>
               </div>

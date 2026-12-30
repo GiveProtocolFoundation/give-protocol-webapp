@@ -1,6 +1,6 @@
 # Give Protocol Web Application
 
-Progressive Web Application for Give Protocol, a Delaware-based 501(c)(3) nonprofit working to leverage technology to remove barriers to sustainable charitable action. This app serves donors, charities, volunteers, and administrators with multi-chain crypto donations, fiat payments, Cause-Specific Impact Fund (CIF) management, and on-chain volunteer attestation.
+Progressive Web Application for Give Protocol, a Delaware-based 501(c)(3) nonprofit working to leverage technology to remove barriers to sustainable charitable action. This app serves donors, charities, volunteers, and administrators with charity verification, crypto and card donations, and confirmed volunteer hours.
 
 ---
 
@@ -11,26 +11,23 @@ Progressive Web Application for Give Protocol, a Delaware-based 501(c)(3) nonpro
 ### For Donors
 
 - **Crypto & Fiat Giving**: Donate via multiple cryptocurrencies or traditional fiat payments
-- **Cause-Specific Impact Funds (CIFs)** and **Charitable Equity Funds (CEFs)**: Participate in pooled giving vehicles that spread donations across multiple causes and organizations
-- **Dashboard**: Track all donations and recurring contributions at `/give-dashboard`
-- **Recurring Donations**: Set up automated monthly or quarterly giving at `/scheduled-donations`
+- **Program Giving**: Direct a gift to one program of a single charity
+- **Dashboard**: Track all donations at `/give-dashboard`
+- **Private Giving Records**: Keep encrypted records of gifts made anywhere (behind a switch)
 - **Multi-Chain**: Donate across Base, Ethereum, Optimism, Arbitrum, Polygon, and Avalanche
 
 ### For Charities
 
 - **Organization Portal**: Manage profile and causes at `/charity-portal`
 - **Volunteer Management**: Post opportunities and verify contributions
-- **Analytics**: Real-time donation trends and fund performance insights
-- **Verification**: Multi-signature security for treasury operations
-- **Impact Reporting**: Transparent tracking of fund utilization
+- **Analytics**: Donation trends
+- **Verification**: Proof of identity, and of control over the account or wallet that receives gifts
 
 ### For Volunteers
 
 - **Opportunity Discovery**: Browse verified positions at `/opportunities`
-- **Hour Logging**: Self-report contributions; hours are recorded on-chain after charity attestation
-- **Contribution Tracking**: View attested service history at `/contributions`
-- **Portable Credentials**: Skills and achievements recorded on-chain as charity-attested credentials
-- **Skill Endorsement**: Build a portable portfolio of charity-attested expertise
+- **Hour Logging**: Self-report contributions; hours count after the charity confirms them
+- **Contribution Tracking**: View confirmed service history at `/contributions`
 
 ### For Administrators
 

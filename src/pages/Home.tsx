@@ -32,17 +32,17 @@ const features = [
   },
   {
     icon: <TrendingUp className="w-10 h-10" />,
-    titleKey: "home.features.equityFunds.title",
-    descriptionKey: "home.features.equityFunds.description",
+    titleKey: "home.features.programs.title",
+    descriptionKey: "home.features.programs.description",
     color: "from-teal-500 to-cyan-500",
-    badge: true,
+    badge: false,
   },
   {
     icon: <Users className="w-10 h-10" />,
-    titleKey: "home.features.impactFunds.title",
-    descriptionKey: "home.features.impactFunds.description",
+    titleKey: "home.features.records.title",
+    descriptionKey: "home.features.records.description",
     color: "from-cyan-500 to-sky-500",
-    badge: false,
+    badge: true,
   },
   {
     icon: <Shield className="w-10 h-10" />,
@@ -53,8 +53,8 @@ const features = [
   },
   {
     icon: <Zap className="w-10 h-10" />,
-    titleKey: "home.features.blockchainVerified.title",
-    descriptionKey: "home.features.blockchainVerified.description",
+    titleKey: "home.features.volunteerHours.title",
+    descriptionKey: "home.features.volunteerHours.description",
     color: "from-lime-500 to-green-500",
     badge: false,
   },
@@ -213,7 +213,7 @@ function UserRoleSection({
           color="text-emerald-400"
           items={[
             { label: t("home.roles.donors.item1") },
-            { label: t("home.roles.donors.item2"), comingSoon: true },
+            { label: t("home.roles.donors.item2") },
             { label: t("home.roles.donors.item3") },
           ]}
         />
@@ -222,7 +222,7 @@ function UserRoleSection({
           color="text-teal-400"
           items={[
             { label: t("home.roles.nonprofits.item1") },
-            { label: t("home.roles.nonprofits.item2"), comingSoon: true },
+            { label: t("home.roles.nonprofits.item2") },
             { label: t("home.roles.nonprofits.item3") },
           ]}
         />
@@ -302,35 +302,6 @@ function HomeFooterLinks({
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-/** Card showcasing an individual planned impact fund. */
-function ImpactFundCard({
-  icon,
-  gradient,
-  hoverBorder,
-  title,
-  description,
-}: {
-  icon: React.ReactNode;
-  gradient: string;
-  hoverBorder: string;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div
-      className={`bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl overflow-hidden ${hoverBorder} transition-all`}
-    >
-      <div className={`h-48 ${gradient} flex items-center justify-center`}>
-        {icon}
-      </div>
-      <div className="p-6">
-        <h3 className="text-2xl font-bold mb-2">{title}</h3>
-        <p className="text-gray-400 mb-4">{description}</p>
-      </div>
     </div>
   );
 }
@@ -421,7 +392,6 @@ function HomeFooter() {
 
   const productLinks: FooterLink[] = [
     { label: t("home.nav.features"), href: "#features" },
-    { label: t("home.footer.product.impactFunds"), href: "#impact" },
     { label: t("home.footer.product.charities"), href: "#charities" },
     { label: t("home.footer.product.volunteers"), href: "#volunteer" },
   ];
@@ -554,12 +524,6 @@ const Home: React.FC = () => {
             {t("home.nav.features")}
           </a>
           <a
-            href="#impact"
-            className="hover:text-emerald-400 transition-colors"
-          >
-            {t("home.nav.impact")}
-          </a>
-          <a
             href="#charities"
             className="hover:text-emerald-400 transition-colors"
           >
@@ -610,32 +574,6 @@ const Home: React.FC = () => {
       {/* For Different Users Section */}
       <section className="relative z-10 container mx-auto px-6 py-20">
         <UserRoleSection mousePosition={mousePosition} />
-      </section>
-
-      {/* Impact Showcase */}
-      <section
-        id="impact"
-        className="relative z-10 container mx-auto px-6 py-20"
-      >
-        <h2 className="text-4xl font-bold text-center mb-12">
-          {t("home.impact.title")}
-        </h2>
-        <div className="grid md:grid-cols-2 gap-8">
-          <ImpactFundCard
-            icon={<Globe className="w-24 h-24 text-white/80" />}
-            gradient="bg-gradient-to-br from-emerald-500 to-teal-600"
-            hoverBorder="hover:border-emerald-500/30"
-            title={t("home.impact.environmental.title")}
-            description={t("home.impact.environmental.description")}
-          />
-          <ImpactFundCard
-            icon={<Users className="w-24 h-24 text-white/80" />}
-            gradient="bg-gradient-to-br from-teal-500 to-cyan-600"
-            hoverBorder="hover:border-teal-500/30"
-            title={t("home.impact.education.title")}
-            description={t("home.impact.education.description")}
-          />
-        </div>
       </section>
 
       {/* CTA Section */}

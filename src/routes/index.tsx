@@ -15,7 +15,6 @@ import FAQ from "@/pages/FAQ";
 import Legal from "@/pages/Legal";
 import Privacy from "@/pages/Privacy";
 import About from "@/pages/About";
-import Governance from "@/pages/Governance";
 import { MONTHLY_GIFT_PATH } from "@/utils/monthlyGiftToken";
 import { ENV } from "@/config/env";
 import {
@@ -43,16 +42,6 @@ const ClimateActionNow = lazy(
 );
 const CharityProfilePage = lazy(() => import("@/pages/CharityProfilePage"));
 const ClaimCharity = lazy(() => import("@/pages/ClaimCharity"));
-const EnvironmentPortfolioDetail = lazy(
-  () => import("@/pages/portfolio/EnvironmentPortfolioDetail"),
-);
-const EducationPortfolioDetail = lazy(
-  () => import("@/pages/portfolio/EducationPortfolioDetail"),
-);
-const PovertyPortfolioDetail = lazy(
-  () => import("@/pages/portfolio/PovertyPortfolioDetail"),
-);
-const PortfolioFundDetail = lazy(() => import("@/pages/PortfolioFundDetail"));
 const ContributionTracker = lazy(() => import("@/pages/ContributionTracker"));
 const VolunteerOpportunities = lazy(
   () => import("@/pages/VolunteerOpportunities"),
@@ -518,60 +507,6 @@ export function AppRoutes() {
           }
         />
 
-        {/* Portfolio Routes */}
-        <Route
-          path="/portfolio/environmental"
-          element={
-            <RouteTransition>
-              <Suspense fallback={<LoadingFallback />}>
-                <EnvironmentPortfolioDetail />
-              </Suspense>
-            </RouteTransition>
-          }
-        />
-        <Route
-          path="/portfolio/education"
-          element={
-            <RouteTransition>
-              <Suspense fallback={<LoadingFallback />}>
-                <EducationPortfolioDetail />
-              </Suspense>
-            </RouteTransition>
-          }
-        />
-        <Route
-          path="/portfolio/poverty"
-          element={
-            <RouteTransition>
-              <Suspense fallback={<LoadingFallback />}>
-                <PovertyPortfolioDetail />
-              </Suspense>
-            </RouteTransition>
-          }
-        />
-        <Route
-          path="/portfolio/poverty-relief"
-          element={
-            <RouteTransition>
-              <Suspense fallback={<LoadingFallback />}>
-                <PovertyPortfolioDetail />
-              </Suspense>
-            </RouteTransition>
-          }
-        />
-        {/* Admin-curated portfolio funds loaded from Supabase by id.
-            Declared after the legacy static routes above, which keep priority. */}
-        <Route
-          path="/portfolio/:id"
-          element={
-            <RouteTransition>
-              <Suspense fallback={<LoadingFallback />}>
-                <PortfolioFundDetail />
-              </Suspense>
-            </RouteTransition>
-          }
-        />
-
         {/* Volunteer Verification Routes */}
         <Route
           path="/verify/:hash"
@@ -824,14 +759,6 @@ export function AppRoutes() {
               <Suspense fallback={<LoadingFallback />}>
                 <ContributionTracker />
               </Suspense>
-            </RouteTransition>
-          }
-        />
-        <Route
-          path="/governance"
-          element={
-            <RouteTransition>
-              <Governance />
             </RouteTransition>
           }
         />
