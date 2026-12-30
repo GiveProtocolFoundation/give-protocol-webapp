@@ -9,9 +9,8 @@
  *     wallet_address := pending_wallet_address. Sends a "change completed"
  *     email and writes a 'change_promoted' audit row.
  *
- *  2. Reminders: profiles still in cooldown that have crossed the 24h or
- *     48h mark since pending_wallet_started_at receive a reminder email
- *     once each. Tracked via pending_wallet_reminder_24h_at /
+ *  2. Reminders: profiles still on hold receive a reminder email 48 hours and
+ *     24 hours before pending_wallet_effective_at, once each. Tracked via pending_wallet_reminder_24h_at /
  *     pending_wallet_reminder_48h_at columns to prevent duplicate sends.
  *
  *  3. Contacts: changes to a charity's authorized representative or second
@@ -36,8 +35,10 @@ import {
 } from "../_shared/ofac-screening.ts";
 import { applyDueContactChanges } from "../_shared/charity-contact-change.ts";
 
-const REMINDER_24H_FROM_START_MS = 24 * 60 * 60 * 1000;
-const REMINDER_48H_FROM_START_MS = 48 * 60 * 60 * 1000;
+// The two reminders, by how long before the hold ends they go out. Each is
+// recorded in the column named for the hours it announces as remaining.
+const FIRST_REMINDER_BEFORE_MS = 48 * 60 * 60 * 1000;
+const LAST_REMINDER_BEFORE_MS = 24 * 60 * 60 * 1000;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -111,7 +112,7 @@ async function promoteOne(
   }
 
   // Re-screen the pending wallet before promotion (MVP-CHR-07 / Policy §7).
-  // Fail-closed: if the wallet was added to OFAC during the 72h cooldown or
+  // Fail-closed: if the wallet was added to OFAC during the hold or
   // screening is unavailable, skip promotion so the existing verified wallet
   // stays active and the admin alert queue is notified.
   const sanctionsCheck = await screenAndRecordSanctions(serviceClient, {
@@ -124,14 +125,20 @@ async function promoteOne(
     ),
     wallets: [profile.pending_wallet_address],
   });
-  if (sanctionsCheck.outcome.status === "flagged" || sanctionsCheck.outcome.flagged) {
+  if (
+    sanctionsCheck.outcome.status === "flagged" ||
+    sanctionsCheck.outcome.flagged
+  ) {
     return {
       profileId: profile.id,
       outcome: "skipped",
       reason: "sanctions_flagged",
     };
   }
-  if (sanctionsCheck.outcome.status === "unavailable" || !sanctionsCheck.recorded) {
+  if (
+    sanctionsCheck.outcome.status === "unavailable" ||
+    !sanctionsCheck.recorded
+  ) {
     return {
       profileId: profile.id,
       outcome: "skipped",
@@ -151,7 +158,8 @@ async function promoteOne(
       // Carry the new wallet's kind and attestation over, so a change from an
       // EOA to a Safe (or back) is recorded as the wallet now in use.
       wallet_kind: profile.pending_wallet_kind,
-      wallet_designation_signature: profile.pending_wallet_designation_signature,
+      wallet_designation_signature:
+        profile.pending_wallet_designation_signature,
       wallet_designation_message: profile.pending_wallet_designation_message,
       wallet_designation_chain_id: profile.pending_wallet_designation_chain_id,
       wallet_designation_status: "active",
@@ -234,32 +242,29 @@ async function maybeSendReminder(
   serviceClient: SupabaseClient,
   profile: CooldownProfileRow,
   env: CommonEnv,
-  milestone: "24h" | "48h",
+  milestone: "first" | "last",
 ): Promise<RunResult | null> {
   if (!profile.pending_wallet_started_at) return null;
+  if (!profile.pending_wallet_effective_at) return null;
   if (!profile.pending_wallet_address) return null;
   if (!profile.authorized_signer_email) return null;
 
-  const startedMs = new Date(profile.pending_wallet_started_at).getTime();
-  const now = Date.now();
-  const elapsed = now - startedMs;
-
-  // The remind-at-24h email actually announces "48h remaining"; reminder
-  // at the 48h mark announces "24h remaining." Cooldown is 72h total.
+  const remainingMs =
+    new Date(profile.pending_wallet_effective_at).getTime() - Date.now();
   const thresholdMs =
-    milestone === "24h" ? REMINDER_24H_FROM_START_MS : REMINDER_48H_FROM_START_MS;
+    milestone === "first" ? FIRST_REMINDER_BEFORE_MS : LAST_REMINDER_BEFORE_MS;
   const alreadySentField =
-    milestone === "24h"
-      ? "pending_wallet_reminder_24h_at"
-      : "pending_wallet_reminder_48h_at";
+    milestone === "first"
+      ? "pending_wallet_reminder_48h_at"
+      : "pending_wallet_reminder_24h_at";
   const alreadySent =
-    milestone === "24h"
-      ? profile.pending_wallet_reminder_24h_at
-      : profile.pending_wallet_reminder_48h_at;
+    milestone === "first"
+      ? profile.pending_wallet_reminder_48h_at
+      : profile.pending_wallet_reminder_24h_at;
 
-  if (elapsed < thresholdMs || alreadySent) return null;
+  if (remainingMs > thresholdMs || alreadySent) return null;
 
-  const hoursRemaining = milestone === "24h" ? 48 : 24;
+  const hoursRemaining = thresholdMs / (60 * 60 * 1000);
   // Reconstruct the cancel URL — we don't have the token here, but the user
   // has the original from the cooldown-started email. The reminder reuses
   // the existing cancel token (still valid until effective_at).
@@ -329,7 +334,7 @@ async function maybeSendReminder(
       isFirstWallet: isFirstWallet(profile),
     });
   } catch (err) {
-    console.error(`Reminder ${milestone} email failed:`, err);
+    console.error(`Reminder ${hoursRemaining}h email failed:`, err);
     // Release the claim so a later run can retry, but only if the marker is
     // still the one we wrote on the same pending change.
     await serviceClient
@@ -343,7 +348,7 @@ async function maybeSendReminder(
     return {
       profileId: profile.id,
       outcome: "skipped",
-      reason: `email_failed: ${milestone}`,
+      reason: `email_failed: ${hoursRemaining}h`,
     };
   }
 
@@ -354,7 +359,7 @@ async function maybeSendReminder(
 
   return {
     profileId: profile.id,
-    outcome: milestone === "24h" ? "reminded_24h" : "reminded_48h",
+    outcome: milestone === "first" ? "reminded_48h" : "reminded_24h",
   };
 }
 
@@ -374,12 +379,7 @@ serve(async (req: Request) => {
   const publicAppUrl =
     Deno.env.get("PUBLIC_APP_URL") ?? "https://giveprotocol.io";
 
-  if (
-    !supabaseUrl ||
-    !supabaseServiceKey ||
-    !resendApiKey ||
-    !cronSecret
-  ) {
+  if (!supabaseUrl || !supabaseServiceKey || !resendApiKey || !cronSecret) {
     return jsonResponse(
       { success: false, error: "Server configuration error" },
       503,
@@ -433,11 +433,11 @@ serve(async (req: Request) => {
       continue;
     }
 
-    const r24 = await maybeSendReminder(serviceClient, profile, env, "24h");
-    if (r24) results.push(r24);
+    const first = await maybeSendReminder(serviceClient, profile, env, "first");
+    if (first) results.push(first);
 
-    const r48 = await maybeSendReminder(serviceClient, profile, env, "48h");
-    if (r48) results.push(r48);
+    const last = await maybeSendReminder(serviceClient, profile, env, "last");
+    if (last) results.push(last);
   }
 
   const contactChanges = await applyDueContactChanges(serviceClient, env);

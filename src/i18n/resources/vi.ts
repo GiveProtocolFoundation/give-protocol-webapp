@@ -1848,7 +1848,7 @@ export default {
       "Safe yêu cầu nhiều người ký để phê duyệt mỗi giao dịch, mang lại mức độ bảo mật cao nhất cho quỹ của tổ chức từ thiện của bạn.",
     "wallet.safe.title": "Thiết lập ví đa chữ ký Safe",
     "wallet.designation.holdAfterClick":
-      "Ví có hiệu lực sau 72 giờ kể từ khi nhấp vào liên kết.",
+      "Ví có hiệu lực 72 giờ sau khi bấm vào liên kết. Nếu thay thế một ví khác thì mất 10 ngày.",
     "wallet.designation.clickWithinDay":
       "Hãy nhấp vào liên kết trong vòng 24 giờ để xác nhận ví này.",
     "wallet.designation.firstHoldTitle": "Ví của bạn có hiệu lực sau {{time}}",
@@ -1859,7 +1859,9 @@ export default {
       "Các khoản quyên góp vẫn chuyển vào ví hiện tại trong thời gian chờ. Hãy hủy bên dưới nếu thay đổi này chưa được cho phép.",
     "wallet.designation.newWallet": "Ví mới:",
     "wallet.designation.cancelHold": "Hủy ví này",
-    "wallet.designation.holdStartedTitle": "Đã bắt đầu thời gian chờ 72 giờ",
+    "wallet.designation.changeNotice":
+      "Việc đổi ví này mất 10 ngày, và chúng tôi gửi thư đến địa chỉ trong hồ sơ IRS của bạn. Cho đến lúc đó, tiền quyên góp vẫn vào ví hiện tại.",
+    "wallet.designation.holdStartedTitle": "Đã bắt đầu thời gian chờ bảo mật",
     "wallet.designation.holdStartedBody":
       "Ví này có hiệu lực vào {{date}}. Chúng tôi đã gửi email cho các liên hệ của bạn kèm liên kết để hủy.",
     "wallet.designation.cancelledBody":

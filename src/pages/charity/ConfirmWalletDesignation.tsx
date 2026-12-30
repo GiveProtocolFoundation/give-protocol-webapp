@@ -13,7 +13,7 @@ type ConfirmationPhase = "loading" | "success" | "failure";
 
 /**
  * Landing page hit by the email magic link. Reads ?token=... from the URL,
- * calls wallet-designation-confirm, which starts the wallet's 72-hour hold, and
+ * calls wallet-designation-confirm, which starts the wallet's hold, and
  * renders success / failure.
  */
 const ConfirmWalletDesignation: React.FC = () => {
@@ -72,7 +72,10 @@ const ConfirmWalletDesignation: React.FC = () => {
               />
             </div>
             <h1 className="mt-4 text-lg font-semibold text-content-primary">
-              {t("wallet.designation.holdStartedTitle", "72-hour hold started")}
+              {t(
+                "wallet.designation.holdStartedTitle",
+                "Security hold started",
+              )}
             </h1>
             <p className="mt-2 text-sm text-content-secondary">
               {t(

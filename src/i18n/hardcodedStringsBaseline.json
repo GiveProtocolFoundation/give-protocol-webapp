@@ -26,7 +26,7 @@
   "components/charity/CharityHeroBanner.tsx": 3,
   "components/charity/CharityPageTemplate.tsx": 6,
   "components/charity/CharityProfile.tsx": 8,
-  "components/charity/DesignatedWalletCard.tsx": 14,
+  "components/charity/DesignatedWalletCard.tsx": 13,
   "components/charity/GeographicFilter.tsx": 2,
   "components/charity/LogoBannerUploadCard.tsx": 10,
   "components/charity/OpportunityManagement.tsx": 1,

@@ -1762,7 +1762,7 @@ export default {
       "Safe ต้องการผู้ลงนามหลายคนในการอนุมัติทุกธุรกรรม ให้ระดับความปลอดภัยสูงสุดสำหรับเงินทุนขององค์กรการกุศลของคุณ",
     "wallet.safe.title": "ตั้งค่ากระเป๋าเงินมัลติซิก Safe",
     "wallet.designation.holdAfterClick":
-      "กระเป๋าเงินจะเริ่มใช้งานได้ 72 ชั่วโมงหลังจากคลิกลิงก์",
+      "กระเป๋าเงินจะใช้งานได้ 72 ชั่วโมงหลังจากคลิกลิงก์ หากเป็นการแทนที่กระเป๋าเดิม จะใช้เวลา 10 วัน",
     "wallet.designation.clickWithinDay": "คลิกภายใน 24 ชั่วโมงเพื่อยืนยันกระเป๋าเงินนี้",
     "wallet.designation.firstHoldTitle": "กระเป๋าเงินของคุณจะเริ่มใช้งานใน {{time}}",
     "wallet.designation.firstHoldBody":
@@ -1772,7 +1772,9 @@ export default {
       "ระหว่างรอ เงินบริจาคจะยังเข้ากระเป๋าเงินปัจจุบันของคุณ หากการเปลี่ยนแปลงนี้ไม่ได้รับอนุญาต ให้ยกเลิกด้านล่าง",
     "wallet.designation.newWallet": "กระเป๋าเงินใหม่:",
     "wallet.designation.cancelHold": "ยกเลิกกระเป๋าเงินนี้",
-    "wallet.designation.holdStartedTitle": "เริ่มระยะเวลารอ 72 ชั่วโมงแล้ว",
+    "wallet.designation.changeNotice":
+      "การเปลี่ยนกระเป๋าเงินนี้ใช้เวลา 10 วัน และเราจะส่งจดหมายไปยังที่อยู่ในแบบยื่นต่อ IRS ของคุณ ระหว่างนั้นเงินบริจาคยังเข้ากระเป๋าปัจจุบัน",
+    "wallet.designation.holdStartedTitle": "เริ่มช่วงพักเพื่อความปลอดภัยแล้ว",
     "wallet.designation.holdStartedBody":
       "กระเป๋าเงินนี้จะเริ่มใช้งานในวันที่ {{date}} เราได้ส่งลิงก์สำหรับยกเลิกไปยังอีเมลของผู้ติดต่อของคุณแล้ว",
     "wallet.designation.cancelledBody":

@@ -889,7 +889,7 @@ export default {
     // Wallet - Safe flow (GIV-289)
     "wallet.safe.title": "Set up a Safe multisig wallet",
     "wallet.designation.holdAfterClick":
-      "The wallet goes live 72 hours after the link is clicked.",
+      "The wallet goes live 72 hours after the link is clicked. If it replaces another wallet, it takes 10 days.",
     "wallet.designation.clickWithinDay":
       "Click it within 24 hours to confirm this wallet.",
     "wallet.designation.firstHoldTitle": "Your wallet goes live in {{time}}",
@@ -900,7 +900,9 @@ export default {
       "Donations continue to flow to your current wallet during the cooldown. Cancel below if this change wasn't authorized.",
     "wallet.designation.newWallet": "New wallet:",
     "wallet.designation.cancelHold": "Cancel this wallet",
-    "wallet.designation.holdStartedTitle": "72-hour hold started",
+    "wallet.designation.changeNotice":
+      "Changing this wallet takes 10 days, and we mail a letter to the address in your IRS filing. Donations keep going to the current wallet until then.",
+    "wallet.designation.holdStartedTitle": "Security hold started",
     "wallet.designation.holdStartedBody":
       "This wallet goes live on {{date}}. We emailed your contacts a link to cancel it.",
     "wallet.designation.cancelledBody":

@@ -15,6 +15,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 export type SecurityTextEvent =
   | "wallet_requested"
   | "wallet_hold_started"
+  | "wallet_change_hold_started"
   | "contact_requested"
   | "contact_hold_started";
 
@@ -26,6 +27,8 @@ const EVENT_TEXT: Record<SecurityTextEvent, string> = {
     "a new payout wallet was requested. Didn't expect this? Email support@giveprotocol.io now.",
   wallet_hold_started:
     "a new payout wallet takes effect in 72 hours. To cancel, use the link we emailed you or sign in to giveprotocol.io.",
+  wallet_change_hold_started:
+    "your payout wallet changes in 10 days. To cancel, use the link we emailed you or sign in to giveprotocol.io.",
   contact_requested:
     "a change of security contact was requested. Didn't expect this? Email support@giveprotocol.io now.",
   contact_hold_started:

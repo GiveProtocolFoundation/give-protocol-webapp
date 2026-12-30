@@ -1929,7 +1929,7 @@ export default {
       "Un Safe nécessite plusieurs signataires pour approuver chaque transaction, offrant le plus haut niveau de sécurité pour les fonds de votre association.",
     "wallet.safe.title": "Configurer un portefeuille multisignature Safe",
     "wallet.designation.holdAfterClick":
-      "Le portefeuille devient actif 72 heures après le clic sur le lien.",
+      "Le portefeuille devient actif 72 heures après le clic sur le lien. S'il en remplace un autre, il faut 10 jours.",
     "wallet.designation.clickWithinDay":
       "Cliquez dessus dans les 24 heures pour confirmer ce portefeuille.",
     "wallet.designation.firstHoldTitle":
@@ -1942,7 +1942,9 @@ export default {
       "Les dons continuent d'arriver sur votre portefeuille actuel pendant le délai. Annulez ci-dessous si ce changement n'a pas été autorisé.",
     "wallet.designation.newWallet": "Nouveau portefeuille :",
     "wallet.designation.cancelHold": "Annuler ce portefeuille",
-    "wallet.designation.holdStartedTitle": "Délai de 72 heures commencé",
+    "wallet.designation.changeNotice":
+      "Le changement de ce portefeuille prend 10 jours, et nous envoyons une lettre à l'adresse figurant dans votre déclaration à l'IRS. D'ici là, les dons continuent d'arriver sur le portefeuille actuel.",
+    "wallet.designation.holdStartedTitle": "Délai de sécurité commencé",
     "wallet.designation.holdStartedBody":
       "Ce portefeuille devient actif le {{date}}. Nous avons envoyé à vos contacts un lien pour l'annuler.",
     "wallet.designation.cancelledBody":

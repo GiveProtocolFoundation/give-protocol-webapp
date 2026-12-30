@@ -44,7 +44,7 @@ interface DesignationState {
  *  - pending_email_confirmation (waiting for magic-link click)
  *  - pending_initial_cooldown (first wallet in its 72-hour hold)
  *  - active (donations enabled; offers a "Change wallet" CTA)
- *  - pending_change_cooldown (PR2: 72-hour cooling-off in progress)
+ *  - pending_change_cooldown (10-day hold on a change in progress)
  */
 export const DesignatedWalletCard: React.FC<DesignatedWalletCardProps> = ({
   charityProfileId,
@@ -233,7 +233,7 @@ function PendingEmailPanel({
           ) : null}{" "}
           {t(
             "wallet.designation.holdAfterClick",
-            "The wallet goes live 72 hours after the link is clicked.",
+            "The wallet goes live 72 hours after the link is clicked. If it replaces another wallet, it takes 10 days.",
           )}
         </p>
       </div>
@@ -259,6 +259,7 @@ function ActivePanel({
   const kindLabel =
     state.walletKind === "contract" ? "Smart-contract wallet" : "EOA";
 
+  const { t } = useTranslation();
   return (
     <div className="space-y-3">
       <div className="flex items-start gap-2">
@@ -285,8 +286,10 @@ function ActivePanel({
           aria-hidden="true"
         />
         <p>
-          Changing this wallet starts a 72-hour cooling-off period. Donations
-          continue flowing to the current wallet until the new one is activated.
+          {t(
+            "wallet.designation.changeNotice",
+            "Changing this wallet takes 10 days, and we mail a letter to the address in your IRS filing. Donations keep going to the current wallet until then.",
+          )}
         </p>
       </div>
       <Button variant="secondary" onClick={onChange}>
@@ -308,7 +311,7 @@ function formatRemaining(ms: number): string {
   return `${minutes}m`;
 }
 
-/** Panel shown during the 72h cooldown — countdown, both addresses, cancel button. */
+/** Panel shown during the hold — countdown, both addresses, cancel button. */
 function CooldownPanel({
   state,
   cancelling,

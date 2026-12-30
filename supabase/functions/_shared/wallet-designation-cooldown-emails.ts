@@ -2,9 +2,10 @@
  * Email templates for the wallet-change cooldown lifecycle:
  *  - "Confirm wallet change" (sent at submit time; same magic-link shape as the
  *    initial-designation confirmation, but worded for a change)
- *  - "Wallet change scheduled — 72h cooldown" (sent when the user clicks the
+ *  - "Wallet change scheduled — 10-day hold" (sent when the user clicks the
  *    confirmation link; includes the cancel magic link)
- *  - "Reminder — 48h remaining" / "Reminder — 24h remaining" (sent by cron)
+ *  - "Reminder — 48h remaining" / "Reminder — 24h remaining" (sent by cron,
+ *    counted back from the end of the hold)
  *  - "Wallet change completed" (sent when cron promotes pending → active)
  *  - "Wallet change cancelled" (sent when cancel happens, with IP for audit)
  */
@@ -169,7 +170,7 @@ export async function sendChangeConfirmationEmail(
       <tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">Initiated by</td>
           <td style="padding:8px 12px;font-size:13px;">${escapeHtml(args.initiatedByEmail)}</td></tr>
     </table>
-    <p>Clicking the button below starts a <strong>72-hour cooldown</strong>.
+    <p>Clicking the button below starts a <strong>10-day hold</strong>.
        During that time, donations continue to flow to your current wallet and
        you can cancel the change with one click if it wasn't authorized.</p>
     <p style="text-align:center;margin:24px 0;">
@@ -218,14 +219,13 @@ export async function sendCooldownStartedEmail(
       expires_at: args.effectiveAt,
     });
   if (insertError) {
-    throw new Error(
-      `Failed to persist cancel token: ${insertError.message}`,
-    );
+    throw new Error(`Failed to persist cancel token: ${insertError.message}`);
   }
   const cancelUrl = `${args.publicAppUrl.replace(/\/$/, "")}/charity-portal/cancel-wallet-change?token=${cancelToken}`;
   const effectiveLocal = new Date(args.effectiveAt).toUTCString();
 
   const wording = walletWording(args.isFirstWallet);
+  const holdLength = args.isFirstWallet ? "72 hours" : "10 days";
   const currentWalletRow = args.isFirstWallet
     ? ""
     : `<tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">Current wallet (still active)</td>
@@ -236,7 +236,7 @@ export async function sendCooldownStartedEmail(
     `
     <h2 style="color:#111827;margin-top:0;">${wording.label} is scheduled</h2>
     <p>The official receiving wallet for <strong>${escapeHtml(args.charityName)}</strong>
-       will ${args.isFirstWallet ? "be set" : "change"} in <strong>72 hours</strong> unless you cancel.</p>
+       will ${args.isFirstWallet ? "be set" : "change"} in <strong>${holdLength}</strong> unless you cancel.</p>
     <table style="width:100%;border-collapse:collapse;margin:16px 0;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">
       ${currentWalletRow}
       <tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">New wallet (effective ${effectiveLocal})</td>
@@ -252,7 +252,7 @@ export async function sendCooldownStartedEmail(
         ${wording.cancelButton}
       </a>
     </p>
-    <p style="font-size:12px;color:#6b7280;">You will receive reminders 24 hours and 48 hours into the cooldown.</p>
+    <p style="font-size:12px;color:#6b7280;">You will receive reminders 48 hours and 24 hours before it takes effect.</p>
   `,
   );
 
@@ -260,7 +260,7 @@ export async function sendCooldownStartedEmail(
     resendApiKey: args.resendApiKey,
     fromEmail: defaultFrom(args.resendFromEmail),
     toEmails: buildNoticeRecipients(args.toEmail, args.secondContactEmail),
-    subject: `${wording.label} scheduled — 72h hold started for ${args.charityName}`,
+    subject: `${wording.label} scheduled — ${holdLength} hold started for ${args.charityName}`,
     html,
   });
   return { cancelToken, cancelUrl };
@@ -351,7 +351,9 @@ export async function sendChangeCancelledEmail(
     : `<tr><td style="padding:8px 12px;color:#6b7280;font-size:13px;">Wallet (unchanged)</td>
           <td style="padding:8px 12px;font-family:monospace;font-size:13px;word-break:break-all;">${escapeHtml(args.currentWalletAddress)}</td></tr>`;
   const sourceLabel =
-    args.cancelSource === "email_link" ? "email cancel link" : "charity dashboard";
+    args.cancelSource === "email_link"
+      ? "email cancel link"
+      : "charity dashboard";
   const html = emailShell(
     `${wording.label} cancelled for ${escapeHtml(args.charityName)}`,
     `

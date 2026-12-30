@@ -1794,7 +1794,7 @@ export default {
       "تتطلب محفظة Safe موافقة عدة موقّعين على كل معاملة، مما يوفر أعلى مستوى من الأمان لأموال جمعيتك الخيرية.",
     "wallet.safe.title": "إعداد محفظة Safe متعددة التوقيعات",
     "wallet.designation.holdAfterClick":
-      "تصبح المحفظة فعالة بعد 72 ساعة من النقر على الرابط.",
+      "تصبح المحفظة نشطة بعد 72 ساعة من النقر على الرابط. وإذا كانت ستحل محل محفظة أخرى، يستغرق الأمر 10 أيام.",
     "wallet.designation.clickWithinDay":
       "انقر عليه خلال 24 ساعة لتأكيد هذه المحفظة.",
     "wallet.designation.firstHoldTitle": "تصبح محفظتك فعالة خلال {{time}}",
@@ -1805,7 +1805,9 @@ export default {
       "تستمر التبرعات في الوصول إلى محفظتك الحالية خلال فترة الانتظار. ألغِ أدناه إذا لم يكن هذا التغيير مصرحًا به.",
     "wallet.designation.newWallet": "المحفظة الجديدة:",
     "wallet.designation.cancelHold": "إلغاء هذه المحفظة",
-    "wallet.designation.holdStartedTitle": "بدأت فترة الانتظار لمدة 72 ساعة",
+    "wallet.designation.changeNotice":
+      "يستغرق تغيير هذه المحفظة 10 أيام، ونرسل خطابًا بالبريد إلى العنوان الوارد في إقرارك لدى IRS. وحتى ذلك الحين تستمر التبرعات في الوصول إلى المحفظة الحالية.",
+    "wallet.designation.holdStartedTitle": "بدأت فترة الانتظار الأمنية",
     "wallet.designation.holdStartedBody":
       "تصبح هذه المحفظة فعالة في {{date}}. أرسلنا إلى جهات الاتصال لديك رابطًا لإلغائها.",
     "wallet.designation.cancelledBody":
