@@ -11,6 +11,9 @@ const UNCLEAR_STATUSES = [408, 409, 425, 429];
 /** Helcim remembers an idempotency key for five minutes, so repeat at once */
 const MAX_TRIES = 3;
 
+/** The most Helcim lists at once */
+export const TRANSACTIONS_PER_PAGE = 1000;
+
 export type HelcimObject = Record<string, unknown>;
 
 /** Card transaction, as returned by GET /card-transactions/{id} */
@@ -26,6 +29,8 @@ export interface HelcimTransaction {
   /** Masked number */
   cardNumber?: string;
   invoiceNumber?: string;
+  /** Mountain Time without a zone, such as "2026-12-30 14:05:09" */
+  dateCreated?: string;
 }
 
 /** An answer from Helcim that is not a success */
@@ -56,6 +61,11 @@ export interface HelcimClient {
   /** Open a HelcimPay.js session; returns the token for the payment window */
   createCheckout: (request: HelcimObject) => Promise<string>;
   getTransaction: (id: string) => Promise<HelcimTransaction>;
+  /** One page of the transactions of some days, both included */
+  listTransactions: (
+    days: { from: string; to: string },
+    page: number,
+  ) => Promise<HelcimTransaction[]>;
   /** Whether the batch of a payment is closed. Decides reverse or refund. */
   isBatchClosed: (batchId: string) => Promise<boolean>;
   /** Give back part or all of a settled payment */
@@ -167,6 +177,20 @@ export function createHelcimClient(
     /** Read one transaction */
     getTransaction: (id) =>
       send("GET", `/card-transactions/${encodeURIComponent(id)}`),
+    /** List transactions by day, in Mountain Time */
+    async listTransactions({ from, to }, page) {
+      const query = new URLSearchParams({
+        dateFrom: from,
+        dateTo: to,
+        limit: String(TRANSACTIONS_PER_PAGE),
+        page: String(page),
+      });
+      const answer: unknown = await send("GET", `/card-transactions?${query}`);
+      if (!Array.isArray(answer)) {
+        throw new Error("Helcim sent no list of transactions");
+      }
+      return answer;
+    },
     /** Ask whether a batch is settled */
     async isBatchClosed(batchId) {
       const { closed } = await send(
