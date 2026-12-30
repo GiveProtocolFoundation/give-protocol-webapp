@@ -259,6 +259,30 @@ describe("contributionAggregationService", () => {
       expect(result[2].hours).toBe(3);
     });
 
+    it("gives a crypto gift in its token, and its value in dollars", async () => {
+      setMockResult("donations", {
+        data: [
+          {
+            id: "d1",
+            amount: 3001,
+            amount_usd: 3001,
+            token_amount: 2,
+            token_symbol: "ETH",
+            created_at: "2026-12-30",
+          },
+        ],
+        error: null,
+      });
+
+      const [gift] = await getUnifiedContributions({ sources: ["donation"] });
+
+      expect(gift).toMatchObject({
+        amount: 2,
+        tokenSymbol: "ETH",
+        amountUsd: 3001,
+      });
+    });
+
     it("should include fiat donations when no filter specified", async () => {
       setMockResult("donations", { data: [], error: null });
       setMockResult("fiat_donations", {

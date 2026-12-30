@@ -45,6 +45,13 @@ export const StatsCards = ({ stats }) => (
 );
 
 /** Mock TransactionsTab stub */
-export const TransactionsTab = () => (
-  <div data-testid="transactions-tab">Transactions</div>
+export const TransactionsTab = ({ transactions = [] }) => (
+  <div
+    data-testid="transactions-tab"
+    data-gifts={transactions
+      .map((gift) => `${gift.amount} ${gift.cryptoType} = $${gift.fiatValue}`)
+      .join(", ")}
+  >
+    Transactions
+  </div>
 );

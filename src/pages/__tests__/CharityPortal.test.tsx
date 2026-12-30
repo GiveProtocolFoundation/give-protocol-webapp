@@ -372,6 +372,36 @@ describe("CharityPortal", () => {
     });
   });
 
+  describe("Crypto gifts", () => {
+    afterEach(() => {
+      resetMockState();
+    });
+
+    it("shows a crypto gift in its token, and its value in dollars", async () => {
+      const gift = { created_at: "2026-12-30", chain_id: 8453, tx_hash: "0x1" };
+      setMockResult("donations", {
+        data: [
+          {
+            ...gift,
+            id: "d1",
+            amount: 3001,
+            amount_usd: 3001,
+            token_amount: 2,
+            token_symbol: "ETH",
+          },
+          { ...gift, id: "d2", amount: 5, token_symbol: "USDC" },
+        ],
+        error: null,
+      });
+      renderWithRouter();
+
+      const tab = await screen.findByTestId("transactions-tab");
+      await waitFor(() => {
+        expect(tab).toHaveAttribute("data-gifts", "2 ETH = $3001, 5 USDC = $5");
+      });
+    });
+  });
+
   describe("Volunteer hours", () => {
     const refused = {
       data: null,

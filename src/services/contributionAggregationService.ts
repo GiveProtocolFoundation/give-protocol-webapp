@@ -269,7 +269,7 @@ async function fetchDonationContributions(
   filters: ContributionFilters,
 ): Promise<UnifiedContribution[]> {
   let query = supabase.from("donations").select(`
-    id, amount, amount_usd, token_symbol, tx_hash, chain_id, created_at, donor_id, charity_id,
+    id, amount, amount_usd, token_amount, token_symbol, tx_hash, chain_id, created_at, donor_id, charity_id,
     charity:charity_id ( charity_details ( name ) )
   `);
 
@@ -297,7 +297,7 @@ async function fetchDonationContributions(
       date: d.created_at,
       organizationId: d.charity_id,
       organizationName: charityData?.charity_details?.name || "Unknown Charity",
-      amount: d.amount,
+      amount: Number(d.token_amount ?? d.amount),
       amountUsd:
         d.amount_usd !== null && d.amount_usd !== undefined
           ? Number(d.amount_usd)

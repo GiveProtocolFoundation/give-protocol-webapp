@@ -154,13 +154,13 @@ const ContributionInfo: React.FC<{ contribution: { type: ContributionSource; org
 );
 
 /** Single contribution row with icon, organization name, status badge, and amount. */
-const ContributionRow: React.FC<{ contribution: { id: string; type: ContributionSource; organizationName: string; status: string; date: string; amount?: number; hours?: number } }> = ({ contribution }) => (
+const ContributionRow: React.FC<{ contribution: { id: string; type: ContributionSource; organizationName: string; status: string; date: string; amount?: number; amountUsd?: number; hours?: number } }> = ({ contribution }) => (
   <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
     <ContributionInfo contribution={contribution} />
     <div className="text-right">
       {contribution.amount !== undefined && (
         <span className="font-semibold text-gray-900 dark:text-gray-100">
-          {formatCurrency(contribution.amount)}
+          {formatCurrency(contribution.amountUsd ?? contribution.amount)}
         </span>
       )}
       {contribution.amount === undefined && contribution.hours !== undefined && (
