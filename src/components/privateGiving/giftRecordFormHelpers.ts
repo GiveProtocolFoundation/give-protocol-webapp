@@ -255,7 +255,11 @@ export function mergeBlankFormSuggestions(
     if (nextForm[formKey].trim() !== "") continue;
     const candidateValue = incoming[formKey];
     if (!candidateValue || candidateValue.trim() === "") continue;
-    nextForm[formKey] = candidateValue;
+    if (formKey === "goods" || formKey === "recurring") {
+      nextForm[formKey] = incoming[formKey];
+    } else {
+      nextForm[formKey] = candidateValue;
+    }
     appliedFields.push(prefilledField);
   }
 
