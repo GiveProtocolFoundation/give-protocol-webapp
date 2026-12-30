@@ -477,6 +477,7 @@ export async function handlePrivateGivingJev(
     // Clean outbound request: NO user id, NO client IP headers, NO metadata
     upstreamResponse = await fetchFn(deps.typesafeUrl ?? DEFAULT_TYPESAFE_URL, {
       method: "POST",
+      signal: AbortSignal.timeout(20_000),
       headers: {
         Authorization: `Bearer ${deps.typesafeApiKey}`,
         "Content-Type": "application/json",
