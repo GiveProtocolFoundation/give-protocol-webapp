@@ -12,7 +12,7 @@ import {
 import { render, screen, fireEvent } from "@testing-library/react";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useMultiChainContext } from "@/contexts/MultiChainContext";
-import { isCryptoGivingOpen } from "@/config/contracts";
+import { getDonationDeployment, isCryptoGivingOpen } from "@/config/contracts";
 import { PREFERRED_PAYMENT_METHOD_KEY } from "@/utils/givingPreference";
 import type { DonationFrequency } from "../types/donation";
 
@@ -29,6 +29,10 @@ jest.unstable_mockModule("../CardGift", () => ({
   CardGift: ({ frequency = "once" }: { frequency?: DonationFrequency }) => (
     <div data-testid="card-gift" data-frequency={frequency} />
   ),
+}));
+jest.unstable_mockModule("../WalletNetworkNotice", () => ({
+  /** Stand-in for the network notice. */
+  WalletNetworkNotice: () => <div data-testid="network-notice" />,
 }));
 const isCardCheckoutOpen = jest.fn(() => true);
 const isMonthlyCardCheckoutOpen = jest.fn(() => false);
@@ -78,6 +82,11 @@ describe("DonationModal adaptive defaults and frequency", () => {
     isMonthlyCardCheckoutOpen.mockReturnValue(false);
     isScheduledCryptoOpen.mockReturnValue(false);
     jest.mocked(isCryptoGivingOpen).mockReturnValue(true);
+    jest.mocked(getDonationDeployment).mockReturnValue({
+      version: "v3",
+      address: "0x2222222222222222222222222222222222222222",
+      chainId: 8453,
+    });
     mockUseWeb3.mockReturnValue({
       isConnected: false,
       connect: jest.fn(),
@@ -248,6 +257,16 @@ describe("DonationModal adaptive defaults and frequency", () => {
       expect(screen.getByRole("button", { name: "Card" })).toBeTruthy();
     });
 
+    it("offers the card, and a way to another network, on a closed network", () => {
+      jest.mocked(getDonationDeployment).mockReturnValue(null);
+      renderModal("once");
+      expect(screen.getByTestId("card-gift")).toBeTruthy();
+
+      fireEvent.click(screen.getByRole("button", { name: "Wallet" }));
+      expect(screen.getByTestId("network-notice")).toBeTruthy();
+      expect(screen.queryByTestId("wallet-once-form")).toBeNull();
+    });
+
     it("offers no monthly wallet gift while scheduled crypto gifts are closed", () => {
       renderModal("monthly");
       expect(screen.getByTestId("wallet-once-form")).toBeTruthy();
@@ -283,6 +302,15 @@ describe("DonationModal adaptive defaults and frequency", () => {
       expect(
         screen.queryByRole("button", { name: "Pay with Crypto / Wallet" }),
       ).toBeNull();
+    });
+
+    it("shows the card step's notice, not a wallet form, when nothing is open", () => {
+      jest.mocked(isCryptoGivingOpen).mockReturnValue(false);
+      isCardCheckoutOpen.mockReturnValue(false);
+      renderModal("once");
+      expect(screen.getByTestId("card-gift")).toBeTruthy();
+      expect(screen.queryByTestId("wallet-once-form")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Wallet" })).toBeNull();
     });
 
     it("opens on the wallet while card gifts are switched off", () => {

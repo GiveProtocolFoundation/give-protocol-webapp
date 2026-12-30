@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Contract, type InterfaceAbi } from "ethers";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { Logger } from "@/utils/logger";
@@ -51,9 +51,13 @@ export function useContract(
   const [deployment, setDeployment] = useState<DonationDeployment | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  // Counts wallet and network changes, so an answer for an earlier one is dropped
+  const connectionRef = useRef(0);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
   const initializeContract = useCallback(async () => {
     if (!provider || !chainId) return;
+    const connection = connectionRef.current;
 
     try {
       const current = getDonationDeployment(chainId as ChainId);
@@ -79,6 +83,7 @@ export function useContract(
 
       // Check if contract is deployed - but don't throw if not in development
       const code = await provider.getCode(address);
+      if (connection !== connectionRef.current) return;
       if (code === "0x" && import.meta.env.PROD) {
         throw new Error(`Contract not deployed at ${address}`);
       }
@@ -94,6 +99,7 @@ export function useContract(
         chainId,
       });
     } catch (err) {
+      if (connection !== connectionRef.current) return;
       const message =
         err instanceof Error ? err.message : "Failed to initialize contract";
 
@@ -118,7 +124,7 @@ export function useContract(
       if (retryCount < maxRetries) {
         const delay = retryDelay * Math.pow(2, retryCount);
         setRetryCount((prev) => prev + 1);
-        setTimeout(() => {
+        retryTimerRef.current = setTimeout(() => {
           const fallbackRPCs = DEFAULT_CONFIG.fallbackRPCs ?? [];
           const fallbackRPC =
             config.fallbackRPCs?.[retryCount] || fallbackRPCs[retryCount];
@@ -134,16 +140,24 @@ export function useContract(
 
   useEffect(() => {
     initializeContract();
+    return () => {
+      connectionRef.current += 1;
+      clearTimeout(retryTimerRef.current);
+    };
   }, [initializeContract]);
+
+  // Never hand out the contract of a network the wallet has left
+  const isCurrent = Boolean(provider) && deployment?.chainId === chainId;
+  const currentContract = isCurrent ? contract : null;
 
   const validateTransaction = useCallback(
     async (method: string, args: unknown[]): Promise<boolean> => {
-      if (!contract) return false;
+      if (!currentContract) return false;
 
       try {
         // Estimate gas to validate transaction
         // Note: In ethers v6, the syntax for estimating gas has changed
-        const gasEstimate = await contract
+        const gasEstimate = await currentContract
           .getFunction(method)
           .estimateGas(...args);
 
@@ -164,12 +178,12 @@ export function useContract(
         return false;
       }
     },
-    [contract, contractType],
+    [currentContract, contractType],
   );
 
   return {
-    contract,
-    deployment,
+    contract: currentContract,
+    deployment: isCurrent ? deployment : null,
     error,
     validateTransaction,
     retryCount,
