@@ -75,12 +75,12 @@ const ORG_CAPTURE_PATTERNS: readonly RegExp[] = [
   // "Charity Name: X", "Organization: X", "Recommended charity: X", "Beneficiary: X"
   /^\s*(?:Charity|Organization|Organisation|Nonprofit|Beneficiary|Recipient|Recommended\s+charity|Donee)(?:\s+Name)?\s*:\s*([^\n[\]]{3,100})$/gim,
   // "Thank you for your gift to Hope Kitchen!" / "donation to X." / "supporting X!"
-  /\b(?:gift|donation|contribution|contributing|donating|giving)\s+to\s+([A-Z][A-Za-z0-9&'’., -]{2,80}?)(?:[!.,;\n]|$)/g,
-  /\bsupporting\s+([A-Z][A-Za-z0-9&'’., -]{2,80}?)(?:[!.,;\n]|$)/g,
+  /\b(?:gift|donation|contribution|contributing|donating|giving)\s+to\s+([A-Z][A-Za-z0-9&'’., -]{2,80}?)(?:[!.,;\n]|$)/gu,
+  /\bsupporting\s+([A-Z][A-Za-z0-9&'’., -]{2,80}?)(?:[!.,;\n]|$)/gu,
   // "Hope Kitchen is a 501(c)(3)" / "Oxfam is a Registered Charity"
-  /\b([A-Z][A-Za-z0-9&'’., -]{2,80}?)\s+is\s+a\s+(?:501\s*\(\s*c\s*\)\s*\(\s*3\s*\)|registered\s+(?:charity|nonprofit|501)|tax-exempt|charitable\s+organization)/gi,
+  /\b([A-Z][A-Za-z0-9&'’., -]{2,80}?)\s+is\s+a\s+(?:501\s*\(\s*c\s*\)\s*\(\s*3\s*\)|registered\s+(?:charity|nonprofit|501)|tax-exempt|charitable\s+organization)/giu,
   // "Direct Relief (EIN 95-1831116)"
-  /^([A-Z][A-Za-z0-9&'’., -]{2,80}?)\s*\((?:EIN|Federal\s+Tax\s+ID|Tax\s+ID|Registered\s+Charity)/gim,
+  /^([A-Z][A-Za-z0-9&'’., -]{2,80}?)\s*\((?:EIN|Federal\s+Tax\s+ID|Tax\s+ID|Registered\s+Charity)/gimu,
 ];
 
 const NON_ORG_PHRASE =
@@ -131,7 +131,7 @@ function cleanOrganizationSpan(raw: string): string | null {
     .replace(/[.,;:!\s-]+$/, "")
     .trim();
   if (cleaned.length < 3 || cleaned.length > 100) return null;
-  if (/[@$€£]|\b\d{4}-\d{2}-\d{2}\b|^\d+$/.test(cleaned)) return null;
+  if (/[@$€£]|\b\d{4}-\d{2}-\d{2}\b|^\d+$/u.test(cleaned)) return null;
   if (NON_ORG_PHRASE.test(cleaned)) return null;
   if (SOFTWARE_PLATFORMS.has(cleaned.toLowerCase())) return null;
   return cleaned;
@@ -151,6 +151,11 @@ export function extractOrganizationCandidates(
   const usedKeys = new Set<string>();
   const options: JevOrganizationOption[] = [];
 
+  /**
+   * Append a sanitized, unique organization candidate when space remains
+   * @param rawName - Candidate organization text span
+   * @param sourceLine - Source line where the candidate appeared
+   */
   const pushCandidate = (rawName: string, sourceLine: string): void => {
     if (options.length >= MAX_CANDIDATE_OPTIONS) return;
     const name = cleanOrganizationSpan(rawName);
@@ -193,7 +198,7 @@ export function extractOrganizationCandidates(
       !line.includes(":") &&
       !line.includes("[REDACTED") &&
       !/\d{3,}/.test(line) &&
-      /^[A-Z][A-Za-z0-9&'’., -]{3,65}$/.test(line)
+      /^[A-Z][A-Za-z0-9&'’., -]{3,65}$/u.test(line)
     ) {
       pushCandidate(line, line);
     }

@@ -230,12 +230,12 @@ function redactCards(text: string): { text: string; count: number } {
     [/\b\d{4}[ -]\d{6}[ -]\d{5}\b/g, "[REDACTED_CARD]"],
     // Masked card digits such as **** **** **** 4242, •••• 1234, xxxx-9876
     [
-      /(?:(?:\*{2,}|•{2,}|·{2,}|[xX]{2,}|#{2,})[\s-]*){1,3}\d{3,4}\b/g,
+      /(?:(?:\*{2,}|•{2,}|·{2,}|[xX]{2,}|#{2,})[\s-]*){1,3}\d{3,4}\b/gu,
       "[REDACTED_CARD]",
     ],
     // Brand or account label with "ending in 4242", "last 4: 4242", "(4242)", or "- 4242"
     [
-      /\b(Visa|Mastercard|MasterCard|American Express|Amex|Discover|Diners Club|JCB|UnionPay|Maestro|Credit Card|Debit Card|Card|Bank Account|Checking|Savings|ACH)\b([^\n\d]{0,24}?)(?:ending\s+(?:in|with)\s+|last\s+4(?:\s+digits)?[:\s]+|[(*•·xX#-]+\s*)(\d{3,4})\)?/gi,
+      /\b(Visa|Mastercard|MasterCard|American Express|Amex|Discover|Diners Club|JCB|UnionPay|Maestro|Credit Card|Debit Card|Card|Bank Account|Checking|Savings|ACH)\b([^\n\d]{0,24}?)(?:ending\s+(?:in|with)\s+|last\s+4(?:\s+digits)?[:\s]+|[(*•·xX#-]+\s*)(\d{3,4})\)?/giu,
       (_full, brand) => `${brand} [REDACTED_CARD]`,
     ],
     // Direct brand followed immediately by 4 digits, e.g. "Visa 4242"
@@ -285,7 +285,7 @@ function redactReferences(text: string): { text: string; count: number } {
     ],
     // "<Label>: <ID>" for inherently identifier-only labels (excluding amounts/dates)
     [
-      /\b(Receipt|Confirmation|Transaction|Reference|Ref|Order|Invoice|Donor|Account|Serial|Tracking|Authorization)\s*[:#]\s*(?!\[REDACTED)(?!(?:US\$|CA\$|C\$|A\$|USD|CAD|AUD|EUR|GBP|\$|€|£))([A-Z0-9][A-Z0-9/_-]{3,40})\b/gi,
+      /\b(Receipt|Confirmation|Transaction|Reference|Ref|Order|Invoice|Donor|Account|Serial|Tracking|Authorization)\s*[:#]\s*(?!\[REDACTED)(?!(?:US\$|CA\$|C\$|A\$|USD|CAD|AUD|EUR|GBP|\$|€|£))([A-Z0-9][A-Z0-9/_-]{3,40})\b/giu,
       (full, label, token) => {
         if (/^\d{4}-\d{2}-\d{2}$/.test(token) || /^\d+\.\d{2}$/.test(token)) {
           return full;
@@ -358,7 +358,7 @@ function redactNames(text: string): { text: string; count: number } {
     ],
     // Mobile forwarding signatures ("Sent from my iPhone", "Sent from Jane's iPad")
     [
-      /^\s*Sent from (?:my|[A-Z][\w'’-]{1,30})\s+(?:iPhone|iPad|Mac|Galaxy|Pixel|Android|mobile|device)\b.*$/gim,
+      /^\s*Sent from (?:my|[A-Z][\w'’-]{1,30})\s+(?:iPhone|iPad|Mac|Galaxy|Pixel|Android|mobile|device)\b.*$/gimu,
       "[REDACTED_NAME]",
     ],
     // Salutations: "Dear Jane Doe,", "Hello Maria!", "Hi Alex,"
@@ -369,7 +369,7 @@ function redactNames(text: string): { text: string; count: number } {
     ],
     // Inline thank-you greetings: "Thank you, Jane Doe, for..."
     [
-      /\b(Thank\s+you),\s+([A-Z][A-Za-z.'’-]+(?:\s+[A-Z][A-Za-z.'’-]+){0,3}),\s+(for\b)/g,
+      /\b(Thank\s+you),\s+([A-Z][A-Za-z.'’-]+(?:\s+[A-Z][A-Za-z.'’-]+){0,3}),\s+(for\b)/gu,
       (_full, thanks, _person, wordFor) =>
         `${thanks}, [REDACTED_NAME], ${wordFor}`,
     ],
