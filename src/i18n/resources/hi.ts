@@ -1524,7 +1524,11 @@ export default {
     "charity.profile.noConsentNotice":
       "{{name}} Give Protocol से नहीं जुड़ी है। इसने इस सूची के लिए सहमति नहीं दी है और इसकी समीक्षा नहीं की है। यह पृष्ठ केवल सार्वजनिक रिकॉर्ड दिखाता है और दान उपलब्ध नहीं है।",
     "charity.profile.requestWidget.unclaimedBody":
-      "इस संगठन ने अभी तक Give Protocol पर अपनी प्रोफ़ाइल का दावा नहीं किया है। संगठन द्वारा प्रोफ़ाइल का दावा करने और वॉलेट सेटअप पूरा करने के बाद दान उपलब्ध हो जाएँगे।",
+      "यह संगठन Give Protocol से नहीं जुड़ा है। आप हमसे कह सकते हैं कि हम इसे जुड़ने और अपनी जानकारी की पुष्टि करने के लिए आमंत्रित करें।",
+    "charity.profile.requestWidget.button": "इस संगठन को जुड़ने के लिए कहें",
+    "charity.profile.requestWidget.receivedTitle": "अनुरोध मिल गया",
+    "charity.profile.requestWidget.receivedMessage":
+      "धन्यवाद। इस संगठन के जुड़ने के लिए आपका अनुरोध हमें मिल गया है।",
     "charity.profile.rowEin": "कर पहचान संख्या",
     "charity.profile.rowName": "नाम",
     "charity.profile.rowLocation": "स्थान",

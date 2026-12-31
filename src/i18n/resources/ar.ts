@@ -1525,7 +1525,11 @@ export default {
     "charity.profile.noConsentNotice":
       "لم تنضم {{name}} إلى Give Protocol، ولم توافق على هذا الإدراج ولم تراجعه. تعرض الصفحة سجلات عامة فقط، والتبرع غير متاح.",
     "charity.profile.requestWidget.unclaimedBody":
-      "لم تطالب هذه المنظمة بعد بملفها على Give Protocol. ستتوفر التبرعات بمجرد أن تطالب المنظمة بملفها ويكتمل إعداد المحفظة.",
+      "لم تنضم هذه المنظمة إلى Give Protocol. يمكنك أن تطلب منا دعوتها إلى الانضمام وتأكيد بياناتها.",
+    "charity.profile.requestWidget.button": "اطلب انضمام هذه المنظمة",
+    "charity.profile.requestWidget.receivedTitle": "تم استلام الطلب",
+    "charity.profile.requestWidget.receivedMessage":
+      "شكرًا لك. لقد استلمنا طلبك بانضمام هذه المنظمة.",
     "charity.profile.rowEin": "الرقم الضريبي",
     "charity.profile.rowName": "الاسم",
     "charity.profile.rowLocation": "الموقع",

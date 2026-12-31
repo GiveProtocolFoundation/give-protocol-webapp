@@ -33,13 +33,6 @@ const Home = lazy(() => import("@/pages/Home"));
 const AppDashboard = lazy(() => import("@/pages/AppDashboard"));
 
 const SentryTest = lazy(() => import("@/pages/SentryTest"));
-const GlobalWaterFoundation = lazy(
-  () => import("@/pages/charities/GlobalWaterFoundation"),
-);
-const EducationForAll = lazy(() => import("@/pages/charities/EducationForAll"));
-const ClimateActionNow = lazy(
-  () => import("@/pages/charities/ClimateActionNow"),
-);
 const CharityProfilePage = lazy(() => import("@/pages/CharityProfilePage"));
 const ClaimCharity = lazy(() => import("@/pages/ClaimCharity"));
 const ContributionTracker = lazy(() => import("@/pages/ContributionTracker"));
@@ -125,15 +118,6 @@ const AdminCharityRequests = lazy(
 const _SimpleTokenCheck = lazy(() => import("@/pages/admin/SimpleTokenCheck"));
 
 // Lazy load cause pages
-const CleanWaterInitiative = lazy(
-  () => import("@/pages/causes/CleanWaterInitiative"),
-);
-const EducationAccessProgram = lazy(
-  () => import("@/pages/causes/EducationAccessProgram"),
-);
-const ReforestationProject = lazy(
-  () => import("@/pages/causes/ReforestationProject"),
-);
 const CauseDetail = lazy(() => import("@/pages/causes/CauseDetail"));
 
 /**
@@ -414,36 +398,6 @@ export function AppRoutes() {
           element={<Navigate to="/browse?tab=causes" replace />}
         />
         <Route
-          path="/causes/clean-water-initiative"
-          element={
-            <RouteTransition>
-              <Suspense fallback={<LoadingFallback />}>
-                <CleanWaterInitiative />
-              </Suspense>
-            </RouteTransition>
-          }
-        />
-        <Route
-          path="/causes/education-access-program"
-          element={
-            <RouteTransition>
-              <Suspense fallback={<LoadingFallback />}>
-                <EducationAccessProgram />
-              </Suspense>
-            </RouteTransition>
-          }
-        />
-        <Route
-          path="/causes/reforestation-project"
-          element={
-            <RouteTransition>
-              <Suspense fallback={<LoadingFallback />}>
-                <ReforestationProject />
-              </Suspense>
-            </RouteTransition>
-          }
-        />
-        <Route
           path="/causes/:id"
           element={
             <RouteTransition>
@@ -455,37 +409,6 @@ export function AppRoutes() {
         />
 
         {/* Charity Routes */}
-        <Route
-          path="/charity/global-water-foundation"
-          element={
-            <RouteTransition>
-              <Suspense fallback={<LoadingFallback />}>
-                <GlobalWaterFoundation />
-              </Suspense>
-            </RouteTransition>
-          }
-        />
-        <Route
-          path="/charity/education-for-all"
-          element={
-            <RouteTransition>
-              <Suspense fallback={<LoadingFallback />}>
-                <EducationForAll />
-              </Suspense>
-            </RouteTransition>
-          }
-        />
-        <Route
-          path="/charity/climate-action-now"
-          element={
-            <RouteTransition>
-              <Suspense fallback={<LoadingFallback />}>
-                <ClimateActionNow />
-              </Suspense>
-            </RouteTransition>
-          }
-        />
-
         <Route
           path="/charity/:ein"
           element={

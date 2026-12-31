@@ -1999,7 +1999,11 @@ export default {
     "charity.profile.noConsentNotice":
       "{{name}} has not joined Give Protocol. It has not consented to this listing and has not reviewed it. The page shows public records only, and gifts are not available.",
     "charity.profile.requestWidget.unclaimedBody":
-      "This organization has not yet claimed their profile on Give Protocol. Donations become available once the organization claims its profile and completes wallet setup.",
+      "This organization has not joined Give Protocol. You can ask us to invite it to join and confirm its details.",
+    "charity.profile.requestWidget.button": "Ask this charity to join",
+    "charity.profile.requestWidget.receivedTitle": "Request received",
+    "charity.profile.requestWidget.receivedMessage":
+      "Thank you. We've received your request for this organization to join.",
     "charity.profile.rowEin": "Tax ID",
     "charity.profile.rowName": "Name",
     "charity.profile.rowLocation": "Location",

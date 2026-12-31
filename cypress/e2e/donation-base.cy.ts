@@ -68,7 +68,7 @@ CHAIN_MATRIX.forEach(({ id: chainId, hexId, name, donationContract }) => {
             tx_hash: FAKE_TX_HASH,
             status: "completed",
             created_at: new Date().toISOString(),
-            metadata: { organization: "Global Water Foundation" },
+            metadata: { organization: "Test Cause" },
           },
         ],
       }).as("getDonations");
@@ -94,7 +94,20 @@ CHAIN_MATRIX.forEach(({ id: chainId, hexId, name, donationContract }) => {
       }).as("supabaseAuthPost");
 
       // — Visit with mocked window.ethereum — //
-      cy.visit("/charity/global-water-foundation", {
+      cy.intercept("GET", "**/rest/v1/causes*", {
+        statusCode: 200,
+        body: {
+          id: "cause-1",
+          name: "Test Cause",
+          description: "A cause for this test",
+          target_amount: 1000,
+          raised_amount: 0,
+          charity_id: "0x537f232A75F59F3CAbeBf851E0810Fc95F42aa75",
+          category: "Education",
+          status: "active",
+        },
+      });
+      cy.visit("/causes/cause-1", {
         onBeforeLoad(win: Window & typeof globalThis) {
           win._capturedTxTo = null;
 

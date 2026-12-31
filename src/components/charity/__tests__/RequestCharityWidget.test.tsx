@@ -46,20 +46,20 @@ describe("RequestCharityWidget", () => {
     it("renders information text about unclaimed profile", () => {
       renderWidget();
       expect(
-        screen.getByText(/has not yet claimed their profile/),
+        screen.getByText(/has not joined Give Protocol/),
       ).toBeInTheDocument();
     });
 
-    it("renders outreach text", () => {
-      renderWidget();
-      expect(screen.getByText(/Let us know you/)).toBeInTheDocument();
+    it("does not mention giving", () => {
+      const { container } = renderWidget();
+      expect(container).not.toHaveTextContent(/donat|gift|give once|fund/i);
     });
   });
 
   describe("Authenticated user", () => {
     it("shows request button for authenticated user", () => {
       renderWidget();
-      expect(screen.getByText("Request this Charity")).toBeInTheDocument();
+      expect(screen.getByText("Ask this charity to join")).toBeInTheDocument();
     });
 
     it("shows Requested state when user has already requested", async () => {
@@ -89,7 +89,7 @@ describe("RequestCharityWidget", () => {
 
     it("calls submitCharityRequest on request button click", async () => {
       renderWidget();
-      fireEvent.click(screen.getByText("Request this Charity"));
+      fireEvent.click(screen.getByText("Ask this charity to join"));
       await waitFor(() => {
         expect(mockSubmitCharityRequest).toHaveBeenCalledWith(
           "12-3456789",
@@ -100,13 +100,13 @@ describe("RequestCharityWidget", () => {
 
     it("shows success toast after successful request", async () => {
       renderWidget();
-      fireEvent.click(screen.getByText("Request this Charity"));
+      fireEvent.click(screen.getByText("Ask this charity to join"));
       await waitFor(() => {
         expect(mockShowToast).toHaveBeenCalledWith(
           expect.objectContaining({
             type: "success",
-            title: "Verification email sent",
-            message: expect.stringContaining("inbox"),
+            title: "Request received",
+            message: expect.stringContaining("received your request"),
           }),
         );
       });
@@ -114,7 +114,7 @@ describe("RequestCharityWidget", () => {
 
     it("shows Requested button after successful submission", async () => {
       renderWidget();
-      fireEvent.click(screen.getByText("Request this Charity"));
+      fireEvent.click(screen.getByText("Ask this charity to join"));
       await waitFor(() => {
         expect(screen.getByText("Requested")).toBeInTheDocument();
       });
@@ -123,7 +123,7 @@ describe("RequestCharityWidget", () => {
     it("shows error toast when request fails", async () => {
       mockSubmitCharityRequest.mockResolvedValue(false);
       renderWidget();
-      fireEvent.click(screen.getByText("Request this Charity"));
+      fireEvent.click(screen.getByText("Ask this charity to join"));
       await waitFor(() => {
         expect(mockShowToast).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -142,12 +142,12 @@ describe("RequestCharityWidget", () => {
 
     it("shows request button for unauthenticated user", () => {
       renderWidget();
-      expect(screen.getByText("Request this Charity")).toBeInTheDocument();
+      expect(screen.getByText("Ask this charity to join")).toBeInTheDocument();
     });
 
     it("shows sign-in toast when unauthenticated user clicks request", async () => {
       renderWidget();
-      fireEvent.click(screen.getByText("Request this Charity"));
+      fireEvent.click(screen.getByText("Ask this charity to join"));
       await waitFor(() => {
         expect(mockShowToast).toHaveBeenCalledWith(
           "info",
@@ -159,7 +159,7 @@ describe("RequestCharityWidget", () => {
 
     it("does not call submitCharityRequest for unauthenticated user", async () => {
       renderWidget();
-      fireEvent.click(screen.getByText("Request this Charity"));
+      fireEvent.click(screen.getByText("Ask this charity to join"));
       await waitFor(() => {
         expect(mockShowToast).toHaveBeenCalled();
       });

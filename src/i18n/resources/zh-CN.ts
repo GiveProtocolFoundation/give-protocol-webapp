@@ -1471,7 +1471,11 @@ export default {
     "charity.profile.noConsentNotice":
       "{{name}} 尚未加入 Give Protocol，未同意此页面的展示，也未审阅其内容。本页面仅显示公开记录，不接受捐款。",
     "charity.profile.requestWidget.unclaimedBody":
-      "该组织尚未在 Give Protocol 上认领其主页。该组织完成主页认领和钱包设置后，即可接受捐赠。",
+      "该组织尚未加入 Give Protocol。您可以请我们邀请其加入并确认其信息。",
+    "charity.profile.requestWidget.button": "请该组织加入",
+    "charity.profile.requestWidget.receivedTitle": "已收到请求",
+    "charity.profile.requestWidget.receivedMessage":
+      "谢谢。我们已收到您希望该组织加入的请求。",
     "charity.profile.rowEin": "税务编号",
     "charity.profile.rowName": "名称",
     "charity.profile.rowLocation": "所在地",

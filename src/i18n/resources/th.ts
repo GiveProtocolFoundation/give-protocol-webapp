@@ -1499,7 +1499,11 @@ export default {
     "charity.profile.noConsentNotice":
       "{{name}} ยังไม่ได้เข้าร่วม Give Protocol ไม่ได้ให้ความยินยอมต่อหน้านี้ และยังไม่ได้ตรวจสอบเนื้อหา หน้านี้แสดงเฉพาะข้อมูลสาธารณะและไม่รับบริจาค",
     "charity.profile.requestWidget.unclaimedBody":
-      "องค์กรนี้ยังไม่ได้อ้างสิทธิ์โปรไฟล์บน Give Protocol การบริจาคจะพร้อมใช้งานเมื่อองค์กรอ้างสิทธิ์โปรไฟล์และตั้งค่ากระเป๋าเงินเรียบร้อยแล้ว",
+      "องค์กรนี้ยังไม่ได้เข้าร่วม Give Protocol คุณสามารถขอให้เราเชิญองค์กรนี้เข้าร่วมและยืนยันข้อมูลขององค์กรได้",
+    "charity.profile.requestWidget.button": "ขอให้องค์กรนี้เข้าร่วม",
+    "charity.profile.requestWidget.receivedTitle": "ได้รับคำขอแล้ว",
+    "charity.profile.requestWidget.receivedMessage":
+      "ขอบคุณ เราได้รับคำขอของคุณให้องค์กรนี้เข้าร่วมแล้ว",
     "charity.profile.rowEin": "เลขประจำตัวผู้เสียภาษี",
     "charity.profile.rowName": "ชื่อ",
     "charity.profile.rowLocation": "ที่ตั้ง",

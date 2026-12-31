@@ -1570,7 +1570,11 @@ export default {
     "charity.profile.noConsentNotice":
       "{{name}} chưa tham gia Give Protocol. Tổ chức này chưa đồng ý và chưa xem xét trang này. Trang chỉ hiển thị hồ sơ công khai và không nhận quyên góp.",
     "charity.profile.requestWidget.unclaimedBody":
-      "Tổ chức này chưa nhận quyền quản lý hồ sơ trên Give Protocol. Quyên góp sẽ khả dụng sau khi tổ chức nhận quyền quản lý hồ sơ và hoàn tất thiết lập ví.",
+      "Tổ chức này chưa tham gia Give Protocol. Bạn có thể đề nghị chúng tôi mời tổ chức tham gia và xác nhận thông tin của mình.",
+    "charity.profile.requestWidget.button": "Đề nghị tổ chức này tham gia",
+    "charity.profile.requestWidget.receivedTitle": "Đã nhận yêu cầu",
+    "charity.profile.requestWidget.receivedMessage":
+      "Cảm ơn bạn. Chúng tôi đã nhận được yêu cầu mời tổ chức này tham gia.",
     "charity.profile.rowEin": "Mã số thuế",
     "charity.profile.rowName": "Tên",
     "charity.profile.rowLocation": "Địa điểm",

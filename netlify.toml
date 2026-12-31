@@ -59,6 +59,20 @@
   [headers.values]
     Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co https://api.giveprotocol.io; frame-src https://secure.helcim.app; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; report-uri /api/csp-report; report-to csp-endpoint;"
 
+# Charity profile and claim pages stay out of search results. The server sends
+# this for every profile, because it cannot tell which charities have joined.
+# Do not block these paths for search engines in public/robots.txt: a crawler
+# has to fetch a page to see the header.
+[[headers]]
+  for = "/charity/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nosnippet"
+
+[[headers]]
+  for = "/claim/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nosnippet"
+
 # Route CSP violation reports to the Netlify function before the SPA catch-all
 # so the POST method + body are preserved (a rewrite, not a redirect).
 [[redirects]]
