@@ -225,4 +225,57 @@ describe("JevReceiptHelper in GiftRecordForm", () => {
     expect(deductibleInput.value).toBe("");
     expect(onSave).not.toHaveBeenCalled();
   });
+
+  it("resets consent whenever the donor edits the redacted text", () => {
+    Object.assign(ENV, {
+      ENABLE_PRIVATE_GIVING_JEV: true,
+      SUPABASE_URL: "https://example.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_test",
+    });
+
+    const findings = analyzeReceipt(RAW_GIVEBUTTER_RECEIPT);
+    const { record, prefilled } = suggestRecord(findings);
+
+    render(
+      <MemoryRouter>
+        <GiftRecordForm
+          initial={record}
+          prefilled={prefilled}
+          findings={findings}
+          receiptKind="email"
+          receiptText={RAW_GIVEBUTTER_RECEIPT}
+          records={[]}
+          onSave={() => Promise.resolve()}
+          onCancel={() => {
+            // noop
+          }}
+        />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /get extra help \(redacted\)/i }),
+    );
+
+    const previewBox = screen.getByLabelText(
+      /exact redacted text to send/i,
+    ) as HTMLTextAreaElement;
+    const consentCheckbox = screen.getByRole("checkbox", {
+      name: /explicitly consent to sending it to typesafe/i,
+    });
+    const sendButton = screen.getByRole("button", {
+      name: /approve and send redacted text/i,
+    });
+
+    fireEvent.click(consentCheckbox);
+    expect(consentCheckbox).toBeChecked();
+    expect(sendButton).toBeEnabled();
+
+    fireEvent.change(previewBox, {
+      target: { value: `${previewBox.value}\nAdded note` },
+    });
+
+    expect(consentCheckbox).not.toBeChecked();
+    expect(sendButton).toBeDisabled();
+  });
 });

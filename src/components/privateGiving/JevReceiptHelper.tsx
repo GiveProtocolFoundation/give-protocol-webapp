@@ -280,6 +280,7 @@ export const JevReceiptHelper: React.FC<JevReceiptHelperProps> = ({
   const handleChangeDraft = useCallback(
     (event: React.ChangeEvent<HTMLTextAreaElement>) => {
       setRedactedDraft(event.target.value);
+      setConsented(false);
     },
     [],
   );
