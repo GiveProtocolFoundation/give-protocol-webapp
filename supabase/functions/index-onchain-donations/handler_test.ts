@@ -4,6 +4,7 @@
 import { Interface } from "https://esm.sh/ethers@6.9.0/abi";
 import {
   assertEquals,
+  assertRejects,
   assertThrows,
 } from "https://deno.land/std@0.168.0/testing/asserts.ts";
 import { createFakeDatabase } from "../_shared/testing/fake-supabase.ts";
@@ -18,7 +19,7 @@ import {
   type PriceFeed,
   priceGifts,
 } from "./handler.ts";
-import { indexRpcUrl } from "./networks.ts";
+import { firstAnswer, indexRpcUrls } from "./networks.ts";
 
 const CONTRACT: IndexedContract = {
   chain_id: 8453,
@@ -336,17 +337,27 @@ Deno.test("never stores a network address that may hold a key", () => {
   assertEquals(describeError(error), "failed: too busy");
 });
 
-Deno.test("prefers a secret network address to the public one", () => {
+Deno.test("prefers a secret network address to the public ones", () => {
   const secrets: Record<string, string> = {
-    DESIGNATION_RPC_URL_10: "https://private",
+    DESIGNATION_RPC_URL_1: "https://private",
   };
   assertEquals(
-    indexRpcUrl(10, (name) => secrets[name]),
-    "https://private",
+    indexRpcUrls(1, (name) => secrets[name]),
+    ["https://private"],
   );
-  assertEquals(
-    indexRpcUrl(1, (name) => secrets[name]).startsWith("https://"),
-    true,
-  );
-  assertThrows(() => indexRpcUrl(5, () => undefined));
+  assertEquals(indexRpcUrls(1, () => undefined).length, 2);
+  assertThrows(() => indexRpcUrls(5, () => undefined));
+});
+
+Deno.test("asks the next address only when one fails", async () => {
+  const asked: string[] = [];
+  const ask = (source: string) => {
+    asked.push(source);
+    return source.startsWith("bad")
+      ? Promise.reject(new Error(source))
+      : Promise.resolve(source);
+  };
+  assertEquals(await firstAnswer(["bad", "good", "spare"], ask), "good");
+  assertEquals(asked, ["bad", "good"]);
+  await assertRejects(() => firstAnswer(["bad", "bad too"], ask), Error, "too");
 });

@@ -6,6 +6,7 @@
 import { ethers } from "https://esm.sh/ethers@6.9.0";
 import { giftTopics, parseGift } from "./events.ts";
 import type { ChainReader, PriceRound } from "./handler.ts";
+import { firstAnswer } from "./networks.ts";
 
 const FEED_ABI = [
   "function decimals() view returns (uint8)",
@@ -21,48 +22,56 @@ const REQUEST_TIMEOUT_MS = 15_000;
 
 /**
  * Open a network
- * @param rpcUrl - Network address
+ * @param rpcUrls - Network addresses, best first
  * @param chainId - Chain ID it must serve
  * @param contract - Donation contract, when gifts are to be read
  * @returns Reader for the network
  */
 export function openChain(
-  rpcUrl: string,
+  rpcUrls: readonly string[],
   chainId: number,
   contract?: { address: string; version: "v1" | "v3" },
 ): ChainReader {
-  const request = new ethers.FetchRequest(rpcUrl);
-  request.timeout = REQUEST_TIMEOUT_MS;
-  // Give up soon on a busy network; the next run goes on from the same block.
-  request.setThrottleParams({ maxAttempts: 4, slotInterval: 250 });
-  const provider = new ethers.JsonRpcProvider(request, chainId, {
-    staticNetwork: true,
-    batchMaxCount: 1,
+  const providers = rpcUrls.map((rpcUrl) => {
+    const request = new ethers.FetchRequest(rpcUrl);
+    request.timeout = REQUEST_TIMEOUT_MS;
+    // Give up soon on a busy network; the next run goes on from the same block.
+    request.setThrottleParams({ maxAttempts: 4, slotInterval: 250 });
+    return new ethers.JsonRpcProvider(request, chainId, {
+      staticNetwork: true,
+      batchMaxCount: 1,
+    });
   });
 
   return {
-    async finalBlock() {
-      const block = await provider.getBlock("finalized");
-      if (!block) throw new Error("The network gave no final block");
-      return block.number;
+    finalBlock() {
+      return firstAnswer(providers, async (provider) => {
+        const block = await provider.getBlock("finalized");
+        if (!block) throw new Error("The network gave no final block");
+        return block.number;
+      });
     },
     async gifts(from, to) {
       if (!contract) return [];
       const { version, address } = contract;
-      const logs = await provider.getLogs({
-        address,
-        topics: giftTopics(version),
-        fromBlock: from,
-        toBlock: to,
-      });
+      const logs = await firstAnswer(providers, (provider) =>
+        provider.getLogs({
+          address,
+          topics: giftTopics(version),
+          fromBlock: from,
+          toBlock: to,
+        }),
+      );
       return logs.map((log) => parseGift(version, log));
     },
     priceFeed(address) {
-      const feed = new ethers.Contract(address, FEED_ABI, provider);
+      const feeds = providers.map(
+        (provider) => new ethers.Contract(address, FEED_ABI, provider),
+      );
       let phase = 0n;
       let decimals: Promise<bigint> | undefined;
       const toRound = async (data: ethers.Result): Promise<PriceRound> => {
-        decimals ??= feed.decimals() as Promise<bigint>;
+        decimals ??= firstAnswer(feeds, (feed) => feed.decimals());
         return {
           updatedAt: Number(data.updatedAt),
           usd: ethers.formatUnits(data.answer, await decimals),
@@ -70,7 +79,9 @@ export function openChain(
       };
       return {
         async latest() {
-          const data = await feed.latestRoundData();
+          const data = await firstAnswer(feeds, (feed) =>
+            feed.latestRoundData(),
+          );
           phase = data.roundId >> PHASE_BITS;
           return {
             round: Number(data.roundId - (phase << PHASE_BITS)),
@@ -79,7 +90,9 @@ export function openChain(
         },
         async at(round) {
           return toRound(
-            await feed.getRoundData((phase << PHASE_BITS) + BigInt(round)),
+            await firstAnswer(feeds, (feed) =>
+              feed.getRoundData((phase << PHASE_BITS) + BigInt(round)),
+            ),
           );
         },
       };
