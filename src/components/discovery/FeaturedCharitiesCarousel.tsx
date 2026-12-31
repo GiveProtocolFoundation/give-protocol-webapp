@@ -14,6 +14,9 @@ interface FeaturedCharitiesCarouselProps {
   subheading?: string;
 }
 
+/** Minimum verified charities before using the rotating "Featured" framing. */
+export const MIN_FEATURED_FOR_ROTATION = 3;
+
 /** Stable React key for a charity card. */
 const getCharityKey = (charity: FeaturedCharity) => charity.profileId;
 
@@ -48,6 +51,29 @@ export const FeaturedCharitiesCarousel: React.FC<
     [],
   );
 
+  const isEarlyRoster =
+    !loading &&
+    charities.length > 0 &&
+    charities.length < MIN_FEATURED_FOR_ROTATION;
+
+  const resolvedHeading =
+    heading ??
+    (isEarlyRoster
+      ? t("browse.featured.earlyHeading", "Verified on Give Protocol")
+      : t("browse.featured.heading", "Featured organizations"));
+
+  const resolvedSubheading =
+    subheading ??
+    (isEarlyRoster
+      ? t(
+          "browse.featured.earlySubheading",
+          "Organizations appear here once they claim their profile and verify payout details. Search above to look up any registered nonprofit.",
+        )
+      : t(
+          "browse.featured.subheading",
+          "A rotating look at verified charities on Give Protocol.",
+        ));
+
   return (
     <FeaturedCarousel
       items={charities}
@@ -55,16 +81,8 @@ export const FeaturedCharitiesCarousel: React.FC<
       error={error}
       getKey={getCharityKey}
       renderCard={renderCard}
-      heading={
-        heading ?? t("browse.featured.heading", "Featured organizations")
-      }
-      subheading={
-        subheading ??
-        t(
-          "browse.featured.subheading",
-          "A rotating look at verified charities on Give Protocol.",
-        )
-      }
+      heading={resolvedHeading}
+      subheading={resolvedSubheading}
       ariaLabel={t("browse.featured.ariaLabel", "Featured organizations")}
       prevLabel={t(
         "browse.featured.prevAria",

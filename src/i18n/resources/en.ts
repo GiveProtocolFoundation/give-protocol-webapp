@@ -1786,7 +1786,7 @@ export default {
     // Browse - Discovery (GIV-264)
     "browse.hero.title": "Transparent giving. Measurable change.",
     "browse.hero.subtitle":
-      "Discover vetted causes, contribute via card or digital assets, and see the tangible footprint of your time and resources.",
+      "Keep encrypted records of your giving, look up registered nonprofits, and support verified organizations as they join.",
     "browse.stats.networks": "Networks supported",
     "browse.stats.sectors": "Charitable sectors",
     "browse.stats.verifiedOrgs": "Verified organizations",
@@ -1835,15 +1835,24 @@ export default {
     "browse.filter.searchPlaceholder": "Search charities...",
     "browse.filter.locationPlaceholder": "City, state, or country...",
     "browse.whyGiveProtocol.heading": "Why Give Protocol",
-    "browse.whyGiveProtocol.verified.title": "Verified nonprofits",
+    "browse.whyGiveProtocol.verified.title": "Consent-first verification",
     "browse.whyGiveProtocol.verified.description":
-      "Every organization is matched against public registries before appearing on the platform.",
-    "browse.whyGiveProtocol.onchain.title": "On-chain transparency",
-    "browse.whyGiveProtocol.onchain.description":
-      "Donations are recorded on the blockchain so you can trace your impact from wallet to cause.",
-    "browse.whyGiveProtocol.volunteer.title": "Give time, not just money",
-    "browse.whyGiveProtocol.volunteer.description":
-      "Volunteer hours are verified by charities and count toward your protocol reputation.",
+      "Charities prove legal identity and payout control before receiving gifts. Unclaimed entries are public registry records only.",
+    "browse.hero.trackGivingCta": "Track your giving",
+    "browse.hero.lookupCta": "Look up a nonprofit",
+    "browse.readyToday.heading": "Available today",
+    "browse.readyToday.records.title": "Private giving records",
+    "browse.readyToday.records.description": "Keep encrypted records of gifts made anywhere, ready for tax filing.",
+    "browse.readyToday.lookup.title": "Public registry lookup",
+    "browse.readyToday.lookup.description": "Search registered nonprofits and ask any organization to join.",
+    "browse.readyToday.verification.title": "Consent-first verification",
+    "browse.readyToday.verification.description": "Charities prove identity and payout control with a 72-hour change hold.",
+    "browse.featured.earlyHeading": "Verified on Give Protocol",
+    "browse.featured.earlySubheading": "Organizations appear here once they claim their profile and verify payout details. Search above to look up any registered nonprofit.",
+    "browse.whyGiveProtocol.records.title": "Donor-held giving records",
+    "browse.whyGiveProtocol.records.description": "Track gifts made anywhere in encrypted records you control and export—built for tax time and beyond.",
+    "browse.whyGiveProtocol.protection.title": "72-hour payout protection",
+    "browse.whyGiveProtocol.protection.description": "Bank and wallet changes are held for 72 hours, and charity-confirmed volunteer hours stay with your record.",
     "browse.news.heading": "Platform News",
     "admin.news.deleteConfirmBody":
       "“{{title}}” will be permanently removed. This can't be undone.",

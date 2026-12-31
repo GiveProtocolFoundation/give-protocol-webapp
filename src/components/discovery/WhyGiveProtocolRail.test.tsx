@@ -9,21 +9,21 @@ describe("WhyGiveProtocolRail", () => {
 
   it("renders three explainer items", () => {
     render(<WhyGiveProtocolRail />);
-    expect(screen.getByText("Verified nonprofits")).toBeInTheDocument();
-    expect(screen.getByText("On-chain transparency")).toBeInTheDocument();
-    expect(screen.getByText("Give time, not just money")).toBeInTheDocument();
+    expect(screen.getByText("Consent-first verification")).toBeInTheDocument();
+    expect(screen.getByText("Donor-held giving records")).toBeInTheDocument();
+    expect(screen.getByText("72-hour payout protection")).toBeInTheDocument();
   });
 
   it("renders body text for each item", () => {
     render(<WhyGiveProtocolRail />);
     expect(
-      screen.getByText(/Every organization is matched/),
+      screen.getByText(/Charities prove legal identity/),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Donations are recorded on the blockchain/),
+      screen.getByText(/Track gifts made anywhere in encrypted records/),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Volunteer hours are verified/),
+      screen.getByText(/Bank and wallet changes are held for 72 hours/),
     ).toBeInTheDocument();
   });
 });

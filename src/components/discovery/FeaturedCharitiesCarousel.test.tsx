@@ -119,9 +119,24 @@ describe("FeaturedCharitiesCarousel", () => {
     expect(screen.getByText("Custom subtitle")).toBeInTheDocument();
   });
 
-  it("renders default heading and subheading", () => {
+  it("renders grounded early-roster copy when fewer than 3 verified charities exist", () => {
     mockUseFeaturedCharities.mockReturnValue({
       charities: [makeCharity("c1")] as never,
+      loading: false,
+      error: null,
+    });
+    renderCarousel();
+    expect(screen.getByText("Verified on Give Protocol")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Organizations appear here once they claim their profile and verify payout details. Search above to look up any registered nonprofit.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("renders rotating featured heading and subheading once 3 or more verified charities exist", () => {
+    mockUseFeaturedCharities.mockReturnValue({
+      charities: [makeCharity("c1"), makeCharity("c2"), makeCharity("c3")] as never,
       loading: false,
       error: null,
     });

@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "@/hooks/useTranslation";
 import { DiscoveryShell } from "./DiscoveryShell";
 import { DiscoveryFilters } from "./DiscoveryFilters";
@@ -73,9 +74,23 @@ export const PublicDiscoveryView: React.FC = () => {
         <p className="mt-4 text-lg text-gray-600 dark:text-gray-400 max-w-xl">
           {t(
             "browse.hero.subtitle",
-            "Discover vetted causes, contribute via card or digital assets, and see the tangible footprint of your time and resources.",
+            "Keep encrypted records of your giving, look up registered nonprofits, and support verified organizations as they join.",
           )}
         </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            to="/contributions"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium px-5 py-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+          >
+            {t("browse.hero.trackGivingCta", "Track your giving")}
+          </Link>
+          <a
+            href="#discover"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 text-sm font-medium px-5 py-2.5 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+          >
+            {t("browse.hero.lookupCta", "Look up a nonprofit")}
+          </a>
+        </div>
       </div>
 
       <HeroStats />

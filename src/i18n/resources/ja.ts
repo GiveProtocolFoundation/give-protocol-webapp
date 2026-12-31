@@ -1376,7 +1376,7 @@ export default {
     "auth.signup.panel.headline": "検証できる寄付を。",
     "browse.hero.title": "オンチェーンで検証される寄付。",
     "browse.hero.subtitle":
-      "審査済みの寄付先を発見し、カードまたはデジタル資産で寄付して、あなたの時間とリソースが生み出す確かな変化を確認できます。",
+      "寄付の暗号化記録を保管し、登録済みの非営利団体を検索し、参加した認証済み団体を支援できます。",
     "browse.stats.networks": "対応ネットワーク",
     "browse.stats.sectors": "慈善分野",
     "browse.stats.verifiedOrgs": "認証済み団体",
@@ -1425,16 +1425,24 @@ export default {
     "browse.filter.searchPlaceholder": "チャリティを検索...",
     "browse.filter.locationPlaceholder": "市区町村、都道府県、または国...",
     "browse.whyGiveProtocol.heading": "Give Protocolを選ぶ理由",
-    "browse.whyGiveProtocol.verified.title": "認証済み非営利団体",
+    "browse.whyGiveProtocol.verified.title": "同意ベースの認証",
     "browse.whyGiveProtocol.verified.description":
-      "すべての団体は、プラットフォームに掲載される前に公的登記簿と照合されます。",
-    "browse.whyGiveProtocol.onchain.title": "オンチェーンの透明性",
-    "browse.whyGiveProtocol.onchain.description":
-      "寄付はブロックチェーンに記録され、ウォレットから支援先までの影響を追跡できます。",
-    "browse.whyGiveProtocol.volunteer.title":
-      "お金だけでなく、時間も寄付しよう",
-    "browse.whyGiveProtocol.volunteer.description":
-      "ボランティア時間は団体によって検証され、プロトコルでの評判に反映されます。",
+      "団体は寄付を受け取る前に法的身元と受取管理を証明します。未申請の項目は公的登録情報のみです。",
+    "browse.hero.trackGivingCta": "寄付を記録する",
+    "browse.hero.lookupCta": "非営利団体を検索",
+    "browse.readyToday.heading": "今すぐ利用可能",
+    "browse.readyToday.records.title": "プライベート寄付記録",
+    "browse.readyToday.records.description": "どこで行った寄付も暗号化して保管し、確定申告に備えられます。",
+    "browse.readyToday.lookup.title": "公的登録の検索",
+    "browse.readyToday.lookup.description": "登録済みの非営利団体を検索し、参加をリクエストできます。",
+    "browse.readyToday.verification.title": "同意ベースの認証",
+    "browse.readyToday.verification.description": "団体は身元と受取管理を証明し、変更時には72時間の保留期間が適用されます。",
+    "browse.featured.earlyHeading": "Give Protocol 認証済み団体",
+    "browse.featured.earlySubheading": "プロフィールを申請し受取情報を認証した団体がここに表示されます。上の検索から登録済み団体を調べられます。",
+    "browse.whyGiveProtocol.records.title": "寄付者が管理する記録",
+    "browse.whyGiveProtocol.records.description": "どこで行った寄付も自分で管理・エクスポートできる暗号化記録にまとめ、税務申告にも活用できます。",
+    "browse.whyGiveProtocol.protection.title": "72時間の受取保護",
+    "browse.whyGiveProtocol.protection.description": "口座やウォレットの変更は72時間保留され、団体が確認したボランティア時間も記録に残ります。",
     "browse.news.heading": "プラットフォームニュース",
     "admin.news.deleteConfirmBody":
       "「{{title}}」は完全に削除されます。この操作は元に戻せません。",

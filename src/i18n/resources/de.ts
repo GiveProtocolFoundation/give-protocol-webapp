@@ -1439,7 +1439,7 @@ export default {
     "auth.signup.panel.headline": "Spenden, die Sie verifizieren können.",
     "browse.hero.title": "Spenden, on-chain verifiziert.",
     "browse.hero.subtitle":
-      "Entdecken Sie geprüfte Anliegen, spenden Sie per Karte oder digitalen Vermögenswerten und sehen Sie den greifbaren Einfluss Ihrer Zeit und Ressourcen.",
+      "Führen Sie verschlüsselte Spendenaufzeichnungen, durchsuchen Sie registrierte gemeinnützige Organisationen und unterstützen Sie verifizierte Einrichtungen, sobald sie beitreten.",
     "browse.stats.networks": "Unterstützte Netzwerke",
     "browse.stats.sectors": "Gemeinnützige Bereiche",
     "browse.stats.verifiedOrgs": "Verifizierte Organisationen",
@@ -1489,15 +1489,24 @@ export default {
     "browse.filter.locationPlaceholder": "Stadt, Bundesland oder Land...",
     "browse.whyGiveProtocol.heading": "Warum Give Protocol?",
     "browse.whyGiveProtocol.verified.title":
-      "Verifizierte gemeinnützige Organisationen",
+      "Verifizierung mit Zustimmung",
     "browse.whyGiveProtocol.verified.description":
-      "Jede Organisation wird vor der Aufnahme auf der Plattform mit öffentlichen Registern abgeglichen.",
-    "browse.whyGiveProtocol.onchain.title": "On-Chain-Transparenz",
-    "browse.whyGiveProtocol.onchain.description":
-      "Spenden werden auf der Blockchain aufgezeichnet, damit Sie Ihre Wirkung von der Wallet bis zum Zweck nachverfolgen können.",
-    "browse.whyGiveProtocol.volunteer.title": "Geben Sie Zeit, nicht nur Geld",
-    "browse.whyGiveProtocol.volunteer.description":
-      "Ehrenamtsstunden werden von Organisationen verifiziert und fließen in Ihre Protokoll-Reputation ein.",
+      "Organisationen weisen ihre rechtliche Identität und Auszahlungskontrolle vor dem Spendenempfang nach. Nicht beanspruchte Einträge sind reine Registerdaten.",
+    "browse.hero.trackGivingCta": "Spenden erfassen",
+    "browse.hero.lookupCta": "Organisation suchen",
+    "browse.readyToday.heading": "Heute verfügbar",
+    "browse.readyToday.records.title": "Private Spendenaufzeichnungen",
+    "browse.readyToday.records.description": "Bewahren Sie verschlüsselte Nachweise für Spenden von überall auf – bereit für die Steuererklärung.",
+    "browse.readyToday.lookup.title": "Öffentliche Registersuche",
+    "browse.readyToday.lookup.description": "Suchen Sie registrierte gemeinnützige Organisationen und laden Sie sie zur Teilnahme ein.",
+    "browse.readyToday.verification.title": "Verifizierung mit Zustimmung",
+    "browse.readyToday.verification.description": "Organisationen weisen Identität und Auszahlungskontrolle mit einer 72-Stunden-Änderungssperre nach.",
+    "browse.featured.earlyHeading": "Verifiziert auf Give Protocol",
+    "browse.featured.earlySubheading": "Organisationen erscheinen hier, sobald sie ihr Profil beansprucht und ihre Auszahlungsdaten verifiziert haben. Nutzen Sie die Suche oben für alle registrierten Organisationen.",
+    "browse.whyGiveProtocol.records.title": "Spendenbelege in Ihrer Hand",
+    "browse.whyGiveProtocol.records.description": "Verwalten Sie Spenden von überall in verschlüsselten Aufzeichnungen, die Sie selbst kontrollieren und exportieren.",
+    "browse.whyGiveProtocol.protection.title": "72-Stunden-Auszahlungsschutz",
+    "browse.whyGiveProtocol.protection.description": "Änderungen an Bank- oder Wallet-Daten werden 72 Stunden lang geprüft, und bestätigte Ehrenamtsstunden bleiben in Ihrem Nachweis.",
     "browse.news.heading": "Plattform-Nachrichten",
     "admin.news.deleteConfirmBody":
       "„{{title}}“ wird dauerhaft entfernt. Dies kann nicht rückgängig gemacht werden.",

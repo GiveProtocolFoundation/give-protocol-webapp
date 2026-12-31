@@ -1,5 +1,5 @@
 import React from "react";
-import { ShieldCheck, Coins, HeartHandshake } from "lucide-react";
+import { ShieldCheck, Lock, Clock } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -17,28 +17,28 @@ const ITEMS: RailItem[] = [
     id: "verified",
     Icon: ShieldCheck,
     titleKey: "browse.whyGiveProtocol.verified.title",
-    titleFallback: "Verified nonprofits",
+    titleFallback: "Consent-first verification",
     bodyKey: "browse.whyGiveProtocol.verified.description",
     bodyFallback:
-      "Every organization is matched against public registries before appearing on the platform.",
+      "Charities prove legal identity and payout control before receiving gifts. Unclaimed entries are public registry records only.",
   },
   {
-    id: "onchain",
-    Icon: Coins,
-    titleKey: "browse.whyGiveProtocol.onchain.title",
-    titleFallback: "On-chain transparency",
-    bodyKey: "browse.whyGiveProtocol.onchain.description",
+    id: "records",
+    Icon: Lock,
+    titleKey: "browse.whyGiveProtocol.records.title",
+    titleFallback: "Donor-held giving records",
+    bodyKey: "browse.whyGiveProtocol.records.description",
     bodyFallback:
-      "Donations are recorded on the blockchain so you can trace your impact from wallet to cause.",
+      "Track gifts made anywhere in encrypted records you control and export—built for tax time and beyond.",
   },
   {
-    id: "volunteer",
-    Icon: HeartHandshake,
-    titleKey: "browse.whyGiveProtocol.volunteer.title",
-    titleFallback: "Give time, not just money",
-    bodyKey: "browse.whyGiveProtocol.volunteer.description",
+    id: "protection",
+    Icon: Clock,
+    titleKey: "browse.whyGiveProtocol.protection.title",
+    titleFallback: "72-hour payout protection",
+    bodyKey: "browse.whyGiveProtocol.protection.description",
     bodyFallback:
-      "Volunteer hours are verified by charities and count toward your protocol reputation.",
+      "Bank and wallet changes are held for 72 hours, and charity-confirmed volunteer hours stay with your record.",
   },
 ];
 

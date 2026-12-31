@@ -1317,7 +1317,7 @@ export default {
     "auth.signup.panel.headline": "การให้ที่คุณตรวจสอบได้",
     "browse.hero.title": "การให้ ยืนยันบนบล็อกเชน",
     "browse.hero.subtitle":
-      "ค้นพบสาเหตุที่ผ่านการคัดเลือก บริจาคด้วยบัตรหรือสินทรัพย์ดิจิทัล และเห็นผลกระทบที่จับต้องได้จากเวลาและทรัพยากรของคุณ",
+      "เก็บบันทึกการบริจาคแบบเข้ารหัส ค้นหาองค์กรไม่แสวงหากำไรที่จดทะเบียน และสนับสนุนองค์กรที่ยืนยันตัวตนแล้วเมื่อเข้าร่วม",
     "browse.stats.networks": "เครือข่ายที่รองรับ",
     "browse.stats.sectors": "ภาคการกุศล",
     "browse.stats.verifiedOrgs": "องค์กรที่ผ่านการตรวจสอบ",
@@ -1366,15 +1366,24 @@ export default {
     "browse.filter.locationPlaceholder": "เมือง รัฐ หรือประเทศ...",
     "browse.whyGiveProtocol.heading": "ทำไมต้อง Give Protocol?",
     "browse.whyGiveProtocol.verified.title":
-      "องค์กรไม่แสวงหาผลกำไรที่ผ่านการตรวจสอบ",
+      "ยืนยันตัวตนด้วยความยินยอม",
     "browse.whyGiveProtocol.verified.description":
-      "ทุกองค์กรจะถูกตรวจสอบกับทะเบียนสาธารณะก่อนที่จะปรากฏบนแพลตฟอร์ม",
-    "browse.whyGiveProtocol.onchain.title": "ความโปร่งใสบนบล็อกเชน",
-    "browse.whyGiveProtocol.onchain.description":
-      "การบริจาคถูกบันทึกบนบล็อกเชนเพื่อให้คุณสามารถติดตามผลกระทบจากกระเป๋าเงินไปจนถึงเป้าหมาย",
-    "browse.whyGiveProtocol.volunteer.title": "ให้เวลา ไม่ใช่แค่เงิน",
-    "browse.whyGiveProtocol.volunteer.description":
-      "ชั่วโมงอาสาสมัครจะได้รับการยืนยันจากองค์กรการกุศลและนับเข้าสู่ชื่อเสียงของคุณในโปรโตคอล",
+      "องค์กรพิสูจน์ตัวตนทางกฎหมายและสิทธิ์การรับเงินก่อนรับบริจาค รายการที่ยังไม่ยืนยันเป็นเพียงข้อมูลทะเบียนสาธารณะ",
+    "browse.hero.trackGivingCta": "บันทึกการบริจาคของคุณ",
+    "browse.hero.lookupCta": "ค้นหาองค์กรไม่แสวงหากำไร",
+    "browse.readyToday.heading": "พร้อมใช้งานวันนี้",
+    "browse.readyToday.records.title": "บันทึกการบริจาคส่วนตัว",
+    "browse.readyToday.records.description": "เก็บบันทึกการบริจาคจากทุกช่องทางแบบเข้ารหัส พร้อมใช้สำหรับยื่นภาษี",
+    "browse.readyToday.lookup.title": "ค้นหาจากทะเบียนสาธารณะ",
+    "browse.readyToday.lookup.description": "ค้นหาองค์กรที่จดทะเบียนและเชิญองค์กรใดก็ได้ให้เข้าร่วม",
+    "browse.readyToday.verification.title": "ยืนยันตัวตนด้วยความยินยอม",
+    "browse.readyToday.verification.description": "องค์กรยืนยันตัวตนและสิทธิ์การรับเงิน พร้อมระยะรอตรวจสอบการเปลี่ยนแปลง 72 ชั่วโมง",
+    "browse.featured.earlyHeading": "องค์กรที่ยืนยันบน Give Protocol",
+    "browse.featured.earlySubheading": "องค์กรจะปรากฏที่นี่เมื่อยืนยันโปรไฟล์และรายละเอียดการรับเงินแล้ว ใช้ช่องค้นหาด้านบนเพื่อค้นหาองค์กรที่จดทะเบียน",
+    "browse.whyGiveProtocol.records.title": "บันทึกการบริจาคในมือผู้ให้",
+    "browse.whyGiveProtocol.records.description": "ติดตามการบริจาคจากทุกที่ในบันทึกเข้ารหัสที่คุณควบคุมและส่งออกได้ พร้อมใช้ช่วงยื่นภาษีและต่อไป",
+    "browse.whyGiveProtocol.protection.title": "คุ้มครองการรับเงิน 72 ชั่วโมง",
+    "browse.whyGiveProtocol.protection.description": "การเปลี่ยนบัญชีธนาคารหรือกระเป๋าเงินจะถูกพักตรวจสอบ 72 ชั่วโมง และชั่วโมงอาสาที่ยืนยันแล้วจะอยู่กับบันทึกของคุณ",
     "browse.news.heading": "ข่าวสารแพลตฟอร์ม",
     "admin.news.deleteConfirmBody":
       "“{{title}}” จะถูกลบอย่างถาวร และไม่สามารถย้อนกลับได้",

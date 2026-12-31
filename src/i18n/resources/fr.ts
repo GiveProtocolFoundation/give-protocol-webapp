@@ -1442,7 +1442,7 @@ export default {
     "auth.signup.panel.headline": "Des dons que vous pouvez vérifier.",
     "browse.hero.title": "Des dons, vérifiés on-chain.",
     "browse.hero.subtitle":
-      "Découvrez des causes vérifiées, contribuez par carte ou actifs numériques et voyez l'empreinte tangible de votre temps et de vos ressources.",
+      "Conservez des registres chiffrés de vos dons, recherchez des organismes enregistrés et soutenez les organisations vérifiées dès leur adhésion.",
     "browse.stats.networks": "Réseaux supportés",
     "browse.stats.sectors": "Secteurs caritatifs",
     "browse.stats.verifiedOrgs": "Organisations vérifiées",
@@ -1491,16 +1491,24 @@ export default {
     "browse.filter.searchPlaceholder": "Rechercher des associations...",
     "browse.filter.locationPlaceholder": "Ville, région ou pays...",
     "browse.whyGiveProtocol.heading": "Pourquoi Give Protocol ?",
-    "browse.whyGiveProtocol.verified.title": "Associations vérifiées",
+    "browse.whyGiveProtocol.verified.title": "Vérification par consentement",
     "browse.whyGiveProtocol.verified.description":
-      "Chaque organisation est vérifiée dans les registres publics avant d'apparaître sur la plateforme.",
-    "browse.whyGiveProtocol.onchain.title": "Transparence on-chain",
-    "browse.whyGiveProtocol.onchain.description":
-      "Les dons sont enregistrés sur la blockchain pour que vous puissiez suivre votre impact du portefeuille à la cause.",
-    "browse.whyGiveProtocol.volunteer.title":
-      "Donnez du temps, pas seulement de l'argent",
-    "browse.whyGiveProtocol.volunteer.description":
-      "Les heures de bénévolat sont vérifiées par les associations et comptent dans votre réputation sur le protocole.",
+      "Les organismes prouvent leur identité légale et le contrôle des comptes avant de recevoir des dons. Les fiches non revendiquées ne sont que des données publiques.",
+    "browse.hero.trackGivingCta": "Suivre vos dons",
+    "browse.hero.lookupCta": "Rechercher un organisme",
+    "browse.readyToday.heading": "Disponible aujourd'hui",
+    "browse.readyToday.records.title": "Registres privés de dons",
+    "browse.readyToday.records.description": "Conservez des justificatifs chiffrés des dons faits partout, prêts pour votre déclaration fiscale.",
+    "browse.readyToday.lookup.title": "Recherche dans les registres publics",
+    "browse.readyToday.lookup.description": "Recherchez des organismes enregistrés et invitez toute organisation à rejoindre la plateforme.",
+    "browse.readyToday.verification.title": "Vérification par consentement",
+    "browse.readyToday.verification.description": "Les organismes prouvent leur identité et leur contrôle des versements avec un délai de sécurité de 72 heures.",
+    "browse.featured.earlyHeading": "Vérifiées sur Give Protocol",
+    "browse.featured.earlySubheading": "Les organisations apparaissent ici après avoir revendiqué leur profil et vérifié leurs coordonnées de versement. Utilisez la recherche ci-dessus pour consulter tout organisme enregistré.",
+    "browse.whyGiveProtocol.records.title": "Registres détenus par le donateur",
+    "browse.whyGiveProtocol.records.description": "Suivez les dons effectués partout dans des registres chiffrés que vous contrôlez et exportez, prêts pour les impôts.",
+    "browse.whyGiveProtocol.protection.title": "Protection des versements 72 h",
+    "browse.whyGiveProtocol.protection.description": "Les changements bancaires ou de portefeuille sont retenus 72 heures, et les heures de bénévolat confirmées restent liées à votre dossier.",
     "browse.news.heading": "Actualités de la Plateforme",
     "admin.news.deleteConfirmBody":
       "« {{title}} » sera définitivement supprimé. Cette action est irréversible.",

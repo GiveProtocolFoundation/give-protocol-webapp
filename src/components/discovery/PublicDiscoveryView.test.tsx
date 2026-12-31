@@ -18,16 +18,29 @@ describe("PublicDiscoveryView", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders hero stat tiles", () => {
+  it("renders hero CTAs for tracking giving and looking up nonprofits", () => {
     render(
       <MemoryRouter>
         <PublicDiscoveryView />
       </MemoryRouter>,
     );
-    expect(screen.getByText("Networks supported")).toBeInTheDocument();
-    expect(screen.getByText("Charitable sectors")).toBeInTheDocument();
-    expect(screen.getByText("Verified organizations")).toBeInTheDocument();
-    expect(screen.getByText("Volunteer hours")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Track your giving" }),
+    ).toHaveAttribute("href", "/contributions");
+    expect(
+      screen.getByRole("link", { name: "Look up a nonprofit" }),
+    ).toHaveAttribute("href", "#discover");
+  });
+
+  it("renders the Available today summary before stats meet threshold", () => {
+    render(
+      <MemoryRouter>
+        <PublicDiscoveryView />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Available today")).toBeInTheDocument();
+    expect(screen.getByText("Private giving records")).toBeInTheDocument();
+    expect(screen.getByText("Public registry lookup")).toBeInTheDocument();
   });
 
   it("renders the WhyGiveProtocolRail in the side rail", () => {
@@ -60,14 +73,16 @@ describe("PublicDiscoveryView", () => {
     expect(tab).toHaveAttribute("aria-controls", panel.id);
   });
 
-  it("shows placeholder dashes, not invented numbers, while stats are unavailable", () => {
+  it("does not show cold-start counters while stats are unavailable", () => {
     render(
       <MemoryRouter>
         <PublicDiscoveryView />
       </MemoryRouter>,
     );
-    // Networks come from config; the other three await the stats RPC.
-    expect(screen.getAllByText("\u2014").length).toBeGreaterThanOrEqual(3);
+    expect(
+      screen.queryByText("Verified organizations"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Available today")).toBeInTheDocument();
   });
 
   it("renders the Give Protocol label", () => {

@@ -1377,7 +1377,7 @@ export default {
     "auth.signup.panel.headline": "Quyên góp mà bạn có thể xác minh.",
     "browse.hero.title": "Quyên góp, xác minh on-chain.",
     "browse.hero.subtitle":
-      "Khám phá các tổ chức đã được kiểm duyệt, đóng góp qua thẻ hoặc tài sản kỹ thuật số và thấy tác động cụ thể từ thời gian và nguồn lực của bạn.",
+      "Lưu trữ hồ sơ đóng góp được mã hóa, tra cứu các tổ chức phi lợi nhuận đã đăng ký và ủng hộ các tổ chức đã xác minh khi họ tham gia.",
     "browse.stats.networks": "Mạng được hỗ trợ",
     "browse.stats.sectors": "Lĩnh vực từ thiện",
     "browse.stats.verifiedOrgs": "Tổ chức đã xác minh",
@@ -1428,15 +1428,24 @@ export default {
       "Thành phố, tiểu bang hoặc quốc gia...",
     "browse.whyGiveProtocol.heading": "Tại sao chọn Give Protocol?",
     "browse.whyGiveProtocol.verified.title":
-      "Tổ chức phi lợi nhuận đã xác minh",
+      "Xác minh dựa trên đồng thuận",
     "browse.whyGiveProtocol.verified.description":
-      "Mỗi tổ chức được đối chiếu với hồ sơ công khai trước khi xuất hiện trên nền tảng.",
-    "browse.whyGiveProtocol.onchain.title": "Minh bạch trên chuỗi",
-    "browse.whyGiveProtocol.onchain.description":
-      "Các khoản quyên góp được ghi lại trên blockchain để bạn có thể theo dõi tác động từ ví đến mục đích.",
-    "browse.whyGiveProtocol.volunteer.title": "Tặng thời gian, không chỉ tiền",
-    "browse.whyGiveProtocol.volunteer.description":
-      "Giờ tình nguyện được xác minh bởi tổ chức từ thiện và tính vào uy tín giao thức của bạn.",
+      "Tổ chức chứng minh tư cách pháp lý và quyền kiểm soát nhận tiền trước khi nhận quyên góp. Hồ sơ chưa xác nhận chỉ là dữ liệu công khai.",
+    "browse.hero.trackGivingCta": "Theo dõi đóng góp",
+    "browse.hero.lookupCta": "Tra cứu tổ chức phi lợi nhuận",
+    "browse.readyToday.heading": "Sẵn sàng hôm nay",
+    "browse.readyToday.records.title": "Hồ sơ đóng góp riêng tư",
+    "browse.readyToday.records.description": "Lưu hồ sơ mã hóa cho các khoản đóng góp ở bất kỳ đâu, sẵn sàng cho việc khai thuế.",
+    "browse.readyToday.lookup.title": "Tra cứu sổ đăng ký công khai",
+    "browse.readyToday.lookup.description": "Tìm kiếm các tổ chức phi lợi nhuận đã đăng ký và mời bất kỳ tổ chức nào tham gia.",
+    "browse.readyToday.verification.title": "Xác minh dựa trên đồng thuận",
+    "browse.readyToday.verification.description": "Tổ chức chứng minh danh tính và quyền kiểm soát nhận tiền với thời gian giữ thay đổi 72 giờ.",
+    "browse.featured.earlyHeading": "Đã xác minh trên Give Protocol",
+    "browse.featured.earlySubheading": "Các tổ chức sẽ xuất hiện tại đây sau khi xác nhận hồ sơ và thông tin nhận tiền. Hãy dùng ô tìm kiếm phía trên để tra cứu mọi tổ chức đã đăng ký.",
+    "browse.whyGiveProtocol.records.title": "Hồ sơ do người tặng nắm giữ",
+    "browse.whyGiveProtocol.records.description": "Theo dõi các khoản đóng góp ở mọi nơi trong hồ sơ mã hóa mà bạn toàn quyền kiểm soát và xuất dữ liệu cho mùa thuế.",
+    "browse.whyGiveProtocol.protection.title": "Bảo vệ thanh toán 72 giờ",
+    "browse.whyGiveProtocol.protection.description": "Mọi thay đổi tài khoản ngân hàng hoặc ví đều được giữ 72 giờ, và giờ tình nguyện được xác nhận luôn gắn với hồ sơ của bạn.",
     "browse.news.heading": "Tin Tức Nền Tảng",
     "admin.news.deleteConfirmBody":
       "“{{title}}” sẽ bị xóa vĩnh viễn. Không thể hoàn tác thao tác này.",
