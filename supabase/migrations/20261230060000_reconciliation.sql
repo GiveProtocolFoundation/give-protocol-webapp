@@ -10,7 +10,9 @@
 --                           interface does not give deposits or fees, so an
 --                           admin copies them from its Bank Deposits page.
 --
--- Months are in UTC.
+-- Months are in UTC. The bank receives a batch in one deposit, so a batch is
+-- never split: it counts in full in the month of its last transaction. Payments
+-- and gifts count in their own month.
 -- =============================================================================
 
 CREATE TABLE public.processor_transactions (
@@ -90,7 +92,10 @@ BEGIN
   ON CONFLICT (processor, transaction_id) DO UPDATE
     SET batch_id = COALESCE(EXCLUDED.batch_id, pt.batch_id),
         kind = EXCLUDED.kind,
-        amount_cents = EXCLUDED.amount_cents;
+        amount_cents = EXCLUDED.amount_cents,
+        currency = EXCLUDED.currency,
+        invoice_number = EXCLUDED.invoice_number,
+        occurred_at = EXCLUDED.occurred_at;
   GET DIAGNOSTICS v_count = ROW_COUNT;
 
   UPDATE public.processor_syncs ps

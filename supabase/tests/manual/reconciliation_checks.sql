@@ -174,6 +174,12 @@ BEGIN
   PERFORM pg_temp.catches('a ledger grant without a payment',
     format($q$INSERT INTO public.charity_fiat_ledger_entries (fund_id, charity_id, entry_type, amount_cents, currency, external_reference, occurred_at)
       VALUES (%L, %L, 'grant', 500, 'USD', 'HAND', '2026-01-20Z')$q$, v_fund, p_charity), 'ledger_grant_unknown HAND ->500');
+  PERFORM pg_temp.catches('a later reading replaces every field',
+    $q$SELECT public.record_processor_transactions('helcim', '[{"transaction_id":"rc1","batch_id":"b1","kind":"payment","amount_cents":10000,"currency":"CAD","invoice_number":"GP-9","local_time":"2026-01-05 06:00:00"}]', '2026-03-01Z')$q$,
+    'gift_amount rc1 10000>10000');
+  PERFORM pg_temp.catches('a batch across two months is compared once, in full',
+    $q$WITH moved AS (UPDATE public.processor_transactions SET occurred_at = '2025-12-31 23:00Z' WHERE transaction_id = 'rc2')
+       UPDATE public.fiat_donations SET created_at = '2025-12-31 23:00Z' WHERE transaction_id = 'rc2'$q$, 'none');
   PERFORM pg_temp.check_that('planted errors are gone again', pg_temp.found() = 'none', pg_temp.found());
 
   -- What was not read yet is not called missing

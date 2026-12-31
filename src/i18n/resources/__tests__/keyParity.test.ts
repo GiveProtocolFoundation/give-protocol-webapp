@@ -280,6 +280,7 @@ const KNOWN_UNTRANSLATED_KEYS = new Set<string>([
   "admin.reconciliation.save",
   "admin.reconciliation.month",
   "admin.reconciliation.totals",
+  "admin.reconciliation.batchMonth",
   "admin.reconciliation.batchesTitle",
   "admin.reconciliation.charitiesTitle",
   "admin.reconciliation.tab",

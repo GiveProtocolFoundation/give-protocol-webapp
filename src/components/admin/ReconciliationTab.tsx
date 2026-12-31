@@ -634,6 +634,12 @@ export const ReconciliationTab: React.FC = () => {
             <h2 className="text-lg font-semibold text-gray-900 mb-4">
               {t("admin.reconciliation.batchesTitle", "Bank deposits")}
             </h2>
+            <p className="text-xs text-gray-500 mb-4">
+              {t(
+                "admin.reconciliation.batchMonth",
+                "The bank receives a batch in one deposit, so a batch counts in full in the month of its last payment. Its total can include payments of the month before.",
+              )}
+            </p>
             <BatchesTable
               batches={data.batches}
               onEnter={setBatchId}

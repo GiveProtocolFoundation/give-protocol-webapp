@@ -2417,6 +2417,8 @@ export default {
     "admin.reconciliation.month": "Month (UTC)",
     "admin.reconciliation.totals":
       "Helcim charged {{charged}} and refunded {{refunded}}.",
+    "admin.reconciliation.batchMonth":
+      "The bank receives a batch in one deposit, so a batch counts in full in the month of its last payment. Its total can include payments of the month before.",
     "admin.reconciliation.batchesTitle": "Bank deposits",
     "admin.reconciliation.charitiesTitle": "By charity",
     "admin.reconciliation.tab": "Reconciliation",
