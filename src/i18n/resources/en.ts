@@ -2349,6 +2349,79 @@ export default {
     "charity.fiatDisbursements.status": "Status",
     "charity.fiatDisbursements.methodReference": "Method & Reference",
     "charity.fiatDisbursements.updated": "Updated",
+    "admin.reconciliation.giftMissing":
+      "Helcim charged a card, but no gift is recorded",
+    "admin.reconciliation.giftAmount":
+      "The gift is recorded with another amount than Helcim charged",
+    "admin.reconciliation.paymentMissing":
+      "A gift is recorded, but Helcim lists no payment for it",
+    "admin.reconciliation.refundMissing":
+      "Helcim made a refund that is not recorded",
+    "admin.reconciliation.refundAmount":
+      "The refund is recorded with another amount than Helcim refunded",
+    "admin.reconciliation.refundNotAtProcessor":
+      "A refund is recorded, but Helcim lists none",
+    "admin.reconciliation.unknownTransaction":
+      "Helcim lists a kind of transaction we do not know",
+    "admin.reconciliation.depositMissing":
+      "No bank deposit is entered for this batch",
+    "admin.reconciliation.depositAmount":
+      "The deposit's sales differ from the payments in the batch",
+    "admin.reconciliation.depositUnknown":
+      "A deposit is entered for a batch that Helcim does not list",
+    "admin.reconciliation.grantGifts":
+      "The grant's total differs from the gifts in it",
+    "admin.reconciliation.grantNet":
+      "The grant's net amount is not its gifts less fees and holds",
+    "admin.reconciliation.grantLedger":
+      "The ledger does not show the grant's amount",
+    "admin.reconciliation.ledgerGrantUnknown":
+      "The ledger shows a grant that no monthly run made",
+    "admin.reconciliation.ledgerGift":
+      "The ledger does not show the amount of a granted gift",
+    "admin.reconciliation.covered":
+      "Helcim's list is read once a day. Compared from {{from}} to {{until}}.",
+    "admin.reconciliation.syncFailed": "The last reading failed: {{reason}}",
+    "admin.reconciliation.noDifferences":
+      "No differences in what has been compared.",
+    "admin.reconciliation.date": "Date",
+    "admin.reconciliation.difference": "Difference",
+    "admin.reconciliation.expected": "Expected",
+    "admin.reconciliation.found": "Found",
+    "admin.reconciliation.notEntered": "Not entered",
+    "admin.reconciliation.enter": "Enter deposit",
+    "admin.reconciliation.void": "Void deposit",
+    "admin.reconciliation.noBatches": "No card payments this month.",
+    "admin.reconciliation.batch": "Batch",
+    "admin.reconciliation.count": "Transactions",
+    "admin.reconciliation.sales": "Payments less refunds",
+    "admin.reconciliation.helcimFees": "Helcim's fees",
+    "admin.reconciliation.net": "Deposited",
+    "admin.reconciliation.deposit": "Bank deposit",
+    "admin.reconciliation.noCharities":
+      "No charity received or was granted money this month.",
+    "admin.reconciliation.received": "Gifts",
+    "admin.reconciliation.refunded": "Refunds",
+    "admin.reconciliation.disputed": "Disputes and their fees",
+    "admin.reconciliation.fees": "Fees taken from grants",
+    "admin.reconciliation.formTitle": "Deposit of batch {{batch}}",
+    "admin.reconciliation.formHelp":
+      "Copy the sales and fees from Helcim's Bank Deposits page, and the date and reference from the bank statement. Check there that the amount arrived.",
+    "admin.reconciliation.depositedOn": "Date at the bank",
+    "admin.reconciliation.bankReference": "Bank reference",
+    "admin.reconciliation.salesInput": "Sales (USD)",
+    "admin.reconciliation.feesInput": "Fees (USD)",
+    "admin.reconciliation.netCheck":
+      "The bank statement should show {{amount}}.",
+    "admin.reconciliation.save": "Save deposit",
+    "admin.reconciliation.month": "Month (UTC)",
+    "admin.reconciliation.totals":
+      "Helcim charged {{charged}} and refunded {{refunded}}.",
+    "admin.reconciliation.batchMonth":
+      "The bank receives a batch in one deposit, so a batch counts in full in the month of its last payment. Its total can include payments of the month before.",
+    "admin.reconciliation.batchesTitle": "Bank deposits",
+    "admin.reconciliation.charitiesTitle": "By charity",
+    "admin.reconciliation.tab": "Reconciliation",
     "admin.recoveries.covered":
       "Comes off the next grant ({{waiting}} in gifts waiting)",
     "admin.recoveries.late": "Not recovered within 60 days",
