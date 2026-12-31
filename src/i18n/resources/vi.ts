@@ -1699,6 +1699,13 @@ export default {
       "Check your inbox — the link expires in 24 hours.",
     "charity.toast.submissionFailed": "Submission failed",
 
+    "privacy.letters.title": "Thư bảo mật gửi tổ chức từ thiện (Lob).",
+    "privacy.letters.body":
+      "Khi ví nhận tiền hoặc tài khoản ngân hàng đã đăng ký của một tổ chức từ thiện được thay thế, chúng tôi có thể gửi thư qua bưu điện về thay đổi đó đến địa chỉ trong hồ sơ nộp cho IRS của tổ chức. Thư được Lob.com, Inc. (Hoa Kỳ) in và gửi; công ty này nhận tên, địa chỉ bưu chính của tổ chức và nội dung thư, bao gồm chi tiết thay đổi.",
+    "privacy.texts.title":
+      "Tin nhắn bảo mật gửi người liên hệ của tổ chức từ thiện (Twilio).",
+    "privacy.texts.body":
+      "Nếu người đại diện được ủy quyền hoặc người liên hệ thứ hai của tổ chức từ thiện cung cấp số điện thoại và đồng ý nhận tin nhắn bảo mật, chúng tôi có thể gửi tin nhắn về thay đổi thông tin nhận tiền hoặc người liên hệ bảo mật qua Twilio Inc. (Hoa Kỳ), bên nhận số điện thoại và nội dung tin nhắn.",
     "privacy.security.auditLog":
       "Là biện pháp kỹ thuật theo Điều 32 của GDPR, chúng tôi ghi nhật ký và giám sát quyền truy cập quản trị vào dữ liệu cá nhân — bao gồm hành động đã thực hiện và thời điểm xảy ra — để phát hiện truy cập trái phép, chứng minh trách nhiệm giải trình và tái dựng các sự kiện trong trường hợp không mong muốn xảy ra vi phạm dữ liệu cá nhân (Điều 34). Dữ liệu cá nhân của nhà tài trợ không được sao chép vào các nhật ký truy cập quản trị này. Nhật ký truy cập quản trị khác biệt với nhật ký xác thực và bảo mật được mô tả trong §7.1; thời hạn lưu giữ của chúng được quản lý bởi Hồ sơ Hoạt động Xử lý nội bộ của chúng tôi.",
 

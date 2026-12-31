@@ -1596,6 +1596,12 @@ export default {
       "Check your inbox — the link expires in 24 hours.",
     "charity.toast.submissionFailed": "Submission failed",
 
+    "privacy.letters.title": "寄給慈善機構的安全信函（Lob）。",
+    "privacy.letters.body":
+      "當慈善機構已登記的收款錢包或銀行帳戶被更換時，我們可能會依其向美國國稅局（IRS）申報文件中的地址郵寄一封說明該變更的信函。信函由 Lob.com, Inc.（美國）列印並寄出，該公司會收到慈善機構的名稱、郵寄地址以及信函內容（包括變更詳情）。",
+    "privacy.texts.title": "傳給慈善機構聯絡人的安全簡訊（Twilio）。",
+    "privacy.texts.body":
+      "如果慈善機構的授權代表或第二聯絡人提供了電話號碼並同意接收安全簡訊，我們可能透過 Twilio Inc.（美國）傳送有關收款資料或安全聯絡人變更的訊息，該公司會收到電話號碼和訊息內容。",
     "privacy.security.auditLog":
       "作為GDPR第32條規定的技術措施，我們記錄並監控對個人資料的管理存取——包括所執行的操作及其發生時間——以偵測未經授權的存取、證明問責制，並在萬一發生個人資料外洩（第34條）時重建事件。捐款者的個人資料不會被複製到這些管理存取日誌中。管理存取日誌與§7.1中描述的身分驗證和安全日誌不同；其保留期限由我們的內部處理活動紀錄管理。",
 

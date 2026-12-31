@@ -2,6 +2,7 @@ import React from "react";
 import { StaticPageLayout } from "@/components/layout/StaticPageLayout";
 import { ImportantNotice } from "@/components/ui/ImportantNotice";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useTranslation } from "@/hooks/useTranslation";
 
 /** Renders the introduction section of the privacy policy. */
 const SectionIntroduction: React.FC = () => (
@@ -450,6 +451,40 @@ const SectionLegalBasis: React.FC = () => (
   </section>
 );
 
+/**
+ * Section 5.2 entries for the letter and text message providers.
+ *
+ * @returns The two paragraphs.
+ */
+const CharityNoticeProviders: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <p>
+        <strong>
+          {t("privacy.letters.title", "Security letters to charities (Lob).")}
+        </strong>{" "}
+        {t(
+          "privacy.letters.body",
+          "When a charity's payout wallet or bank account already on file is replaced, we may mail a letter about the change to the address in the charity's IRS filing. The letter is printed and mailed by Lob.com, Inc. (United States), which receives the charity's name and mailing address and the contents of the letter, including the details of the change.",
+        )}
+      </p>
+      <p>
+        <strong>
+          {t(
+            "privacy.texts.title",
+            "Security text messages to charity contacts (Twilio).",
+          )}
+        </strong>{" "}
+        {t(
+          "privacy.texts.body",
+          "If a charity's authorized representative or second contact gives a phone number and agrees to security texts, we may send messages about changes to payout details or security contacts through Twilio Inc. (United States), which receives the phone number and the message.",
+        )}
+      </p>
+    </>
+  );
+};
+
 /** Renders the information sharing section of the privacy policy. */
 const SectionHowWeShare: React.FC = () => (
   <section>
@@ -526,21 +561,7 @@ const SectionHowWeShare: React.FC = () => (
       a Data Processing Agreement with Resend; the international-transfer
       mechanism is set out in Section 9.2.
     </p>
-    <p>
-      <strong>Security letters to charities (Lob).</strong> When a
-      charity&apos;s payout wallet or bank account already on file is replaced,
-      we may mail a letter about the change to the address in the charity&apos;s
-      IRS filing. The letter is printed and mailed by Lob.com, Inc. (United
-      States), which receives the charity&apos;s name and mailing address and
-      the contents of the letter, including the details of the change.
-    </p>
-    <p>
-      <strong>Security text messages to charity contacts (Twilio).</strong> If a
-      charity&apos;s authorized representative or second contact gives a phone
-      number and agrees to security texts, we may send messages about changes to
-      payout details or security contacts through Twilio Inc. (United States),
-      which receives the phone number and the message.
-    </p>
+    <CharityNoticeProviders />
     <p>
       <strong>
         Inbound receipt email routing for Private Giving Records (Cloudflare).

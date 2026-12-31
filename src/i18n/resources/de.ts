@@ -1769,6 +1769,14 @@ export default {
       "Check your inbox — the link expires in 24 hours.",
     "charity.toast.submissionFailed": "Submission failed",
 
+    "privacy.letters.title":
+      "Sicherheitsschreiben an gemeinnützige Organisationen (Lob).",
+    "privacy.letters.body":
+      "Wenn eine bereits hinterlegte Auszahlungs-Wallet oder ein Bankkonto einer Organisation ersetzt wird, können wir ein Schreiben über die Änderung an die Anschrift aus ihrer IRS-Meldung senden. Das Schreiben wird von Lob.com, Inc. (USA) gedruckt und versandt; das Unternehmen erhält den Namen und die Postanschrift der Organisation sowie den Inhalt des Schreibens einschließlich der Einzelheiten der Änderung.",
+    "privacy.texts.title":
+      "Sicherheits-SMS an Ansprechpersonen gemeinnütziger Organisationen (Twilio).",
+    "privacy.texts.body":
+      "Wenn die bevollmächtigte Vertretung oder die zweite Ansprechperson einer Organisation eine Telefonnummer angibt und Sicherheits-SMS zustimmt, können wir Nachrichten über Änderungen an Auszahlungsdaten oder Sicherheitskontakten über Twilio Inc. (USA) senden. Twilio erhält die Telefonnummer und die Nachricht.",
     "privacy.security.auditLog":
       "Als technische Maßnahme gemäß Artikel 32 der DSGVO protokollieren und überwachen wir den administrativen Zugriff auf personenbezogene Daten — einschließlich der durchgeführten Aktion und des Zeitpunkts — um unbefugten Zugriff zu erkennen, Rechenschaftspflicht nachzuweisen und Ereignisse im unwahrscheinlichen Fall einer Verletzung des Schutzes personenbezogener Daten (Artikel 34) zu rekonstruieren. Personenbezogene Daten von Spendern werden nicht in diese Verwaltungszugriffsprotokolle dupliziert. Verwaltungszugriffsprotokolle unterscheiden sich von den in §7.1 beschriebenen Authentifizierungs- und Sicherheitsprotokollen; ihre Aufbewahrungsfrist wird durch unser internes Verzeichnis von Verarbeitungstätigkeiten geregelt.",
 

@@ -1749,6 +1749,14 @@ export default {
       "Check your inbox — the link expires in 24 hours.",
     "charity.toast.submissionFailed": "Submission failed",
 
+    "privacy.letters.title":
+      "Cartas de seguridad a organizaciones benéficas (Lob).",
+    "privacy.letters.body":
+      "Cuando se sustituye una billetera de pagos o una cuenta bancaria ya registrada de una organización benéfica, podemos enviar por correo postal una carta sobre el cambio a la dirección que figura en su declaración ante el IRS. Lob.com, Inc. (Estados Unidos) imprime y envía la carta, y recibe el nombre y la dirección postal de la organización y el contenido de la carta, incluidos los detalles del cambio.",
+    "privacy.texts.title":
+      "Mensajes de texto de seguridad a contactos de organizaciones benéficas (Twilio).",
+    "privacy.texts.body":
+      "Si el representante autorizado o el segundo contacto de una organización benéfica facilita un número de teléfono y acepta recibir mensajes de seguridad, podemos enviarle mensajes sobre cambios en los datos de pago o en los contactos de seguridad a través de Twilio Inc. (Estados Unidos), que recibe el número de teléfono y el mensaje.",
     "privacy.security.auditLog":
       "Como medida técnica conforme al artículo 32 del RGPD, registramos y supervisamos el acceso administrativo a los datos personales —incluyendo la acción realizada y el momento en que ocurrió— para detectar accesos no autorizados, demostrar responsabilidad proactiva y reconstruir los hechos en el improbable caso de una violación de datos personales (artículo 34). Los datos personales de los donantes no se duplican en estos registros de acceso administrativo. Los registros de acceso administrativo son distintos de los registros de autenticación y seguridad descritos en el §7.1; su período de retención está regulado por nuestro Registro de Actividades de Tratamiento interno.",
 
