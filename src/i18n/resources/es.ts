@@ -2151,7 +2151,7 @@ export default {
     "monthlyGifts.retry":
       "El último pago falló. Lo intentaremos de nuevo el {{date}}.",
     "monthlyGifts.waiting":
-      "Estamos esperando que PayPal confirme su método de pago.",
+      "Estamos esperando la confirmación de su método de pago.",
     "monthlyGifts.paused":
       "En pausa porque los pagos fallaron. Si la reanuda, el próximo pago será el día habitual y no se cobrará el mes perdido.",
     "monthlyGifts.pausedNew":

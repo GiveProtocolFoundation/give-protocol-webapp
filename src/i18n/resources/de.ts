@@ -2205,7 +2205,7 @@ export default {
     "monthlyGifts.retry":
       "Die letzte Zahlung ist fehlgeschlagen. Wir versuchen es am {{date}} erneut.",
     "monthlyGifts.waiting":
-      "Wir warten darauf, dass PayPal Ihre Zahlungsmethode bestätigt.",
+      "Wir warten darauf, dass Ihre Zahlungsmethode bestätigt wird.",
     "monthlyGifts.paused":
       "Pausiert, weil die Zahlungen fehlgeschlagen sind. Wenn Sie sie fortsetzen, erfolgt die nächste Zahlung am üblichen Tag und der ausgefallene Monat wird nicht abgebucht.",
     "monthlyGifts.pausedNew":

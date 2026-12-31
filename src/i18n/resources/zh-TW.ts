@@ -1966,7 +1966,7 @@ export default {
     "monthlyGifts.amount": "每月 {{amount}}",
     "monthlyGifts.next": "下次扣款日期為{{date}}。",
     "monthlyGifts.retry": "上次扣款失敗。我們將於{{date}}再次嘗試。",
-    "monthlyGifts.waiting": "我們正在等待 PayPal 確認您的付款方式。",
+    "monthlyGifts.waiting": "我們正在等待您的付款方式獲得確認。",
     "monthlyGifts.paused":
       "因扣款失敗已暫停。如果重新啟用，下次扣款將在通常的日期進行，錯過的月份不會補扣。",
     "monthlyGifts.pausedNew": "已暫停。如需繼續捐款，請開始新的每月捐款。",

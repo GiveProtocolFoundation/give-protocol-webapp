@@ -2092,7 +2092,7 @@ export default {
     "monthlyGifts.next": "次回のお支払いは{{date}}です。",
     "monthlyGifts.retry":
       "前回のお支払いに失敗しました。{{date}}にもう一度お試しします。",
-    "monthlyGifts.waiting": "PayPalがお支払い方法を確認するのを待っています。",
+    "monthlyGifts.waiting": "お支払い方法の確認を待っています。",
     "monthlyGifts.paused":
       "お支払いに失敗したため一時停止中です。再開すると、次回のお支払いは通常の日に行われ、お支払いのなかった月の分は請求されません。",
     "monthlyGifts.pausedNew":

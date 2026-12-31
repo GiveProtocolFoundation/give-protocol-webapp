@@ -2187,7 +2187,7 @@ export default {
     "monthlyGifts.retry":
       "Le dernier paiement a échoué. Nous réessaierons le {{date}}.",
     "monthlyGifts.waiting":
-      "Nous attendons que PayPal confirme votre moyen de paiement.",
+      "Nous attendons la confirmation de votre moyen de paiement.",
     "monthlyGifts.paused":
       "En pause, car les paiements ont échoué. Si vous le reprenez, le prochain paiement aura lieu le jour habituel et le mois manqué ne sera pas prélevé.",
     "monthlyGifts.pausedNew":

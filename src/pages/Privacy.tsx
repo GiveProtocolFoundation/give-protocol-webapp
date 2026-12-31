@@ -527,6 +527,21 @@ const SectionHowWeShare: React.FC = () => (
       mechanism is set out in Section 9.2.
     </p>
     <p>
+      <strong>Security letters to charities (Lob).</strong> When a
+      charity&apos;s payout wallet or bank account already on file is replaced,
+      we may mail a letter about the change to the address in the charity&apos;s
+      IRS filing. The letter is printed and mailed by Lob.com, Inc. (United
+      States), which receives the charity&apos;s name and mailing address and
+      the contents of the letter, including the details of the change.
+    </p>
+    <p>
+      <strong>Security text messages to charity contacts (Twilio).</strong> If a
+      charity&apos;s authorized representative or second contact gives a phone
+      number and agrees to security texts, we may send messages about changes to
+      payout details or security contacts through Twilio Inc. (United States),
+      which receives the phone number and the message.
+    </p>
+    <p>
       <strong>
         Inbound receipt email routing for Private Giving Records (Cloudflare).
       </strong>{" "}

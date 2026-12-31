@@ -2600,7 +2600,7 @@ export default {
     "monthlyGifts.retry":
       "The last payment failed. We will try again on {{date}}.",
     "monthlyGifts.waiting":
-      "We are waiting for PayPal to confirm your payment method.",
+      "We are waiting for your payment method to be confirmed.",
     "monthlyGifts.paused":
       "Paused, because the payments failed. If you restart it, the next payment is on the usual day and the missed month is not charged.",
     "monthlyGifts.pausedNew":

@@ -2047,8 +2047,7 @@ export default {
     "monthlyGifts.next": "다음 결제일은 {{date}}입니다.",
     "monthlyGifts.retry":
       "최근 결제에 실패했습니다. {{date}}에 다시 시도합니다.",
-    "monthlyGifts.waiting":
-      "PayPal이 결제 수단을 확인하기를 기다리고 있습니다.",
+    "monthlyGifts.waiting": "결제 수단이 확인되기를 기다리고 있습니다.",
     "monthlyGifts.paused":
       "결제에 실패하여 일시 중지되었습니다. 다시 시작하면 다음 결제는 평소 날짜에 이루어지며 놓친 달은 청구되지 않습니다.",
     "monthlyGifts.pausedNew":

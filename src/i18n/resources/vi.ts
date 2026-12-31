@@ -2095,7 +2095,7 @@ export default {
     "monthlyGifts.retry":
       "Lần thanh toán gần nhất không thành công. Chúng tôi sẽ thử lại vào {{date}}.",
     "monthlyGifts.waiting":
-      "Chúng tôi đang chờ PayPal xác nhận phương thức thanh toán của bạn.",
+      "Chúng tôi đang chờ phương thức thanh toán của bạn được xác nhận.",
     "monthlyGifts.paused":
       "Đã tạm dừng vì thanh toán không thành công. Nếu bạn bắt đầu lại, lần thanh toán tiếp theo sẽ vào ngày thông thường và tháng bị lỡ sẽ không bị thu tiền.",
     "monthlyGifts.pausedNew":

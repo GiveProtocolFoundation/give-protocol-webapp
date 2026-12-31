@@ -2035,7 +2035,7 @@ export default {
     "monthlyGifts.amount": "{{amount}} كل شهر",
     "monthlyGifts.next": "الدفعة التالية في {{date}}.",
     "monthlyGifts.retry": "فشلت الدفعة الأخيرة. سنحاول مرة أخرى في {{date}}.",
-    "monthlyGifts.waiting": "ننتظر أن يؤكد PayPal وسيلة الدفع الخاصة بك.",
+    "monthlyGifts.waiting": "ننتظر تأكيد وسيلة الدفع الخاصة بك.",
     "monthlyGifts.paused":
       "متوقف مؤقتًا بسبب فشل الدفعات. إذا استأنفته، فستكون الدفعة التالية في اليوم المعتاد ولن يُخصم مبلغ الشهر الفائت.",
     "monthlyGifts.pausedNew":
