@@ -27,19 +27,19 @@ import {
   type IndexedContract,
   priceGifts,
 } from "./handler.ts";
-import { indexRpcUrl } from "./networks.ts";
+import { indexRpcUrls } from "./networks.ts";
 
 /** Start no reading after this, and no pricing after the second */
 const READ_LIMIT_MS = 75_000;
 const PRICE_LIMIT_MS = 105_000;
 
 /**
- * Network address for a chain
+ * Network addresses for a chain
  * @param chainId - Chain ID
- * @returns RPC URL
+ * @returns RPC URLs, best first
  */
-const rpcUrl = (chainId: number): string =>
-  indexRpcUrl(chainId, (name) => Deno.env.get(name));
+const rpcUrls = (chainId: number): readonly string[] =>
+  indexRpcUrls(chainId, (name) => Deno.env.get(name));
 
 /**
  * Read one contract. One network's failure must not end the others' runs.
@@ -58,7 +58,7 @@ async function readContract(
     const result = await indexContract(
       context.supabase,
       contract,
-      () => openChain(rpcUrl(chain), chain, { address, version }),
+      () => openChain(rpcUrls(chain), chain, { address, version }),
       () => Date.now() < deadline,
     );
     return { chain, version, ...(result ?? { busy: true }) };
@@ -91,7 +91,7 @@ async function run(context: FunctionContext) {
   const priced = await priceGifts(
     context.supabase,
     [...mainChains],
-    (chainId) => openChain(rpcUrl(chainId), chainId),
+    (chainId) => openChain(rpcUrls(chainId), chainId),
     () => Date.now() < started + PRICE_LIMIT_MS,
   );
   const published = await context.supabase.rpc("publish_onchain_donations");

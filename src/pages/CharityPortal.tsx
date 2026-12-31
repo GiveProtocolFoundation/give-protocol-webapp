@@ -47,6 +47,7 @@ interface DonationData {
   id?: string;
   amount?: string | number;
   amount_usd?: string | number | null;
+  token_amount?: string | number | null;
   token_symbol?: string | null;
   tx_hash?: string | null;
   chain_id?: number | null;
@@ -920,6 +921,7 @@ export const CharityPortal: React.FC = () => {
         id,
         amount,
         amount_usd,
+        token_amount,
         token_symbol,
         tx_hash,
         chain_id,
@@ -941,6 +943,7 @@ export const CharityPortal: React.FC = () => {
 
     const cryptoTransactions: Transaction[] = donationsList.map((donation) => {
       const rawAmount = donation?.amount ? Number(donation.amount) : 0;
+      const tokenAmount = Number(donation?.token_amount ?? rawAmount);
       const usdAmount =
         donation?.amount_usd !== null && donation?.amount_usd !== undefined
           ? Number(donation.amount_usd)
@@ -954,10 +957,10 @@ export const CharityPortal: React.FC = () => {
             : undefined,
         from: donation?.donor?.id || "",
         to: charityId,
-        amount: rawAmount,
+        amount: tokenAmount,
         cryptoType: donation?.token_symbol || "ETH",
         fiatValue: usdAmount,
-        fee: rawAmount * 0.005,
+        fee: tokenAmount * 0.005,
         timestamp: donation?.created_at || new Date().toISOString(),
         status: "completed",
         purpose: "Donation",

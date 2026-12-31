@@ -133,7 +133,14 @@ function getStatusBadge(status: string) {
 }
 
 /** Contribution details showing icon, organization name, status badge, and date. */
-const ContributionInfo: React.FC<{ contribution: { type: ContributionSource; organizationName: string; status: string; date: string } }> = ({ contribution }) => (
+const ContributionInfo: React.FC<{
+  contribution: {
+    type: ContributionSource;
+    organizationName: string;
+    status: string;
+    date: string;
+  };
+}> = ({ contribution }) => (
   <div className="flex items-center space-x-3">
     <div className="p-2 bg-white dark:bg-gray-600 rounded-full">
       {getContributionIcon(contribution.type)}
@@ -154,20 +161,32 @@ const ContributionInfo: React.FC<{ contribution: { type: ContributionSource; org
 );
 
 /** Single contribution row with icon, organization name, status badge, and amount. */
-const ContributionRow: React.FC<{ contribution: { id: string; type: ContributionSource; organizationName: string; status: string; date: string; amount?: number; hours?: number } }> = ({ contribution }) => (
+const ContributionRow: React.FC<{
+  contribution: {
+    id: string;
+    type: ContributionSource;
+    organizationName: string;
+    status: string;
+    date: string;
+    amount?: number;
+    amountUsd?: number;
+    hours?: number;
+  };
+}> = ({ contribution }) => (
   <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
     <ContributionInfo contribution={contribution} />
     <div className="text-right">
       {contribution.amount !== undefined && (
         <span className="font-semibold text-gray-900 dark:text-gray-100">
-          {formatCurrency(contribution.amount)}
+          {formatCurrency(contribution.amountUsd ?? contribution.amount)}
         </span>
       )}
-      {contribution.amount === undefined && contribution.hours !== undefined && (
-        <span className="font-semibold text-gray-900 dark:text-gray-100">
-          {contribution.hours.toLocaleString()} hrs
-        </span>
-      )}
+      {contribution.amount === undefined &&
+        contribution.hours !== undefined && (
+          <span className="font-semibold text-gray-900 dark:text-gray-100">
+            {contribution.hours.toLocaleString()} hrs
+          </span>
+        )}
     </div>
   </div>
 );
@@ -255,7 +274,10 @@ export const RecentContributions: React.FC = () => {
       {contributions?.length > 0 ? (
         <div className="space-y-3">
           {contributions.slice(0, 10).map((contribution) => (
-            <ContributionRow key={contribution.id} contribution={contribution} />
+            <ContributionRow
+              key={contribution.id}
+              contribution={contribution}
+            />
           ))}
         </div>
       ) : (
