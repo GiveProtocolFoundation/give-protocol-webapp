@@ -1473,7 +1473,11 @@ export default {
     "charity.profile.noConsentNotice":
       "{{name}} 尚未加入 Give Protocol，未同意此頁面的刊登，也未審閱其內容。本頁面僅顯示公開紀錄，不接受捐款。",
     "charity.profile.requestWidget.unclaimedBody":
-      "此組織尚未在 Give Protocol 上認領其檔案。此組織完成檔案認領與錢包設定後，即可接受捐贈。",
+      "此組織尚未加入 Give Protocol。您可以請我們邀請其加入並確認其資料。",
+    "charity.profile.requestWidget.button": "請此組織加入",
+    "charity.profile.requestWidget.receivedTitle": "已收到請求",
+    "charity.profile.requestWidget.receivedMessage":
+      "謝謝。我們已收到您希望此組織加入的請求。",
     "charity.profile.rowEin": "稅務編號",
     "charity.profile.rowName": "名稱",
     "charity.profile.rowLocation": "所在地",

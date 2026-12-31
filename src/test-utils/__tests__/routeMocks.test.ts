@@ -4,7 +4,6 @@ import {
   mockNamedComponent,
   setupCommonRouteMocks,
   setupPageMocks,
-  setupCharityPageMocks,
   setupPortfolioPageMocks,
   setupDashboardPageMocks,
   setupAllRouteMocks,
@@ -76,19 +75,6 @@ describe("routeMocks", () => {
     });
   });
 
-  describe("setupCharityPageMocks", () => {
-    it("sets up charity page mocks", () => {
-      setupCharityPageMocks();
-
-      // Verify function runs without errors
-      expect(jest.mock).toBeDefined();
-    });
-
-    it("executes all charity page mocks without throwing", () => {
-      expect(() => setupCharityPageMocks()).not.toThrow();
-    });
-  });
-
   describe("setupPortfolioPageMocks", () => {
     it("sets up portfolio page mocks", () => {
       setupPortfolioPageMocks();
@@ -121,7 +107,6 @@ describe("routeMocks", () => {
       const routeMockModule = {
         setupCommonRouteMocks,
         setupPageMocks,
-        setupCharityPageMocks,
         setupPortfolioPageMocks,
         setupDashboardPageMocks,
         setupAllRouteMocks
@@ -132,9 +117,6 @@ describe("routeMocks", () => {
         // Empty mock implementation to prevent actual function execution
       });
       const _setupPageMocksSpy = jest.spyOn(routeMockModule, "setupPageMocks").mockImplementation(() => {
-        // Empty mock implementation to prevent actual function execution
-      });
-      const _setupCharityPageMocksSpy = jest.spyOn(routeMockModule, "setupCharityPageMocks").mockImplementation(() => {
         // Empty mock implementation to prevent actual function execution
       });
       const _setupPortfolioPageMocksSpy = jest.spyOn(routeMockModule, "setupPortfolioPageMocks").mockImplementation(() => {

@@ -1569,7 +1569,11 @@ export default {
     "charity.profile.noConsentNotice":
       "{{name}}はGive Protocolに参加していません。この掲載に同意しておらず、内容も確認していません。このページは公的記録のみを表示しており、寄付はできません。",
     "charity.profile.requestWidget.unclaimedBody":
-      "この組織はまだGive Protocol上でプロフィールの所有権を登録していません。プロフィールの所有権登録とウォレット設定が完了すると、寄付できるようになります。",
+      "この組織はGive Protocolに参加していません。参加と情報の確認を組織に呼びかけるよう、私たちに依頼できます。",
+    "charity.profile.requestWidget.button": "この組織に参加を依頼する",
+    "charity.profile.requestWidget.receivedTitle": "リクエストを受け付けました",
+    "charity.profile.requestWidget.receivedMessage":
+      "ありがとうございます。この組織の参加を求めるリクエストを受け付けました。",
     "charity.profile.rowEin": "納税者番号",
     "charity.profile.rowName": "名称",
     "charity.profile.rowLocation": "所在地",

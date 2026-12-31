@@ -53,8 +53,8 @@ const BannerContent: React.FC<{
           Are you affiliated with this organization?
         </p>
         <p className="mt-1 text-sm text-content-secondary">
-          Claim this profile to manage it, add your mission and photos, and
-          start receiving donations — or ask us to take it down.
+          Claim this profile to manage it and add your mission and photos, or
+          ask us to take it down.
         </p>
         <BannerActions ein={ein} onClaim={onClaim} />
       </div>

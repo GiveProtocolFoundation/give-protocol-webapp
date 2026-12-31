@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "@jest/globals";
 
 /**
@@ -35,17 +36,15 @@ describe("AppRoutes", () => {
       });
     });
 
-    it("defines charity routes", () => {
-      const charityRoutes = [
-        "/charities/global-water-foundation",
-        "/charities/education-for-all",
-        "/charities/climate-action-now",
+    it("has no built-in sample charity or cause pages", () => {
+      const source = readFileSync("src/routes/index.tsx", "utf8");
+      const paths = [
+        ...source.matchAll(/path="(\/(?:charity|causes)\/[^"]+)"/g),
       ];
-
-      charityRoutes.forEach((route) => {
-        expect(typeof route).toBe("string");
-        expect(route.startsWith("/charities/")).toBe(true);
-      });
+      expect(paths.map((match) => match[1])).toEqual([
+        "/causes/:id",
+        "/charity/:ein",
+      ]);
     });
 
     it("defines portfolio routes", () => {

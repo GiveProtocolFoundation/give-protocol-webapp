@@ -65,8 +65,14 @@ export const RequestCharityWidget: React.FC<RequestCharityWidgetProps> = ({
       setRequested(true);
       showToast({
         type: "success",
-        title: "Verification email sent",
-        message: "Check your inbox — the link expires in 24 hours.",
+        title: t(
+          "charity.profile.requestWidget.receivedTitle",
+          "Request received",
+        ),
+        message: t(
+          "charity.profile.requestWidget.receivedMessage",
+          "Thank you. We've received your request for this organization to join.",
+        ),
       });
     } else {
       showToast({
@@ -75,7 +81,7 @@ export const RequestCharityWidget: React.FC<RequestCharityWidgetProps> = ({
         message: "Please try again later.",
       });
     }
-  }, [ein, user?.id, showToast]);
+  }, [ein, user?.id, showToast, t]);
 
   return (
     <Card hover={false} className="p-5">
@@ -86,12 +92,8 @@ export const RequestCharityWidget: React.FC<RequestCharityWidgetProps> = ({
         <p className="text-sm text-gray-600 leading-relaxed">
           {t(
             "charity.profile.requestWidget.unclaimedBody",
-            "This organization has not yet claimed their profile on Give Protocol. Donations become available once the organization claims its profile and completes wallet setup.",
+            "This organization has not joined Give Protocol. You can ask us to invite it to join and confirm its details.",
           )}
-        </p>
-        <p className="text-sm text-gray-600 leading-relaxed">
-          Let us know you&apos;re interested and we&apos;ll reach out to them on
-          your behalf.
         </p>
 
         {requested ? (
@@ -105,7 +107,12 @@ export const RequestCharityWidget: React.FC<RequestCharityWidgetProps> = ({
             disabled={submitting}
             icon={<Send className="h-4 w-4" />}
           >
-            {submitting ? "Submitting..." : "Request this Charity"}
+            {submitting
+              ? "Submitting..."
+              : t(
+                  "charity.profile.requestWidget.button",
+                  "Ask this charity to join",
+                )}
           </Button>
         )}
       </div>

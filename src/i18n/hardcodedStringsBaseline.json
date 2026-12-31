@@ -34,7 +34,7 @@
   "components/charity/OrganizationInfoSection.tsx": 15,
   "components/charity/PendingSafePanel.tsx": 3,
   "components/charity/PhotosCard.tsx": 6,
-  "components/charity/RequestCharityWidget.tsx": 5,
+  "components/charity/RequestCharityWidget.tsx": 3,
   "components/charity/SearchBar.tsx": 13,
   "components/charity/UnclaimedProfileBanner.tsx": 5,
   "components/charity/VolunteerOpportunityTemplate.tsx": 16,

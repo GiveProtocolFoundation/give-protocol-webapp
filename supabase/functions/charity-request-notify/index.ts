@@ -239,16 +239,23 @@ serve(async (req: Request) => {
     !confirmationTarget.endsWith("@wallet.giveprotocol.io")
   ) {
     const safeTarget = escapeHtml(confirmationTarget);
-    const confirmSubject = "We received your claim request — Give Protocol";
+    // Only the claim form sends a contact email. Without one, this is a visitor
+    // asking for the charity to join.
+    const isClaim = payload.contactEmail !== null;
+    const requestName = isClaim ? "claim request" : "request";
+    const confirmSubject = `We received your ${requestName} — Give Protocol`;
+    const confirmText = isClaim
+      ? `<p>Thank you for reaching out. We have received your request to claim the organization with EIN <strong>${safeEin}</strong> on Give Protocol.</p>
+    <p>Our team will review your claim and follow up at <strong>${safeTarget}</strong> within a few business days.</p>`
+      : `<p>Thank you. We have received your request for the organization with EIN <strong>${safeEin}</strong> to join Give Protocol.</p>`;
     const confirmHtml = `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><title>${confirmSubject}</title></head>
 <body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
   ${gpfBrandHeader()}
   <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
-    <h2 style="color:#111827;">We received your claim request</h2>
-    <p>Thank you for reaching out. We have received your request to claim the organization with EIN <strong>${safeEin}</strong> on Give Protocol.</p>
-    <p>Our team will review your claim and follow up at <strong>${safeTarget}</strong> within a few business days.</p>
+    <h2 style="color:#111827;">We received your ${requestName}</h2>
+    ${confirmText}
     <p>In the meantime, if you have any questions please contact us at
       <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.
     </p>

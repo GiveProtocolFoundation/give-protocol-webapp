@@ -1534,7 +1534,11 @@ export default {
     "charity.profile.noConsentNotice":
       "{{name}}은(는) Give Protocol에 가입하지 않았습니다. 이 게시에 동의하지 않았으며 내용을 검토하지도 않았습니다. 이 페이지는 공개 기록만 보여 주며 기부는 받지 않습니다.",
     "charity.profile.requestWidget.unclaimedBody":
-      "이 단체는 아직 Give Protocol에서 프로필을 인수하지 않았습니다. 단체가 프로필을 인수하고 지갑 설정을 완료하면 기부할 수 있습니다.",
+      "이 단체는 Give Protocol에 가입하지 않았습니다. 이 단체에 가입과 정보 확인을 요청하도록 저희에게 부탁하실 수 있습니다.",
+    "charity.profile.requestWidget.button": "이 단체에 가입 요청하기",
+    "charity.profile.requestWidget.receivedTitle": "요청이 접수되었습니다",
+    "charity.profile.requestWidget.receivedMessage":
+      "감사합니다. 이 단체의 가입을 바라는 요청이 접수되었습니다.",
     "charity.profile.rowEin": "납세자 번호",
     "charity.profile.rowName": "이름",
     "charity.profile.rowLocation": "위치",
