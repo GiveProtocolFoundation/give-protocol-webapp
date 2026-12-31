@@ -1638,7 +1638,8 @@ export default {
       "{{name}} ist Give Protocol nicht beigetreten. Die Organisation hat diesem Eintrag nicht zugestimmt und ihn nicht geprüft. Die Seite zeigt nur öffentliche Registerdaten, Spenden sind nicht möglich.",
     "charity.profile.requestWidget.unclaimedBody":
       "Diese Organisation ist Give Protocol nicht beigetreten. Sie können uns bitten, sie einzuladen, beizutreten und ihre Angaben zu bestätigen.",
-    "charity.profile.requestWidget.button": "Um Beitritt dieser Organisation bitten",
+    "charity.profile.requestWidget.button":
+      "Um Beitritt dieser Organisation bitten",
     "charity.profile.requestWidget.receivedTitle": "Anfrage erhalten",
     "charity.profile.requestWidget.receivedMessage":
       "Vielen Dank. Wir haben Ihre Anfrage zum Beitritt dieser Organisation erhalten.",

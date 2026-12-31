@@ -1641,7 +1641,8 @@ export default {
       "{{name}} n’a pas rejoint Give Protocol. L’organisme n’a pas consenti à cette fiche et ne l’a pas vérifiée. La page présente uniquement des données publiques et les dons n’y sont pas possibles.",
     "charity.profile.requestWidget.unclaimedBody":
       "Cette organisation n'a pas rejoint Give Protocol. Vous pouvez nous demander de l'inviter à nous rejoindre et à confirmer ses informations.",
-    "charity.profile.requestWidget.button": "Demander à cette organisation de nous rejoindre",
+    "charity.profile.requestWidget.button":
+      "Demander à cette organisation de nous rejoindre",
     "charity.profile.requestWidget.receivedTitle": "Demande reçue",
     "charity.profile.requestWidget.receivedMessage":
       "Merci. Nous avons bien reçu votre demande pour que cette organisation nous rejoigne.",

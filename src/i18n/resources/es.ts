@@ -1619,7 +1619,8 @@ export default {
       "{{name}} no se ha unido a Give Protocol. No ha dado su consentimiento para esta ficha ni la ha revisado. La página muestra solo registros públicos y no admite donaciones.",
     "charity.profile.requestWidget.unclaimedBody":
       "Esta organización no se ha unido a Give Protocol. Puede pedirnos que la invitemos a unirse y a confirmar sus datos.",
-    "charity.profile.requestWidget.button": "Pedir que esta organización se una",
+    "charity.profile.requestWidget.button":
+      "Pedir que esta organización se una",
     "charity.profile.requestWidget.receivedTitle": "Solicitud recibida",
     "charity.profile.requestWidget.receivedMessage":
       "Gracias. Hemos recibido su solicitud para que esta organización se una.",
