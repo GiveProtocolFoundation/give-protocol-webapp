@@ -41,6 +41,22 @@ describe("buildDesignationMessage", () => {
     );
   });
 
+  it("is the same for the timestamp as issued and as Postgres returns it", () => {
+    const issued = buildDesignationMessage({
+      ...input,
+      issuedAt: "2026-12-31T23:12:40.820Z",
+    });
+    for (const fromDb of [
+      "2026-12-31T23:12:40.82+00:00",
+      "2026-12-31T23:12:40.820+00:00",
+    ]) {
+      expect(buildDesignationMessage({ ...input, issuedAt: fromDb })).toBe(
+        issued,
+      );
+    }
+    expect(issued).toContain("Issued:  2026-12-31T23:12:40.820Z");
+  });
+
   it("changes when any input changes", () => {
     const base = buildDesignationMessage(input);
     const changedAddress = buildDesignationMessage({

@@ -226,6 +226,19 @@ function isVerifiedResult(row: { outcome: string }): boolean {
 export const SIGNING_NOT_ALLOWED_MESSAGE =
   "Your wallet connection does not allow message signing. Disconnect the wallet here, remove the Give Protocol connection in your wallet (in Safe{Wallet}, under WalletConnect), then connect again and retry.";
 
+/** Shown when Safe{Wallet} is connected to the page but no owner is connected to it. */
+export const NO_SAFE_SIGNER_MESSAGE =
+  "No owner wallet is connected to your Safe. Open the Safe in Safe{Wallet}, connect one of its owner wallets there, then try again.";
+
+/**
+ * Whether Safe{Wallet} refused because no owner wallet is connected to it.
+ * @param message - The wallet's error message
+ * @returns True for that refusal
+ */
+function isNoSafeSignerError(message: string): boolean {
+  return message.toLowerCase().includes("no signer attached");
+}
+
 /** Outcome of asking the connected wallet to sign the designation message. */
 type CollectedSignature =
   | { ok: true; signature: string; lateSafeSignature: Promise<string> | null }
@@ -246,6 +259,7 @@ function signingErrorMessage(err: unknown): string {
   if (message.includes("request() method")) {
     return SIGNING_NOT_ALLOWED_MESSAGE;
   }
+  if (isNoSafeSignerError(message)) return NO_SAFE_SIGNER_MESSAGE;
   return message.toLowerCase().includes("reject")
     ? "Signature was rejected"
     : message;
@@ -334,6 +348,9 @@ async function proveWithTransaction(
   } catch (err) {
     const message = err instanceof Error ? err.message : "Transaction failed";
     Logger.warn("Safe proof transaction was not created", { message });
+    if (isNoSafeSignerError(message)) {
+      return { ok: false, error: NO_SAFE_SIGNER_MESSAGE };
+    }
     return {
       ok: false,
       error: message.toLowerCase().includes("reject")
