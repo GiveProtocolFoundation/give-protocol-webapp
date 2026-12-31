@@ -19,7 +19,7 @@
  * SAFE_API_KEY secret). In user mode the client may also hand over a
  * signature its wallet returned late (body.signature). Every candidate must
  * pass isValidSignature on-chain. If the charity already has an active
- * wallet, a verified Safe starts the CHANGE flow (email + 72h cooldown)
+ * wallet, a verified Safe starts the CHANGE flow (email + 10-day hold)
  * instead of the first-designation flow.
  *
  * Rows parked with proof_method 'safe_tx' (Safe{Wallet} phone app) wait for

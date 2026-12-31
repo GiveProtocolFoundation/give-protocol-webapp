@@ -100,22 +100,6 @@ export const setupPageMocks = () => {
 };
 
 /**
- * Sets up Jest mocks for charity-specific page components
- * Mocks GlobalWaterFoundation, EducationForAll, and ClimateActionNow pages
- */
-export const setupCharityPageMocks = () => {
-  jest.mock("@/pages/charities/GlobalWaterFoundation", () =>
-    mockPageComponent("global-water", "Global Water Foundation"),
-  );
-  jest.mock("@/pages/charities/EducationForAll", () =>
-    mockPageComponent("education-for-all", "Education For All"),
-  );
-  jest.mock("@/pages/charities/ClimateActionNow", () =>
-    mockPageComponent("climate-action", "Climate Action Now"),
-  );
-};
-
-/**
  * Sets up Jest mocks for portfolio page components
  * Mocks Environment, Education, and Poverty portfolio detail pages
  */
@@ -149,12 +133,11 @@ export const setupDashboardPageMocks = () => {
 
 /**
  * Sets up all route-related mocks for comprehensive route testing
- * Combines common route mocks, page mocks, charity pages, portfolio pages, and dashboard pages
+ * Combines common route mocks, page mocks, portfolio pages, and dashboard pages
  */
 export const setupAllRouteMocks = () => {
   setupCommonRouteMocks();
   setupPageMocks();
-  setupCharityPageMocks();
   setupPortfolioPageMocks();
   setupDashboardPageMocks();
 };

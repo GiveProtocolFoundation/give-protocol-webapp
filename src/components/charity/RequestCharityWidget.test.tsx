@@ -8,12 +8,12 @@ jest.mock("@/services/charityDataService", () => ({
 }));
 
 describe("RequestCharityWidget", () => {
-  it("explains the claim + wallet setup gate without blaming verification", () => {
+  it("says the charity has not joined and offers to invite it", () => {
     render(<RequestCharityWidget ein="991230003" charityName="Green Earth" />);
 
     expect(
       screen.getByText(
-        "This organization has not yet claimed their profile on Give Protocol. Donations become available once the organization claims its profile and completes wallet setup.",
+        "This organization has not joined Give Protocol. You can ask us to invite it to join and confirm its details.",
       ),
     ).toBeInTheDocument();
   });
@@ -26,16 +26,11 @@ describe("RequestCharityWidget", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("still renders the interest CTA paragraph and request button", () => {
+  it("renders the request button", () => {
     render(<RequestCharityWidget ein="991230003" charityName="Green Earth" />);
 
     expect(
-      screen.getByText(
-        "Let us know you're interested and we'll reach out to them on your behalf.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /request this charity/i }),
+      screen.getByRole("button", { name: /ask this charity to join/i }),
     ).toBeInTheDocument();
   });
 });

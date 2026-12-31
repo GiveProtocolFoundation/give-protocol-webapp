@@ -84,7 +84,7 @@ describe("wallet in its 72-hour hold", () => {
         <ConfirmWalletDesignation />
       </MemoryRouter>,
     );
-    expect(await screen.findByText("72-hour hold started")).toBeTruthy();
+    expect(await screen.findByText("Security hold started")).toBeTruthy();
     expect(screen.getByText(/goes live on .*2027/)).toBeTruthy();
     expect(screen.getByText("0xnew")).toBeTruthy();
   });

@@ -18,7 +18,6 @@ export default {
     "nav.browse": "Organisationen durchsuchen",
     "nav.opportunities": "Freiwilligenmöglichkeiten",
     "nav.contributions": "Beitragsübersicht",
-    "nav.governance": "Governance",
     "nav.dashboard": "Give Dashboard",
     "nav.about": "Über uns",
     "nav.docs": "Dokumentation",
@@ -519,9 +518,8 @@ export default {
     "modal.wallet.benefit1":
       "Verfolgen Sie Ihre Spenden transparent auf der Blockchain",
     "modal.wallet.benefit2":
-      "Erhalten Sie GIVE-Token als Belohnung für Ihre Beiträge",
-    "modal.wallet.benefit3":
-      "Beteiligen Sie sich an Governance-Entscheidungen für das Protokoll",
+      "Direkt an die eigene Wallet einer Organisation spenden",
+    "modal.wallet.benefit3": "Öffentlicher Nachweis jeder Krypto-Spende",
     "modal.wallet.connecting": "Wird verbunden...",
     "modal.wallet.clickToConnect": "Zum Verbinden klicken",
     "modal.wallet.noExtension": "Keine Wallet-Erweiterung erkannt.",
@@ -534,11 +532,11 @@ export default {
     // Modal - wallet link
     "modal.walletLink.title": "Wallet verknüpfen",
     "modal.walletLink.description":
-      "Verknüpfen Sie ein Wallet mit Ihrem Konto für On-Chain-Spenden, Token-Belohnungen und Governance",
+      "Verknüpfen Sie eine Wallet mit Ihrem Konto, um Krypto direkt an verifizierte Organisationen zu spenden",
     "modal.walletLink.benefit1":
       "Spenden Sie Kryptowährung direkt an verifizierte Organisationen on-chain",
-    "modal.walletLink.benefit2Pre": "Entwickeln Sie",
-    "modal.walletLink.benefit2Post": "Nachweise für Ihre Beiträge",
+    "modal.walletLink.benefit2":
+      "Krypto- und Kartenspenden in einem Verlauf sehen",
     "modal.walletLink.benefit3":
       "Melden Sie sich mit E-Mail oder Wallet an \u2014 dasselbe Konto",
     "modal.walletLink.buttonLinking": "Wird verknüpft\u2026",
@@ -1093,7 +1091,7 @@ export default {
       "Radikal transparente Philanthropie für das digitale Zeitalter. Entwickelt für Wirkung, gestützt auf verifizierbare Technologie. Jeder Beitrag nachverfolgbar vom Spender bis zum Empfänger.",
     "home.hero.visionTitle": "Unsere Vision",
     "home.hero.visionText":
-      "Give Protocol gestaltet die Zukunft integrer Philanthropie. Wir nutzen fortschrittliche technologische Infrastruktur, um die Kluft zwischen globalem Kapital und lokaler Wirkung zu überbrücken. Durch die Integration nahtloser Unterstützung digitaler Vermögenswerte mit traditionellen Spendenmethoden schaffen wir widerstandsfähige Finanzierungsökosysteme, die einmalige Spenden in dauerhafte Motoren der Unterstützung für die wichtigsten Anliegen der Welt verwandeln.",
+      "Give Protocol hilft Menschen, mit Vertrauen zu spenden. Wir prüfen, dass jede Organisation echt ist und dass das Empfängerkonto ihr gehört. Wir nehmen digitale Vermögenswerte und herkömmliche Zahlungen an, und alle Spendenden behalten ihren eigenen Nachweis.",
     "home.comingSoon": "Demnächst verfügbar",
     "home.readDocs": "Dokumentation lesen",
     "home.features.sectionTitle": "Ihr Zugang zu transparenter Philanthropie",
@@ -1102,53 +1100,44 @@ export default {
     "home.features.highEfficiency.title": "Hocheffizientes Spenden",
     "home.features.highEfficiency.description":
       "Spenden Sie direkt an verifizierte Organisationen ohne jede Unklarheit. Unser automatisiertes Hauptbuch bietet Echtzeitverifizierung und stellt sicher, dass Ihre Unterstützung genau dort eingesetzt wird, wo sie am meisten gebraucht wird.",
-    "home.features.equityFunds.title": "Gemeinnützige Eigenkapitalfonds",
-    "home.features.equityFunds.description":
-      "Gehen Sie über Einzelspenden hinaus, indem Sie in intelligent verwaltete Eigenkapitalfonds investieren. Wir setzen ausgefeilte, risikoarme digitale Strategien ein, um Ihr Kapital in einen dauerhaften Finanzierungsstrom zu verwandeln, der gemeinnützige Missionen über Generationen hinweg unterstützt.",
-    "home.features.impactFunds.title": "Wirkungsfonds",
-    "home.features.impactFunds.description":
-      "Bündeln Sie Ressourcen für bestimmte Anliegen. Umwelt, Bildung, Armutsbekämpfung — Ihre Spende wird durch kollektives Handeln verstärkt.",
+    "home.features.programs.title": "Für ein Programm spenden",
+    "home.features.programs.description":
+      "Spenden Sie gezielt für ein Programm einer Organisation Ihrer Wahl. Ihre Auswahl begleitet die Spende und bleibt dokumentiert.",
+    "home.features.records.title": "Nachweise, die Ihnen gehören",
+    "home.features.records.description":
+      "Bewahren Sie Ihre Spenden an einem Ort auf, auch solche, die Sie anderswo geleistet haben. Ihre Aufzeichnungen sind verschlüsselt und nur Sie können sie öffnen.",
     "home.features.verifiedOrgs.title": "Verifizierte Organisationen",
     "home.features.verifiedOrgs.description":
-      "Durchsuchen Sie jede registrierte Organisation oder achten Sie auf das Verifizierungsabzeichen. Organisationen, die sich unserem Prüfverfahren unterziehen, erhalten eine On-Chain-Verifizierung, der Spender vertrauen können.",
-    "home.features.blockchainVerified.title": "Blockchain-verifiziert",
-    "home.features.blockchainVerified.description":
-      "Seelengebundene Token würdigen Freiwilligenbeiträge. Fähigkeiten, Stunden und Wirkung — alles dauerhaft on-chain erfasst.",
+      "Durchsuchen Sie alle registrierten Organisationen oder achten Sie auf das Verifizierungszeichen. Dafür weist eine Organisation nach, wer sie ist und dass ihr Konto oder ihre Wallet ihr gehört.",
+    "home.features.volunteerHours.title": "Bestätigte Freiwilligenstunden",
+    "home.features.volunteerHours.description":
+      "Erfassen Sie Ihre Zeit. Die Organisation bestätigt sie, und der Nachweis gehört Ihnen.",
     "home.features.bridgingModes.title": "Spendenarten verbinden",
     "home.features.bridgingModes.description":
       "Ob Sie in USD oder digitalen Vermögenswerten spenden — unsere Multi-Netzwerk-Architektur stellt sicher, dass Ihr Beitrag mit der Geschwindigkeit der modernen Welt übertragen wird.",
     "home.roles.title": "Entwickelt für alle, die die Welt verändern",
     "home.roles.donors.title": "Für Spender",
     "home.roles.donors.item1": "Spenden Sie in Krypto oder Fiat — Ihre Wahl",
-    "home.roles.donors.item2": "Teilnahme an der Governance",
-    "home.roles.donors.item3": "On-Chain-Reputation aufbauen",
+    "home.roles.donors.item2": "Für ein bestimmtes Programm spenden",
+    "home.roles.donors.item3": "Eigenen Spendennachweis führen",
     "home.roles.nonprofits.title": "Für gemeinnützige Organisationen",
     "home.roles.nonprofits.item1": "Zugang zu neuen Spendergruppen",
-    "home.roles.nonprofits.item2": "Nachhaltige Finanzierung über CEFs",
+    "home.roles.nonprofits.item2": "Eine Prüfung, eine Vereinbarung",
     "home.roles.nonprofits.item3": "Verbesserte Transparenzberichterstattung",
     "home.roles.volunteers.title": "Für Freiwillige",
     "home.roles.volunteers.item1": "Verifizierbare Beitragsnachweise",
-    "home.roles.volunteers.item2": "Portable Qualifikationsnachweise (SBTs)",
-    "home.roles.volunteers.item3": "Auszeichnungen und Anerkennung",
-    "home.impact.title": "Geplante Wirkungsfonds",
-    "home.impact.environmental.title": "Umwelt-Wirkungsfonds",
-    "home.impact.environmental.description":
-      "Unterstützung von Aufforstung, Ozeanreinigung und erneuerbaren Energieinitiativen. Gebündelte Spenden, die an verifizierte Umweltorganisationen mit messbarer Wirkung weitergeleitet werden.",
-    "home.impact.education.title": "Bildungschancen-Fonds",
-    "home.impact.education.description":
-      "Bereitstellung von Stipendien, digitalen Lernwerkzeugen und Lehrerfortbildung. Kollektive Finanzierung zur Unterstützung von Bildungsinitiativen in unterversorgten Gemeinden.",
+    "home.roles.volunteers.item2": "Von der Organisation bestätigte Stunden",
+    "home.roles.volunteers.item3": "Angebote verifizierter Organisationen",
     "home.cta.title": "Bereit, das Spenden zu transformieren?",
     "home.cta.subtitle":
       "Gehören Sie zu den Ersten, die transparente, blockchain-gestützte Philanthropie erleben. Werden Sie Teil unserer Gemeinschaft, die eine bessere Zukunft für gemeinnütziges Spenden gestaltet.",
     "home.cta.explore": "Anliegen erkunden",
     "home.nav.features": "Funktionen",
-    "home.nav.impact": "Wirkung",
     "home.nav.charities": "Organisationen",
     "home.nav.volunteer": "Freiwillige",
     "home.footer.brand.tagline":
-      "Philanthropie transformieren durch Blockchain-Transparenz und nachhaltige Finanzierung.",
+      "Spenden, die Sie nachprüfen können, vom Spender bis zur Organisation.",
     "home.footer.product.title": "Produkt",
-    "home.footer.product.impactFunds": "Wirkungsfonds",
     "home.footer.product.charities": "Für Organisationen",
     "home.footer.product.volunteers": "Für Freiwillige",
     "home.footer.resources.title": "Ressourcen",
@@ -1645,10 +1634,15 @@ export default {
     "charity.profile.statusClaimed": "Beansprucht",
     "charity.profile.statusUnclaimed":
       "Nicht beansprucht — nur öffentliche Registerdaten",
-    "charity.profile.statusIrsVerified":
-      "IRS-verifizierte gemeinnützige Organisation",
+    "charity.profile.noConsentNotice":
+      "{{name}} ist Give Protocol nicht beigetreten. Die Organisation hat diesem Eintrag nicht zugestimmt und ihn nicht geprüft. Die Seite zeigt nur öffentliche Registerdaten, Spenden sind nicht möglich.",
     "charity.profile.requestWidget.unclaimedBody":
-      "Diese Organisation hat ihr Profil bei Give Protocol noch nicht beansprucht. Spenden werden verfügbar, sobald die Organisation ihr Profil beansprucht und die Wallet-Einrichtung abgeschlossen hat.",
+      "Diese Organisation ist Give Protocol nicht beigetreten. Sie können uns bitten, sie einzuladen, beizutreten und ihre Angaben zu bestätigen.",
+    "charity.profile.requestWidget.button":
+      "Um Beitritt dieser Organisation bitten",
+    "charity.profile.requestWidget.receivedTitle": "Anfrage erhalten",
+    "charity.profile.requestWidget.receivedMessage":
+      "Vielen Dank. Wir haben Ihre Anfrage zum Beitritt dieser Organisation erhalten.",
     "charity.profile.rowEin": "Steuer-ID",
     "charity.profile.rowName": "Name",
     "charity.profile.rowLocation": "Standort",
@@ -1947,7 +1941,7 @@ export default {
       "Ein Safe erfordert mehrere Unterzeichner, um jede Transaktion zu genehmigen, und bietet so das höchste Sicherheitsniveau für die Gelder Ihrer Organisation.",
     "wallet.safe.title": "Ein Safe-Multisig-Wallet einrichten",
     "wallet.designation.holdAfterClick":
-      "Die Wallet wird 72 Stunden nach dem Klick auf den Link aktiv.",
+      "Die Wallet wird 72 Stunden nach dem Klick auf den Link aktiv. Ersetzt sie eine andere, dauert es 10 Tage.",
     "wallet.designation.clickWithinDay":
       "Klicken Sie innerhalb von 24 Stunden darauf, um diese Wallet zu bestätigen.",
     "wallet.designation.firstHoldTitle": "Ihre Wallet wird in {{time}} aktiv",
@@ -1958,7 +1952,9 @@ export default {
       "Spenden gehen während der Wartezeit weiter an Ihre aktuelle Wallet. Brechen Sie unten ab, falls dieser Wechsel nicht autorisiert wurde.",
     "wallet.designation.newWallet": "Neue Wallet:",
     "wallet.designation.cancelHold": "Diese Wallet abbrechen",
-    "wallet.designation.holdStartedTitle": "72-stündige Wartezeit gestartet",
+    "wallet.designation.changeNotice":
+      "Ein Wechsel dieser Wallet dauert 10 Tage, und wir schicken einen Brief an die Adresse aus Ihrer IRS-Erklärung. Bis dahin gehen Spenden weiter an die aktuelle Wallet.",
+    "wallet.designation.holdStartedTitle": "Sicherheitsfrist gestartet",
     "wallet.designation.holdStartedBody":
       "Diese Wallet wird am {{date}} aktiv. Wir haben Ihren Kontakten einen Link zum Abbrechen gesendet.",
     "wallet.designation.cancelledBody":

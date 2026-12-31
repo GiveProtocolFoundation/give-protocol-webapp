@@ -18,7 +18,6 @@ export default {
     "nav.browse": "浏览慈善机构",
     "nav.opportunities": "志愿服务机会",
     "nav.contributions": "贡献追踪",
-    "nav.governance": "治理",
     "nav.dashboard": "控制面板",
     "nav.about": "关于",
     "nav.docs": "文档",
@@ -460,8 +459,8 @@ export default {
     "modal.wallet.title": "连接您的钱包",
     "modal.wallet.description": "连接钱包以解锁 Give Protocol 的全部功能",
     "modal.wallet.benefit1": "在区块链上透明地追踪您的捐赠",
-    "modal.wallet.benefit2": "通过贡献获得 GIVE 代币奖励",
-    "modal.wallet.benefit3": "参与协议治理决策",
+    "modal.wallet.benefit2": "直接捐赠到机构自己的钱包",
+    "modal.wallet.benefit3": "为每笔加密捐赠保留公开记录",
     "modal.wallet.connecting": "连接中...",
     "modal.wallet.clickToConnect": "点击连接",
     "modal.wallet.noExtension": "未检测到钱包扩展。",
@@ -473,10 +472,9 @@ export default {
     // Modal - wallet link
     "modal.walletLink.title": "关联您的钱包",
     "modal.walletLink.description":
-      "将钱包关联到您的账户以进行链上捐赠、获取代币奖励和参与治理",
+      "将钱包关联到您的账户，直接向认证机构捐赠加密资产",
     "modal.walletLink.benefit1": "直接向链上已验证的慈善机构捐赠加密货币",
-    "modal.walletLink.benefit2Pre": "积累",
-    "modal.walletLink.benefit2Post": "您的贡献凭证",
+    "modal.walletLink.benefit2": "在同一历史中查看加密和银行卡捐赠",
     "modal.walletLink.benefit3": "使用邮箱或钱包登录 \u2014 同一账户",
     "modal.walletLink.buttonLinking": "关联中\u2026",
     "modal.walletLink.buttonLink": "关联钱包",
@@ -980,7 +978,7 @@ export default {
       "面向数字时代的透明公益。以影响力为导向，以可验证技术为支撑。每一笔捐赠从捐赠者到受益方全程可追溯。",
     "home.hero.visionTitle": "我们的愿景",
     "home.hero.visionText":
-      "Give Protocol 致力于构建高诚信捐赠的未来。我们借助先进的技术基础设施，弥合全球资本与本地影响力之间的鸿沟。通过将无缝的数字资产支持与传统捐赠方式相融合，我们正在打造韧性十足的资助生态系统，将一次性捐赠转化为持续支持全球最关键事业的永续引擎。",
+      "Give Protocol 帮助人们安心捐赠。我们核实每个慈善机构真实存在，并确认接收捐款的账户归其所有。我们接受数字资产和传统支付方式，每位捐赠者都能保留自己的记录。",
     "home.comingSoon": "即将推出",
     "home.readDocs": "阅读文档",
     "home.features.sectionTitle": "通往透明公益的入口",
@@ -989,52 +987,43 @@ export default {
     "home.features.highEfficiency.title": "高效捐赠",
     "home.features.highEfficiency.description":
       "直接向经过验证的机构捐赠，消除一切不确定性。我们的自动化账本提供实时验证，确保您的支持精准送达最需要的地方。",
-    "home.features.equityFunds.title": "公益权益基金",
-    "home.features.equityFunds.description":
-      "超越一次性捐赠，通过智能管理的权益基金进行捐赠。我们运用成熟的低风险数字策略，将您的本金转化为源源不断的资助流，世代延续慈善使命。",
-    "home.features.impactFunds.title": "影响力基金",
-    "home.features.impactFunds.description":
-      "汇聚资源，聚焦特定事业。环保、教育、扶贫——通过集体行动放大您的捐赠影响力。",
+    "home.features.programs.title": "捐赠给指定项目",
+    "home.features.programs.description":
+      "将捐款用于您所选机构的某个项目。您的选择会随捐款一同传递并留存记录。",
+    "home.features.records.title": "由您保管的记录",
+    "home.features.records.description":
+      "把您的捐赠集中保存，包括在其他平台的捐赠。记录经过加密，只有您能打开。",
     "home.features.verifiedOrgs.title": "认证机构",
     "home.features.verifiedOrgs.description":
-      "浏览任何已注册的机构，或查找认证标识。选择加入审核流程的机构将获得链上认证，值得捐赠者信赖。",
-    "home.features.blockchainVerified.title": "区块链认证",
-    "home.features.blockchainVerified.description":
-      "灵魂绑定代币认可志愿者的贡献。技能、工时和影响力——全部永久记录在链上。",
+      "浏览任何注册机构，或查找认证徽章。要获得徽章，机构须证明其身份，并证明其账户或钱包归其所有。",
+    "home.features.volunteerHours.title": "经确认的志愿时长",
+    "home.features.volunteerHours.description":
+      "记录您付出的时间，由机构确认，记录归您所有。",
     "home.features.bridgingModes.title": "桥接捐赠方式",
     "home.features.bridgingModes.description":
       "无论您使用美元还是数字资产捐赠，我们的多网络架构确保您的捐赠与现代世界同速运转。",
     "home.roles.title": "为每一位改变世界的人而建",
     "home.roles.donors.title": "捐赠者",
     "home.roles.donors.item1": "加密货币或法币捐赠——由您选择",
-    "home.roles.donors.item2": "参与治理",
-    "home.roles.donors.item3": "链上信誉建设",
+    "home.roles.donors.item2": "捐赠给特定项目",
+    "home.roles.donors.item3": "保留您自己的捐赠记录",
     "home.roles.nonprofits.title": "非营利组织",
     "home.roles.nonprofits.item1": "触达全新捐赠群体",
-    "home.roles.nonprofits.item2": "通过 CEF 实现可持续资助",
+    "home.roles.nonprofits.item2": "一次核实，一份协议",
     "home.roles.nonprofits.item3": "增强透明度报告",
     "home.roles.volunteers.title": "志愿者",
     "home.roles.volunteers.item1": "可验证的贡献记录",
-    "home.roles.volunteers.item2": "可携带的技能凭证（SBT）",
-    "home.roles.volunteers.item3": "成就徽章与荣誉认可",
-    "home.impact.title": "规划中的影响力基金",
-    "home.impact.environmental.title": "环境影响力基金",
-    "home.impact.environmental.description":
-      "支持植树造林、海洋清洁和可再生能源计划。汇集捐赠定向支持经过验证的环保组织，产出可衡量的影响力。",
-    "home.impact.education.title": "教育机会基金",
-    "home.impact.education.description":
-      "提供奖学金、数字学习工具和教师培训。汇聚集体力量，支持服务不足社区的教育事业。",
+    "home.roles.volunteers.item2": "由机构确认的时长",
+    "home.roles.volunteers.item3": "来自认证机构的志愿机会",
     "home.cta.title": "准备好变革捐赠方式了吗？",
     "home.cta.subtitle":
       "率先体验透明的区块链公益。加入我们的社区，共同为慈善捐赠构建更美好的未来。",
     "home.cta.explore": "探索公益事业",
     "home.nav.features": "功能",
-    "home.nav.impact": "影响力",
     "home.nav.charities": "慈善机构",
     "home.nav.volunteer": "志愿服务",
-    "home.footer.brand.tagline": "通过区块链透明度和可持续资助，变革公益事业。",
+    "home.footer.brand.tagline": "从捐赠者到机构，每一步都可核实。",
     "home.footer.product.title": "产品",
-    "home.footer.product.impactFunds": "影响力基金",
     "home.footer.product.charities": "慈善机构专区",
     "home.footer.product.volunteers": "志愿者专区",
     "home.footer.resources.title": "资源",
@@ -1479,9 +1468,14 @@ export default {
       "已注册 501(c)(3) — 在美国捐款可能可以抵扣税款",
     "charity.profile.statusClaimed": "已认领",
     "charity.profile.statusUnclaimed": "未认领 — 仅含公共登记数据",
-    "charity.profile.statusIrsVerified": "IRS已认证非营利组织",
+    "charity.profile.noConsentNotice":
+      "{{name}} 尚未加入 Give Protocol，未同意此页面的展示，也未审阅其内容。本页面仅显示公开记录，不接受捐款。",
     "charity.profile.requestWidget.unclaimedBody":
-      "该组织尚未在 Give Protocol 上认领其主页。该组织完成主页认领和钱包设置后，即可接受捐赠。",
+      "该组织尚未加入 Give Protocol。您可以请我们邀请其加入并确认其信息。",
+    "charity.profile.requestWidget.button": "请该组织加入",
+    "charity.profile.requestWidget.receivedTitle": "已收到请求",
+    "charity.profile.requestWidget.receivedMessage":
+      "谢谢。我们已收到您希望该组织加入的请求。",
     "charity.profile.rowEin": "税务编号",
     "charity.profile.rowName": "名称",
     "charity.profile.rowLocation": "所在地",
@@ -1738,7 +1732,8 @@ export default {
     "wallet.safe.subtitle":
       "Safe需要多个签署人批准每笔交易，为您的慈善机构资金提供最高级别的安全保障。",
     "wallet.safe.title": "设置Safe多签钱包",
-    "wallet.designation.holdAfterClick": "点击链接 72 小时后，钱包将生效。",
+    "wallet.designation.holdAfterClick":
+      "点击链接 72 小时后钱包生效。如果是替换另一个钱包，则需要 10 天。",
     "wallet.designation.clickWithinDay": "请在 24 小时内点击以确认此钱包。",
     "wallet.designation.firstHoldTitle": "您的钱包将在 {{time}} 后生效",
     "wallet.designation.firstHoldBody":
@@ -1748,7 +1743,9 @@ export default {
       "等待期内，捐款会继续进入您当前的钱包。如果此变更未经授权，请在下方取消。",
     "wallet.designation.newWallet": "新钱包：",
     "wallet.designation.cancelHold": "取消此钱包",
-    "wallet.designation.holdStartedTitle": "72 小时等待期已开始",
+    "wallet.designation.changeNotice":
+      "更换此钱包需要 10 天，我们会向贵机构 IRS 申报表上的地址寄一封信。在此之前，捐款仍会进入当前钱包。",
+    "wallet.designation.holdStartedTitle": "安全等待期已开始",
     "wallet.designation.holdStartedBody":
       "此钱包将于 {{date}} 生效。我们已通过电子邮件向您的联系人发送取消链接。",
     "wallet.designation.cancelledBody":

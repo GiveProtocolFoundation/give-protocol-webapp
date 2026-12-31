@@ -18,7 +18,6 @@ export default {
     "nav.browse": "चैरिटी ब्राउज़ करें",
     "nav.opportunities": "स्वयंसेवक अवसर",
     "nav.contributions": "योगदान ट्रैकर",
-    "nav.governance": "शासन",
     "nav.dashboard": "Give डैशबोर्ड",
     "nav.about": "हमारे बारे में",
     "nav.docs": "दस्तावेज़",
@@ -482,9 +481,8 @@ export default {
     "modal.wallet.description":
       "Give Protocol की सभी सुविधाओं को अनलॉक करने के लिए वॉलेट कनेक्ट करें",
     "modal.wallet.benefit1": "ब्लॉकचेन पर अपने दान को पारदर्शी रूप से ट्रैक करें",
-    "modal.wallet.benefit2":
-      "अपने योगदान के लिए पुरस्कार के रूप में GIVE टोकन प्राप्त करें",
-    "modal.wallet.benefit3": "प्रोटोकॉल के लिए शासन निर्णयों में भाग लें",
+    "modal.wallet.benefit2": "सीधे संस्था के अपने वॉलेट में दान दें",
+    "modal.wallet.benefit3": "हर क्रिप्टो दान का सार्वजनिक रिकॉर्ड रखें",
     "modal.wallet.connecting": "कनेक्ट हो रहा है...",
     "modal.wallet.clickToConnect": "कनेक्ट करने के लिए क्लिक करें",
     "modal.wallet.noExtension": "कोई वॉलेट एक्सटेंशन नहीं मिला।",
@@ -496,10 +494,9 @@ export default {
     // Modal - wallet link
     "modal.walletLink.title": "अपना वॉलेट लिंक करें",
     "modal.walletLink.description":
-      "ऑन-चेन दान, टोकन पुरस्कार, और शासन के लिए अपने खाते से वॉलेट लिंक करें",
+      "सत्यापित संस्थाओं को सीधे क्रिप्टो दान देने के लिए अपने खाते से वॉलेट जोड़ें",
     "modal.walletLink.benefit1": "सत्यापित चैरिटी को सीधे ऑन-चेन क्रिप्टो दान करें",
-    "modal.walletLink.benefit2Pre": "विकसित करें",
-    "modal.walletLink.benefit2Post": "अपने योगदान के लिए क्रेडेंशियल",
+    "modal.walletLink.benefit2": "क्रिप्टो और कार्ड से किए दान एक ही इतिहास में देखें",
     "modal.walletLink.benefit3": "ईमेल या वॉलेट से साइन इन करें \u2014 एक ही खाता",
     "modal.walletLink.buttonLinking": "लिंक हो रहा है\u2026",
     "modal.walletLink.buttonLink": "वॉलेट लिंक करें",
@@ -1022,7 +1019,7 @@ export default {
       "डिजिटल युग के लिए पूर्णतः पारदर्शी परोपकार। प्रभाव के लिए निर्मित, सत्यापन योग्य तकनीक द्वारा समर्थित। प्रत्येक योगदान दाता से गंतव्य तक ट्रेस करने योग्य।",
     "home.hero.visionTitle": "हमारा विज़न",
     "home.hero.visionText":
-      "Give Protocol उच्च-विश्वसनीयता वाले दान के भविष्य का निर्माण कर रहा है। हम वैश्विक पूंजी और स्थानीय प्रभाव के बीच की खाई को पाटने के लिए उन्नत तकनीकी अवसंरचना का उपयोग करते हैं। पारंपरिक दान विधियों के साथ सहज डिजिटल-एसेट समर्थन को एकीकृत करके, हम ऐसे सशक्त वित्तपोषण पारिस्थितिकी तंत्र बना रहे हैं जो एक बार के दान को विश्व के सबसे महत्वपूर्ण उद्देश्यों के लिए निरंतर सहायता के इंजन में बदल देते हैं।",
+      "Give Protocol लोगों को भरोसे के साथ दान करने में मदद करता है। हम जाँचते हैं कि हर संस्था वास्तविक है और दान पाने वाला खाता उसी का है। हम डिजिटल संपत्ति और पारंपरिक भुगतान दोनों स्वीकार करते हैं, और हर दानदाता अपना रिकॉर्ड स्वयं रखता है।",
     "home.comingSoon": "शीघ्र उपलब्ध",
     "home.readDocs": "दस्तावेज़ पढ़ें",
     "home.features.sectionTitle": "पारदर्शी परोपकार का आपका प्रवेश द्वार",
@@ -1031,53 +1028,43 @@ export default {
     "home.features.highEfficiency.title": "उच्च-दक्षता दान",
     "home.features.highEfficiency.description":
       "सत्यापित संगठनों को बिना किसी अस्पष्टता के सीधे योगदान करें। हमारा स्वचालित लेजर वास्तविक समय सत्यापन प्रदान करता है, यह सुनिश्चित करते हुए कि आपका सहयोग ठीक वहीं पहुँचे जहाँ इसकी सबसे अधिक आवश्यकता है।",
-    "home.features.equityFunds.title": "चैरिटेबल इक्विटी फ़ंड",
-    "home.features.equityFunds.description":
-      "स्मार्ट-प्रबंधित इक्विटी फ़ंड में योगदान करके एकबारगी दान से आगे बढ़ें। हम आपकी मूल राशि को निरंतर वित्तपोषण की धारा में बदलने के लिए परिष्कृत, कम-जोखिम वाली डिजिटल रणनीतियों का उपयोग करते हैं, जो आने वाली पीढ़ियों तक परोपकारी मिशनों को बनाए रखती हैं।",
-    "home.features.impactFunds.title": "इम्पैक्ट फ़ंड",
-    "home.features.impactFunds.description":
-      "विशिष्ट उद्देश्यों के लिए संसाधन एकत्र करें। पर्यावरण, शिक्षा, गरीबी उन्मूलन - सामूहिक कार्रवाई से आपका दान बढ़ता है।",
+    "home.features.programs.title": "किसी कार्यक्रम को दान दें",
+    "home.features.programs.description":
+      "अपना दान चुनी हुई संस्था के किसी एक कार्यक्रम को दें। आपकी पसंद दान के साथ जाती है और दर्ज रहती है।",
+    "home.features.records.title": "रिकॉर्ड जो आपके पास रहें",
+    "home.features.records.description":
+      "अपने सभी दान एक जगह रखें, दूसरी जगह किए गए दान भी। आपके रिकॉर्ड एन्क्रिप्टेड हैं और केवल आप ही उन्हें खोल सकते हैं।",
     "home.features.verifiedOrgs.title": "सत्यापित संगठन",
     "home.features.verifiedOrgs.description":
-      "किसी भी पंजीकृत संगठन को खोजें, या सत्यापित बैज की तलाश करें। जो संगठन हमारी जाँच प्रक्रिया में शामिल होते हैं, वे ऑन-चेन सत्यापन प्राप्त करते हैं जिस पर दाता विश्वास कर सकते हैं।",
-    "home.features.blockchainVerified.title": "ब्लॉकचेन सत्यापित",
-    "home.features.blockchainVerified.description":
-      "सोल-बाउंड टोकन स्वयंसेवक योगदानों को मान्यता देते हैं। कौशल, घंटे और प्रभाव - सब कुछ स्थायी रूप से ऑन-चेन दर्ज।",
+      "कोई भी पंजीकृत संस्था देखें, या सत्यापन बैज खोजें। इसे पाने के लिए संस्था अपनी पहचान और अपने खाते या वॉलेट का स्वामित्व साबित करती है।",
+    "home.features.volunteerHours.title": "पुष्टि किए गए स्वयंसेवा घंटे",
+    "home.features.volunteerHours.description":
+      "अपना दिया समय दर्ज करें। संस्था उसकी पुष्टि करती है और रिकॉर्ड आपका रहता है।",
     "home.features.bridgingModes.title": "दान के तरीकों को जोड़ना",
     "home.features.bridgingModes.description":
       "चाहे आप USD में दे रहे हों या डिजिटल एसेट में, हमारा मल्टी-नेटवर्क आर्किटेक्चर सुनिश्चित करता है कि आपका योगदान आधुनिक दुनिया की गति से आगे बढ़े।",
     "home.roles.title": "दुनिया बदलने वाले हर व्यक्ति के लिए निर्मित",
     "home.roles.donors.title": "दाताओं के लिए",
     "home.roles.donors.item1": "क्रिप्टो या फ़िएट में दान करें — आपकी पसंद",
-    "home.roles.donors.item2": "शासन में भागीदारी",
-    "home.roles.donors.item3": "ऑन-चेन प्रतिष्ठा निर्माण",
+    "home.roles.donors.item2": "किसी खास कार्यक्रम को दान दें",
+    "home.roles.donors.item3": "अपना दान रिकॉर्ड स्वयं रखें",
     "home.roles.nonprofits.title": "गैर-लाभकारी संगठनों के लिए",
     "home.roles.nonprofits.item1": "नए दाता वर्गों तक पहुँच",
-    "home.roles.nonprofits.item2": "CEF के माध्यम से सतत वित्तपोषण",
+    "home.roles.nonprofits.item2": "एक सत्यापन, एक समझौता",
     "home.roles.nonprofits.item3": "उन्नत पारदर्शिता रिपोर्टिंग",
     "home.roles.volunteers.title": "स्वयंसेवकों के लिए",
     "home.roles.volunteers.item1": "सत्यापन योग्य योगदान रिकॉर्ड",
-    "home.roles.volunteers.item2": "पोर्टेबल कौशल प्रमाण-पत्र (SBT)",
-    "home.roles.volunteers.item3": "उपलब्धि बैज और मान्यता",
-    "home.impact.title": "नियोजित इम्पैक्ट फ़ंड",
-    "home.impact.environmental.title": "पर्यावरण प्रभाव फ़ंड",
-    "home.impact.environmental.description":
-      "पुनर्वनीकरण, समुद्र सफाई और नवीकरणीय ऊर्जा पहल का समर्थन। सत्यापित पर्यावरण संगठनों को निर्देशित सामूहिक दान जो मापने योग्य प्रभाव डाल रहे हैं।",
-    "home.impact.education.title": "शिक्षा अवसर फ़ंड",
-    "home.impact.education.description":
-      "छात्रवृत्ति, डिजिटल शिक्षण उपकरण और शिक्षक प्रशिक्षण प्रदान करना। वंचित समुदायों में शैक्षिक पहल का समर्थन करने के लिए सामूहिक वित्तपोषण।",
+    "home.roles.volunteers.item2": "संस्था द्वारा पुष्टि किए गए घंटे",
+    "home.roles.volunteers.item3": "सत्यापित संस्थाओं के अवसर",
     "home.cta.title": "दान को बदलने के लिए तैयार हैं?",
     "home.cta.subtitle":
       "पारदर्शी, ब्लॉकचेन-संचालित परोपकार का अनुभव करने वाले पहले लोगों में शामिल हों। परोपकारी दान के बेहतर भविष्य का निर्माण कर रहे हमारे समुदाय से जुड़ें।",
     "home.cta.explore": "उद्देश्य देखें",
     "home.nav.features": "विशेषताएँ",
-    "home.nav.impact": "प्रभाव",
     "home.nav.charities": "संस्थाएँ",
     "home.nav.volunteer": "स्वयंसेवा",
-    "home.footer.brand.tagline":
-      "ब्लॉकचेन पारदर्शिता और सतत वित्तपोषण के माध्यम से परोपकार का रूपांतरण।",
+    "home.footer.brand.tagline": "दानदाता से संस्था तक, ऐसा दान जिसे आप जाँच सकें।",
     "home.footer.product.title": "उत्पाद",
-    "home.footer.product.impactFunds": "इम्पैक्ट फ़ंड",
     "home.footer.product.charities": "संस्थाओं के लिए",
     "home.footer.product.volunteers": "स्वयंसेवकों के लिए",
     "home.footer.resources.title": "संसाधन",
@@ -1534,9 +1521,14 @@ export default {
     "charity.profile.statusClaimed": "दावा किया गया",
     "charity.profile.statusUnclaimed":
       "दावा नहीं किया गया — केवल सार्वजनिक रजिस्ट्री डेटा",
-    "charity.profile.statusIrsVerified": "IRS-सत्यापित गैर-लाभकारी संगठन",
+    "charity.profile.noConsentNotice":
+      "{{name}} Give Protocol से नहीं जुड़ी है। इसने इस सूची के लिए सहमति नहीं दी है और इसकी समीक्षा नहीं की है। यह पृष्ठ केवल सार्वजनिक रिकॉर्ड दिखाता है और दान उपलब्ध नहीं है।",
     "charity.profile.requestWidget.unclaimedBody":
-      "इस संगठन ने अभी तक Give Protocol पर अपनी प्रोफ़ाइल का दावा नहीं किया है। संगठन द्वारा प्रोफ़ाइल का दावा करने और वॉलेट सेटअप पूरा करने के बाद दान उपलब्ध हो जाएँगे।",
+      "यह संगठन Give Protocol से नहीं जुड़ा है। आप हमसे कह सकते हैं कि हम इसे जुड़ने और अपनी जानकारी की पुष्टि करने के लिए आमंत्रित करें।",
+    "charity.profile.requestWidget.button": "इस संगठन को जुड़ने के लिए कहें",
+    "charity.profile.requestWidget.receivedTitle": "अनुरोध मिल गया",
+    "charity.profile.requestWidget.receivedMessage":
+      "धन्यवाद। इस संगठन के जुड़ने के लिए आपका अनुरोध हमें मिल गया है।",
     "charity.profile.rowEin": "कर पहचान संख्या",
     "charity.profile.rowName": "नाम",
     "charity.profile.rowLocation": "स्थान",
@@ -1806,7 +1798,7 @@ export default {
       "एक Safe को हर लेनदेन को स्वीकृत करने के लिए कई हस्ताक्षरकर्ताओं की आवश्यकता होती है, जो आपकी चैरिटी की धनराशि के लिए उच्चतम स्तर की सुरक्षा प्रदान करता है।",
     "wallet.safe.title": "एक Safe मल्टीसिग वॉलेट सेट करें",
     "wallet.designation.holdAfterClick":
-      "लिंक पर क्लिक करने के 72 घंटे बाद वॉलेट सक्रिय होता है।",
+      "लिंक पर क्लिक करने के 72 घंटे बाद वॉलेट चालू होता है। यदि यह किसी दूसरे वॉलेट की जगह लेता है, तो 10 दिन लगते हैं।",
     "wallet.designation.clickWithinDay":
       "इस वॉलेट की पुष्टि के लिए 24 घंटे के भीतर उस पर क्लिक करें।",
     "wallet.designation.firstHoldTitle": "आपका वॉलेट {{time}} में सक्रिय होगा",
@@ -1817,7 +1809,9 @@ export default {
       "प्रतीक्षा अवधि के दौरान दान आपके मौजूदा वॉलेट में आते रहेंगे। यदि यह बदलाव अधिकृत नहीं था, तो नीचे रद्द करें।",
     "wallet.designation.newWallet": "नया वॉलेट:",
     "wallet.designation.cancelHold": "यह वॉलेट रद्द करें",
-    "wallet.designation.holdStartedTitle": "72 घंटे की प्रतीक्षा शुरू हुई",
+    "wallet.designation.changeNotice":
+      "इस वॉलेट को बदलने में 10 दिन लगते हैं, और हम आपकी IRS फ़ाइलिंग में दिए पते पर पत्र भेजते हैं। तब तक दान मौजूदा वॉलेट में आता रहेगा।",
+    "wallet.designation.holdStartedTitle": "सुरक्षा प्रतीक्षा शुरू हुई",
     "wallet.designation.holdStartedBody":
       "यह वॉलेट {{date}} को सक्रिय होगा। हमने आपके संपर्कों को इसे रद्द करने का लिंक ईमेल किया है।",
     "wallet.designation.cancelledBody":

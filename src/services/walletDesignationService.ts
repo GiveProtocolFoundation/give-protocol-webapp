@@ -59,7 +59,7 @@ export interface RecheckResult {
 }
 
 export interface ConfirmResult {
-  /** The wallet that takes effect when its 72-hour hold ends. */
+  /** The wallet that takes effect when its hold ends. */
   pendingWalletAddress: string;
   /** When the hold ends. */
   cooldownEffectiveAt: string;
@@ -326,7 +326,7 @@ async function invokeRecheck(
 }
 
 /**
- * Confirm the wallet via the email magic-link token, which starts its 72-hour
+ * Confirm the wallet via the email magic-link token, which starts its
  * hold. Unauthenticated —
  * the token itself is the proof. Called from the
  * /charity-portal/confirm-wallet route.

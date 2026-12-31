@@ -3,7 +3,12 @@ import { ArrowRightLeft, Loader2, Network } from "lucide-react";
 import { useWeb3 } from "@/contexts/Web3Context";
 import { useChain } from "@/contexts/ChainContext";
 import { useTranslation } from "@/hooks/useTranslation";
-import { CHAIN_CONFIGS, type ChainId } from "@/config/contracts";
+import {
+  CHAIN_CONFIGS,
+  getDonationDeployment,
+  type ChainConfig,
+  type ChainId,
+} from "@/config/contracts";
 
 /**
  * Name of a chain for display.
@@ -12,6 +17,26 @@ import { CHAIN_CONFIGS, type ChainId } from "@/config/contracts";
  */
 function networkName(chainId: number): string {
   return CHAIN_CONFIGS[chainId as ChainId]?.name ?? `Chain ${chainId}`;
+}
+
+/**
+ * The open network to offer a donor: the one they picked, or, when the
+ * wallet's own network takes no donations, the first one that does.
+ * @param openChains - Networks that take donations
+ * @param pickedId - Network the donor picked when connecting
+ * @param walletId - Network the wallet is on
+ * @returns Network to switch to, or undefined when none is worth offering
+ */
+function findSwitchTarget(
+  openChains: ChainConfig[],
+  pickedId: number,
+  walletId: number,
+): ChainConfig | undefined {
+  const picked = openChains.find((chain) => chain.id === pickedId);
+  if (openChains.some((chain) => chain.id === walletId)) {
+    return picked?.id === walletId ? undefined : picked;
+  }
+  return picked ?? openChains[0];
 }
 
 /**
@@ -28,10 +53,20 @@ export function WalletNetworkNotice(): React.ReactElement | null {
   const [isSwitching, setIsSwitching] = useState(false);
   const [switchError, setSwitchError] = useState<string | null>(null);
 
+  const openChains = availableChains.filter(
+    (chain) => getDonationDeployment(chain.id) !== null,
+  );
+  const target =
+    chainId === null || chainId === undefined
+      ? undefined
+      : findSwitchTarget(openChains, selectedChainId, chainId);
+  const targetId = target?.id;
+
   const handleSwitch = useCallback(() => {
+    if (targetId === undefined) return;
     setSwitchError(null);
     setIsSwitching(true);
-    switchChain(selectedChainId)
+    switchChain(targetId)
       .catch(() => {
         setSwitchError(
           t(
@@ -43,14 +78,12 @@ export function WalletNetworkNotice(): React.ReactElement | null {
       .finally(() => {
         setIsSwitching(false);
       });
-  }, [switchChain, selectedChainId, t]);
+  }, [switchChain, targetId, t]);
 
   if (chainId === null || chainId === undefined) return null;
 
   const currentName = networkName(chainId);
-  const isAvailable = availableChains.some((chain) => chain.id === chainId);
-  const picked = availableChains.find((chain) => chain.id === selectedChainId);
-  const offerSwitch = picked !== undefined && picked.id !== chainId;
+  const isAvailable = openChains.some((chain) => chain.id === chainId);
 
   let message: string;
   if (!isAvailable) {
@@ -59,11 +92,11 @@ export function WalletNetworkNotice(): React.ReactElement | null {
       "Your wallet is on {{network}}, which Give Protocol does not support for donations.",
       { network: currentName },
     );
-  } else if (offerSwitch) {
+  } else if (target) {
     message = t(
       "donation.walletNetwork.differs",
       "Your wallet is on {{current}}, but you picked {{picked}} when you connected.",
-      { current: currentName, picked: picked.name },
+      { current: currentName, picked: target.name },
     );
   } else {
     message = t(
@@ -88,7 +121,7 @@ export function WalletNetworkNotice(): React.ReactElement | null {
           />
           <span>{message}</span>
         </p>
-        {offerSwitch && (
+        {target && (
           <button
             type="button"
             onClick={handleSwitch}
@@ -101,7 +134,7 @@ export function WalletNetworkNotice(): React.ReactElement | null {
               <ArrowRightLeft className="w-4 h-4" aria-hidden="true" />
             )}
             {t("donation.networkFunds.switchTo", "Switch to {{network}}", {
-              network: picked.name,
+              network: target.name,
             })}
           </button>
         )}

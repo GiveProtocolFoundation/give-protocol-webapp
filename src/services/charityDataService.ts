@@ -75,35 +75,6 @@ export async function getCharityRecordByEin(
 }
 
 /**
- * Submits a removal request for an organization.
- * @param ein - The EIN of the organization
- * @param reason - The reason for requesting removal
- * @returns True if submitted successfully
- */
-export async function submitRemovalRequest(
-  ein: string,
-  reason: string,
-): Promise<boolean> {
-  try {
-    const { error } = await supabase
-      .from("removal_requests")
-      .insert({ ein: ein.replace(/-/g, ""), reason });
-
-    if (error) {
-      Logger.error("Error submitting removal request", { error, ein });
-      return false;
-    }
-    return true;
-  } catch (error) {
-    Logger.error("Removal request submission failed", {
-      error: error instanceof Error ? error.message : String(error),
-      ein,
-    });
-    return false;
-  }
-}
-
-/**
  * Submits a request for an unclaimed charity organization.
  * Records the user's interest so the platform can prioritize outreach.
  * @param ein - The EIN of the organization

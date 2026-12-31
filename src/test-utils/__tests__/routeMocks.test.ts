@@ -1,10 +1,9 @@
-import { jest } from '@jest/globals';
+import { jest } from "@jest/globals";
 import {
   mockPageComponent,
   mockNamedComponent,
   setupCommonRouteMocks,
   setupPageMocks,
-  setupCharityPageMocks,
   setupPortfolioPageMocks,
   setupDashboardPageMocks,
   setupAllRouteMocks,
@@ -20,7 +19,7 @@ describe("routeMocks", () => {
       const mock = mockPageComponent("test-id", "Test Component");
 
       expect(mock.__esModule).toBe(true);
-      expect(typeof mock.default).toBe('function');
+      expect(typeof mock.default).toBe("function");
 
       const element = mock.default();
       expect(element.type).toBe("div");
@@ -37,7 +36,7 @@ describe("routeMocks", () => {
         "TestComponent",
       );
 
-      expect(typeof mock.TestComponent).toBe('function');
+      expect(typeof mock.TestComponent).toBe("function");
 
       const element = mock.TestComponent();
       expect(element.type).toBe("div");
@@ -76,19 +75,6 @@ describe("routeMocks", () => {
     });
   });
 
-  describe("setupCharityPageMocks", () => {
-    it("sets up charity page mocks", () => {
-      setupCharityPageMocks();
-
-      // Verify function runs without errors
-      expect(jest.mock).toBeDefined();
-    });
-
-    it("executes all charity page mocks without throwing", () => {
-      expect(() => setupCharityPageMocks()).not.toThrow();
-    });
-  });
-
   describe("setupPortfolioPageMocks", () => {
     it("sets up portfolio page mocks", () => {
       setupPortfolioPageMocks();
@@ -121,35 +107,39 @@ describe("routeMocks", () => {
       const routeMockModule = {
         setupCommonRouteMocks,
         setupPageMocks,
-        setupCharityPageMocks,
         setupPortfolioPageMocks,
         setupDashboardPageMocks,
-        setupAllRouteMocks
+        setupAllRouteMocks,
       };
 
       // Create spies for each function
-      const setupCommonRouteMocksSpy = jest.spyOn(routeMockModule, "setupCommonRouteMocks").mockImplementation(() => {
-        // Empty mock implementation to prevent actual function execution
-      });
-      const _setupPageMocksSpy = jest.spyOn(routeMockModule, "setupPageMocks").mockImplementation(() => {
-        // Empty mock implementation to prevent actual function execution
-      });
-      const _setupCharityPageMocksSpy = jest.spyOn(routeMockModule, "setupCharityPageMocks").mockImplementation(() => {
-        // Empty mock implementation to prevent actual function execution
-      });
-      const _setupPortfolioPageMocksSpy = jest.spyOn(routeMockModule, "setupPortfolioPageMocks").mockImplementation(() => {
-        // Empty mock implementation to prevent actual function execution
-      });
-      const _setupDashboardPageMocksSpy = jest.spyOn(routeMockModule, "setupDashboardPageMocks").mockImplementation(() => {
-        // Empty mock implementation to prevent actual function execution
-      });
+      const setupCommonRouteMocksSpy = jest
+        .spyOn(routeMockModule, "setupCommonRouteMocks")
+        .mockImplementation(() => {
+          // Empty mock implementation to prevent actual function execution
+        });
+      const _setupPageMocksSpy = jest
+        .spyOn(routeMockModule, "setupPageMocks")
+        .mockImplementation(() => {
+          // Empty mock implementation to prevent actual function execution
+        });
+      const _setupPortfolioPageMocksSpy = jest
+        .spyOn(routeMockModule, "setupPortfolioPageMocks")
+        .mockImplementation(() => {
+          // Empty mock implementation to prevent actual function execution
+        });
+      const _setupDashboardPageMocksSpy = jest
+        .spyOn(routeMockModule, "setupDashboardPageMocks")
+        .mockImplementation(() => {
+          // Empty mock implementation to prevent actual function execution
+        });
 
       // Since we mocked the implementations, call the real setupAllRouteMocks
       setupAllRouteMocks();
 
       // This should trigger real calls to the functions
       expect(setupCommonRouteMocksSpy).not.toHaveBeenCalled(); // Because we mocked the implementation
-      
+
       // Instead, test that setupAllRouteMocks actually runs without errors
       expect(() => setupAllRouteMocks()).not.toThrow();
     });
@@ -157,16 +147,20 @@ describe("routeMocks", () => {
     it("verifies mock component rendering", () => {
       const Component = mockPageComponent("test-page", "Test Page");
       const element = Component.default();
-      
+
       expect(element.type).toBe("div");
       expect(element.props["data-testid"]).toBe("test-page");
       expect(element.props.children).toBe("Test Page");
     });
 
     it("verifies named component rendering", () => {
-      const Component = mockNamedComponent("test-component", "Test Component", "TestComponent");
+      const Component = mockNamedComponent(
+        "test-component",
+        "Test Component",
+        "TestComponent",
+      );
       const element = Component.TestComponent();
-      
+
       expect(element.type).toBe("div");
       expect(element.props["data-testid"]).toBe("test-component");
       expect(element.props.children).toBe("Test Component");

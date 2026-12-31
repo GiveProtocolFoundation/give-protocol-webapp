@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, jest } from "@jest/globals";
 import { setMockResult, resetMockState } from "@/test-utils/supabaseMock";
 import {
   getCharityRecordByEin,
-  submitRemovalRequest,
   submitCharityRequest,
   hasUserRequestedCharity,
   hasPendingCharityClaim,
@@ -121,63 +120,6 @@ describe("charityDataService", () => {
       const result = await getCharityRecordByEin("123456789");
 
       expect(result).toBeNull();
-    });
-  });
-
-  describe("submitRemovalRequest", () => {
-    it("should return true on successful insertion", async () => {
-      setMockResult("removal_requests", { data: null, error: null });
-
-      const result = await submitRemovalRequest("123456789", "Duplicate entry");
-
-      expect(result).toBe(true);
-    });
-
-    it("should strip hyphens from EIN", async () => {
-      setMockResult("removal_requests", { data: null, error: null });
-
-      const result = await submitRemovalRequest("12-3456789", "Test reason");
-
-      expect(result).toBe(true);
-    });
-
-    it("should return false when supabase returns an error", async () => {
-      setMockResult("removal_requests", {
-        data: null,
-        error: { message: "Insert failed", code: "42501" },
-      });
-
-      const result = await submitRemovalRequest("123456789", "Reason");
-
-      expect(result).toBe(false);
-    });
-
-    it("should return false when an Error exception is thrown", async () => {
-      const { supabase } = await import("@/lib/supabase");
-      const originalFrom = supabase.from;
-      supabase.from = jest.fn(() => {
-        throw new Error("Connection refused");
-      });
-
-      const result = await submitRemovalRequest("123456789", "Reason");
-
-      expect(result).toBe(false);
-
-      supabase.from = originalFrom;
-    });
-
-    it("should return false when a non-Error exception is thrown", async () => {
-      const { supabase } = await import("@/lib/supabase");
-      const originalFrom = supabase.from;
-      supabase.from = jest.fn(() => {
-        throw 42;
-      });
-
-      const result = await submitRemovalRequest("123456789", "Reason");
-
-      expect(result).toBe(false);
-
-      supabase.from = originalFrom;
     });
   });
 

@@ -421,10 +421,11 @@ export interface DonationDeployment {
 
 /**
  * The donation contract to use on a chain: DonationV3 once its address is
- * configured (VITE_<CHAIN>_DONATION_V3_ADDRESS), the DurationDonation proxy
- * until then. Removing the V3 variable switches the chain back.
+ * configured (VITE_<CHAIN>_DONATION_V3_ADDRESS). The first version
+ * (DurationDonation) is retired: only testnets fall back to it, so no donation
+ * on a main network can reach it whatever addresses are configured.
  * @param chainId - The chain ID
- * @returns The deployment, or null when the chain has no donation contract
+ * @returns The deployment, or null when the chain takes no donations
  */
 export function getDonationDeployment(
   chainId: ChainId = CHAIN_IDS.BASE,
@@ -433,8 +434,20 @@ export function getDonationDeployment(
   if (v3Address && /^0x[0-9a-fA-F]{40}$/.test(v3Address)) {
     return { version: "v3", address: v3Address, chainId };
   }
+  if (!CHAIN_CONFIGS[chainId]?.isTestnet) return null;
   const legacyAddress = tryGetContractAddress("DONATION", chainId);
   return legacyAddress
     ? { version: "legacy", address: legacyAddress, chainId }
     : null;
+}
+
+/**
+ * Whether any network a donor can pick takes donations now.
+ * @param showTestnets - Whether this build offers testnets
+ * @returns True when at least one does
+ */
+export function isCryptoGivingOpen(showTestnets: boolean): boolean {
+  return getAvailableChains(showTestnets).some(
+    ({ id }) => getDonationDeployment(id) !== null,
+  );
 }

@@ -163,7 +163,7 @@ export const CHAINLINK_FEEDS: Partial<
   // Polygon Mainnet
   [CHAIN_IDS.POLYGON]: {
     POL: {
-      address: "0xAB594600376Ec9fD91F8e8dC09E7c8B8b1583DAF",
+      address: "0xAB594600376Ec9fD91F8e885dADF0CE036862dE0",
       description: "MATIC / USD",
       decimals: 8,
       heartbeat: 27,
@@ -174,9 +174,9 @@ export const CHAINLINK_FEEDS: Partial<
       decimals: 8,
       heartbeat: 27,
     }),
-    USDC: stablecoinFeed("0xfE4A8cc5b5B2366C1B58Bea3858e81843583ee2e", "USDC"),
-    USDT: stablecoinFeed("0x0A6513e40db6EB1b165869B680c55757bC9ED40e", "USDT"),
-    DAI: stablecoinFeed("0x4746DeC9e833A82EC7C2C1245845D6E5533a6992", "DAI"),
+    USDC: stablecoinFeed("0xfE4A8cc5b5B2366C1B58Bea3858e81843581b2F7", "USDC"),
+    USDT: stablecoinFeed("0x0A6513e40db6EB1b165753AD52E80663aeA50545", "USDT"),
+    DAI: stablecoinFeed("0x4746DeC9e833A82EC7C2C1356372CcF2cfcD2F3D", "DAI"),
   },
 
   // Avalanche Mainnet

@@ -84,3 +84,22 @@ Deno.test("missing answers are errors, not guesses", async () => {
   await assertRejects(() => client.createCheckout({}));
   await assertRejects(() => client.isBatchClosed(""));
 });
+
+Deno.test("transactions are listed by day and page", async () => {
+  const { client, sent } = setUp([200, [{ transactionId: 1 }]]);
+  const days = { from: "2026-12-29", to: "2027-01-02" };
+  assertEquals(await client.listTransactions(days, 2), [{ transactionId: 1 }]);
+  assertEquals(
+    sent[0].url,
+    "https://api.helcim.com/v2/card-transactions?dateFrom=2026-12-29&dateTo=2027-01-02&limit=1000&page=2",
+  );
+});
+
+Deno.test("an answer that is no list is an error", async () => {
+  const { client } = setUp([200, { errors: "" }]);
+  await assertRejects(
+    () => client.listTransactions({ from: "a", to: "b" }, 1),
+    Error,
+    "no list",
+  );
+});

@@ -18,7 +18,6 @@ export default {
     "nav.browse": "Browse Charities",
     "nav.opportunities": "Volunteer Opportunities",
     "nav.contributions": "Contribution Tracker",
-    "nav.governance": "Governance",
     "nav.dashboard": "Give Dashboard",
     "nav.about": "About",
     "nav.docs": "Documentation",
@@ -508,10 +507,8 @@ export default {
       "Connect a wallet to unlock all features of Give Protocol",
     "modal.wallet.benefit1":
       "Track your donations transparently on the blockchain",
-    "modal.wallet.benefit2":
-      "Receive GIVE tokens as rewards for your contributions",
-    "modal.wallet.benefit3":
-      "Participate in governance decisions for the protocol",
+    "modal.wallet.benefit2": "Give directly to a charity\u2019s own wallet",
+    "modal.wallet.benefit3": "Keep a public record of every crypto gift",
     "modal.wallet.connecting": "Connecting...",
     "modal.wallet.clickToConnect": "Click to connect",
     "modal.wallet.noExtension": "No wallet extension detected.",
@@ -524,11 +521,11 @@ export default {
     // Modal - wallet link
     "modal.walletLink.title": "Link Your Wallet",
     "modal.walletLink.description":
-      "Link a wallet to your account for on-chain donations, token rewards, and governance",
+      "Link a wallet to your account to give crypto directly to verified charities",
     "modal.walletLink.benefit1":
       "Donate crypto directly to verified charities on-chain",
-    "modal.walletLink.benefit2Pre": "Develop",
-    "modal.walletLink.benefit2Post": "credentials for your contributions",
+    "modal.walletLink.benefit2":
+      "See your crypto and card gifts in one history",
     "modal.walletLink.benefit3":
       "Sign in with either email or wallet \u2014 same account",
     "modal.walletLink.buttonLinking": "Linking\u2026",
@@ -892,7 +889,7 @@ export default {
     // Wallet - Safe flow (GIV-289)
     "wallet.safe.title": "Set up a Safe multisig wallet",
     "wallet.designation.holdAfterClick":
-      "The wallet goes live 72 hours after the link is clicked.",
+      "The wallet goes live 72 hours after the link is clicked. If it replaces another wallet, it takes 10 days.",
     "wallet.designation.clickWithinDay":
       "Click it within 24 hours to confirm this wallet.",
     "wallet.designation.firstHoldTitle": "Your wallet goes live in {{time}}",
@@ -903,7 +900,9 @@ export default {
       "Donations continue to flow to your current wallet during the cooldown. Cancel below if this change wasn't authorized.",
     "wallet.designation.newWallet": "New wallet:",
     "wallet.designation.cancelHold": "Cancel this wallet",
-    "wallet.designation.holdStartedTitle": "72-hour hold started",
+    "wallet.designation.changeNotice":
+      "Changing this wallet takes 10 days, and we mail a letter to the address in your IRS filing. Donations keep going to the current wallet until then.",
+    "wallet.designation.holdStartedTitle": "Security hold started",
     "wallet.designation.holdStartedBody":
       "This wallet goes live on {{date}}. We emailed your contacts a link to cancel it.",
     "wallet.designation.cancelledBody":
@@ -1395,7 +1394,7 @@ export default {
       "Radically transparent philanthropy for the digital age. Built for impact, backed by verifiable technology. Every contribution traceable from donor to destination.",
     "home.hero.visionTitle": "Our Vision",
     "home.hero.visionText":
-      "Give Protocol is architecting the future of high-integrity giving. We leverage advanced technological infrastructure to bridge the gap between global capital and local impact. By integrating seamless digital-asset support with traditional giving methods, we are creating resilient funding ecosystems that transform one-time gifts into perpetual engines of support for the world\u2019s most vital causes.",
+      "Give Protocol helps people give with confidence. We check that each charity is real and that the account receiving a gift belongs to it. We accept digital assets and traditional payments, and every giver keeps a record of their own.",
     "home.comingSoon": "Coming Soon",
     "home.readDocs": "Read Documentation",
 
@@ -1406,18 +1405,18 @@ export default {
     "home.features.highEfficiency.title": "High-Efficiency Giving",
     "home.features.highEfficiency.description":
       "Contribute directly to verified organizations with zero ambiguity. Our automated ledger provides real-time verification, ensuring your support is deployed exactly where it is needed most.",
-    "home.features.equityFunds.title": "Charitable Equity Funds",
-    "home.features.equityFunds.description":
-      "Move beyond one-off donations by contributing to smart-managed equity funds. We utilize sophisticated, low-risk digital strategies to turn your principal into a perpetual stream of funding, sustaining charitable missions for generations to come.",
-    "home.features.impactFunds.title": "Impact Funds",
-    "home.features.impactFunds.description":
-      "Pool resources for specific causes. Environmental, education, poverty relief - your donation amplified through collective action.",
+    "home.features.programs.title": "Give to a Program",
+    "home.features.programs.description":
+      "Direct your gift to one program of a charity you choose. Your choice travels with the gift and stays on the record.",
+    "home.features.records.title": "Records You Keep",
+    "home.features.records.description":
+      "Keep your gifts in one place, including gifts made elsewhere. Your records are encrypted, and only you can open them.",
     "home.features.verifiedOrgs.title": "Verified Organizations",
     "home.features.verifiedOrgs.description":
-      "Browse any registered organization, or look for the verified badge. Organizations that opt in to our vetting process earn on-chain verification donors can trust.",
-    "home.features.blockchainVerified.title": "Blockchain Verified",
-    "home.features.blockchainVerified.description":
-      "Soul-bound tokens recognize volunteer contributions. Skills, hours, and impact - all permanently recorded on-chain.",
+      "Browse any registered organization, or look for the verified badge. To earn it, a charity proves who it is and that its account or wallet belongs to it.",
+    "home.features.volunteerHours.title": "Confirmed Volunteer Hours",
+    "home.features.volunteerHours.description":
+      "Log the time you give. The charity confirms it, and the record is yours to keep.",
     "home.features.bridgingModes.title": "Bridging Modes of Giving",
     "home.features.bridgingModes.description":
       "Whether you are giving in USD or digital assets, our multi-network architecture ensures your contribution moves at the speed of the modern world.",
@@ -1426,25 +1425,16 @@ export default {
     "home.roles.title": "Built for Everyone Changing the World",
     "home.roles.donors.title": "For Donors",
     "home.roles.donors.item1": "Give in crypto or fiat \u2014 your choice",
-    "home.roles.donors.item2": "Governance participation",
-    "home.roles.donors.item3": "On-chain reputation building",
+    "home.roles.donors.item2": "Give to a specific program",
+    "home.roles.donors.item3": "Keep your own giving record",
     "home.roles.nonprofits.title": "For Non-Profit Organizations",
     "home.roles.nonprofits.item1": "Access new donor demographics",
-    "home.roles.nonprofits.item2": "Sustainable funding via CEFs",
+    "home.roles.nonprofits.item2": "One verification, one agreement",
     "home.roles.nonprofits.item3": "Enhanced transparency reporting",
     "home.roles.volunteers.title": "For Volunteers",
     "home.roles.volunteers.item1": "Verifiable contribution records",
-    "home.roles.volunteers.item2": "Portable skill credentials (SBTs)",
-    "home.roles.volunteers.item3": "Achievement badges & recognition",
-
-    // Home - Impact section
-    "home.impact.title": "Planned Impact Funds",
-    "home.impact.environmental.title": "Environmental Impact Fund",
-    "home.impact.environmental.description":
-      "Supporting reforestation, ocean cleanup, and renewable energy initiatives. Pooled donations directed to verified environmental organizations making measurable impact.",
-    "home.impact.education.title": "Education Opportunity Fund",
-    "home.impact.education.description":
-      "Providing scholarships, digital learning tools, and teacher training. Collective funding amplified to support educational initiatives in underserved communities.",
+    "home.roles.volunteers.item2": "Hours confirmed by the charity",
+    "home.roles.volunteers.item3": "Opportunities from verified charities",
 
     // Home - CTA section
     "home.cta.title": "Ready to Transform Giving?",
@@ -1454,15 +1444,12 @@ export default {
 
     // Home - Navigation
     "home.nav.features": "Features",
-    "home.nav.impact": "Impact",
     "home.nav.charities": "Charities",
     "home.nav.volunteer": "Volunteer",
 
     // Home - Footer
-    "home.footer.brand.tagline":
-      "Transforming philanthropy through blockchain transparency and sustainable funding.",
+    "home.footer.brand.tagline": "Giving you can check, from donor to charity.",
     "home.footer.product.title": "Product",
-    "home.footer.product.impactFunds": "Impact Funds",
     "home.footer.product.charities": "For Charities",
     "home.footer.product.volunteers": "For Volunteers",
     "home.footer.resources.title": "Resources",
@@ -2009,9 +1996,14 @@ export default {
     "charity.profile.statusClaimed": "Claimed",
     "charity.profile.statusUnclaimed":
       "Unclaimed \u2014 public registry data only",
-    "charity.profile.statusIrsVerified": "IRS-verified nonprofit",
+    "charity.profile.noConsentNotice":
+      "{{name}} has not joined Give Protocol. It has not consented to this listing and has not reviewed it. The page shows public records only, and gifts are not available.",
     "charity.profile.requestWidget.unclaimedBody":
-      "This organization has not yet claimed their profile on Give Protocol. Donations become available once the organization claims its profile and completes wallet setup.",
+      "This organization has not joined Give Protocol. You can ask us to invite it to join and confirm its details.",
+    "charity.profile.requestWidget.button": "Ask this charity to join",
+    "charity.profile.requestWidget.receivedTitle": "Request received",
+    "charity.profile.requestWidget.receivedMessage":
+      "Thank you. We've received your request for this organization to join.",
     "charity.profile.rowEin": "Tax ID",
     "charity.profile.rowName": "Name",
     "charity.profile.rowLocation": "Location",
@@ -2361,6 +2353,79 @@ export default {
     "charity.fiatDisbursements.status": "Status",
     "charity.fiatDisbursements.methodReference": "Method & Reference",
     "charity.fiatDisbursements.updated": "Updated",
+    "admin.reconciliation.giftMissing":
+      "Helcim charged a card, but no gift is recorded",
+    "admin.reconciliation.giftAmount":
+      "The gift is recorded with another amount than Helcim charged",
+    "admin.reconciliation.paymentMissing":
+      "A gift is recorded, but Helcim lists no payment for it",
+    "admin.reconciliation.refundMissing":
+      "Helcim made a refund that is not recorded",
+    "admin.reconciliation.refundAmount":
+      "The refund is recorded with another amount than Helcim refunded",
+    "admin.reconciliation.refundNotAtProcessor":
+      "A refund is recorded, but Helcim lists none",
+    "admin.reconciliation.unknownTransaction":
+      "Helcim lists a kind of transaction we do not know",
+    "admin.reconciliation.depositMissing":
+      "No bank deposit is entered for this batch",
+    "admin.reconciliation.depositAmount":
+      "The deposit's sales differ from the payments in the batch",
+    "admin.reconciliation.depositUnknown":
+      "A deposit is entered for a batch that Helcim does not list",
+    "admin.reconciliation.grantGifts":
+      "The grant's total differs from the gifts in it",
+    "admin.reconciliation.grantNet":
+      "The grant's net amount is not its gifts less fees and holds",
+    "admin.reconciliation.grantLedger":
+      "The ledger does not show the grant's amount",
+    "admin.reconciliation.ledgerGrantUnknown":
+      "The ledger shows a grant that no monthly run made",
+    "admin.reconciliation.ledgerGift":
+      "The ledger does not show the amount of a granted gift",
+    "admin.reconciliation.covered":
+      "Helcim's list is read once a day. Compared from {{from}} to {{until}}.",
+    "admin.reconciliation.syncFailed": "The last reading failed: {{reason}}",
+    "admin.reconciliation.noDifferences":
+      "No differences in what has been compared.",
+    "admin.reconciliation.date": "Date",
+    "admin.reconciliation.difference": "Difference",
+    "admin.reconciliation.expected": "Expected",
+    "admin.reconciliation.found": "Found",
+    "admin.reconciliation.notEntered": "Not entered",
+    "admin.reconciliation.enter": "Enter deposit",
+    "admin.reconciliation.void": "Void deposit",
+    "admin.reconciliation.noBatches": "No card payments this month.",
+    "admin.reconciliation.batch": "Batch",
+    "admin.reconciliation.count": "Transactions",
+    "admin.reconciliation.sales": "Payments less refunds",
+    "admin.reconciliation.helcimFees": "Helcim's fees",
+    "admin.reconciliation.net": "Deposited",
+    "admin.reconciliation.deposit": "Bank deposit",
+    "admin.reconciliation.noCharities":
+      "No charity received or was granted money this month.",
+    "admin.reconciliation.received": "Gifts",
+    "admin.reconciliation.refunded": "Refunds",
+    "admin.reconciliation.disputed": "Disputes and their fees",
+    "admin.reconciliation.fees": "Fees taken from grants",
+    "admin.reconciliation.formTitle": "Deposit of batch {{batch}}",
+    "admin.reconciliation.formHelp":
+      "Copy the sales and fees from Helcim's Bank Deposits page, and the date and reference from the bank statement. Check there that the amount arrived.",
+    "admin.reconciliation.depositedOn": "Date at the bank",
+    "admin.reconciliation.bankReference": "Bank reference",
+    "admin.reconciliation.salesInput": "Sales (USD)",
+    "admin.reconciliation.feesInput": "Fees (USD)",
+    "admin.reconciliation.netCheck":
+      "The bank statement should show {{amount}}.",
+    "admin.reconciliation.save": "Save deposit",
+    "admin.reconciliation.month": "Month (UTC)",
+    "admin.reconciliation.totals":
+      "Helcim charged {{charged}} and refunded {{refunded}}.",
+    "admin.reconciliation.batchMonth":
+      "The bank receives a batch in one deposit, so a batch counts in full in the month of its last payment. Its total can include payments of the month before.",
+    "admin.reconciliation.batchesTitle": "Bank deposits",
+    "admin.reconciliation.charitiesTitle": "By charity",
+    "admin.reconciliation.tab": "Reconciliation",
     "admin.recoveries.covered":
       "Comes off the next grant ({{waiting}} in gifts waiting)",
     "admin.recoveries.late": "Not recovered within 60 days",

@@ -183,8 +183,8 @@ const RegisterWalletNotice: React.FC<{ truncatedAddress: string }> = ({
       >
         Wallet detected: {truncatedAddress}
       </strong>{" "}
-      Create an account to link this wallet and access your donation history,
-      CEF portfolio, and SBT credentials across sessions.
+      Create an account to link this wallet and see your donation history across
+      sessions.
       <a
         href="/about"
         className="inline-flex items-center gap-1 hover:opacity-80 transition-opacity"

@@ -235,6 +235,32 @@ describe("CharityProfilePage", () => {
       });
     });
 
+    it("shows the registry's name and place, and none of the profile's own details", async () => {
+      mockGetProfile.mockResolvedValue({
+        ...unclaimedProfile,
+        name: "Our Own Name",
+        location: "Our Own Town",
+        website: "https://own-website.org",
+        contact_email: "own@own-website.org",
+      });
+      renderWithRoute();
+      expect(
+        (await screen.findAllByText("Test Charity Foundation")).length,
+      ).toBeGreaterThan(0);
+      expect(screen.getByText("New York, NY")).toBeInTheDocument();
+      expect(document.title).toBe("Test Charity Foundation | Give Protocol");
+      expect(document.body.innerHTML).not.toMatch(/Our Own|own-website/);
+    });
+
+    it("falls back to the profile's name when the registry has no record", async () => {
+      mockGetRecord.mockResolvedValue(null);
+      renderWithRoute();
+      expect(
+        (await screen.findAllByText("Test Charity Foundation")).length,
+      ).toBeGreaterThan(0);
+      expect(screen.queryByText("New York, NY")).not.toBeInTheDocument();
+    });
+
     it("renders request charity widget instead of donate widget", async () => {
       renderWithRoute();
       await waitFor(() => {

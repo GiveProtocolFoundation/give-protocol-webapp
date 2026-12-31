@@ -19,7 +19,6 @@ export default {
     "nav.browse": "Explorar Organizaciones",
     "nav.opportunities": "Oportunidades de Voluntariado",
     "nav.contributions": "Seguimiento de Contribuciones",
-    "nav.governance": "Gobernanza",
     "nav.dashboard": "Panel de Control",
     "nav.about": "Acerca de",
     "nav.docs": "Documentación",
@@ -510,9 +509,9 @@ export default {
     "modal.wallet.benefit1":
       "Rastree sus donaciones de manera transparente en la blockchain",
     "modal.wallet.benefit2":
-      "Reciba tokens GIVE como recompensa por sus contribuciones",
+      "Done directamente a la billetera de la organización",
     "modal.wallet.benefit3":
-      "Participe en decisiones de gobernanza del protocolo",
+      "Conserve un registro público de cada donación en cripto",
     "modal.wallet.connecting": "Conectando...",
     "modal.wallet.clickToConnect": "Clic para conectar",
     "modal.wallet.noExtension": "No se detectó extensión de billetera.",
@@ -525,11 +524,11 @@ export default {
     // Modal - wallet link
     "modal.walletLink.title": "Vincular su Billetera",
     "modal.walletLink.description":
-      "Vincule una billetera a su cuenta para donaciones on-chain, recompensas de tokens y gobernanza",
+      "Vincule una billetera a su cuenta para donar cripto directamente a organizaciones verificadas",
     "modal.walletLink.benefit1":
       "Done criptomonedas directamente a organizaciones verificadas on-chain",
-    "modal.walletLink.benefit2Pre": "Desarrolle",
-    "modal.walletLink.benefit2Post": "credenciales por sus contribuciones",
+    "modal.walletLink.benefit2":
+      "Vea sus donaciones en cripto y con tarjeta en un solo historial",
     "modal.walletLink.benefit3":
       "Inicie sesión con correo o billetera \u2014 misma cuenta",
     "modal.walletLink.buttonLinking": "Vinculando\u2026",
@@ -1081,7 +1080,7 @@ export default {
       "Filantropía radicalmente transparente para la era digital. Diseñada para generar impacto, respaldada por tecnología verificable. Cada contribución es rastreable desde el donante hasta el destino.",
     "home.hero.visionTitle": "Nuestra Visión",
     "home.hero.visionText":
-      "Give Protocol está diseñando el futuro de la generosidad con alta integridad. Aprovechamos infraestructura tecnológica avanzada para cerrar la brecha entre el capital global y el impacto local. Al integrar soporte fluido de activos digitales con métodos tradicionales de donación, estamos creando ecosistemas de financiamiento resilientes que transforman donaciones únicas en motores perpetuos de apoyo para las causas más vitales del mundo.",
+      "Give Protocol ayuda a las personas a donar con confianza. Comprobamos que cada organización benéfica es real y que la cuenta que recibe la donación le pertenece. Aceptamos activos digitales y pagos tradicionales, y cada donante conserva su propio registro.",
     "home.comingSoon": "Próximamente",
     "home.readDocs": "Leer Documentación",
     "home.features.sectionTitle":
@@ -1091,54 +1090,45 @@ export default {
     "home.features.highEfficiency.title": "Donaciones de Alta Eficiencia",
     "home.features.highEfficiency.description":
       "Contribuya directamente a organizaciones verificadas sin ambigüedad. Nuestro libro de contabilidad automatizado proporciona verificación en tiempo real, asegurando que su apoyo se destine exactamente donde más se necesita.",
-    "home.features.equityFunds.title": "Fondos de Equidad Benéfica",
-    "home.features.equityFunds.description":
-      "Vaya más allá de las donaciones puntuales contribuyendo a fondos de equidad gestionados de forma inteligente. Utilizamos estrategias digitales sofisticadas y de bajo riesgo para convertir su capital en un flujo perpetuo de financiamiento, sosteniendo misiones benéficas por generaciones.",
-    "home.features.impactFunds.title": "Fondos de Impacto",
-    "home.features.impactFunds.description":
-      "Agrupe recursos para causas específicas. Medio ambiente, educación, alivio de la pobreza: su donación amplificada a través de la acción colectiva.",
+    "home.features.programs.title": "Done a un programa",
+    "home.features.programs.description":
+      "Dirija su donación a un programa de la organización que elija. Su elección acompaña a la donación y queda registrada.",
+    "home.features.records.title": "Registros que usted conserva",
+    "home.features.records.description":
+      "Reúna sus donaciones en un solo lugar, incluidas las hechas en otros sitios. Sus registros están cifrados y solo usted puede abrirlos.",
     "home.features.verifiedOrgs.title": "Organizaciones Verificadas",
     "home.features.verifiedOrgs.description":
-      "Explore cualquier organización registrada o busque la insignia de verificación. Las organizaciones que optan por nuestro proceso de revisión obtienen verificación on-chain en la que los donantes pueden confiar.",
-    "home.features.blockchainVerified.title": "Verificado en Blockchain",
-    "home.features.blockchainVerified.description":
-      "Los tokens vinculados al alma reconocen las contribuciones voluntarias. Habilidades, horas e impacto: todo registrado permanentemente on-chain.",
+      "Explore cualquier organización registrada o busque la insignia de verificación. Para obtenerla, la organización demuestra quién es y que su cuenta o billetera le pertenece.",
+    "home.features.volunteerHours.title": "Horas de voluntariado confirmadas",
+    "home.features.volunteerHours.description":
+      "Registre el tiempo que dedica. La organización lo confirma y el registro es suyo.",
     "home.features.bridgingModes.title": "Conectando Formas de Donar",
     "home.features.bridgingModes.description":
       "Ya sea que done en USD o en activos digitales, nuestra arquitectura multirredes asegura que su contribución se mueva a la velocidad del mundo moderno.",
     "home.roles.title": "Diseñado para Todos los que Cambian el Mundo",
     "home.roles.donors.title": "Para Donantes",
     "home.roles.donors.item1": "Done en cripto o fiat — usted elige",
-    "home.roles.donors.item2": "Participación en gobernanza",
-    "home.roles.donors.item3": "Construcción de reputación on-chain",
+    "home.roles.donors.item2": "Done a un programa concreto",
+    "home.roles.donors.item3": "Conserve su propio registro de donaciones",
     "home.roles.nonprofits.title": "Para Organizaciones Sin Fines de Lucro",
     "home.roles.nonprofits.item1": "Acceda a nuevos perfiles de donantes",
-    "home.roles.nonprofits.item2": "Financiamiento sostenible mediante CEFs",
+    "home.roles.nonprofits.item2": "Una verificación, un acuerdo",
     "home.roles.nonprofits.item3": "Informes de transparencia mejorados",
     "home.roles.volunteers.title": "Para Voluntarios",
     "home.roles.volunteers.item1": "Registros de contribución verificables",
-    "home.roles.volunteers.item2":
-      "Credenciales de habilidades portátiles (SBTs)",
-    "home.roles.volunteers.item3": "Insignias de logros y reconocimiento",
-    "home.impact.title": "Fondos de Impacto Planificados",
-    "home.impact.environmental.title": "Fondo de Impacto Ambiental",
-    "home.impact.environmental.description":
-      "Apoyando la reforestación, limpieza de océanos e iniciativas de energía renovable. Donaciones agrupadas dirigidas a organizaciones ambientales verificadas que generan impacto medible.",
-    "home.impact.education.title": "Fondo de Oportunidades Educativas",
-    "home.impact.education.description":
-      "Proporcionando becas, herramientas de aprendizaje digital y capacitación docente. Financiamiento colectivo amplificado para apoyar iniciativas educativas en comunidades desatendidas.",
+    "home.roles.volunteers.item2": "Horas confirmadas por la organización",
+    "home.roles.volunteers.item3":
+      "Oportunidades de organizaciones verificadas",
     "home.cta.title": "¿Listo para Transformar la Forma de Donar?",
     "home.cta.subtitle":
       "Sea de los primeros en experimentar la filantropía transparente impulsada por blockchain. Únase a nuestra comunidad que construye un mejor futuro para las donaciones benéficas.",
     "home.cta.explore": "Explorar Causas",
     "home.nav.features": "Características",
-    "home.nav.impact": "Impacto",
     "home.nav.charities": "Organizaciones",
     "home.nav.volunteer": "Voluntariado",
     "home.footer.brand.tagline":
-      "Transformando la filantropía a través de la transparencia blockchain y el financiamiento sostenible.",
+      "Donaciones que puede comprobar, del donante a la organización.",
     "home.footer.product.title": "Producto",
-    "home.footer.product.impactFunds": "Fondos de Impacto",
     "home.footer.product.charities": "Para Organizaciones",
     "home.footer.product.volunteers": "Para Voluntarios",
     "home.footer.resources.title": "Recursos",
@@ -1625,10 +1615,15 @@ export default {
     "charity.profile.statusClaimed": "Reclamada",
     "charity.profile.statusUnclaimed":
       "No reclamada — solo datos del registro público",
-    "charity.profile.statusIrsVerified":
-      "Organización sin fines de lucro verificada por el IRS",
+    "charity.profile.noConsentNotice":
+      "{{name}} no se ha unido a Give Protocol. No ha dado su consentimiento para esta ficha ni la ha revisado. La página muestra solo registros públicos y no admite donaciones.",
     "charity.profile.requestWidget.unclaimedBody":
-      "Esta organización todavía no ha reclamado su perfil en Give Protocol. Las donaciones estarán disponibles cuando la organización reclame su perfil y complete la configuración de su billetera.",
+      "Esta organización no se ha unido a Give Protocol. Puede pedirnos que la invitemos a unirse y a confirmar sus datos.",
+    "charity.profile.requestWidget.button":
+      "Pedir que esta organización se una",
+    "charity.profile.requestWidget.receivedTitle": "Solicitud recibida",
+    "charity.profile.requestWidget.receivedMessage":
+      "Gracias. Hemos recibido su solicitud para que esta organización se una.",
     "charity.profile.rowEin": "ID fiscal",
     "charity.profile.rowName": "Nombre",
     "charity.profile.rowLocation": "Ubicación",
@@ -1907,7 +1902,7 @@ export default {
       "Una Safe requiere que varios firmantes aprueben cada transacción, proporcionando el mayor nivel de seguridad para los fondos de su organización.",
     "wallet.safe.title": "Configurar una billetera multifirma Safe",
     "wallet.designation.holdAfterClick":
-      "La billetera se activa 72 horas después de hacer clic en el enlace.",
+      "La billetera se activa 72 horas después de abrir el enlace. Si reemplaza a otra, tarda 10 días.",
     "wallet.designation.clickWithinDay":
       "Haz clic en él en un plazo de 24 horas para confirmar esta billetera.",
     "wallet.designation.firstHoldTitle": "Tu billetera se activa en {{time}}",
@@ -1918,7 +1913,9 @@ export default {
       "Las donaciones siguen llegando a tu billetera actual durante la espera. Cancela abajo si este cambio no fue autorizado.",
     "wallet.designation.newWallet": "Nueva billetera:",
     "wallet.designation.cancelHold": "Cancelar esta billetera",
-    "wallet.designation.holdStartedTitle": "Comenzó la espera de 72 horas",
+    "wallet.designation.changeNotice":
+      "Cambiar esta billetera tarda 10 días y enviamos una carta a la dirección que figura en su declaración ante el IRS. Hasta entonces, las donaciones siguen llegando a la billetera actual.",
+    "wallet.designation.holdStartedTitle": "Comenzó la retención de seguridad",
     "wallet.designation.holdStartedBody":
       "Esta billetera se activa el {{date}}. Enviamos a tus contactos un enlace para cancelarla.",
     "wallet.designation.cancelledBody":
