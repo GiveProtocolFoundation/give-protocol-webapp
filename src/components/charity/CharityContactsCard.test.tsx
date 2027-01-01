@@ -74,7 +74,6 @@ describe("CharityContactsCard", () => {
         name: "Dee",
         email: "dee@example.org",
         phone: "",
-        textConsent: false,
       },
     });
   });
@@ -86,27 +85,11 @@ describe("CharityContactsCard", () => {
     // The mocked Input leaves helperText on the input as an attribute.
     expect(
       screen.getByLabelText("Phone (optional)").getAttribute("helpertext"),
-    ).toMatch(/only if the owner of the number ticks the box/);
-    const consent = screen.getByRole("checkbox") as HTMLInputElement;
-    expect(consent.checked).toBe(false);
+    ).toMatch(/only if the new contact agrees/);
     fireEvent.submit(screen.getByRole("form"));
     expect(await screen.findByText("Refused")).toBeTruthy();
     fireEvent.click(screen.getByText("Cancel"));
     expect(screen.getByText("Bob")).toBeTruthy();
-  });
-
-  it("sends consent only when the box is ticked", async () => {
-    renderCard([representative, second]);
-    fireEvent.click((await screen.findAllByText("Change"))[0]);
-    fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.submit(screen.getByRole("form"));
-
-    await waitFor(() => {
-      expect(invoke).toHaveBeenCalled();
-    });
-    expect(invoke.mock.calls[0][1]).toMatchObject({
-      body: { textConsent: true },
-    });
   });
 
   it("shows a change on hold and cancels it", async () => {

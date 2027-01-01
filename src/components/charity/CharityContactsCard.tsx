@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Clock, Users } from "lucide-react";
-import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -210,32 +209,6 @@ interface ContactFormProps {
   onRequested: () => Promise<void>;
 }
 
-/** Optional, unticked agreement to security texts, with the legal pages. */
-function TextConsentField() {
-  const { t } = useTranslation();
-  return (
-    <div className="space-y-1 text-xs text-content-secondary">
-      <label className="flex items-start gap-2">
-        <input type="checkbox" name="textConsent" className="mt-0.5" />
-        <span>
-          {t(
-            "charity.contacts.textConsent",
-            "This is my own mobile number, and I agree to receive security text messages from Give Protocol about changes to payout details and security contacts. Message frequency varies. Message and data rates may apply. Reply STOP to end. For help, email support@giveprotocol.io. Agreeing is optional.",
-          )}
-        </span>
-      </label>
-      <p className="flex gap-3 pl-6">
-        <Link to="/legal" target="_blank" className="underline">
-          {t("charity.contacts.terms", "Terms")}
-        </Link>
-        <Link to="/privacy" target="_blank" className="underline">
-          {t("charity.contacts.privacy", "Privacy Policy")}
-        </Link>
-      </p>
-    </div>
-  );
-}
-
 /** Form to name a new contact. */
 function ContactForm({ contact, onClose, onRequested }: ContactFormProps) {
   const { t } = useTranslation();
@@ -254,7 +227,6 @@ function ContactForm({ contact, onClose, onRequested }: ContactFormProps) {
         name: String(form.get("name") ?? ""),
         email: String(form.get("email") ?? ""),
         phone: String(form.get("phone") ?? ""),
-        textConsent: form.get("textConsent") === "on",
       });
       setSending(false);
       if (result.ok) {
@@ -292,11 +264,10 @@ function ContactForm({ contact, onClose, onRequested }: ContactFormProps) {
         label={t("charity.contacts.phone", "Phone (optional)")}
         helperText={t(
           "charity.contacts.phoneHelp",
-          "We send texts only if the owner of the number ticks the box below.",
+          "This number gets texts only if the new contact agrees when they confirm their email address.",
         )}
         maxLength={200}
       />
-      <TextConsentField />
       {error !== null && (
         <p className="text-sm text-red-600" role="alert">
           {error}

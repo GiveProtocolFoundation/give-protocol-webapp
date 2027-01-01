@@ -1781,9 +1781,9 @@ export default {
     "charity.contacts.email": "電子郵件地址",
     "charity.contacts.phone": "電話（選填）",
     "charity.contacts.phoneHelp":
-      "僅當號碼持有人勾選下方方框時，我們才會傳送簡訊。",
-    "charity.contacts.textConsent":
-      "這是我本人的手機號碼，我同意接收 Give Protocol 傳送的有關收款資訊和安全聯絡人變更的安全通知簡訊。簡訊頻率不定。可能收取簡訊和數據費用。回覆 STOP 可停止接收。如需協助，請寄信至 support@giveprotocol.io。是否同意由您自願決定。",
+      "只有當新聯絡人在確認電子郵件地址時表示同意，該號碼才會收到簡訊。",
+    "charity.contactLink.textConsent":
+      "我郵件中顯示的手機號碼是我本人的號碼，我同意透過該號碼接收 Give Protocol 傳送的有關收款資訊和安全聯絡人變更的安全通知簡訊。簡訊頻率不定。可能收取簡訊和數據費用。回覆 STOP 可停止接收。如需協助，請寄信至 support@giveprotocol.io。是否同意由您自願決定。",
     "charity.contacts.terms": "條款",
     "charity.contacts.privacy": "隱私權政策",
     "privacy.texts.noMarketing":

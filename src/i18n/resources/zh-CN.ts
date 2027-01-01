@@ -1777,9 +1777,9 @@ export default {
     "charity.contacts.email": "电子邮件地址",
     "charity.contacts.phone": "电话（选填）",
     "charity.contacts.phoneHelp":
-      "仅当号码所有人勾选下方方框时，我们才会发送短信。",
-    "charity.contacts.textConsent":
-      "这是我本人的手机号码，我同意接收 Give Protocol 发送的有关收款信息和安全联系人变更的安全通知短信。短信频率不定。可能收取短信和数据费用。回复 STOP 可停止接收。如需帮助，请发送邮件至 support@giveprotocol.io。是否同意由您自愿决定。",
+      "只有当新联系人在确认邮箱时表示同意，该号码才会收到短信。",
+    "charity.contactLink.textConsent":
+      "我邮件中显示的手机号码是我本人的号码，我同意通过该号码接收 Give Protocol 发送的有关收款信息和安全联系人变更的安全通知短信。短信频率不定。可能收取短信和数据费用。回复 STOP 可停止接收。如需帮助，请发送邮件至 support@giveprotocol.io。是否同意由您自愿决定。",
     "charity.contacts.terms": "条款",
     "charity.contacts.privacy": "隐私政策",
     "privacy.texts.noMarketing":

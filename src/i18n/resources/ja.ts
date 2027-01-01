@@ -1899,9 +1899,9 @@ export default {
     "charity.contacts.email": "メールアドレス",
     "charity.contacts.phone": "電話番号（任意）",
     "charity.contacts.phoneHelp":
-      "番号の持ち主が下のボックスにチェックを入れた場合にのみ、SMSを送信します。",
-    "charity.contacts.textConsent":
-      "これは私自身の携帯電話番号であり、支払い情報とセキュリティ連絡先の変更に関する Give Protocol からのセキュリティ通知SMSの受信に同意します。配信頻度は状況により異なります。通信料がかかる場合があります。停止するには STOP と返信してください。お問い合わせは support@giveprotocol.io まで。同意は任意です。",
+      "この番号にSMSが届くのは、新しい連絡担当者がメールアドレスの確認時に同意した場合のみです。",
+    "charity.contactLink.textConsent":
+      "メールに記載された携帯電話番号は私自身のものであり、支払い情報とセキュリティ連絡先の変更に関する Give Protocol からのセキュリティ通知SMSをこの番号で受信することに同意します。配信頻度は状況により異なります。通信料がかかる場合があります。停止するには STOP と返信してください。お問い合わせは support@giveprotocol.io まで。同意は任意です。",
     "charity.contacts.terms": "利用規約",
     "charity.contacts.privacy": "プライバシーポリシー",
     "privacy.texts.noMarketing":

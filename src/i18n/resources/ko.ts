@@ -1857,9 +1857,9 @@ export default {
     "charity.contacts.email": "이메일 주소",
     "charity.contacts.phone": "전화번호(선택)",
     "charity.contacts.phoneHelp":
-      "번호 소유자가 아래 상자에 표시한 경우에만 문자를 보냅니다.",
-    "charity.contacts.textConsent":
-      "이 번호는 본인의 휴대전화 번호이며, 지급 정보 및 보안 연락처 변경에 관한 Give Protocol의 보안 문자 메시지 수신에 동의합니다. 발송 빈도는 일정하지 않습니다. 메시지 및 데이터 요금이 부과될 수 있습니다. 수신을 중단하려면 STOP이라고 답장하세요. 도움이 필요하면 support@giveprotocol.io로 이메일을 보내세요. 동의는 선택 사항입니다.",
+      "새 연락 담당자가 이메일 주소를 확인할 때 동의한 경우에만 이 번호로 문자가 발송됩니다.",
+    "charity.contactLink.textConsent":
+      "제 이메일에 표시된 휴대전화 번호는 본인의 번호이며, 지급 정보 및 보안 연락처 변경에 관한 Give Protocol의 보안 문자 메시지를 이 번호로 받는 데 동의합니다. 발송 빈도는 일정하지 않습니다. 메시지 및 데이터 요금이 부과될 수 있습니다. 수신을 중단하려면 STOP이라고 답장하세요. 도움이 필요하면 support@giveprotocol.io로 이메일을 보내세요. 동의는 선택 사항입니다.",
     "charity.contacts.terms": "이용 약관",
     "charity.contacts.privacy": "개인정보 처리방침",
     "privacy.texts.noMarketing":

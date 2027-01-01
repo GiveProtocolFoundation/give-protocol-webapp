@@ -151,9 +151,9 @@ export async function sendContactConfirmation(
     ${
       phone === null
         ? ""
-        : `<p>By confirming, you also agree to get these notices by text at
-       ${escapeHtml(phone)}. Message and data rates may apply. Reply STOP to a
-       text to end them.</p>`
+        : `<p>The number given for your text notices is ${escapeHtml(phone)}.
+       You get texts only if you tick the box on the next page. Agreeing is
+       optional.</p>`
     }
     ${button(pageUrl(env, "confirm-contact-change", token), "Confirm my email address", "#10b981")}
     <p>The change takes effect 72 hours after you confirm.</p>

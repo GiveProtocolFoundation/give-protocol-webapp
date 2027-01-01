@@ -75,8 +75,6 @@ export interface NewContact {
   name: string;
   email: string;
   phone: string | null;
-  /** The phone's owner ticked the box agreeing to security texts. */
-  textConsent: boolean;
 }
 
 /** The signed-in account making a request. */
@@ -157,17 +155,7 @@ export function parseNewContact(body: JsonBody): NewContact {
       "Enter a valid phone number. Outside the US and Canada, start with + and the country code.",
     );
   }
-  const textConsent = dialable !== null && body.textConsent === true;
-  // The second contact's number is kept for texts only, so not without consent.
-  const keptPhone =
-    body.contact === "second_contact" && !textConsent ? null : dialable;
-  return {
-    contact: body.contact,
-    name,
-    email,
-    phone: keptPhone,
-    textConsent,
-  };
+  return { contact: body.contact, name, email, phone: dialable };
 }
 
 /**
@@ -401,8 +389,8 @@ export async function requestContactChange(
       new_name: next.name,
       new_email: next.email,
       new_phone: next.phone,
-      // Only the box on the form counts; typing a number is not consent.
-      text_consent_at: next.textConsent ? now.toISOString() : null,
+      // Only the new contact can agree to texts, when they confirm.
+      text_consent_at: null,
       requested_by: requester.id,
       confirm_token_hash: await sha256Hex(token),
       confirm_expires_at: new Date(
@@ -456,6 +444,7 @@ export async function confirmContactChange(
   client: SupabaseClient,
   env: ContactEmailEnv,
   token: unknown,
+  textConsent = false,
 ): Promise<{ effectiveAt: string }> {
   if (!isToken(token)) throw new HttpError(400, "This link is not valid.");
   const startedAt = new Date();
@@ -469,6 +458,8 @@ export async function confirmContactChange(
       hold_started_at: startedAt.toISOString(),
       effective_at: effectiveAt.toISOString(),
       cancel_token_hash: await sha256Hex(cancelToken),
+      // The box on the confirmation page, ticked by the new contact.
+      text_consent_at: textConsent ? startedAt.toISOString() : null,
     })
     .eq("confirm_token_hash", await sha256Hex(token))
     .eq("status", "pending_email_confirmation")

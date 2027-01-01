@@ -1988,9 +1988,9 @@ export default {
     "charity.contacts.email": "E-Mail-Adresse",
     "charity.contacts.phone": "Telefon (optional)",
     "charity.contacts.phoneHelp":
-      "Wir senden SMS nur, wenn der Inhaber der Nummer das Kästchen unten ankreuzt.",
-    "charity.contacts.textConsent":
-      "Dies ist meine eigene Mobilnummer, und ich stimme zu, von Give Protocol Sicherheits-SMS über Änderungen an Auszahlungsdaten und Sicherheitskontakten zu erhalten. Die Häufigkeit der Nachrichten variiert. Es können Nachrichten- und Datengebühren anfallen. Antworten Sie mit STOP, um sie zu beenden. Hilfe erhalten Sie unter support@giveprotocol.io. Die Zustimmung ist freiwillig.",
+      "Diese Nummer erhält SMS nur, wenn die neue Kontaktperson beim Bestätigen ihrer E-Mail-Adresse zustimmt.",
+    "charity.contactLink.textConsent":
+      "Die in meiner E-Mail angezeigte Mobilnummer ist meine eigene, und ich stimme zu, unter ihr von Give Protocol Sicherheits-SMS über Änderungen an Auszahlungsdaten und Sicherheitskontakten zu erhalten. Die Häufigkeit der Nachrichten variiert. Es können Nachrichten- und Datengebühren anfallen. Antworten Sie mit STOP, um sie zu beenden. Hilfe erhalten Sie unter support@giveprotocol.io. Die Zustimmung ist freiwillig.",
     "charity.contacts.terms": "Nutzungsbedingungen",
     "charity.contacts.privacy": "Datenschutzerklärung",
     "privacy.texts.noMarketing":

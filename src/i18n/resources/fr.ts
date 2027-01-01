@@ -1983,9 +1983,9 @@ export default {
     "charity.contacts.email": "Adresse e-mail",
     "charity.contacts.phone": "Téléphone (facultatif)",
     "charity.contacts.phoneHelp":
-      "Nous n'envoyons des SMS que si le titulaire du numéro coche la case ci-dessous.",
-    "charity.contacts.textConsent":
-      "Ce numéro de mobile est le mien et j'accepte de recevoir de Give Protocol des SMS de sécurité sur les modifications des informations de versement et des contacts de sécurité. La fréquence des messages varie. Des frais de messagerie et de données peuvent s'appliquer. Répondez STOP pour arrêter. Pour obtenir de l'aide, écrivez à support@giveprotocol.io. L'accord est facultatif.",
+      "Ce numéro ne reçoit des SMS que si le nouveau contact l'accepte en confirmant son adresse e-mail.",
+    "charity.contactLink.textConsent":
+      "Le numéro de mobile indiqué dans mon e-mail est le mien et j'accepte d'y recevoir de Give Protocol des SMS de sécurité sur les modifications des informations de versement et des contacts de sécurité. La fréquence des messages varie. Des frais de messagerie et de données peuvent s'appliquer. Répondez STOP pour arrêter. Pour obtenir de l'aide, écrivez à support@giveprotocol.io. L'accord est facultatif.",
     "charity.contacts.terms": "Conditions",
     "charity.contacts.privacy": "Politique de confidentialité",
     "privacy.texts.noMarketing":

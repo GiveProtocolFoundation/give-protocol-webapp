@@ -27,7 +27,6 @@ export interface NewContact {
   name: string;
   email: string;
   phone?: string;
-  textConsent?: boolean;
 }
 
 /** Outcome of a request; `effectiveAt` is set once a hold has started. */
@@ -106,11 +105,13 @@ export function cancelContactChange(
  * Use a link from an email about a contact change.
  * @param action - What the link does
  * @param token - Token from the link
+ * @param textConsent - The new contact ticked the box agreeing to texts
  * @returns The outcome
  */
 export function openContactChangeLink(
   action: "confirm" | "cancel",
   token: string,
+  textConsent?: boolean,
 ): Promise<ContactChangeOutcome> {
-  return invokeContactChange({ action, token });
+  return invokeContactChange({ action, token, textConsent });
 }

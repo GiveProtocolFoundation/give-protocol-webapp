@@ -922,9 +922,9 @@ export default {
     "charity.contacts.email": "Email address",
     "charity.contacts.phone": "Phone (optional)",
     "charity.contacts.phoneHelp":
-      "We send texts only if the owner of the number ticks the box below.",
-    "charity.contacts.textConsent":
-      "This is my own mobile number, and I agree to receive security text messages from Give Protocol about changes to payout details and security contacts. Message frequency varies. Message and data rates may apply. Reply STOP to end. For help, email support@giveprotocol.io. Agreeing is optional.",
+      "This number gets texts only if the new contact agrees when they confirm their email address.",
+    "charity.contactLink.textConsent":
+      "The mobile number shown in my email is my own, and I agree to receive security text messages from Give Protocol at it about changes to payout details and security contacts. Message frequency varies. Message and data rates may apply. Reply STOP to end. For help, email support@giveprotocol.io. Agreeing is optional.",
     "charity.contacts.terms": "Terms",
     "charity.contacts.privacy": "Privacy Policy",
     "privacy.texts.noMarketing":

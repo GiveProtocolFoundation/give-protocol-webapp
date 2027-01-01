@@ -42,6 +42,22 @@ describe("ContactChangeLink", () => {
     expect(screen.queryByText("Confirm")).toBeNull();
   });
 
+  it.each([
+    [false, "leaves the box alone"],
+    [true, "ticks the box"],
+  ])("sends text consent %s when the contact %s", async (ticked) => {
+    invoke.mockResolvedValue({ data: { success: true }, error: null });
+    openLink("confirm");
+    const box = screen.getByRole("checkbox") as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    if (ticked) fireEvent.click(box);
+    fireEvent.click(screen.getByText("Confirm"));
+    expect(await screen.findByText("Email address confirmed")).toBeTruthy();
+    expect(invoke).toHaveBeenCalledWith("charity-contact-change", {
+      body: { action: "confirm", token: "tok", textConsent: ticked },
+    });
+  });
+
   it("cancels a change", async () => {
     invoke.mockResolvedValue({ data: { success: true }, error: null });
     openLink("cancel");

@@ -81,7 +81,10 @@ async function handle(body: JsonBody, req: Request): Promise<JsonBody> {
   );
 
   if (body.action === "confirm") {
-    return { ...(await confirmContactChange(client, env, body.token)) };
+    const textConsent = body.textConsent === true;
+    return {
+      ...(await confirmContactChange(client, env, body.token, textConsent)),
+    };
   }
   if (body.action === "cancel" && body.token !== undefined) {
     await cancelContactChangeByToken(client, env, body.token);

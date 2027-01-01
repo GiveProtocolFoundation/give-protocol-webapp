@@ -1949,9 +1949,9 @@ export default {
     "charity.contacts.email": "Correo electrónico",
     "charity.contacts.phone": "Teléfono (opcional)",
     "charity.contacts.phoneHelp":
-      "Enviamos mensajes de texto solo si el titular del número marca la casilla de abajo.",
-    "charity.contacts.textConsent":
-      "Este es mi propio número de móvil y acepto recibir de Give Protocol mensajes de texto de seguridad sobre cambios en los datos de pago y en los contactos de seguridad. La frecuencia de los mensajes varía. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para dejar de recibirlos. Para obtener ayuda, escribe a support@giveprotocol.io. Aceptar es opcional.",
+      "Este número recibe mensajes de texto solo si el nuevo contacto lo acepta al confirmar su correo electrónico.",
+    "charity.contactLink.textConsent":
+      "El número de móvil que aparece en mi correo es mío, y acepto recibir en él mensajes de texto de seguridad de Give Protocol sobre cambios en los datos de pago y en los contactos de seguridad. La frecuencia de los mensajes varía. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para dejar de recibirlos. Para obtener ayuda, escribe a support@giveprotocol.io. Aceptar es opcional.",
     "charity.contacts.terms": "Términos",
     "charity.contacts.privacy": "Política de privacidad",
     "privacy.texts.noMarketing":

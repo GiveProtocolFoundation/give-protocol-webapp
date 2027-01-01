@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -11,6 +11,42 @@ import {
 interface ContactChangeLinkProps {
   /** Which link in the emails leads here. */
   action: "confirm" | "cancel";
+}
+
+interface TextConsentFieldProps {
+  checked: boolean;
+  onChange: (_event: React.ChangeEvent<HTMLInputElement>) => void;
+}
+
+/** Optional, unticked agreement to security texts, with the legal pages. */
+function TextConsentField({ checked, onChange }: TextConsentFieldProps) {
+  const { t } = useTranslation();
+  return (
+    <div className="mt-4 space-y-1 text-left text-xs text-content-secondary">
+      <label className="flex items-start gap-2">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={onChange}
+          className="mt-0.5"
+        />
+        <span>
+          {t(
+            "charity.contactLink.textConsent",
+            "The mobile number shown in my email is my own, and I agree to receive security text messages from Give Protocol at it about changes to payout details and security contacts. Message frequency varies. Message and data rates may apply. Reply STOP to end. For help, email support@giveprotocol.io. Agreeing is optional.",
+          )}
+        </span>
+      </label>
+      <p className="flex gap-3 pl-6">
+        <Link to="/legal" target="_blank" className="underline">
+          {t("charity.contacts.terms", "Terms")}
+        </Link>
+        <Link to="/privacy" target="_blank" className="underline">
+          {t("charity.contacts.privacy", "Privacy Policy")}
+        </Link>
+      </p>
+    </div>
+  );
 }
 
 /**
@@ -26,11 +62,26 @@ const ContactChangeLink: React.FC<ContactChangeLinkProps> = ({ action }) => {
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<ContactChangeOutcome | null>(null);
 
+  const [textConsent, setTextConsent] = useState(false);
+
+  const handleConsent = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      setTextConsent(event.target.checked);
+    },
+    [],
+  );
+
   const handleClick = useCallback(async () => {
     setBusy(true);
-    setOutcome(await openContactChangeLink(action, token));
+    setOutcome(
+      await openContactChangeLink(
+        action,
+        token,
+        action === "confirm" ? textConsent : undefined,
+      ),
+    );
     setBusy(false);
-  }, [action, token]);
+  }, [action, token, textConsent]);
 
   const isConfirm = action === "confirm";
   let title = isConfirm
@@ -73,6 +124,9 @@ const ContactChangeLink: React.FC<ContactChangeLinkProps> = ({ action }) => {
           <p className="mt-4 text-sm text-red-600" role="alert">
             {outcome.error}
           </p>
+        )}
+        {isConfirm && outcome?.ok !== true && (
+          <TextConsentField checked={textConsent} onChange={handleConsent} />
         )}
         {outcome?.ok !== true && (
           <Button

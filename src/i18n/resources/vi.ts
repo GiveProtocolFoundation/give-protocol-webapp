@@ -1898,9 +1898,9 @@ export default {
     "charity.contacts.email": "Địa chỉ email",
     "charity.contacts.phone": "Điện thoại (không bắt buộc)",
     "charity.contacts.phoneHelp":
-      "Chúng tôi chỉ gửi tin nhắn khi chủ số điện thoại đánh dấu vào ô bên dưới.",
-    "charity.contacts.textConsent":
-      "Đây là số di động của chính tôi và tôi đồng ý nhận tin nhắn SMS bảo mật từ Give Protocol về các thay đổi đối với thông tin nhận tiền và người liên hệ bảo mật. Tần suất tin nhắn thay đổi. Có thể áp dụng cước tin nhắn và dữ liệu. Trả lời STOP để ngừng. Để được trợ giúp, hãy gửi email đến support@giveprotocol.io. Việc đồng ý là không bắt buộc.",
+      "Số này chỉ nhận tin nhắn nếu người liên hệ mới đồng ý khi xác nhận địa chỉ email.",
+    "charity.contactLink.textConsent":
+      "Số di động hiển thị trong email của tôi là số của chính tôi, và tôi đồng ý nhận tại số này tin nhắn SMS bảo mật từ Give Protocol về các thay đổi đối với thông tin nhận tiền và người liên hệ bảo mật. Tần suất tin nhắn thay đổi. Có thể áp dụng cước tin nhắn và dữ liệu. Trả lời STOP để ngừng. Để được trợ giúp, hãy gửi email đến support@giveprotocol.io. Việc đồng ý là không bắt buộc.",
     "charity.contacts.terms": "Điều khoản",
     "charity.contacts.privacy": "Chính sách quyền riêng tư",
     "privacy.texts.noMarketing":
