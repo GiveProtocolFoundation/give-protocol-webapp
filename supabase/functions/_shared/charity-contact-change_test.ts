@@ -16,11 +16,17 @@ const REQUEST = {
 
 Deno.test("stores a phone number in the format it is dialed in", () => {
   assertEquals(
-    parseNewContact({ ...REQUEST, phone: " (202) 555-0123 " }).phone,
+    parseNewContact({
+      ...REQUEST,
+      phone: " (202) 555-0123 ",
+    }).phone,
     "+12025550123",
   );
   assertEquals(
-    parseNewContact({ ...REQUEST, phone: "+44 20 7946 0958" }).phone,
+    parseNewContact({
+      ...REQUEST,
+      phone: "+44 20 7946 0958",
+    }).phone,
     "+442079460958",
   );
 });

@@ -1780,8 +1780,20 @@ export default {
     "charity.contacts.name": "姓名",
     "charity.contacts.email": "電子郵件地址",
     "charity.contacts.phone": "電話（選填）",
-    "charity.contacts.phoneConsent":
-      "新增手機號碼即表示您確認該號碼的持有人同意接收 Give Protocol 傳送的安全通知簡訊。可能會產生簡訊和數據費用。回覆 STOP 即可停止接收。",
+    "charity.contacts.phoneHelp":
+      "只有當新聯絡人在確認電子郵件地址時表示同意，該號碼才會收到簡訊。",
+    "charity.contactLink.textConsent":
+      "我郵件中顯示的手機號碼是我本人的號碼，我同意透過該號碼接收 Give Protocol 傳送的有關收款資訊和安全聯絡人變更的安全通知簡訊。簡訊頻率不定。可能收取簡訊和數據費用。回覆 STOP 可停止接收。如需協助，請寄信至 support@giveprotocol.io。是否同意由您自願決定。",
+    "charity.contacts.terms": "條款",
+    "charity.contacts.privacy": "隱私權政策",
+    "privacy.texts.noMarketing":
+      "我們不會為行銷目的向第三方或關係企業出售或分享手機號碼或簡訊同意資訊。",
+    "legal.sms.title": "6. 安全通知簡訊",
+    "legal.sms.program":
+      "Give Protocol 會就收款資訊和安全聯絡人的變更，向慈善機構的授權代表和第二聯絡人傳送安全通知簡訊。只有在您為本人手機號碼表示同意後才會收到。同意與否完全自願，也不是使用本平台的條件。",
+    "legal.sms.choices":
+      "簡訊頻率依帳戶活動而異。可能收取簡訊和數據費用。回覆 STOP 可停止接收。如需協助，請寄信至 support@giveprotocol.io。電信業者對延遲或未送達的簡訊不承擔責任。",
+    "legal.sms.privacy": "我們的隱私權政策說明了我們如何處理手機號碼。",
     "charity.contacts.request": "申請變更",
     "charity.contacts.loadError": "無法載入您的聯絡人。",
     "charity.contactLink.confirmTitle": "確認您的電子郵件地址",

@@ -921,8 +921,21 @@ export default {
     "charity.contacts.name": "Full name",
     "charity.contacts.email": "Email address",
     "charity.contacts.phone": "Phone (optional)",
-    "charity.contacts.phoneConsent":
-      "By adding a mobile number, you confirm its owner agrees to get security notices by text from Give Protocol. Message and data rates may apply. Reply STOP to end.",
+    "charity.contacts.phoneHelp":
+      "This number gets texts only if the new contact agrees when they confirm their email address.",
+    "charity.contactLink.textConsent":
+      "The mobile number shown in my email is my own, and I agree to receive security text messages from Give Protocol at it about changes to payout details and security contacts. Message frequency varies. Message and data rates may apply. Reply STOP to end. For help, email support@giveprotocol.io. Agreeing is optional.",
+    "charity.contacts.terms": "Terms",
+    "charity.contacts.privacy": "Privacy Policy",
+    "privacy.texts.noMarketing":
+      "We do not sell or share mobile numbers or text message consent with third parties or affiliates for marketing.",
+    "legal.sms.title": "6. SECURITY TEXT MESSAGES",
+    "legal.sms.program":
+      "Give Protocol sends security text messages to a charity's authorized representative and second contact about changes to payout details and security contacts. You receive them only if you agree for your own mobile number. Agreeing is optional and is not a condition of using the platform.",
+    "legal.sms.choices":
+      "Message frequency varies with activity on the account. Message and data rates may apply. Reply STOP to end texts. For help, email support@giveprotocol.io. Carriers are not liable for delayed or undelivered messages.",
+    "legal.sms.privacy":
+      "Our Privacy Policy explains how we handle mobile numbers.",
     "charity.contacts.request": "Request change",
     "charity.contacts.loadError": "Could not load your contacts.",
     "charity.contactLink.confirmTitle": "Confirm your email address",

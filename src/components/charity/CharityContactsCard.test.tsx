@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import type { CharityContact } from "@/services/charityContactService";
 import { CharityContactsCard } from "./CharityContactsCard";
@@ -37,7 +38,11 @@ const second: CharityContact = {
  */
 function renderCard(contacts: CharityContact[]): void {
   rpc.mockResolvedValue({ data: contacts, error: null });
-  render(<CharityContactsCard />);
+  render(
+    <MemoryRouter>
+      <CharityContactsCard />
+    </MemoryRouter>,
+  );
 }
 
 describe("CharityContactsCard", () => {
@@ -80,7 +85,7 @@ describe("CharityContactsCard", () => {
     // The mocked Input leaves helperText on the input as an attribute.
     expect(
       screen.getByLabelText("Phone (optional)").getAttribute("helpertext"),
-    ).toMatch(/agrees to get security notices by text/);
+    ).toMatch(/only if the new contact agrees/);
     fireEvent.submit(screen.getByRole("form"));
     expect(await screen.findByText("Refused")).toBeTruthy();
     fireEvent.click(screen.getByText("Cancel"));
@@ -127,7 +132,11 @@ describe("CharityContactsCard", () => {
 
   it("says when the contacts cannot be loaded", async () => {
     rpc.mockResolvedValue({ data: null, error: { message: "down" } });
-    render(<CharityContactsCard />);
+    render(
+      <MemoryRouter>
+        <CharityContactsCard />
+      </MemoryRouter>,
+    );
     expect(
       await screen.findByText("Could not load your contacts."),
     ).toBeTruthy();

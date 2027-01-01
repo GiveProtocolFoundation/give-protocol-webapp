@@ -1982,8 +1982,21 @@ export default {
     "charity.contacts.name": "Nom complet",
     "charity.contacts.email": "Adresse e-mail",
     "charity.contacts.phone": "Téléphone (facultatif)",
-    "charity.contacts.phoneConsent":
-      "En ajoutant un numéro de mobile, vous confirmez que son titulaire accepte de recevoir des avis de sécurité par SMS de Give Protocol. Des frais de messages et de données peuvent s’appliquer. Répondez STOP pour ne plus en recevoir.",
+    "charity.contacts.phoneHelp":
+      "Ce numéro ne reçoit des SMS que si le nouveau contact l'accepte en confirmant son adresse e-mail.",
+    "charity.contactLink.textConsent":
+      "Le numéro de mobile indiqué dans mon e-mail est le mien et j'accepte d'y recevoir de Give Protocol des SMS de sécurité sur les modifications des informations de versement et des contacts de sécurité. La fréquence des messages varie. Des frais de messagerie et de données peuvent s'appliquer. Répondez STOP pour arrêter. Pour obtenir de l'aide, écrivez à support@giveprotocol.io. L'accord est facultatif.",
+    "charity.contacts.terms": "Conditions",
+    "charity.contacts.privacy": "Politique de confidentialité",
+    "privacy.texts.noMarketing":
+      "Nous ne vendons ni ne partageons les numéros de mobile ou le consentement aux SMS avec des tiers ou des sociétés affiliées à des fins de marketing.",
+    "legal.sms.title": "6. SMS DE SÉCURITÉ",
+    "legal.sms.program":
+      "Give Protocol envoie des SMS de sécurité au représentant autorisé et au second contact d'une association sur les modifications des informations de versement et des contacts de sécurité. Vous ne les recevez que si vous donnez votre accord pour votre propre numéro de mobile. L'accord est facultatif et ne conditionne pas l'utilisation de la plateforme.",
+    "legal.sms.choices":
+      "La fréquence des messages dépend de l'activité du compte. Des frais de messagerie et de données peuvent s'appliquer. Répondez STOP pour arrêter les SMS. Pour obtenir de l'aide, écrivez à support@giveprotocol.io. Les opérateurs ne sont pas responsables des messages retardés ou non remis.",
+    "legal.sms.privacy":
+      "Notre politique de confidentialité explique comment nous traitons les numéros de mobile.",
     "charity.contacts.request": "Demander le changement",
     "charity.contacts.loadError": "Impossible de charger vos contacts.",
     "charity.contactLink.confirmTitle": "Confirmez votre adresse e-mail",

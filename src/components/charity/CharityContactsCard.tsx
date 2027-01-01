@@ -263,8 +263,8 @@ function ContactForm({ contact, onClose, onRequested }: ContactFormProps) {
         type="tel"
         label={t("charity.contacts.phone", "Phone (optional)")}
         helperText={t(
-          "charity.contacts.phoneConsent",
-          "By adding a mobile number, you confirm its owner agrees to get security notices by text from Give Protocol. Message and data rates may apply. Reply STOP to end.",
+          "charity.contacts.phoneHelp",
+          "This number gets texts only if the new contact agrees when they confirm their email address.",
         )}
         maxLength={200}
       />

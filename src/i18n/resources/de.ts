@@ -1987,8 +1987,21 @@ export default {
     "charity.contacts.name": "Vollständiger Name",
     "charity.contacts.email": "E-Mail-Adresse",
     "charity.contacts.phone": "Telefon (optional)",
-    "charity.contacts.phoneConsent":
-      "Mit der Angabe einer Mobilnummer bestätigen Sie, dass deren Inhaber Sicherheitshinweise von Give Protocol per SMS erhalten möchte. Es können Nachrichten- und Datengebühren anfallen. Zum Beenden mit STOP antworten.",
+    "charity.contacts.phoneHelp":
+      "Diese Nummer erhält SMS nur, wenn die neue Kontaktperson beim Bestätigen ihrer E-Mail-Adresse zustimmt.",
+    "charity.contactLink.textConsent":
+      "Die in meiner E-Mail angezeigte Mobilnummer ist meine eigene, und ich stimme zu, unter ihr von Give Protocol Sicherheits-SMS über Änderungen an Auszahlungsdaten und Sicherheitskontakten zu erhalten. Die Häufigkeit der Nachrichten variiert. Es können Nachrichten- und Datengebühren anfallen. Antworten Sie mit STOP, um sie zu beenden. Hilfe erhalten Sie unter support@giveprotocol.io. Die Zustimmung ist freiwillig.",
+    "charity.contacts.terms": "Nutzungsbedingungen",
+    "charity.contacts.privacy": "Datenschutzerklärung",
+    "privacy.texts.noMarketing":
+      "Wir verkaufen Mobilnummern oder SMS-Einwilligungen nicht und geben sie nicht zu Marketingzwecken an Dritte oder verbundene Unternehmen weiter.",
+    "legal.sms.title": "6. SICHERHEITS-SMS",
+    "legal.sms.program":
+      "Give Protocol sendet dem bevollmächtigten Vertreter und der zweiten Kontaktperson einer gemeinnützigen Organisation Sicherheits-SMS über Änderungen an Auszahlungsdaten und Sicherheitskontakten. Sie erhalten diese nur, wenn Sie für Ihre eigene Mobilnummer zustimmen. Die Zustimmung ist freiwillig und keine Voraussetzung für die Nutzung der Plattform.",
+    "legal.sms.choices":
+      "Die Häufigkeit der Nachrichten hängt von der Aktivität im Konto ab. Es können Nachrichten- und Datengebühren anfallen. Antworten Sie mit STOP, um die SMS zu beenden. Hilfe erhalten Sie unter support@giveprotocol.io. Mobilfunkanbieter haften nicht für verspätete oder nicht zugestellte Nachrichten.",
+    "legal.sms.privacy":
+      "Unsere Datenschutzerklärung beschreibt, wie wir mit Mobilnummern umgehen.",
     "charity.contacts.request": "Änderung beantragen",
     "charity.contacts.loadError": "Ihre Kontakte konnten nicht geladen werden.",
     "charity.contactLink.confirmTitle": "Bestätigen Sie Ihre E-Mail-Adresse",

@@ -1897,8 +1897,21 @@ export default {
     "charity.contacts.name": "Họ và tên",
     "charity.contacts.email": "Địa chỉ email",
     "charity.contacts.phone": "Điện thoại (không bắt buộc)",
-    "charity.contacts.phoneConsent":
-      "Khi thêm số di động, bạn xác nhận chủ số đồng ý nhận thông báo bảo mật qua tin nhắn SMS từ Give Protocol. Có thể áp dụng cước tin nhắn và dữ liệu. Trả lời STOP để ngừng nhận.",
+    "charity.contacts.phoneHelp":
+      "Số này chỉ nhận tin nhắn nếu người liên hệ mới đồng ý khi xác nhận địa chỉ email.",
+    "charity.contactLink.textConsent":
+      "Số di động hiển thị trong email của tôi là số của chính tôi, và tôi đồng ý nhận tại số này tin nhắn SMS bảo mật từ Give Protocol về các thay đổi đối với thông tin nhận tiền và người liên hệ bảo mật. Tần suất tin nhắn thay đổi. Có thể áp dụng cước tin nhắn và dữ liệu. Trả lời STOP để ngừng. Để được trợ giúp, hãy gửi email đến support@giveprotocol.io. Việc đồng ý là không bắt buộc.",
+    "charity.contacts.terms": "Điều khoản",
+    "charity.contacts.privacy": "Chính sách quyền riêng tư",
+    "privacy.texts.noMarketing":
+      "Chúng tôi không bán hoặc chia sẻ số di động hay sự đồng ý nhận tin nhắn cho bên thứ ba hoặc công ty liên kết để tiếp thị.",
+    "legal.sms.title": "6. TIN NHẮN SMS BẢO MẬT",
+    "legal.sms.program":
+      "Give Protocol gửi tin nhắn SMS bảo mật cho người đại diện được ủy quyền và người liên hệ thứ hai của tổ chức từ thiện về các thay đổi đối với thông tin nhận tiền và người liên hệ bảo mật. Bạn chỉ nhận được khi đồng ý cho số di động của chính mình. Việc đồng ý là không bắt buộc và không phải điều kiện để sử dụng nền tảng.",
+    "legal.sms.choices":
+      "Tần suất tin nhắn thay đổi theo hoạt động của tài khoản. Có thể áp dụng cước tin nhắn và dữ liệu. Trả lời STOP để ngừng nhận. Để được trợ giúp, hãy gửi email đến support@giveprotocol.io. Nhà mạng không chịu trách nhiệm về tin nhắn bị trễ hoặc không đến.",
+    "legal.sms.privacy":
+      "Chính sách quyền riêng tư của chúng tôi giải thích cách chúng tôi xử lý số di động.",
     "charity.contacts.request": "Yêu cầu thay đổi",
     "charity.contacts.loadError": "Không thể tải danh sách liên hệ của bạn.",
     "charity.contactLink.confirmTitle": "Xác nhận địa chỉ email của bạn",

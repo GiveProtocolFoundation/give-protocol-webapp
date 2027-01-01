@@ -389,8 +389,8 @@ export async function requestContactChange(
       new_name: next.name,
       new_email: next.email,
       new_phone: next.phone,
-      // The form asks for consent to texts beside the phone field.
-      text_consent_at: next.phone ? now.toISOString() : null,
+      // Only the new contact can agree to texts, when they confirm.
+      text_consent_at: null,
       requested_by: requester.id,
       confirm_token_hash: await sha256Hex(token),
       confirm_expires_at: new Date(
@@ -444,6 +444,7 @@ export async function confirmContactChange(
   client: SupabaseClient,
   env: ContactEmailEnv,
   token: unknown,
+  textConsent = false,
 ): Promise<{ effectiveAt: string }> {
   if (!isToken(token)) throw new HttpError(400, "This link is not valid.");
   const startedAt = new Date();
@@ -457,6 +458,8 @@ export async function confirmContactChange(
       hold_started_at: startedAt.toISOString(),
       effective_at: effectiveAt.toISOString(),
       cancel_token_hash: await sha256Hex(cancelToken),
+      // The box on the confirmation page, ticked by the new contact.
+      text_consent_at: textConsent ? startedAt.toISOString() : null,
     })
     .eq("confirm_token_hash", await sha256Hex(token))
     .eq("status", "pending_email_confirmation")

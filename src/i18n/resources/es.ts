@@ -1948,8 +1948,21 @@ export default {
     "charity.contacts.name": "Nombre completo",
     "charity.contacts.email": "Correo electrónico",
     "charity.contacts.phone": "Teléfono (opcional)",
-    "charity.contacts.phoneConsent":
-      "Al añadir un número de móvil, confirmas que su titular acepta recibir avisos de seguridad por SMS de Give Protocol. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para dejar de recibirlos.",
+    "charity.contacts.phoneHelp":
+      "Este número recibe mensajes de texto solo si el nuevo contacto lo acepta al confirmar su correo electrónico.",
+    "charity.contactLink.textConsent":
+      "El número de móvil que aparece en mi correo es mío, y acepto recibir en él mensajes de texto de seguridad de Give Protocol sobre cambios en los datos de pago y en los contactos de seguridad. La frecuencia de los mensajes varía. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para dejar de recibirlos. Para obtener ayuda, escribe a support@giveprotocol.io. Aceptar es opcional.",
+    "charity.contacts.terms": "Términos",
+    "charity.contacts.privacy": "Política de privacidad",
+    "privacy.texts.noMarketing":
+      "No vendemos ni compartimos números de móvil ni el consentimiento para mensajes de texto con terceros o filiales con fines de marketing.",
+    "legal.sms.title": "6. MENSAJES DE TEXTO DE SEGURIDAD",
+    "legal.sms.program":
+      "Give Protocol envía mensajes de texto de seguridad al representante autorizado y al segundo contacto de una organización benéfica sobre cambios en los datos de pago y en los contactos de seguridad. Solo los recibes si das tu consentimiento para tu propio número de móvil. Aceptar es opcional y no es una condición para usar la plataforma.",
+    "legal.sms.choices":
+      "La frecuencia de los mensajes varía según la actividad de la cuenta. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para dejar de recibirlos. Para obtener ayuda, escribe a support@giveprotocol.io. Los operadores no son responsables de los mensajes retrasados o no entregados.",
+    "legal.sms.privacy":
+      "Nuestra Política de privacidad explica cómo tratamos los números de móvil.",
     "charity.contacts.request": "Solicitar cambio",
     "charity.contacts.loadError": "No se pudieron cargar tus contactos.",
     "charity.contactLink.confirmTitle": "Confirma tu correo electrónico",

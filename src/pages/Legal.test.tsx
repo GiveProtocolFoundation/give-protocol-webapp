@@ -12,4 +12,10 @@ describe("Legal", () => {
     const { container } = render(<Legal />);
     expect(container.textContent).toContain("TERMS AND CONDITIONS");
   });
+
+  it("should describe the security text messages", () => {
+    const { container } = render(<Legal />);
+    expect(container.textContent).toContain("SECURITY TEXT MESSAGES");
+    expect(container.textContent).toContain("Reply STOP");
+  });
 });
