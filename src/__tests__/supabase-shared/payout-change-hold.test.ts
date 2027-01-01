@@ -54,6 +54,16 @@ describe("72-hour payout hold", () => {
     );
   });
 
+  it("lets the web app call confirm and cancel from the email link", () => {
+    // supabase-js sends these headers; the browser blocks the call when the
+    // function does not allow every one of them.
+    for (const source of [confirmSource, cancelSource]) {
+      expect(source).toMatch(
+        /"Access-Control-Allow-Headers":\s+"authorization, x-client-info, apikey, content-type"/,
+      );
+    }
+  });
+
   it("does not use up a cancel link before the cancel succeeds", () => {
     expect(cancelSource).not.toContain("used_at: ");
   });
