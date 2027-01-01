@@ -1898,8 +1898,21 @@ export default {
     "charity.contacts.name": "氏名",
     "charity.contacts.email": "メールアドレス",
     "charity.contacts.phone": "電話番号（任意）",
-    "charity.contacts.phoneConsent":
-      "携帯電話番号を追加すると、その番号の所有者がGive ProtocolからのSMSによるセキュリティ通知の受信に同意していることを確認したものとみなされます。メッセージ料金とデータ通信料がかかる場合があります。停止するにはSTOPと返信してください。",
+    "charity.contacts.phoneHelp":
+      "番号の持ち主が下のボックスにチェックを入れた場合にのみ、SMSを送信します。",
+    "charity.contacts.textConsent":
+      "これは私自身の携帯電話番号であり、支払い情報とセキュリティ連絡先の変更に関する Give Protocol からのセキュリティ通知SMSの受信に同意します。配信頻度は状況により異なります。通信料がかかる場合があります。停止するには STOP と返信してください。お問い合わせは support@giveprotocol.io まで。同意は任意です。",
+    "charity.contacts.terms": "利用規約",
+    "charity.contacts.privacy": "プライバシーポリシー",
+    "privacy.texts.noMarketing":
+      "当団体は、携帯電話番号やSMS受信の同意情報を、マーケティング目的で第三者や関連会社に販売・共有しません。",
+    "legal.sms.title": "6. セキュリティ通知SMS",
+    "legal.sms.program":
+      "Give Protocol は、支払い情報とセキュリティ連絡先の変更に関するセキュリティ通知SMSを、慈善団体の権限ある代表者と第二連絡担当者に送信します。ご自身の携帯電話番号について同意した場合にのみ届きます。同意は任意であり、プラットフォーム利用の条件ではありません。",
+    "legal.sms.choices":
+      "配信頻度はアカウントの利用状況により異なります。通信料がかかる場合があります。停止するには STOP と返信してください。お問い合わせは support@giveprotocol.io まで。通信事業者は、遅延または未達のメッセージについて責任を負いません。",
+    "legal.sms.privacy":
+      "携帯電話番号の取り扱いはプライバシーポリシーをご覧ください。",
     "charity.contacts.request": "変更を申請",
     "charity.contacts.loadError": "連絡先を読み込めませんでした。",
     "charity.contactLink.confirmTitle": "メールアドレスを確認",

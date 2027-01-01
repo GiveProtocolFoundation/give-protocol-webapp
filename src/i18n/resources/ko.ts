@@ -1856,8 +1856,21 @@ export default {
     "charity.contacts.name": "성명",
     "charity.contacts.email": "이메일 주소",
     "charity.contacts.phone": "전화번호(선택)",
-    "charity.contacts.phoneConsent":
-      "휴대전화 번호를 추가하면 해당 번호의 소유자가 Give Protocol의 보안 알림 문자 수신에 동의했음을 확인하는 것입니다. 메시지 및 데이터 요금이 부과될 수 있습니다. 수신을 중단하려면 STOP이라고 회신하세요.",
+    "charity.contacts.phoneHelp":
+      "번호 소유자가 아래 상자에 표시한 경우에만 문자를 보냅니다.",
+    "charity.contacts.textConsent":
+      "이 번호는 본인의 휴대전화 번호이며, 지급 정보 및 보안 연락처 변경에 관한 Give Protocol의 보안 문자 메시지 수신에 동의합니다. 발송 빈도는 일정하지 않습니다. 메시지 및 데이터 요금이 부과될 수 있습니다. 수신을 중단하려면 STOP이라고 답장하세요. 도움이 필요하면 support@giveprotocol.io로 이메일을 보내세요. 동의는 선택 사항입니다.",
+    "charity.contacts.terms": "이용 약관",
+    "charity.contacts.privacy": "개인정보 처리방침",
+    "privacy.texts.noMarketing":
+      "당사는 마케팅 목적으로 휴대전화 번호나 문자 수신 동의를 제3자 또는 계열사에 판매하거나 공유하지 않습니다.",
+    "legal.sms.title": "6. 보안 문자 메시지",
+    "legal.sms.program":
+      "Give Protocol은 지급 정보 및 보안 연락처 변경에 관한 보안 문자 메시지를 자선단체의 권한 있는 대표자와 두 번째 연락 담당자에게 보냅니다. 본인의 휴대전화 번호에 대해 동의한 경우에만 받게 됩니다. 동의는 선택 사항이며 플랫폼 이용 조건이 아닙니다.",
+    "legal.sms.choices":
+      "발송 빈도는 계정 활동에 따라 다릅니다. 메시지 및 데이터 요금이 부과될 수 있습니다. 수신을 중단하려면 STOP이라고 답장하세요. 도움이 필요하면 support@giveprotocol.io로 이메일을 보내세요. 통신사는 지연되거나 전달되지 않은 메시지에 책임을 지지 않습니다.",
+    "legal.sms.privacy":
+      "휴대전화 번호 처리 방법은 개인정보 처리방침에 설명되어 있습니다.",
     "charity.contacts.request": "변경 요청",
     "charity.contacts.loadError": "연락처를 불러올 수 없습니다.",
     "charity.contactLink.confirmTitle": "이메일 주소 확인",

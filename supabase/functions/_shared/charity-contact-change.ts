@@ -75,6 +75,8 @@ export interface NewContact {
   name: string;
   email: string;
   phone: string | null;
+  /** The phone's owner ticked the box agreeing to security texts. */
+  textConsent: boolean;
 }
 
 /** The signed-in account making a request. */
@@ -155,7 +157,17 @@ export function parseNewContact(body: JsonBody): NewContact {
       "Enter a valid phone number. Outside the US and Canada, start with + and the country code.",
     );
   }
-  return { contact: body.contact, name, email, phone: dialable };
+  const textConsent = dialable !== null && body.textConsent === true;
+  // The second contact's number is kept for texts only, so not without consent.
+  const keptPhone =
+    body.contact === "second_contact" && !textConsent ? null : dialable;
+  return {
+    contact: body.contact,
+    name,
+    email,
+    phone: keptPhone,
+    textConsent,
+  };
 }
 
 /**
@@ -389,8 +401,8 @@ export async function requestContactChange(
       new_name: next.name,
       new_email: next.email,
       new_phone: next.phone,
-      // The form asks for consent to texts beside the phone field.
-      text_consent_at: next.phone ? now.toISOString() : null,
+      // Only the box on the form counts; typing a number is not consent.
+      text_consent_at: next.textConsent ? now.toISOString() : null,
       requested_by: requester.id,
       confirm_token_hash: await sha256Hex(token),
       confirm_expires_at: new Date(

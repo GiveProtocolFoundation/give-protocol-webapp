@@ -27,6 +27,7 @@ export interface NewContact {
   name: string;
   email: string;
   phone?: string;
+  textConsent?: boolean;
 }
 
 /** Outcome of a request; `effectiveAt` is set once a hold has started. */

@@ -1776,8 +1776,20 @@ export default {
     "charity.contacts.name": "姓名",
     "charity.contacts.email": "电子邮件地址",
     "charity.contacts.phone": "电话（选填）",
-    "charity.contacts.phoneConsent":
-      "添加手机号码即表示您确认该号码的所有者同意接收 Give Protocol 发送的安全通知短信。可能会产生短信和流量费用。回复 STOP 即可停止接收。",
+    "charity.contacts.phoneHelp":
+      "仅当号码所有人勾选下方方框时，我们才会发送短信。",
+    "charity.contacts.textConsent":
+      "这是我本人的手机号码，我同意接收 Give Protocol 发送的有关收款信息和安全联系人变更的安全通知短信。短信频率不定。可能收取短信和数据费用。回复 STOP 可停止接收。如需帮助，请发送邮件至 support@giveprotocol.io。是否同意由您自愿决定。",
+    "charity.contacts.terms": "条款",
+    "charity.contacts.privacy": "隐私政策",
+    "privacy.texts.noMarketing":
+      "我们不会出于营销目的向第三方或关联公司出售或分享手机号码或短信同意信息。",
+    "legal.sms.title": "6. 安全通知短信",
+    "legal.sms.program":
+      "Give Protocol 会就收款信息和安全联系人的变更，向慈善机构的授权代表和第二联系人发送安全通知短信。只有在您为本人手机号码表示同意后才会收到。同意与否完全自愿，也不是使用本平台的条件。",
+    "legal.sms.choices":
+      "短信频率因账户活动而异。可能收取短信和数据费用。回复 STOP 可停止接收。如需帮助，请发送邮件至 support@giveprotocol.io。运营商对延迟或未送达的短信不承担责任。",
+    "legal.sms.privacy": "我们的隐私政策说明了我们如何处理手机号码。",
     "charity.contacts.request": "申请变更",
     "charity.contacts.loadError": "无法加载您的联系人。",
     "charity.contactLink.confirmTitle": "确认您的电子邮件地址",

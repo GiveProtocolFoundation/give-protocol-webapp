@@ -2,6 +2,39 @@ import React from "react";
 import { StaticPageLayout } from "@/components/layout/StaticPageLayout";
 import { ImportantNotice } from "@/components/ui/ImportantNotice";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useTranslation } from "@/hooks/useTranslation";
+
+/**
+ * Section 6: the security text message program.
+ *
+ * @returns The section.
+ */
+const SecurityTextTerms: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <section>
+      <h2>{t("legal.sms.title", "6. SECURITY TEXT MESSAGES")}</h2>
+      <p>
+        {t(
+          "legal.sms.program",
+          "Give Protocol sends security text messages to a charity's authorized representative and second contact about changes to payout details and security contacts. You receive them only if you agree for your own mobile number. Agreeing is optional and is not a condition of using the platform.",
+        )}
+      </p>
+      <p>
+        {t(
+          "legal.sms.choices",
+          "Message frequency varies with activity on the account. Message and data rates may apply. Reply STOP to end texts. For help, email support@giveprotocol.io. Carriers are not liable for delayed or undelivered messages.",
+        )}
+      </p>
+      <p>
+        {t(
+          "legal.sms.privacy",
+          "Our Privacy Policy explains how we handle mobile numbers.",
+        )}
+      </p>
+    </section>
+  );
+};
 
 /** Terms and conditions page for the Give Protocol platform. */
 export const Legal: React.FC = () => {
@@ -238,6 +271,8 @@ export const Legal: React.FC = () => {
       </section>
 
       {/* Continue with remaining sections... I'll add the rest in the next part to keep the file manageable */}
+
+      <SecurityTextTerms />
 
       <section className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
         <p>

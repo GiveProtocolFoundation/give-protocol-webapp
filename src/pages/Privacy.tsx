@@ -479,6 +479,10 @@ const CharityNoticeProviders: React.FC = () => {
         {t(
           "privacy.texts.body",
           "If a charity's authorized representative or second contact gives a phone number and agrees to security texts, we may send messages about changes to payout details or security contacts through Twilio Inc. (United States), which receives the phone number and the message.",
+        )}{" "}
+        {t(
+          "privacy.texts.noMarketing",
+          "We do not sell or share mobile numbers or text message consent with third parties or affiliates for marketing.",
         )}
       </p>
     </>
