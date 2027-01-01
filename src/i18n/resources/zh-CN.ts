@@ -1600,6 +1600,12 @@ export default {
     "privacy.texts.title": "发给慈善机构联系人的安全短信（Twilio）。",
     "privacy.texts.body":
       "如果慈善机构的授权代表或第二联系人提供了电话号码并同意接收安全短信，我们可能通过 Twilio Inc.（美国）发送有关收款信息或安全联系人变更的消息，该公司会收到电话号码和消息内容。",
+    "privacy.transfers.letters.title": "安全通知信件（Lob）",
+    "privacy.transfers.letters.body":
+      "第5.2节所列数据由位于美国的 Lob.com, Inc. 处理。如适用欧盟或英国的数据保护法，该传输受 Lob《数据处理协议》中欧盟委员会标准合同条款的保障（GDPR第46条第2款(c)项）。",
+    "privacy.transfers.texts.title": "安全通知短信（Twilio）",
+    "privacy.transfers.texts.body":
+      "第5.2节所列数据由位于美国的 Twilio Inc. 处理。如适用欧盟或英国的数据保护法，该传输受欧盟-美国数据隐私框架（含英国扩展）或 Twilio《数据保护附录》中的标准合同条款保障（GDPR第45条和第46条第2款(c)项）。",
     "privacy.security.auditLog":
       "作为GDPR第32条规定的技术措施，我们记录并监控对个人数据的管理访问——包括所执行的操作及其发生时间——以检测未经授权的访问、证明问责制，并在万一发生个人数据泄露（第34条）时重建事件。捐赠者的个人数据不会被复制到这些管理访问日志中。管理访问日志与§7.1中描述的身份验证和安全日志不同；其保留期限由我们的内部处理活动记录管理。",
 

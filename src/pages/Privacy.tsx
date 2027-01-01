@@ -976,6 +976,42 @@ const SectionYourRights: React.FC = () => (
   </section>
 );
 
+/**
+ * Section 9.2 entries for the letter and text message providers.
+ *
+ * @returns The two list items.
+ */
+const CharityNoticeTransfers: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <li>
+        <strong>
+          {t("privacy.transfers.letters.title", "Security letters (Lob)")}
+        </strong>
+        :{" "}
+        {t(
+          "privacy.transfers.letters.body",
+          "the data listed in Section 5.2 is processed by Lob.com, Inc. in the United States. Where EU or UK data protection law applies, the transfer is covered by the European Commission's Standard Contractual Clauses under Lob's Data Processing Agreement (Art. 46(2)(c) GDPR).",
+        )}
+      </li>
+      <li>
+        <strong>
+          {t(
+            "privacy.transfers.texts.title",
+            "Security text messages (Twilio)",
+          )}
+        </strong>
+        :{" "}
+        {t(
+          "privacy.transfers.texts.body",
+          "the data listed in Section 5.2 is processed by Twilio Inc. in the United States. Where EU or UK data protection law applies, the transfer is covered by the EU-US Data Privacy Framework (including its UK Extension) or by the Standard Contractual Clauses in Twilio's Data Protection Addendum (Art. 45 and Art. 46(2)(c) GDPR).",
+        )}
+      </li>
+    </>
+  );
+};
+
 /** Renders the international data transfers section of the privacy policy. */
 const SectionInternationalTransfers: React.FC = () => (
   <section>
@@ -1092,6 +1128,7 @@ const SectionInternationalTransfers: React.FC = () => (
         into our Data Processing Agreement with Resend (Art. 46(2)(c) GDPR), and
         applies only to users who receive a transactional email from us.
       </li>
+      <CharityNoticeTransfers />
       <li>
         <strong>Analytics (Google Analytics 4, if active)</strong>: where we
         operate analytics that transmit usage data to Google in the United

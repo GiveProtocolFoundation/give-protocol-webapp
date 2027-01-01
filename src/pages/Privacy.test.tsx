@@ -48,4 +48,10 @@ describe("Privacy", () => {
       "Security text messages to charity contacts (Twilio)",
     );
   });
+
+  it("covers the letter and text message transfers", () => {
+    const { container } = render(<Privacy />);
+    expect(container.textContent).toContain("Security letters (Lob)");
+    expect(container.textContent).toContain("Security text messages (Twilio)");
+  });
 });

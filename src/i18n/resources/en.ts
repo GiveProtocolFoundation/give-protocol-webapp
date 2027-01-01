@@ -2181,6 +2181,12 @@ export default {
       "Security text messages to charity contacts (Twilio).",
     "privacy.texts.body":
       "If a charity's authorized representative or second contact gives a phone number and agrees to security texts, we may send messages about changes to payout details or security contacts through Twilio Inc. (United States), which receives the phone number and the message.",
+    "privacy.transfers.letters.title": "Security letters (Lob)",
+    "privacy.transfers.letters.body":
+      "the data listed in Section 5.2 is processed by Lob.com, Inc. in the United States. Where EU or UK data protection law applies, the transfer is covered by the European Commission's Standard Contractual Clauses under Lob's Data Processing Agreement (Art. 46(2)(c) GDPR).",
+    "privacy.transfers.texts.title": "Security text messages (Twilio)",
+    "privacy.transfers.texts.body":
+      "the data listed in Section 5.2 is processed by Twilio Inc. in the United States. Where EU or UK data protection law applies, the transfer is covered by the EU-US Data Privacy Framework (including its UK Extension) or by the Standard Contractual Clauses in Twilio's Data Protection Addendum (Art. 45 and Art. 46(2)(c) GDPR).",
     "privacy.security.auditLog":
       "As a technical measure under GDPR Article 32, we log and monitor administrative access to personal data \u2014 including the action taken and when it occurred \u2014 to detect unauthorized access, demonstrate accountability, and reconstruct events in the unlikely event of a personal data breach (Article 34). Donor personal data is not duplicated into these administrative-access logs. Administrative-access logs are distinct from the authentication and security logs described in \u00a77.1; their retention period is governed by our internal Record of Processing Activities.",
 

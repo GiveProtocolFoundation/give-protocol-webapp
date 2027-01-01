@@ -1706,6 +1706,12 @@ export default {
       "Tin nhắn bảo mật gửi người liên hệ của tổ chức từ thiện (Twilio).",
     "privacy.texts.body":
       "Nếu người đại diện được ủy quyền hoặc người liên hệ thứ hai của tổ chức từ thiện cung cấp số điện thoại và đồng ý nhận tin nhắn bảo mật, chúng tôi có thể gửi tin nhắn về thay đổi thông tin nhận tiền hoặc người liên hệ bảo mật qua Twilio Inc. (Hoa Kỳ), bên nhận số điện thoại và nội dung tin nhắn.",
+    "privacy.transfers.letters.title": "Thư thông báo bảo mật (Lob)",
+    "privacy.transfers.letters.body":
+      "dữ liệu nêu tại Mục 5.2 được Lob.com, Inc. xử lý tại Hoa Kỳ. Trong trường hợp áp dụng luật bảo vệ dữ liệu của EU hoặc Vương quốc Anh, việc chuyển dữ liệu được bảo đảm bằng các Điều khoản Hợp đồng Tiêu chuẩn của Ủy ban Châu Âu theo Thỏa thuận Xử lý Dữ liệu của Lob (Điều 46(2)(c) GDPR).",
+    "privacy.transfers.texts.title": "Tin nhắn SMS thông báo bảo mật (Twilio)",
+    "privacy.transfers.texts.body":
+      "dữ liệu nêu tại Mục 5.2 được Twilio Inc. xử lý tại Hoa Kỳ. Trong trường hợp áp dụng luật bảo vệ dữ liệu của EU hoặc Vương quốc Anh, việc chuyển dữ liệu được bảo đảm bằng Khung Bảo mật Dữ liệu EU-Hoa Kỳ (gồm phần mở rộng cho Vương quốc Anh) hoặc các Điều khoản Hợp đồng Tiêu chuẩn trong Phụ lục Bảo vệ Dữ liệu của Twilio (Điều 45 và Điều 46(2)(c) GDPR).",
     "privacy.security.auditLog":
       "Là biện pháp kỹ thuật theo Điều 32 của GDPR, chúng tôi ghi nhật ký và giám sát quyền truy cập quản trị vào dữ liệu cá nhân — bao gồm hành động đã thực hiện và thời điểm xảy ra — để phát hiện truy cập trái phép, chứng minh trách nhiệm giải trình và tái dựng các sự kiện trong trường hợp không mong muốn xảy ra vi phạm dữ liệu cá nhân (Điều 34). Dữ liệu cá nhân của nhà tài trợ không được sao chép vào các nhật ký truy cập quản trị này. Nhật ký truy cập quản trị khác biệt với nhật ký xác thực và bảo mật được mô tả trong §7.1; thời hạn lưu giữ của chúng được quản lý bởi Hồ sơ Hoạt động Xử lý nội bộ của chúng tôi.",
 

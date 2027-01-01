@@ -1777,6 +1777,12 @@ export default {
       "Sicherheits-SMS an Ansprechpersonen gemeinnütziger Organisationen (Twilio).",
     "privacy.texts.body":
       "Wenn die bevollmächtigte Vertretung oder die zweite Ansprechperson einer Organisation eine Telefonnummer angibt und Sicherheits-SMS zustimmt, können wir Nachrichten über Änderungen an Auszahlungsdaten oder Sicherheitskontakten über Twilio Inc. (USA) senden. Twilio erhält die Telefonnummer und die Nachricht.",
+    "privacy.transfers.letters.title": "Sicherheitsbriefe (Lob)",
+    "privacy.transfers.letters.body":
+      "die in Abschnitt 5.2 genannten Daten werden von Lob.com, Inc. in den Vereinigten Staaten verarbeitet. Soweit das Datenschutzrecht der EU oder des Vereinigten Königreichs gilt, ist die Übermittlung durch die Standardvertragsklauseln der Europäischen Kommission im Rahmen der Auftragsverarbeitungsvereinbarung von Lob abgedeckt (Art. 46 Abs. 2 lit. c DSGVO).",
+    "privacy.transfers.texts.title": "Sicherheits-SMS (Twilio)",
+    "privacy.transfers.texts.body":
+      "die in Abschnitt 5.2 genannten Daten werden von Twilio Inc. in den Vereinigten Staaten verarbeitet. Soweit das Datenschutzrecht der EU oder des Vereinigten Königreichs gilt, ist die Übermittlung durch das EU-US Data Privacy Framework (einschließlich der UK-Erweiterung) oder durch die Standardvertragsklauseln im Data Protection Addendum von Twilio abgedeckt (Art. 45 und Art. 46 Abs. 2 lit. c DSGVO).",
     "privacy.security.auditLog":
       "Als technische Maßnahme gemäß Artikel 32 der DSGVO protokollieren und überwachen wir den administrativen Zugriff auf personenbezogene Daten — einschließlich der durchgeführten Aktion und des Zeitpunkts — um unbefugten Zugriff zu erkennen, Rechenschaftspflicht nachzuweisen und Ereignisse im unwahrscheinlichen Fall einer Verletzung des Schutzes personenbezogener Daten (Artikel 34) zu rekonstruieren. Personenbezogene Daten von Spendern werden nicht in diese Verwaltungszugriffsprotokolle dupliziert. Verwaltungszugriffsprotokolle unterscheiden sich von den in §7.1 beschriebenen Authentifizierungs- und Sicherheitsprotokollen; ihre Aufbewahrungsfrist wird durch unser internes Verzeichnis von Verarbeitungstätigkeiten geregelt.",
 
