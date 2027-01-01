@@ -150,10 +150,10 @@ describe("CharityContactsCard", () => {
   it("says when the contacts cannot be loaded", async () => {
     rpc.mockResolvedValue({ data: null, error: { message: "down" } });
     render(
-    <MemoryRouter>
-      <CharityContactsCard />
-    </MemoryRouter>,
-  );
+      <MemoryRouter>
+        <CharityContactsCard />
+      </MemoryRouter>,
+    );
     expect(
       await screen.findByText("Could not load your contacts."),
     ).toBeTruthy();
