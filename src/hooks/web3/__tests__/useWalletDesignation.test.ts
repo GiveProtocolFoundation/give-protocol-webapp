@@ -38,6 +38,7 @@ jest.unstable_mockModule("@/services/walletCodeReader", () => ({
 const {
   useWalletDesignation,
   SIGNING_NOT_ALLOWED_MESSAGE,
+  NO_SAFE_SIGNER_MESSAGE,
   PROOF_TRANSACTION_UNAVAILABLE_MESSAGE,
 } = await import("@/hooks/web3/useWalletDesignation");
 const { SAFE_SIGNATURE_WAIT_MS } = await import("@/utils/safeDesignation");
@@ -437,6 +438,29 @@ describe("useWalletDesignation with a Safe that cannot sign (phone app)", () => 
     expect(result.current.error).toBe(
       "The confirmation transaction was rejected",
     );
+    expect(mockSubmitSafeTxProof).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["signing", "signature"],
+    ["sending the transaction", "transaction"],
+  ])("explains a Safe with no owner connected when %s", async (_name, step) => {
+    const noSigner = (): Promise<string> =>
+      Promise.reject(new Error("No signer attached to this Safe"));
+    connect({
+      code: "0x6080",
+      chainId: 8453,
+      signMessage: step === "signature" ? noSigner : UNSUPPORTED,
+      send: noSigner,
+    });
+    const { result } = renderHook(() => useWalletDesignation());
+
+    await act(async () => {
+      await result.current.start(PROFILE);
+    });
+
+    expect(result.current.phase).toBe("error");
+    expect(result.current.error).toBe(NO_SAFE_SIGNER_MESSAGE);
     expect(mockSubmitSafeTxProof).not.toHaveBeenCalled();
   });
 
