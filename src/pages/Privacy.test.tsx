@@ -38,4 +38,20 @@ describe("Privacy", () => {
     expect(container.textContent).toContain("Payment processing (Helcim)");
     expect(container.textContent).not.toContain("PayPal");
   });
+
+  it("names the letter and text message providers", () => {
+    const { container } = render(<Privacy />);
+    expect(container.textContent).toContain(
+      "Security letters to charities (Lob)",
+    );
+    expect(container.textContent).toContain(
+      "Security text messages to charity contacts (Twilio)",
+    );
+  });
+
+  it("covers the letter and text message transfers", () => {
+    const { container } = render(<Privacy />);
+    expect(container.textContent).toContain("Security letters (Lob)");
+    expect(container.textContent).toContain("Security text messages (Twilio)");
+  });
 });

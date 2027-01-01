@@ -1698,6 +1698,18 @@ export default {
       "Check your inbox — the link expires in 24 hours.",
     "charity.toast.submissionFailed": "Submission failed",
 
+    "privacy.letters.title": "慈善団体へのセキュリティ通知書（Lob）。",
+    "privacy.letters.body":
+      "慈善団体の登録済みの受取ウォレットまたは銀行口座が変更される場合、当社は変更に関する書面を、その団体のIRS申告書に記載された住所へ郵送することがあります。書面の印刷と発送は Lob.com, Inc.（米国）が行い、同社は団体の名称と郵送先住所、および変更の詳細を含む書面の内容を受け取ります。",
+    "privacy.texts.title": "慈善団体の担当者へのセキュリティSMS（Twilio）。",
+    "privacy.texts.body":
+      "慈善団体の権限ある代表者または第二連絡先が電話番号を提供し、セキュリティSMSの受信に同意した場合、当社は受取情報やセキュリティ連絡先の変更に関するメッセージを Twilio Inc.（米国）を通じて送信することがあります。同社は電話番号とメッセージを受け取ります。",
+    "privacy.transfers.letters.title": "セキュリティ通知の郵送（Lob）",
+    "privacy.transfers.letters.body":
+      "第5.2項に記載のデータは、米国の Lob.com, Inc. が処理します。EUまたは英国のデータ保護法が適用される場合、この移転は Lob のデータ処理契約に基づく欧州委員会の標準契約条項の対象となります（GDPR第46条第2項(c)）。",
+    "privacy.transfers.texts.title": "セキュリティ通知のSMS（Twilio）",
+    "privacy.transfers.texts.body":
+      "第5.2項に記載のデータは、米国の Twilio Inc. が処理します。EUまたは英国のデータ保護法が適用される場合、この移転はEU-米国データプライバシーフレームワーク（英国拡張を含む）、または Twilio のデータ保護補遺にある標準契約条項の対象となります（GDPR第45条および第46条第2項(c)）。",
     "privacy.security.auditLog":
       "GDPR第32条に基づく技術的措置として、個人データへの管理者アクセスを記録および監視しています。これには、実行された操作とその発生時刻が含まれ、不正アクセスの検出、説明責任の実証、および個人データ侵害（第34条）が万一発生した場合の事象の再構成を目的としています。寄付者の個人データは、これらの管理者アクセスログに複製されません。管理者アクセスログは、§7.1に記載されている認証およびセキュリティログとは異なるものであり、その保持期間は当社の内部処理活動記録によって定められています。",
 
@@ -2092,7 +2104,7 @@ export default {
     "monthlyGifts.next": "次回のお支払いは{{date}}です。",
     "monthlyGifts.retry":
       "前回のお支払いに失敗しました。{{date}}にもう一度お試しします。",
-    "monthlyGifts.waiting": "PayPalがお支払い方法を確認するのを待っています。",
+    "monthlyGifts.waiting": "お支払い方法の確認を待っています。",
     "monthlyGifts.paused":
       "お支払いに失敗したため一時停止中です。再開すると、次回のお支払いは通常の日に行われ、お支払いのなかった月の分は請求されません。",
     "monthlyGifts.pausedNew":

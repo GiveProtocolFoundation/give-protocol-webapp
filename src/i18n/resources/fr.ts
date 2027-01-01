@@ -1771,6 +1771,19 @@ export default {
       "Check your inbox — the link expires in 24 hours.",
     "charity.toast.submissionFailed": "Submission failed",
 
+    "privacy.letters.title": "Courriers de sécurité aux associations (Lob).",
+    "privacy.letters.body":
+      "Lorsqu'un portefeuille de versement ou un compte bancaire déjà enregistré d'une association est remplacé, nous pouvons envoyer un courrier à ce sujet à l'adresse figurant dans sa déclaration à l'IRS. Le courrier est imprimé et posté par Lob.com, Inc. (États-Unis), qui reçoit le nom et l'adresse postale de l'association ainsi que le contenu du courrier, y compris les détails du changement.",
+    "privacy.texts.title":
+      "SMS de sécurité aux contacts des associations (Twilio).",
+    "privacy.texts.body":
+      "Si le représentant autorisé ou le second contact d'une association fournit un numéro de téléphone et accepte les SMS de sécurité, nous pouvons envoyer des messages sur les changements de coordonnées de versement ou de contacts de sécurité via Twilio Inc. (États-Unis), qui reçoit le numéro de téléphone et le message.",
+    "privacy.transfers.letters.title": "Lettres de sécurité (Lob)",
+    "privacy.transfers.letters.body":
+      "les données énumérées à la section 5.2 sont traitées par Lob.com, Inc. aux États-Unis. Lorsque le droit de l'UE ou du Royaume-Uni en matière de protection des données s'applique, le transfert est couvert par les clauses contractuelles types de la Commission européenne prévues dans l'accord de traitement des données de Lob (art. 46, paragraphe 2, point c, du RGPD).",
+    "privacy.transfers.texts.title": "SMS de sécurité (Twilio)",
+    "privacy.transfers.texts.body":
+      "les données énumérées à la section 5.2 sont traitées par Twilio Inc. aux États-Unis. Lorsque le droit de l'UE ou du Royaume-Uni en matière de protection des données s'applique, le transfert est couvert par le cadre de protection des données UE-États-Unis (y compris son extension au Royaume-Uni) ou par les clauses contractuelles types de l'addendum de protection des données de Twilio (art. 45 et art. 46, paragraphe 2, point c, du RGPD).",
     "privacy.security.auditLog":
       "En tant que mesure technique au titre de l'article 32 du RGPD, nous enregistrons et surveillons les accès administratifs aux données personnelles — y compris l'action effectuée et le moment où elle a eu lieu — afin de détecter les accès non autorisés, de démontrer la responsabilité et de reconstituer les événements dans le cas improbable d'une violation de données personnelles (article 34). Les données personnelles des donateurs ne sont pas dupliquées dans ces journaux d'accès administratif. Les journaux d'accès administratif sont distincts des journaux d'authentification et de sécurité décrits au §7.1 ; leur durée de conservation est régie par notre Registre des activités de traitement interne.",
 
@@ -2187,7 +2200,7 @@ export default {
     "monthlyGifts.retry":
       "Le dernier paiement a échoué. Nous réessaierons le {{date}}.",
     "monthlyGifts.waiting":
-      "Nous attendons que PayPal confirme votre moyen de paiement.",
+      "Nous attendons la confirmation de votre moyen de paiement.",
     "monthlyGifts.paused":
       "En pause, car les paiements ont échoué. Si vous le reprenez, le prochain paiement aura lieu le jour habituel et le mois manqué ne sera pas prélevé.",
     "monthlyGifts.pausedNew":

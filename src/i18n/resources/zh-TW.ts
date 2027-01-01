@@ -1596,6 +1596,18 @@ export default {
       "Check your inbox — the link expires in 24 hours.",
     "charity.toast.submissionFailed": "Submission failed",
 
+    "privacy.letters.title": "寄給慈善機構的安全信函（Lob）。",
+    "privacy.letters.body":
+      "當慈善機構已登記的收款錢包或銀行帳戶被更換時，我們可能會依其向美國國稅局（IRS）申報文件中的地址郵寄一封說明該變更的信函。信函由 Lob.com, Inc.（美國）列印並寄出，該公司會收到慈善機構的名稱、郵寄地址以及信函內容（包括變更詳情）。",
+    "privacy.texts.title": "傳給慈善機構聯絡人的安全簡訊（Twilio）。",
+    "privacy.texts.body":
+      "如果慈善機構的授權代表或第二聯絡人提供了電話號碼並同意接收安全簡訊，我們可能透過 Twilio Inc.（美國）傳送有關收款資料或安全聯絡人變更的訊息，該公司會收到電話號碼和訊息內容。",
+    "privacy.transfers.letters.title": "安全通知信件（Lob）",
+    "privacy.transfers.letters.body":
+      "第5.2節所列資料由位於美國的 Lob.com, Inc. 處理。如適用歐盟或英國的資料保護法，該傳輸受 Lob《資料處理協議》中歐盟執委會標準契約條款的保障（GDPR第46條第2項(c)款）。",
+    "privacy.transfers.texts.title": "安全通知簡訊（Twilio）",
+    "privacy.transfers.texts.body":
+      "第5.2節所列資料由位於美國的 Twilio Inc. 處理。如適用歐盟或英國的資料保護法，該傳輸受歐盟-美國資料隱私框架（含英國延伸）或 Twilio《資料保護附錄》中的標準契約條款保障（GDPR第45條及第46條第2項(c)款）。",
     "privacy.security.auditLog":
       "作為GDPR第32條規定的技術措施，我們記錄並監控對個人資料的管理存取——包括所執行的操作及其發生時間——以偵測未經授權的存取、證明問責制，並在萬一發生個人資料外洩（第34條）時重建事件。捐款者的個人資料不會被複製到這些管理存取日誌中。管理存取日誌與§7.1中描述的身分驗證和安全日誌不同；其保留期限由我們的內部處理活動紀錄管理。",
 
@@ -1966,7 +1978,7 @@ export default {
     "monthlyGifts.amount": "每月 {{amount}}",
     "monthlyGifts.next": "下次扣款日期為{{date}}。",
     "monthlyGifts.retry": "上次扣款失敗。我們將於{{date}}再次嘗試。",
-    "monthlyGifts.waiting": "我們正在等待 PayPal 確認您的付款方式。",
+    "monthlyGifts.waiting": "我們正在等待您的付款方式獲得確認。",
     "monthlyGifts.paused":
       "因扣款失敗已暫停。如果重新啟用，下次扣款將在通常的日期進行，錯過的月份不會補扣。",
     "monthlyGifts.pausedNew": "已暫停。如需繼續捐款，請開始新的每月捐款。",

@@ -1663,6 +1663,19 @@ export default {
       "Check your inbox — the link expires in 24 hours.",
     "charity.toast.submissionFailed": "Submission failed",
 
+    "privacy.letters.title": "자선단체에 보내는 보안 서신(Lob).",
+    "privacy.letters.body":
+      "자선단체에 이미 등록된 수령 지갑이나 은행 계좌가 교체되면, 해당 단체의 IRS 신고서에 기재된 주소로 변경 사항에 관한 서신을 우편으로 보낼 수 있습니다. 서신은 Lob.com, Inc.(미국)가 인쇄하고 발송하며, 이 회사는 단체의 이름과 우편 주소, 변경 내용을 포함한 서신 내용을 전달받습니다.",
+    "privacy.texts.title":
+      "자선단체 담당자에게 보내는 보안 문자 메시지(Twilio).",
+    "privacy.texts.body":
+      "자선단체의 권한 있는 대표자나 제2 연락 담당자가 전화번호를 제공하고 보안 문자 수신에 동의하면, 수령 정보나 보안 연락처 변경에 관한 메시지를 Twilio Inc.(미국)를 통해 보낼 수 있으며, 이 회사는 전화번호와 메시지를 전달받습니다.",
+    "privacy.transfers.letters.title": "보안 안내 우편 (Lob)",
+    "privacy.transfers.letters.body":
+      "제5.2항에 기재된 데이터는 미국의 Lob.com, Inc.가 처리합니다. EU 또는 영국의 데이터 보호법이 적용되는 경우, 해당 이전은 Lob의 데이터 처리 계약에 따른 유럽연합 집행위원회의 표준계약조항으로 보호됩니다(GDPR 제46조(2)(c)).",
+    "privacy.transfers.texts.title": "보안 안내 문자 메시지 (Twilio)",
+    "privacy.transfers.texts.body":
+      "제5.2항에 기재된 데이터는 미국의 Twilio Inc.가 처리합니다. EU 또는 영국의 데이터 보호법이 적용되는 경우, 해당 이전은 EU-미국 데이터 프라이버시 프레임워크(영국 확장 포함) 또는 Twilio의 데이터 보호 부속서에 있는 표준계약조항으로 보호됩니다(GDPR 제45조 및 제46조(2)(c)).",
     "privacy.security.auditLog":
       "GDPR 제32조에 따른 기술적 조치로서, 당사는 개인 데이터에 대한 관리자 접근을 기록하고 모니터링합니다. 여기에는 수행된 작업과 발생 시점이 포함되며, 무단 접근 탐지, 책임성 입증, 그리고 만일의 개인 데이터 침해(제34조) 발생 시 사건 재구성을 목적으로 합니다. 기부자의 개인 데이터는 이러한 관리자 접근 로그에 복제되지 않습니다. 관리자 접근 로그는 §7.1에 설명된 인증 및 보안 로그와 구별되며, 보존 기간은 당사의 내부 처리 활동 기록에 의해 관리됩니다.",
 
@@ -2047,8 +2060,7 @@ export default {
     "monthlyGifts.next": "다음 결제일은 {{date}}입니다.",
     "monthlyGifts.retry":
       "최근 결제에 실패했습니다. {{date}}에 다시 시도합니다.",
-    "monthlyGifts.waiting":
-      "PayPal이 결제 수단을 확인하기를 기다리고 있습니다.",
+    "monthlyGifts.waiting": "결제 수단이 확인되기를 기다리고 있습니다.",
     "monthlyGifts.paused":
       "결제에 실패하여 일시 중지되었습니다. 다시 시작하면 다음 결제는 평소 날짜에 이루어지며 놓친 달은 청구되지 않습니다.",
     "monthlyGifts.pausedNew":

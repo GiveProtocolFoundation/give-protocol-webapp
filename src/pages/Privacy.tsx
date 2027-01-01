@@ -2,6 +2,7 @@ import React from "react";
 import { StaticPageLayout } from "@/components/layout/StaticPageLayout";
 import { ImportantNotice } from "@/components/ui/ImportantNotice";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useTranslation } from "@/hooks/useTranslation";
 
 /** Renders the introduction section of the privacy policy. */
 const SectionIntroduction: React.FC = () => (
@@ -450,6 +451,40 @@ const SectionLegalBasis: React.FC = () => (
   </section>
 );
 
+/**
+ * Section 5.2 entries for the letter and text message providers.
+ *
+ * @returns The two paragraphs.
+ */
+const CharityNoticeProviders: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <p>
+        <strong>
+          {t("privacy.letters.title", "Security letters to charities (Lob).")}
+        </strong>{" "}
+        {t(
+          "privacy.letters.body",
+          "When a charity's payout wallet or bank account already on file is replaced, we may mail a letter about the change to the address in the charity's IRS filing. The letter is printed and mailed by Lob.com, Inc. (United States), which receives the charity's name and mailing address and the contents of the letter, including the details of the change.",
+        )}
+      </p>
+      <p>
+        <strong>
+          {t(
+            "privacy.texts.title",
+            "Security text messages to charity contacts (Twilio).",
+          )}
+        </strong>{" "}
+        {t(
+          "privacy.texts.body",
+          "If a charity's authorized representative or second contact gives a phone number and agrees to security texts, we may send messages about changes to payout details or security contacts through Twilio Inc. (United States), which receives the phone number and the message.",
+        )}
+      </p>
+    </>
+  );
+};
+
 /** Renders the information sharing section of the privacy policy. */
 const SectionHowWeShare: React.FC = () => (
   <section>
@@ -526,6 +561,7 @@ const SectionHowWeShare: React.FC = () => (
       a Data Processing Agreement with Resend; the international-transfer
       mechanism is set out in Section 9.2.
     </p>
+    <CharityNoticeProviders />
     <p>
       <strong>
         Inbound receipt email routing for Private Giving Records (Cloudflare).
@@ -940,6 +976,42 @@ const SectionYourRights: React.FC = () => (
   </section>
 );
 
+/**
+ * Section 9.2 entries for the letter and text message providers.
+ *
+ * @returns The two list items.
+ */
+const CharityNoticeTransfers: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <>
+      <li>
+        <strong>
+          {t("privacy.transfers.letters.title", "Security letters (Lob)")}
+        </strong>
+        :{" "}
+        {t(
+          "privacy.transfers.letters.body",
+          "the data listed in Section 5.2 is processed by Lob.com, Inc. in the United States. Where EU or UK data protection law applies, the transfer is covered by the European Commission's Standard Contractual Clauses under Lob's Data Processing Agreement (Art. 46(2)(c) GDPR).",
+        )}
+      </li>
+      <li>
+        <strong>
+          {t(
+            "privacy.transfers.texts.title",
+            "Security text messages (Twilio)",
+          )}
+        </strong>
+        :{" "}
+        {t(
+          "privacy.transfers.texts.body",
+          "the data listed in Section 5.2 is processed by Twilio Inc. in the United States. Where EU or UK data protection law applies, the transfer is covered by the EU-US Data Privacy Framework (including its UK Extension) or by the Standard Contractual Clauses in Twilio's Data Protection Addendum (Art. 45 and Art. 46(2)(c) GDPR).",
+        )}
+      </li>
+    </>
+  );
+};
+
 /** Renders the international data transfers section of the privacy policy. */
 const SectionInternationalTransfers: React.FC = () => (
   <section>
@@ -1056,6 +1128,7 @@ const SectionInternationalTransfers: React.FC = () => (
         into our Data Processing Agreement with Resend (Art. 46(2)(c) GDPR), and
         applies only to users who receive a transactional email from us.
       </li>
+      <CharityNoticeTransfers />
       <li>
         <strong>Analytics (Google Analytics 4, if active)</strong>: where we
         operate analytics that transmit usage data to Google in the United

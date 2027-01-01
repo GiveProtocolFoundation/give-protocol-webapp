@@ -1769,6 +1769,20 @@ export default {
       "Check your inbox — the link expires in 24 hours.",
     "charity.toast.submissionFailed": "Submission failed",
 
+    "privacy.letters.title":
+      "Sicherheitsschreiben an gemeinnützige Organisationen (Lob).",
+    "privacy.letters.body":
+      "Wenn eine bereits hinterlegte Auszahlungs-Wallet oder ein Bankkonto einer Organisation ersetzt wird, können wir ein Schreiben über die Änderung an die Anschrift aus ihrer IRS-Meldung senden. Das Schreiben wird von Lob.com, Inc. (USA) gedruckt und versandt; das Unternehmen erhält den Namen und die Postanschrift der Organisation sowie den Inhalt des Schreibens einschließlich der Einzelheiten der Änderung.",
+    "privacy.texts.title":
+      "Sicherheits-SMS an Ansprechpersonen gemeinnütziger Organisationen (Twilio).",
+    "privacy.texts.body":
+      "Wenn die bevollmächtigte Vertretung oder die zweite Ansprechperson einer Organisation eine Telefonnummer angibt und Sicherheits-SMS zustimmt, können wir Nachrichten über Änderungen an Auszahlungsdaten oder Sicherheitskontakten über Twilio Inc. (USA) senden. Twilio erhält die Telefonnummer und die Nachricht.",
+    "privacy.transfers.letters.title": "Sicherheitsbriefe (Lob)",
+    "privacy.transfers.letters.body":
+      "die in Abschnitt 5.2 genannten Daten werden von Lob.com, Inc. in den Vereinigten Staaten verarbeitet. Soweit das Datenschutzrecht der EU oder des Vereinigten Königreichs gilt, ist die Übermittlung durch die Standardvertragsklauseln der Europäischen Kommission im Rahmen der Auftragsverarbeitungsvereinbarung von Lob abgedeckt (Art. 46 Abs. 2 lit. c DSGVO).",
+    "privacy.transfers.texts.title": "Sicherheits-SMS (Twilio)",
+    "privacy.transfers.texts.body":
+      "die in Abschnitt 5.2 genannten Daten werden von Twilio Inc. in den Vereinigten Staaten verarbeitet. Soweit das Datenschutzrecht der EU oder des Vereinigten Königreichs gilt, ist die Übermittlung durch das EU-US Data Privacy Framework (einschließlich der UK-Erweiterung) oder durch die Standardvertragsklauseln im Data Protection Addendum von Twilio abgedeckt (Art. 45 und Art. 46 Abs. 2 lit. c DSGVO).",
     "privacy.security.auditLog":
       "Als technische Maßnahme gemäß Artikel 32 der DSGVO protokollieren und überwachen wir den administrativen Zugriff auf personenbezogene Daten — einschließlich der durchgeführten Aktion und des Zeitpunkts — um unbefugten Zugriff zu erkennen, Rechenschaftspflicht nachzuweisen und Ereignisse im unwahrscheinlichen Fall einer Verletzung des Schutzes personenbezogener Daten (Artikel 34) zu rekonstruieren. Personenbezogene Daten von Spendern werden nicht in diese Verwaltungszugriffsprotokolle dupliziert. Verwaltungszugriffsprotokolle unterscheiden sich von den in §7.1 beschriebenen Authentifizierungs- und Sicherheitsprotokollen; ihre Aufbewahrungsfrist wird durch unser internes Verzeichnis von Verarbeitungstätigkeiten geregelt.",
 
@@ -2205,7 +2219,7 @@ export default {
     "monthlyGifts.retry":
       "Die letzte Zahlung ist fehlgeschlagen. Wir versuchen es am {{date}} erneut.",
     "monthlyGifts.waiting":
-      "Wir warten darauf, dass PayPal Ihre Zahlungsmethode bestätigt.",
+      "Wir warten darauf, dass Ihre Zahlungsmethode bestätigt wird.",
     "monthlyGifts.paused":
       "Pausiert, weil die Zahlungen fehlgeschlagen sind. Wenn Sie sie fortsetzen, erfolgt die nächste Zahlung am üblichen Tag und der ausgefallene Monat wird nicht abgebucht.",
     "monthlyGifts.pausedNew":
