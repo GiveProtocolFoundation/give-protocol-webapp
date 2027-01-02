@@ -6,8 +6,27 @@
 -- terms_acceptances, one row for each version.
 -- =============================================================================
 
+-- The browser sends the version it showed. Only a version listed here can be
+-- recorded. Older ones stay valid: a person who signed up by email agreed to the
+-- version of that day, and it is recorded at the first sign-in.
+CREATE TABLE IF NOT EXISTS public.terms_versions (
+  version TEXT PRIMARY KEY
+    CONSTRAINT terms_versions_version_check CHECK (length(version) BETWEEN 1 AND 40)
+);
+
+COMMENT ON TABLE public.terms_versions IS
+  'Published versions of the Terms. Every TERMS_VERSION of the site needs a row, added by a migration.';
+
+ALTER TABLE public.terms_versions ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.terms_versions FROM anon, authenticated;
+GRANT ALL ON public.terms_versions TO service_role;
+
+INSERT INTO public.terms_versions (version) VALUES ('2026-12-31')
+ON CONFLICT (version) DO NOTHING;
+
 ALTER TABLE public.checkout_sessions
-  ADD COLUMN IF NOT EXISTS terms_version     TEXT,
+  ADD COLUMN IF NOT EXISTS terms_version     TEXT
+    REFERENCES public.terms_versions(version),
   ADD COLUMN IF NOT EXISTS terms_locale      TEXT,
   ADD COLUMN IF NOT EXISTS terms_accepted_at TIMESTAMPTZ;
 
@@ -18,7 +37,7 @@ CREATE TABLE IF NOT EXISTS public.terms_acceptances (
   user_id       UUID        NOT NULL DEFAULT auth.uid()
     REFERENCES auth.users(id) ON DELETE CASCADE,
   terms_version TEXT        NOT NULL
-    CONSTRAINT terms_acceptances_version_check CHECK (length(terms_version) BETWEEN 1 AND 40),
+    REFERENCES public.terms_versions(version),
   locale        TEXT        NOT NULL
     CONSTRAINT terms_acceptances_locale_check CHECK (length(locale) BETWEEN 1 AND 20),
   recorded_at   TIMESTAMPTZ NOT NULL DEFAULT now(),

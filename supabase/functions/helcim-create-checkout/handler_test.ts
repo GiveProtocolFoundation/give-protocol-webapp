@@ -65,6 +65,7 @@ function setUp(handoffs: Row[] = [], waitSeconds = 0): FakeDatabase {
       ],
       causes: [{ id: CAUSE, charity_id: CHARITY, status: "active" }],
       checkout_handoffs: handoffs,
+      terms_versions: [{ version: "t1" }],
     },
     rpc: { hit_payment_rate_limit: () => waitSeconds, ...charity.rpc },
     users: { [USER_TOKEN]: { id: "user-1", email: "donor@example.com" } },
@@ -270,6 +271,10 @@ Deno.test(
     await assertRefused(400, { ...GUEST_GIFT, donorId: DONOR });
     await assertRefused(400, { ...GUEST_GIFT, art9Consent: undefined });
     await assertRefused(400, { ...GUEST_GIFT, terms: undefined });
+    await assertRefused(400, {
+      ...GUEST_GIFT,
+      terms: { version: "forged", locale: "en" },
+    });
     await assertRefused(400, { ...GUEST_GIFT, giftMinor: 499 });
     await assertRefused(400, { ...GUEST_GIFT, giftMinor: 1000.5 });
     await assertRefused(400, { ...GUEST_GIFT, currency: "EUR" });

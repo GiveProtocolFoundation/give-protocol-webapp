@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "@jest/globals";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -22,6 +23,16 @@ describe("TERMS_VERSION", () => {
       .slice(0, 16);
     // If this fails: set TERMS_VERSION to today's date, then update PUBLISHED.
     expect({ version: TERMS_VERSION, fingerprint }).toEqual(PUBLISHED);
+  });
+
+  it("is listed as published by a migration", () => {
+    const folder = "supabase/migrations";
+    const listed = readdirSync(folder)
+      .map((name) => readFileSync(`${folder}/${name}`, "utf8"))
+      .flatMap(
+        (sql) => sql.match(/INSERT INTO public\.terms_versions[^;]*;/g) ?? [],
+      );
+    expect(listed.join()).toContain(`'${TERMS_VERSION}'`);
   });
 });
 
