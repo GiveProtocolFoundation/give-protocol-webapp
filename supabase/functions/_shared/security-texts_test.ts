@@ -11,12 +11,19 @@ const SETTINGS = {
   TWILIO_FROM_NUMBER: "+18005550100",
 };
 
+const API_KEY = {
+  TWILIO_API_KEY_SID: "SK1",
+  TWILIO_API_KEY_SECRET: "secret",
+};
+
 /**
  * Text the contacts of a charity and collect what went to the provider.
  * @param phones - Numbers on file
  * @param status - How the provider answers
  * @param isOn - Whether the provider settings are present
  * @param consentAt - When the representative agreed to texts
+ * @param key - API key settings, if any
+ * @param headers - Collects the Authorization header of each request
  * @returns The messages sent, as form fields
  */
 async function textWith(
@@ -24,6 +31,8 @@ async function textWith(
   status = 201,
   isOn = true,
   consentAt: string | null = "2026-12-29T00:00:00Z",
+  key: Record<string, string> = {},
+  headers: string[] = [],
 ): Promise<URLSearchParams[]> {
   const { client } = createFakeDatabase({
     tables: {
@@ -42,17 +51,20 @@ async function textWith(
   const realFetch = globalThis.fetch;
   globalThis.fetch = (_input, init) => {
     sent.push(new URLSearchParams(String(init?.body)));
+    headers.push(new Headers(init?.headers).get("Authorization") ?? "");
     return Promise.resolve(new Response("{}", { status }));
   };
-  for (const [name, value] of Object.entries(SETTINGS)) {
+  // Settings of the machine that runs the test must not count.
+  const names = Object.keys({ ...SETTINGS, ...API_KEY });
+  for (const name of names) Deno.env.delete(name);
+  for (const [name, value] of Object.entries({ ...SETTINGS, ...key })) {
     if (isOn) Deno.env.set(name, value);
-    else Deno.env.delete(name);
   }
   try {
     await textCurrentContacts(client, "charity-1", "wallet_hold_started");
   } finally {
     globalThis.fetch = realFetch;
-    for (const name of Object.keys(SETTINGS)) Deno.env.delete(name);
+    for (const name of names) Deno.env.delete(name);
   }
   return sent;
 }
@@ -93,6 +105,16 @@ Deno.test("does not text a number given for verification only", async () => {
 
 Deno.test("sends nothing while the provider is not set up", async () => {
   assertEquals((await textWith(["2025550123", null], 201, false)).length, 0);
+});
+
+Deno.test("signs in with the API key when one is set", async () => {
+  const withToken: string[] = [];
+  const withKey: string[] = [];
+  const phones: [string, null] = ["2025550123", null];
+  await textWith(phones, 201, true, "2026-12-29T00:00:00Z", {}, withToken);
+  await textWith(phones, 201, true, "2026-12-29T00:00:00Z", API_KEY, withKey);
+  assertEquals(withToken, [`Basic ${btoa("AC1:token")}`]);
+  assertEquals(withKey, [`Basic ${btoa("SK1:secret")}`]);
 });
 
 Deno.test("does not throw when the provider refuses", async () => {

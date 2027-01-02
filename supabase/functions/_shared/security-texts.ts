@@ -3,8 +3,9 @@
  * contacts (PPA section 4.3). They reach the authorized representative and the
  * second contact when a phone number was given with consent to texts.
  *
- * Off until TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_FROM_NUMBER are
- * set. A text never carries a link that confirms or cancels anything, and a
+ * Off until TWILIO_ACCOUNT_SID, TWILIO_FROM_NUMBER and a credential are set.
+ * The credential is an API key (TWILIO_API_KEY_SID and TWILIO_API_KEY_SECRET),
+ * which can be revoked on its own, or else TWILIO_AUTH_TOKEN. A text never carries a link that confirms or cancels anything, and a
  * failed text never stops the change: the email is the notice that counts.
  * @module _shared/security-texts
  */
@@ -37,7 +38,8 @@ const EVENT_TEXT: Record<SecurityTextEvent, string> = {
 
 interface TwilioSettings {
   accountSid: string;
-  authToken: string;
+  username: string;
+  password: string;
   fromNumber: string;
 }
 
@@ -47,10 +49,15 @@ interface TwilioSettings {
  */
 function readSettings(): TwilioSettings | null {
   const accountSid = Deno.env.get("TWILIO_ACCOUNT_SID");
+  const keySid = Deno.env.get("TWILIO_API_KEY_SID");
+  const keySecret = Deno.env.get("TWILIO_API_KEY_SECRET");
   const authToken = Deno.env.get("TWILIO_AUTH_TOKEN");
   const fromNumber = Deno.env.get("TWILIO_FROM_NUMBER");
-  if (!accountSid || !authToken || !fromNumber) return null;
-  return { accountSid, authToken, fromNumber };
+  const hasKey = Boolean(keySid && keySecret);
+  const username = hasKey ? keySid : accountSid;
+  const password = hasKey ? keySecret : authToken;
+  if (!accountSid || !username || !password || !fromNumber) return null;
+  return { accountSid, username, password, fromNumber };
 }
 
 /**
@@ -86,7 +93,7 @@ async function sendText(
     {
       method: "POST",
       headers: {
-        Authorization: `Basic ${btoa(`${settings.accountSid}:${settings.authToken}`)}`,
+        Authorization: `Basic ${btoa(`${settings.username}:${settings.password}`)}`,
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: new URLSearchParams({
