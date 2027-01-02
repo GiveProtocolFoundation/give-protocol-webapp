@@ -131,6 +131,7 @@ Deno.test("a guest gift is stored first and priced on the server", async () => {
   assertEquals(session.consent_version, "v1");
   assertEquals(session.terms_version, "t1");
   assertEquals(typeof session.terms_accepted_at, "string");
+  assertEquals(session.contact_shared_at, null);
   assertEquals(session.provider, "helcim");
   assertEquals(response.paymentToken, "PAYMENT-TOKEN");
   // Only the hash of the token is stored.
@@ -242,6 +243,17 @@ Deno.test("the largest gift is one million", async () => {
     coverFees: false,
   });
   assertEquals(orders.length, 1);
+});
+
+Deno.test("the donor's choice to share contact details is stored", async () => {
+  const db = setUp();
+  await send(db, { ...GUEST_GIFT, shareContact: true });
+  await send(db, { ...GUEST_GIFT, shareContact: "yes" });
+  await send(db, { ...FUND_GIFT, shareContact: true });
+  const [shared, unclear, fund] = db.tables.checkout_sessions;
+  assertEquals(typeof shared.contact_shared_at, "string");
+  assertEquals(unclear.contact_shared_at, null);
+  assertEquals(fund.contact_shared_at, null);
 });
 
 Deno.test("a signed-in donor is taken from the token", async () => {

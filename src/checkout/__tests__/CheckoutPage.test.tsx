@@ -67,7 +67,9 @@ describe("CheckoutPage", () => {
     fillForm();
     fireEvent.click(screen.getByLabelText(/agree to the Terms/));
     pay();
-    expect(screen.getByText("Please tick every box to continue.")).toBeTruthy();
+    expect(
+      screen.getByText("Please tick every required box to continue."),
+    ).toBeTruthy();
     expect(sentTo(requests, CREATE)).toHaveLength(0);
     expect(
       screen.getByRole("link", { name: "Read the Terms" }).getAttribute("href"),
@@ -91,6 +93,26 @@ describe("CheckoutPage", () => {
     ).toBeTruthy();
   });
 
+  it("shares contact details only when the donor ticks the box", async () => {
+    const requests = fakeBackend({
+      charity_profiles: [CHARITY],
+      [CREATE]: [orderReply("A")],
+    });
+    await openForm();
+    const box = screen.getByLabelText(/^Optional: share my name and email/);
+    expect((box as HTMLInputElement).checked).toBe(false);
+    expect(
+      screen.getByText(/Green Earth sees the gift but not who made it/),
+    ).toBeTruthy();
+    fillForm();
+    fireEvent.click(box);
+    pay();
+    await findWindow();
+    expect(sentTo(requests, CREATE)[0].body).toMatchObject({
+      shareContact: true,
+    });
+  });
+
   it("mentions no grant for a gift to the Foundation itself", async () => {
     fakeBackend({
       charity_profiles: [{ body: [{ name: "GIVE PROTOCOL FOUNDATION" }] }],
@@ -99,6 +121,7 @@ describe("CheckoutPage", () => {
     const details = screen.getByRole("region", { name: "Before you give" });
     expect(details.textContent).toMatch(/33-4916603/);
     expect(details.textContent).not.toMatch(/recommendation|platform fee/);
+    expect(screen.queryByLabelText(/^Optional: share/)).toBeNull();
   });
 
   it("states the platform fee that is charged", () => {
@@ -133,6 +156,7 @@ describe("CheckoutPage", () => {
       givingType: "direct",
       charityId: CHARITY_ID,
       donor: { name: "Ana Donor", email: "ana@example.com" },
+      shareContact: false,
       art9Consent: { version: "art9-donation-v1", locale: "en" },
       terms: { version: TERMS_VERSION, locale: "en" },
     });
@@ -154,6 +178,7 @@ describe("CheckoutPage", () => {
     expect(
       screen.getAllByText(/Give Protocol Foundation \(Green Fund\)/).length,
     ).toBeGreaterThan(0);
+    expect(screen.queryByLabelText(/^Optional: share/)).toBeNull();
     fillForm();
     pay();
     await findWindow();

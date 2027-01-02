@@ -20,6 +20,8 @@ export type GiftRequest = OrderRecipient & {
   currency: GiftCurrency;
   coverFees: boolean;
   donor: { name: string; email: string };
+  /** The donor agreed that the charity gets the name and email */
+  shareContact: boolean;
   art9Consent: { version: string; locale: string };
   terms: TermsAcceptance;
 };

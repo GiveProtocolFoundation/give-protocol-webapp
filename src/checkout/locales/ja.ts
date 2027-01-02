@@ -11,6 +11,10 @@ export const ja: CheckoutMessages = {
   "checkout.total": "合計",
   "checkout.name": "氏名",
   "checkout.email": "領収書の送付先メールアドレス",
+  "checkout.shareContact":
+    "任意：私の氏名とメールアドレスを{{charity}}に提供します。団体はお礼や活動の案内（支援のお願いを含む）のために連絡することがあります。",
+  "checkout.shareContactNote":
+    "チェックを入れない場合、{{charity}}には寄付の内容は表示されますが、寄付者が誰かは表示されません。",
   "checkout.age": "私は16歳以上であることを確認します。",
   "checkout.consent":
     "私の寄付記録が{{charity}}と私を結びつけることを理解しています。これが宗教的、政治的、または哲学的な所属を示す可能性がある場合、私は寄付の完了および管理のためにGive Protocolがこの記録を処理することに明示的に同意します。",
@@ -49,7 +53,7 @@ export const ja: CheckoutMessages = {
   "checkout.error.name": "氏名を入力してください。",
   "checkout.error.email": "有効なメールアドレスを入力してください。",
   "checkout.error.consent":
-    "続けるには、すべての項目にチェックを入れてください。",
+    "続けるには、必須の項目すべてにチェックを入れてください。",
   "checkout.problem.cancelled": "お支払いはキャンセルされました。",
   "checkout.problem.declined":
     "お支払いが承認されませんでした。もう一度試すか、別のお支払い方法をご利用ください。",

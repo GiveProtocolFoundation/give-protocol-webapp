@@ -11,6 +11,10 @@ export const vi: CheckoutMessages = {
   "checkout.total": "Tổng cộng",
   "checkout.name": "Họ và tên",
   "checkout.email": "Email nhận biên nhận",
+  "checkout.shareContact":
+    "Không bắt buộc: chia sẻ tên và địa chỉ email của tôi với {{charity}} để tổ chức có thể cảm ơn và liên hệ với tôi về hoạt động của mình, kể cả để kêu gọi hỗ trợ.",
+  "checkout.shareContactNote":
+    "Nếu bạn để trống ô này, {{charity}} sẽ thấy khoản quyên góp nhưng không biết ai đã quyên góp.",
   "checkout.age": "Tôi xác nhận tôi từ 16 tuổi trở lên.",
   "checkout.consent":
     "Tôi hiểu rằng hồ sơ quyên góp của tôi liên kết tôi với {{charity}}. Trong trường hợp điều này có thể cho thấy sự liên kết tôn giáo, chính trị hoặc triết học, tôi đồng ý rõ ràng cho Give Protocol xử lý hồ sơ này để hoàn tất và quản lý khoản quyên góp của tôi.",
@@ -48,7 +52,8 @@ export const vi: CheckoutMessages = {
     "Nhập số tiền ít nhất {{minimum}}, không dùng dấu phân cách hàng nghìn.",
   "checkout.error.name": "Nhập họ và tên của bạn.",
   "checkout.error.email": "Nhập địa chỉ email hợp lệ.",
-  "checkout.error.consent": "Vui lòng đánh dấu tất cả các ô để tiếp tục.",
+  "checkout.error.consent":
+    "Vui lòng đánh dấu tất cả các ô bắt buộc để tiếp tục.",
   "checkout.problem.cancelled": "Khoản thanh toán đã bị hủy.",
   "checkout.problem.declined":
     "Khoản thanh toán bị từ chối. Vui lòng thử lại hoặc dùng phương thức thanh toán khác.",

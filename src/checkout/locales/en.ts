@@ -10,6 +10,10 @@ export const en = {
   "checkout.total": "Total",
   "checkout.name": "Full name",
   "checkout.email": "Email for your receipt",
+  "checkout.shareContact":
+    "Optional: share my name and email address with {{charity}}, so it can thank me and contact me about its work, including to ask for support.",
+  "checkout.shareContactNote":
+    "If you leave this box empty, {{charity}} sees the gift but not who made it.",
   "checkout.age": "I confirm I am 16 years of age or older.",
   "checkout.consent":
     "I understand my donation record links me to {{charity}}. Where that could indicate a religious, political, or philosophical affiliation, I explicitly consent to Give Protocol processing this record to complete and administer my donation.",
@@ -46,7 +50,7 @@ export const en = {
     "Enter an amount of at least {{minimum}}, without a thousands separator.",
   "checkout.error.name": "Enter your full name.",
   "checkout.error.email": "Enter a valid email address.",
-  "checkout.error.consent": "Please tick every box to continue.",
+  "checkout.error.consent": "Please tick every required box to continue.",
   "checkout.problem.cancelled": "The payment was cancelled.",
   "checkout.problem.declined":
     "The payment was declined. Please try again or use another payment method.",

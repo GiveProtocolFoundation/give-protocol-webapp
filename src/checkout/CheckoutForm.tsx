@@ -27,6 +27,7 @@ import { Notice } from "./Notice";
 import { PageFrame } from "./PageFrame";
 import { PaymentOutcome } from "./PaymentOutcome";
 import { PaymentWindow } from "./PaymentWindow";
+import { ShareContactField } from "./ShareContactField";
 import { TextField } from "./TextField";
 import { useCheckout } from "./useCheckout";
 import { useGiftForm } from "./useGiftForm";
@@ -91,6 +92,9 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
       : formatMoney(totalMinor, gift.currency, i18n.language);
   const name = values.name.trim();
   const email = values.email.trim();
+  const isFund = gift.recipient.type === "fund";
+  const canShareContact = !isFund && !isFoundation(charityName);
+  const shareContact = canShareContact && values.sharesContact;
   const confirmed = useMemo(
     () =>
       isComplete && giftMinor !== null && totalMinor !== null
@@ -101,6 +105,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
               coverFees: gift.coverFees,
               ...orderRecipient(gift.recipient),
               donor: { name, email },
+              shareContact,
               art9Consent: {
                 version: ART9_DONATION_CONSENT.version,
                 locale: i18n.language,
@@ -120,6 +125,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
       gift,
       name,
       email,
+      shareContact,
       charityName,
       donor,
       i18n.language,
@@ -168,15 +174,14 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
     );
   }
 
-  const isFund = gift.recipient.type === "fund";
   const isBusy = state.phase !== "idle";
   const problem = state.phase === "idle" ? state.problem : null;
   return (
     <PageFrame title={t("checkout.title")}>
       <p className="text-center text-gray-700">
-        {isFund || isFoundation(charityName)
-          ? t("checkout.giftTo", { charity: charityName })
-          : t("checkout.giftRecommended", { charity: charityName })}
+        {canShareContact
+          ? t("checkout.giftRecommended", { charity: charityName })
+          : t("checkout.giftTo", { charity: charityName })}
       </p>
       <fieldset ref={fields} disabled={isBusy} className="min-w-0 space-y-5">
         <GiftFields
@@ -202,6 +207,13 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
           autoComplete="email"
           maxLength={254}
         />
+        {canShareContact && (
+          <ShareContactField
+            isChecked={values.sharesContact}
+            change={change}
+            charityName={charityName}
+          />
+        )}
         <GiftDetails
           charityName={charityName}
           isFund={isFund}

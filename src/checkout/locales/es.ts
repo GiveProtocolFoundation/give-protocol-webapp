@@ -12,6 +12,10 @@ export const es: CheckoutMessages = {
   "checkout.total": "Total",
   "checkout.name": "Nombre completo",
   "checkout.email": "Correo electrónico para tu recibo",
+  "checkout.shareContact":
+    "Opcional: compartir mi nombre y mi correo electrónico con {{charity}}, para que pueda agradecerme y escribirme sobre su labor, incluso para pedir apoyo.",
+  "checkout.shareContactNote":
+    "Si deja esta casilla sin marcar, {{charity}} verá la donación, pero no quién la hizo.",
   "checkout.age": "Confirmo que tengo 16 años o más.",
   "checkout.consent":
     "Entiendo que mi registro de donación me vincula con {{charity}}. En la medida en que esto pueda indicar una afiliación religiosa, política o filosófica, consiento expresamente que Give Protocol procese este registro para completar y administrar mi donación.",
@@ -48,7 +52,8 @@ export const es: CheckoutMessages = {
     "Introduce un importe de al menos {{minimum}}, sin separador de miles.",
   "checkout.error.name": "Introduce tu nombre completo.",
   "checkout.error.email": "Introduce un correo electrónico válido.",
-  "checkout.error.consent": "Marque todas las casillas para continuar.",
+  "checkout.error.consent":
+    "Marque todas las casillas obligatorias para continuar.",
   "checkout.problem.cancelled": "El pago se canceló.",
   "checkout.problem.declined":
     "El pago fue rechazado. Inténtalo de nuevo o usa otro método de pago.",

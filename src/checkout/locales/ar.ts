@@ -11,6 +11,10 @@ export const ar: CheckoutMessages = {
   "checkout.total": "الإجمالي",
   "checkout.name": "الاسم الكامل",
   "checkout.email": "البريد الإلكتروني لاستلام الإيصال",
+  "checkout.shareContact":
+    "اختياري: مشاركة اسمي وبريدي الإلكتروني مع {{charity}} لتتمكن من شكري والتواصل معي بشأن عملها، بما في ذلك طلب الدعم.",
+  "checkout.shareContactNote":
+    "إذا تركت هذا المربع فارغًا، فسترى {{charity}} التبرع دون معرفة من قدّمه.",
   "checkout.age": "أؤكد أن عمري 16 عامًا أو أكثر.",
   "checkout.consent":
     "أفهم أن سجل تبرعي يربطني بـ {{charity}}. حيث قد يشير ذلك إلى انتماء ديني أو سياسي أو فلسفي، فإنني أوافق صراحةً على معالجة Give Protocol لهذا السجل لإتمام تبرعي وإدارته.",
@@ -46,7 +50,7 @@ export const ar: CheckoutMessages = {
   "checkout.error.amount": "أدخل مبلغًا لا يقل عن {{minimum}} دون فاصل للآلاف.",
   "checkout.error.name": "أدخل اسمك الكامل.",
   "checkout.error.email": "أدخل بريدًا إلكترونيًا صالحًا.",
-  "checkout.error.consent": "يرجى تحديد جميع المربعات للمتابعة.",
+  "checkout.error.consent": "يرجى تحديد جميع المربعات المطلوبة للمتابعة.",
   "checkout.problem.cancelled": "تم إلغاء الدفع.",
   "checkout.problem.declined":
     "تم رفض الدفع. حاول مرة أخرى أو استخدم طريقة دفع أخرى.",

@@ -497,13 +497,22 @@ const SectionHowWeShare: React.FC = () => (
 
     <h3>5.1 With Charitable Organizations</h3>
     <p>
-      When you make a <strong>fiat (card) donation</strong>, we share your{" "}
-      <strong>name</strong> with the recipient charitable organization so that
-      it can thank you and keep its own donation records. Give Protocol
-      Foundation receives the donation and issues your receipt. Your name
-      appears in the charity&apos;s administrative portal transaction history.
-      We do <strong>not</strong> share your email address, postal address, or
-      payment-card details with the recipient charity.
+      When you make a fiat (card) donation and recommend a charitable
+      organization, you can choose to share your{" "}
+      <strong>name and email address</strong> with it. The choice is optional
+      and off unless you tick the box at checkout. If you share them, they
+      appear with your donation in the charity&apos;s administrative portal, and
+      the charity may use them to thank you and to contact you about its work,
+      including to ask for support. If you do not, the charity sees the amount
+      and date of the donation but not who made it. Give Protocol Foundation
+      receives the donation and issues your receipt. We do not share your postal
+      address or payment-card details with the charity.
+    </p>
+    <p>
+      You can withdraw this choice at any time by writing to
+      privacy@giveprotocol.io. We then remove your name and email address from
+      the charity&apos;s portal and tell the charity. The charity is responsible
+      for the details it has already received.
     </p>
     <p>
       When you make a <strong>cryptocurrency donation</strong>, the transaction
@@ -519,7 +528,8 @@ const SectionHowWeShare: React.FC = () => (
       organization.
     </p>
     <p>
-      The legal basis for this sharing is{" "}
+      The legal basis for sharing a card donor&apos;s name and email address is
+      your consent (Article 6(1)(a)). For the other sharing described here it is{" "}
       <strong>Article 6(1)(b) (performance of a contract)</strong>, as the
       donation or volunteer engagement is a transaction between you and the
       recipient organization.
@@ -1389,7 +1399,7 @@ export const Privacy: React.FC = () => {
   return (
     <StaticPageLayout
       title="GiveProtocol Privacy Policy"
-      effectiveDate="Effective Date: January 1, 2027"
+      effectiveDate="Effective Date: January 2, 2027"
     >
       <SectionIntroduction />
       <SectionInformationWeCollect />

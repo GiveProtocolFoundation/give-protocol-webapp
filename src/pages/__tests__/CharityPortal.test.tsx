@@ -146,6 +146,7 @@ jest.mock("@/lib/supabase", () => {
       from: jest.fn(() => ({
         select: jest.fn(() => makeThenable()),
       })),
+      rpc: jest.fn(() => Promise.resolve(defaultResponse)),
     },
   };
 });

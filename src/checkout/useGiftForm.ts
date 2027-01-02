@@ -9,6 +9,8 @@ export interface FormValues {
   gift: GiftDraft;
   name: string;
   email: string;
+  /** Optional: the charity may know the name and email */
+  sharesContact: boolean;
   isOldEnough: boolean;
   hasConsented: boolean;
   hasAcceptedTerms: boolean;
@@ -46,6 +48,7 @@ export function useGiftForm(initialGift: GiftDraft): GiftForm {
     gift: initialGift,
     name: "",
     email: "",
+    sharesContact: false,
     isOldEnough: false,
     hasConsented: false,
     hasAcceptedTerms: false,

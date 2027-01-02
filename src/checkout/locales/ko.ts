@@ -11,6 +11,10 @@ export const ko: CheckoutMessages = {
   "checkout.total": "합계",
   "checkout.name": "성명",
   "checkout.email": "영수증을 받을 이메일",
+  "checkout.shareContact":
+    "선택 사항: 내 이름과 이메일 주소를 {{charity}}에 제공합니다. 단체가 감사 인사를 전하거나 후원 요청을 포함한 활동 소식으로 연락할 수 있습니다.",
+  "checkout.shareContactNote":
+    "선택하지 않으면 {{charity}}에는 기부 내역만 표시되고 기부자가 누구인지는 표시되지 않습니다.",
   "checkout.age": "본인은 만 16세 이상임을 확인합니다.",
   "checkout.consent":
     "제 기부 기록이 저를 {{charity}}에 연결한다는 것을 이해합니다. 이것이 종교적, 정치적 또는 철학적 소속을 나타낼 수 있는 경우, 기부를 완료하고 관리하기 위해 Give Protocol이 이 기록을 처리하는 것에 명시적으로 동의합니다.",
@@ -47,7 +51,7 @@ export const ko: CheckoutMessages = {
     "천 단위 구분 기호 없이 {{minimum}} 이상의 금액을 입력해 주세요.",
   "checkout.error.name": "성명을 입력해 주세요.",
   "checkout.error.email": "올바른 이메일 주소를 입력해 주세요.",
-  "checkout.error.consent": "계속하려면 모든 항목에 체크하세요.",
+  "checkout.error.consent": "계속하려면 모든 필수 항목에 체크하세요.",
   "checkout.problem.cancelled": "결제가 취소되었습니다.",
   "checkout.problem.declined":
     "결제가 거절되었습니다. 다시 시도하거나 다른 결제 수단을 사용해 주세요.",

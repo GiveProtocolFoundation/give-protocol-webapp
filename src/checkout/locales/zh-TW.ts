@@ -11,6 +11,10 @@ export const zhTW: CheckoutMessages = {
   "checkout.total": "總計",
   "checkout.name": "全名",
   "checkout.email": "接收收據的電子郵件",
+  "checkout.shareContact":
+    "選填：將我的姓名和電子郵件提供給 {{charity}}，以便其向我致謝並就其工作與我聯絡，包括請求支持。",
+  "checkout.shareContactNote":
+    "如果不勾選，{{charity}} 可以看到這筆捐款，但看不到捐款人是誰。",
   "checkout.age": "我確認我已年滿 16 歲。",
   "checkout.consent":
     "我瞭解我的捐款記錄將我與{{charity}}連結。若此舉可能顯示宗教、政治或哲學方面的歸屬關係，我明確同意Give Protocol處理此記錄以完成及管理我的捐款。",
@@ -45,7 +49,7 @@ export const zhTW: CheckoutMessages = {
     "請輸入至少 {{minimum}} 的金額，不要使用千分位符號。",
   "checkout.error.name": "請輸入您的全名。",
   "checkout.error.email": "請輸入有效的電子郵件地址。",
-  "checkout.error.consent": "請勾選所有選項以繼續。",
+  "checkout.error.consent": "請勾選所有必要選項以繼續。",
   "checkout.problem.cancelled": "付款已取消。",
   "checkout.problem.declined": "付款遭拒。請再試一次或使用其他付款方式。",
   "checkout.problem.session": "您的登入已過期。請重新登入 Give Protocol。",

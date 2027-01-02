@@ -12,6 +12,10 @@ export const de: CheckoutMessages = {
   "checkout.total": "Gesamt",
   "checkout.name": "Vollständiger Name",
   "checkout.email": "E-Mail für Ihre Quittung",
+  "checkout.shareContact":
+    "Optional: Meinen Namen und meine E-Mail-Adresse an {{charity}} weitergeben, damit die Organisation mir danken und mich über ihre Arbeit informieren kann, auch mit Bitten um Unterstützung.",
+  "checkout.shareContactNote":
+    "Wenn Sie dieses Feld leer lassen, sieht {{charity}} die Spende, aber nicht, von wem sie stammt.",
   "checkout.age": "Ich bestätige, dass ich mindestens 16 Jahre alt bin.",
   "checkout.consent":
     "Ich verstehe, dass mein Spendeneintrag mich mit {{charity}} verknüpft. Soweit dies auf eine religiöse, politische oder philosophische Zugehörigkeit hinweisen könnte, stimme ich ausdrücklich zu, dass Give Protocol diesen Eintrag verarbeitet, um meine Spende abzuwickeln und zu verwalten.",
@@ -49,7 +53,8 @@ export const de: CheckoutMessages = {
     "Geben Sie einen Betrag von mindestens {{minimum}} ein, ohne Tausendertrennzeichen.",
   "checkout.error.name": "Geben Sie Ihren vollständigen Namen ein.",
   "checkout.error.email": "Geben Sie eine gültige E-Mail-Adresse ein.",
-  "checkout.error.consent": "Bitte setzen Sie alle Häkchen, um fortzufahren.",
+  "checkout.error.consent":
+    "Bitte setzen Sie alle erforderlichen Häkchen, um fortzufahren.",
   "checkout.problem.cancelled": "Die Zahlung wurde abgebrochen.",
   "checkout.problem.declined":
     "Die Zahlung wurde abgelehnt. Versuchen Sie es erneut oder nutzen Sie eine andere Zahlungsart.",

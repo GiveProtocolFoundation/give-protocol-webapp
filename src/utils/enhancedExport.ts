@@ -133,7 +133,10 @@ function formatCommonFields(transaction: Transaction) {
  * @returns Object with formatted metadata fields
  */
 function formatMetadataFields(metadata: Record<string, unknown>) {
-  const isPrivate = Boolean(metadata.isPrivateRecord);
+  // The donor of a card gift typed the name that the charity exports.
+  const isPrivate = Boolean(
+    metadata.isPrivateRecord || metadata.isFiatDonation,
+  );
   return {
     organization: sanitizeCsvFormula(metadata.organization || "", isPrivate),
     verificationHash: String(metadata.verificationHash || ""),

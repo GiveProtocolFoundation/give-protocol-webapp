@@ -275,6 +275,11 @@ export async function handleCreateCheckout(
   const totalMinor = giftMinor + feeMinor;
   const total = toMajorUnits(totalMinor, currency);
 
+  const now = new Date().toISOString();
+  // A fund has no single charity to share the donor's details with.
+  const sharesContact =
+    body.shareContact === true && gift.recipient.charityId !== null;
+
   const checkoutToken = createToken();
   const invoiceNumber = createInvoiceNumber();
   const { data: session, error } = await supabase
@@ -303,7 +308,8 @@ export async function handleCreateCheckout(
       consented_at: gift.consent.consentedAt,
       terms_version: terms.version,
       terms_locale: terms.locale,
-      terms_accepted_at: new Date().toISOString(),
+      terms_accepted_at: now,
+      contact_shared_at: sharesContact ? now : null,
       handoff_id: gift.handoffId,
     })
     .select("id, expires_at")

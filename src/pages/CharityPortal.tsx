@@ -22,7 +22,6 @@ import { useToast } from "@/contexts/ToastContext";
 import { supabase } from "@/lib/supabase";
 import { Logger } from "@/utils/logger";
 import {
-  FIAT_AMOUNT_COLUMNS,
   fiatChargedAmount,
   fiatUsdAmount,
   sumFiatUsd,
@@ -34,6 +33,11 @@ import { CharityRecoveryInvoicesCard } from "@/components/charity/CharityRecover
 import { useCharityDashboardMeta } from "@/hooks/useCharityDashboardMeta";
 import { getCharityFiatForwardingGrants } from "@/services/adminFiatForwardingService";
 import type { CharityFiatForwardingGrant } from "@/types/adminFiatForwarding";
+import {
+  cardGiftDonor,
+  type CharityCardGift,
+  fetchCharityCardGifts,
+} from "@/services/charityCardGiftsService";
 import { listRecoveryInvoices } from "@/services/recoveryInvoiceService";
 import type { RecoveryInvoice } from "@/types/recoveryInvoice";
 
@@ -79,20 +83,6 @@ interface VolunteerData {
   volunteer_id: string;
 }
 
-interface FiatDonationData {
-  id?: string;
-  amount_cents?: number;
-  currency?: string;
-  settled_gross_minor?: number | null;
-  settlement_currency?: string | null;
-  created_at?: string;
-  donor_id?: string;
-  donor_name?: string;
-  payment_method?: string;
-  disbursement_status?: string;
-  status?: string;
-}
-
 interface SelfReportedHourData {
   hours?: string | number;
   approved_hours?: string | number | null;
@@ -102,7 +92,7 @@ interface SelfReportedHourData {
 /** Volunteer data is null when it could not be loaded. */
 interface BasicStatsData {
   donations: DonationData[];
-  fiatDonations: FiatDonationData[];
+  fiatDonations: CharityCardGift[];
   hours: HourData[] | null;
   validatedSelfReportedHours: SelfReportedHourData[] | null;
   endorsements: EndorsementData[];
@@ -830,29 +820,7 @@ export const CharityPortal: React.FC = () => {
           endorsementsResult = { data: [], error: null };
         }
 
-        // Fetch completed fiat donations with error handling
-        let fiatDonationsResult = { data: [], error: null };
-        try {
-          fiatDonationsResult = await supabase
-            .from("fiat_donations")
-            .select(`id, ${FIAT_AMOUNT_COLUMNS}, disbursement_status, status`)
-            .eq("charity_id", charityId)
-            .eq("status", "completed");
-
-          if (fiatDonationsResult.error) {
-            Logger.warn("Error fetching fiat donations:", {
-              error: fiatDonationsResult.error,
-              charityId,
-            });
-            fiatDonationsResult = { data: [], error: null };
-          }
-        } catch (err) {
-          Logger.warn("Exception fetching fiat donations:", {
-            error: err,
-            charityId,
-          });
-          fiatDonationsResult = { data: [], error: null };
-        }
+        const cardGifts = await fetchCharityCardGifts();
 
         const validatedSelfReportedHours =
           await loadOrNull<SelfReportedHourData>(
@@ -869,9 +837,9 @@ export const CharityPortal: React.FC = () => {
           donations: Array.isArray(donationsResult.data)
             ? donationsResult.data
             : [],
-          fiatDonations: Array.isArray(fiatDonationsResult.data)
-            ? fiatDonationsResult.data
-            : [],
+          fiatDonations: cardGifts.filter(
+            ({ status }) => status === "completed",
+          ),
           hours,
           validatedSelfReportedHours,
           endorsements: Array.isArray(endorsementsResult.data)
@@ -976,51 +944,27 @@ export const CharityPortal: React.FC = () => {
       };
     });
 
-    // Fetch fiat donations
-    let fiatTransactions: Transaction[] = [];
-    try {
-      const { data: fiatDonations, error: fiatError } = await supabase
-        .from("fiat_donations")
-        .select(
-          `id, ${FIAT_AMOUNT_COLUMNS}, created_at, donor_name, payment_method, disbursement_status, status`,
-        )
-        .eq("charity_id", charityId)
-        .order("created_at", { ascending: false });
-
-      if (fiatError) {
-        Logger.warn("Error fetching fiat donations for transactions:", {
-          error: fiatError,
-          charityId,
-        });
-      } else {
-        const fiatList = Array.isArray(fiatDonations) ? fiatDonations : [];
-        fiatTransactions = fiatList.map((fd) => ({
-          id: fd.id || "",
-          amount: fiatChargedAmount(fd),
-          cryptoType: fd.currency || "USD",
-          fiatValue: fiatUsdAmount(fd) ?? 0,
-          timestamp: fd.created_at || new Date().toISOString(),
-          status:
-            fd.status === "completed"
-              ? ("completed" as const)
-              : ("pending" as const),
-          purpose: "Fiat Donation",
-          metadata: {
-            organization: fd.donor_name || "Anonymous",
-            donor: fd.donor_name || "Anonymous",
-            category: "Fiat Donation",
-            isFiatDonation: true,
-            paymentMethod: fd.payment_method,
-            disbursementStatus: fd.disbursement_status,
-          },
-        }));
-      }
-    } catch (err) {
-      Logger.warn("Exception fetching fiat donations for transactions:", {
-        error: err,
-        charityId,
-      });
-    }
+    const cardGifts = await fetchCharityCardGifts();
+    const fiatTransactions: Transaction[] = cardGifts.map((gift) => {
+      const donor = cardGiftDonor(gift) ?? "Anonymous";
+      return {
+        id: gift.id,
+        amount: fiatChargedAmount(gift),
+        cryptoType: gift.currency || "USD",
+        fiatValue: fiatUsdAmount(gift) ?? 0,
+        timestamp: gift.created_at,
+        status: gift.status === "completed" ? "completed" : "pending",
+        purpose: "Fiat Donation",
+        metadata: {
+          organization: donor,
+          donor,
+          category: "Fiat Donation",
+          isFiatDonation: true,
+          paymentMethod: gift.payment_method,
+          disbursementStatus: gift.disbursement_status,
+        },
+      };
+    });
 
     // Merge and sort by date descending
     const allTransactions = [...cryptoTransactions, ...fiatTransactions];
