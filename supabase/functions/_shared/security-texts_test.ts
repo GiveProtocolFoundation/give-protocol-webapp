@@ -54,16 +54,17 @@ async function textWith(
     headers.push(new Headers(init?.headers).get("Authorization") ?? "");
     return Promise.resolve(new Response("{}", { status }));
   };
-  const settings = { ...SETTINGS, ...key };
-  for (const [name, value] of Object.entries(settings)) {
+  // Settings of the machine that runs the test must not count.
+  const names = Object.keys({ ...SETTINGS, ...API_KEY });
+  for (const name of names) Deno.env.delete(name);
+  for (const [name, value] of Object.entries({ ...SETTINGS, ...key })) {
     if (isOn) Deno.env.set(name, value);
-    else Deno.env.delete(name);
   }
   try {
     await textCurrentContacts(client, "charity-1", "wallet_hold_started");
   } finally {
     globalThis.fetch = realFetch;
-    for (const name of Object.keys(settings)) Deno.env.delete(name);
+    for (const name of names) Deno.env.delete(name);
   }
   return sent;
 }
