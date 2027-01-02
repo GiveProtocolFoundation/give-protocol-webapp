@@ -156,9 +156,7 @@ describe("VolunteerHoursVerification", () => {
       await waitFor(() => {
         expect(screen.getByText("Verification Complete")).toBeInTheDocument();
         expect(
-          screen.getByText(
-            "The volunteer hours have been verified and recorded on the blockchain.",
-          ),
+          screen.getByText("The volunteer hours have been verified."),
         ).toBeInTheDocument();
       });
     });
@@ -174,20 +172,15 @@ describe("VolunteerHoursVerification", () => {
       });
     });
 
-    it("includes blockchain explorer link for hash", async () => {
+    it("does not link the hash to a blockchain explorer", async () => {
       render(<VolunteerHoursVerification {...defaultProps} />);
 
       fireEvent.click(screen.getByText("volunteer.verify"));
 
       await waitFor(() => {
-        const link = screen.getByRole("link");
-        expect(link).toHaveAttribute(
-          "href",
-          "https://basescan.org/tx/0xabcdef1234567890",
-        );
-        expect(link).toHaveAttribute("target", "_blank");
-        expect(link).toHaveAttribute("rel", "noopener noreferrer");
+        expect(screen.getByText("Verification Hash")).toBeInTheDocument();
       });
+      expect(screen.queryByRole("link")).toBeNull();
     });
   });
 

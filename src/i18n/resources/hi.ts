@@ -93,12 +93,10 @@ export default {
     "volunteer.description": "विवरण",
     "volunteer.appliedFor": "इसके लिए आवेदन किया",
     "volunteer.verificationComplete": "सत्यापन पूर्ण",
-    "volunteer.hoursVerified":
-      "स्वयंसेवक घंटों को सत्यापित किया गया है और ब्लॉकचेन पर दर्ज किया गया है।",
+    "volunteer.hoursVerified": "स्वयंसेवक घंटों को सत्यापित किया गया है।",
     "volunteer.verificationHash": "सत्यापन हैश",
     "volunteer.applicationAccepted": "आवेदन स्वीकृत",
-    "volunteer.applicationRecorded":
-      "स्वयंसेवक आवेदन स्वीकार किया गया है और ब्लॉकचेन पर दर्ज किया गया है।",
+    "volunteer.applicationRecorded": "स्वयंसेवक आवेदन स्वीकार किया गया है।",
     "volunteer.acceptanceHash": "स्वीकृति हैश",
     "volunteer.pendingHours": "लंबित स्वयंसेवक घंटे",
     "volunteer.noPendingHours": "सत्यापन के लिए कोई लंबित स्वयंसेवक घंटे नहीं हैं।",
@@ -241,7 +239,7 @@ export default {
     "volunteer.noHashProvided": "कोई सत्यापन हैश प्रदान नहीं किया गया।",
     "volunteer.verificationSuccessful": "सत्यापन सफल",
     "volunteer.contributionVerifiedBlockchain":
-      "इस स्वयंसेवक योगदान को सत्यापित किया गया है और ब्लॉकचेन पर दर्ज किया गया है।",
+      "संगठन ने इस स्वयंसेवक योगदान की पुष्टि की है।",
     "volunteer.verificationFailed": "सत्यापन विफल",
     "volunteer.hashNotFound": "सत्यापन हैश {{hash}} नहीं मिला या अमान्य है।",
 
@@ -480,7 +478,7 @@ export default {
     "modal.wallet.title": "अपना वॉलेट कनेक्ट करें",
     "modal.wallet.description":
       "Give Protocol की सभी सुविधाओं को अनलॉक करने के लिए वॉलेट कनेक्ट करें",
-    "modal.wallet.benefit1": "ब्लॉकचेन पर अपने दान को पारदर्शी रूप से ट्रैक करें",
+    "modal.wallet.benefit1": "ब्लॉकचेन पर अपने क्रिप्टो दान को ट्रैक करें",
     "modal.wallet.benefit2": "सीधे संस्था के अपने वॉलेट में दान दें",
     "modal.wallet.benefit3": "हर क्रिप्टो दान का सार्वजनिक रिकॉर्ड रखें",
     "modal.wallet.connecting": "कनेक्ट हो रहा है...",
@@ -1391,7 +1389,7 @@ export default {
       "प्रत्येक संगठन को प्लेटफ़ॉर्म पर दिखाई देने से पहले सार्वजनिक रजिस्ट्रियों से सत्यापित किया जाता है।",
     "browse.whyGiveProtocol.onchain.title": "ऑन-चेन पारदर्शिता",
     "browse.whyGiveProtocol.onchain.description":
-      "दान को ब्लॉकचेन पर दर्ज किया जाता है ताकि आप अपने वॉलेट से लेकर कारण तक अपने प्रभाव को ट्रैक कर सकें।",
+      "क्रिप्टो दान ब्लॉकचेन पर दर्ज होते हैं, ताकि आप हर दान को अपने वॉलेट से संस्था के वॉलेट तक देख सकें।",
     "browse.whyGiveProtocol.volunteer.title": "सिर्फ पैसा नहीं, समय भी दान करें",
     "browse.whyGiveProtocol.volunteer.description":
       "स्वयंसेवी घंटों को चैरिटी द्वारा सत्यापित किया जाता है और आपकी प्रोटोकॉल प्रतिष्ठा में गिना जाता है।",

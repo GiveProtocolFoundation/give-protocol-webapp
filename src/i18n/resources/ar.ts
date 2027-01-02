@@ -93,12 +93,10 @@ export default {
     "volunteer.description": "الوصف",
     "volunteer.appliedFor": "تقدّم لـ",
     "volunteer.verificationComplete": "اكتمل التحقق",
-    "volunteer.hoursVerified":
-      "تم التحقق من ساعات التطوع وتسجيلها على سلسلة الكتل.",
+    "volunteer.hoursVerified": "تم التحقق من ساعات التطوع.",
     "volunteer.verificationHash": "رمز التحقق",
     "volunteer.applicationAccepted": "تم قبول الطلب",
-    "volunteer.applicationRecorded":
-      "تم قبول طلب التطوع وتسجيله على سلسلة الكتل.",
+    "volunteer.applicationRecorded": "تم قبول طلب التطوع.",
     "volunteer.acceptanceHash": "رمز القبول",
     "volunteer.pendingHours": "ساعات التطوع المعلقة",
     "volunteer.noPendingHours": "لا توجد ساعات تطوع معلقة للتحقق منها.",
@@ -238,7 +236,7 @@ export default {
     "volunteer.noHashProvided": "لم يتم تقديم رمز تحقق.",
     "volunteer.verificationSuccessful": "تم التحقق بنجاح",
     "volunteer.contributionVerifiedBlockchain":
-      "تم التحقق من هذه المساهمة التطوعية وتسجيلها على سلسلة الكتل.",
+      "أكدت المنظمة هذه المساهمة التطوعية.",
     "volunteer.verificationFailed": "فشل التحقق",
     "volunteer.hashNotFound":
       "لم يتم العثور على رمز التحقق {{hash}} أو أنه غير صالح.",
@@ -474,7 +472,7 @@ export default {
     // Modal - wallet connection
     "modal.wallet.title": "ربط محفظتك",
     "modal.wallet.description": "اربط محفظة لفتح جميع ميزات Give Protocol",
-    "modal.wallet.benefit1": "تتبع تبرعاتك بشفافية على سلسلة الكتل",
+    "modal.wallet.benefit1": "تتبع تبرعاتك بالعملات الرقمية على سلسلة الكتل",
     "modal.wallet.benefit2": "تبرّع مباشرة إلى محفظة الجمعية نفسها",
     "modal.wallet.benefit3": "احتفظ بسجل علني لكل تبرع بالعملات الرقمية",
     "modal.wallet.connecting": "جارٍ الاتصال...",
@@ -1394,7 +1392,7 @@ export default {
       "يتم التحقق من كل منظمة مقابل السجلات العامة قبل ظهورها على المنصة.",
     "browse.whyGiveProtocol.onchain.title": "شفافية على السلسلة",
     "browse.whyGiveProtocol.onchain.description":
-      "يتم تسجيل التبرعات على البلوكتشين حتى تتمكن من تتبع تأثيرك من المحفظة إلى القضية.",
+      "تُسجَّل التبرعات بالعملات الرقمية على سلسلة الكتل، لتتمكن من تتبع كل تبرع من محفظتك إلى محفظة الجمعية.",
     "browse.whyGiveProtocol.volunteer.title": "امنح وقتك، ليس المال فقط",
     "browse.whyGiveProtocol.volunteer.description":
       "يتم التحقق من ساعات التطوع من قبل الجمعيات الخيرية وتُحتسب في سمعتك على البروتوكول.",

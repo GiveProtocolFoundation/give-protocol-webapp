@@ -94,12 +94,11 @@ export default {
     "volunteer.description": "Mô tả",
     "volunteer.appliedFor": "Đã đăng ký cho",
     "volunteer.verificationComplete": "Xác minh hoàn tất",
-    "volunteer.hoursVerified":
-      "Giờ tình nguyện đã được xác minh và ghi nhận trên blockchain.",
+    "volunteer.hoursVerified": "Giờ tình nguyện đã được xác minh.",
     "volunteer.verificationHash": "Mã băm xác minh",
     "volunteer.applicationAccepted": "Đơn đăng ký đã được chấp nhận",
     "volunteer.applicationRecorded":
-      "Đơn đăng ký tình nguyện đã được chấp nhận và ghi nhận trên blockchain.",
+      "Đơn đăng ký tình nguyện đã được chấp nhận.",
     "volunteer.acceptanceHash": "Mã băm chấp nhận",
     "volunteer.pendingHours": "Giờ tình nguyện chờ duyệt",
     "volunteer.noPendingHours": "Không có giờ tình nguyện chờ xác minh.",
@@ -245,7 +244,7 @@ export default {
     "volunteer.noHashProvided": "Không có mã băm xác minh được cung cấp.",
     "volunteer.verificationSuccessful": "Xác minh thành công",
     "volunteer.contributionVerifiedBlockchain":
-      "Đóng góp tình nguyện này đã được xác minh và ghi nhận trên blockchain.",
+      "Tổ chức đã xác nhận đóng góp tình nguyện này.",
     "volunteer.verificationFailed": "Xác minh thất bại",
     "volunteer.hashNotFound":
       "Không tìm thấy hoặc mã băm xác minh {{hash}} không hợp lệ.",
@@ -488,7 +487,8 @@ export default {
     "modal.wallet.title": "Kết nối ví của bạn",
     "modal.wallet.description":
       "Kết nối ví để mở khóa tất cả tính năng của Give Protocol",
-    "modal.wallet.benefit1": "Theo dõi quyên góp minh bạch trên blockchain",
+    "modal.wallet.benefit1":
+      "Theo dõi các khoản quyên góp tiền mã hóa của bạn trên blockchain",
     "modal.wallet.benefit2": "Quyên góp thẳng vào ví của tổ chức",
     "modal.wallet.benefit3":
       "Giữ hồ sơ công khai cho mỗi khoản quyên góp tiền mã hóa",
@@ -1433,7 +1433,7 @@ export default {
       "Mỗi tổ chức được đối chiếu với hồ sơ công khai trước khi xuất hiện trên nền tảng.",
     "browse.whyGiveProtocol.onchain.title": "Minh bạch trên chuỗi",
     "browse.whyGiveProtocol.onchain.description":
-      "Các khoản quyên góp được ghi lại trên blockchain để bạn có thể theo dõi tác động từ ví đến mục đích.",
+      "Các khoản quyên góp bằng tiền mã hóa được ghi lại trên blockchain, nên bạn có thể theo dõi từng khoản từ ví của mình đến ví của tổ chức.",
     "browse.whyGiveProtocol.volunteer.title": "Tặng thời gian, không chỉ tiền",
     "browse.whyGiveProtocol.volunteer.description":
       "Giờ tình nguyện được xác minh bởi tổ chức từ thiện và tính vào uy tín giao thức của bạn.",

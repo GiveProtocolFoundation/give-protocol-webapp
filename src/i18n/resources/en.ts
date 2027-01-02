@@ -94,12 +94,11 @@ export default {
     "volunteer.description": "Description",
     "volunteer.appliedFor": "Applied for",
     "volunteer.verificationComplete": "Verification Complete",
-    "volunteer.hoursVerified":
-      "The volunteer hours have been verified and recorded on the blockchain.",
+    "volunteer.hoursVerified": "The volunteer hours have been verified.",
     "volunteer.verificationHash": "Verification Hash",
     "volunteer.applicationAccepted": "Application Accepted",
     "volunteer.applicationRecorded":
-      "The volunteer application has been accepted and recorded on the blockchain.",
+      "The volunteer application has been accepted.",
     "volunteer.acceptanceHash": "Acceptance Hash",
     "volunteer.pendingHours": "Pending Volunteer Hours",
     "volunteer.noPendingHours": "No pending volunteer hours to verify.",
@@ -246,7 +245,7 @@ export default {
     "volunteer.noHashProvided": "No verification hash provided.",
     "volunteer.verificationSuccessful": "Verification Successful",
     "volunteer.contributionVerifiedBlockchain":
-      "This volunteer contribution has been verified and recorded on the blockchain.",
+      "The organization has confirmed this volunteer contribution.",
     "volunteer.verificationFailed": "Verification Failed",
     "volunteer.hashNotFound":
       "The verification hash {{hash}} could not be found or is invalid.",
@@ -505,8 +504,7 @@ export default {
     "modal.wallet.title": "Connect Your Wallet",
     "modal.wallet.description":
       "Connect a wallet to unlock all features of Give Protocol",
-    "modal.wallet.benefit1":
-      "Track your donations transparently on the blockchain",
+    "modal.wallet.benefit1": "Track your crypto gifts on the blockchain",
     "modal.wallet.benefit2": "Give directly to a charity\u2019s own wallet",
     "modal.wallet.benefit3": "Keep a public record of every crypto gift",
     "modal.wallet.connecting": "Connecting...",
@@ -1853,7 +1851,7 @@ export default {
       "Every organization is matched against public registries before appearing on the platform.",
     "browse.whyGiveProtocol.onchain.title": "On-chain transparency",
     "browse.whyGiveProtocol.onchain.description":
-      "Donations are recorded on the blockchain so you can trace your impact from wallet to cause.",
+      "Crypto gifts are recorded on the blockchain, so you can follow each one from your wallet to the charity’s wallet.",
     "browse.whyGiveProtocol.volunteer.title": "Give time, not just money",
     "browse.whyGiveProtocol.volunteer.description":
       "Volunteer hours are verified by charities and count toward your protocol reputation.",

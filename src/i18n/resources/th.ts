@@ -93,11 +93,10 @@ export default {
     "volunteer.description": "คำอธิบาย",
     "volunteer.appliedFor": "สมัครสำหรับ",
     "volunteer.verificationComplete": "การตรวจสอบเสร็จสมบูรณ์",
-    "volunteer.hoursVerified": "ชั่วโมงอาสาสมัครได้รับการตรวจสอบและบันทึกบนบล็อกเชนแล้ว",
+    "volunteer.hoursVerified": "ชั่วโมงอาสาสมัครได้รับการตรวจสอบแล้ว",
     "volunteer.verificationHash": "แฮชการตรวจสอบ",
     "volunteer.applicationAccepted": "การสมัครได้รับการยอมรับ",
-    "volunteer.applicationRecorded":
-      "การสมัครอาสาสมัครได้รับการยอมรับและบันทึกบนบล็อกเชนแล้ว",
+    "volunteer.applicationRecorded": "การสมัครอาสาสมัครได้รับการยอมรับแล้ว",
     "volunteer.acceptanceHash": "แฮชการยอมรับ",
     "volunteer.pendingHours": "ชั่วโมงอาสาสมัครที่รอดำเนินการ",
     "volunteer.noPendingHours": "ไม่มีชั่วโมงอาสาสมัครที่รอการตรวจสอบ",
@@ -236,7 +235,7 @@ export default {
     "volunteer.noHashProvided": "ไม่ได้ระบุแฮชการตรวจสอบ",
     "volunteer.verificationSuccessful": "การตรวจสอบสำเร็จ",
     "volunteer.contributionVerifiedBlockchain":
-      "การมีส่วนร่วมของอาสาสมัครนี้ได้รับการตรวจสอบและบันทึกบนบล็อกเชนแล้ว",
+      "องค์กรได้ยืนยันการมีส่วนร่วมของอาสาสมัครนี้แล้ว",
     "volunteer.verificationFailed": "การตรวจสอบล้มเหลว",
     "volunteer.hashNotFound": "ไม่พบแฮชการตรวจสอบ {{hash}} หรือไม่ถูกต้อง",
 
@@ -470,7 +469,7 @@ export default {
     "modal.wallet.title": "เชื่อมต่อกระเป๋าเงินของคุณ",
     "modal.wallet.description":
       "เชื่อมต่อกระเป๋าเงินเพื่อปลดล็อกคุณสมบัติทั้งหมดของ Give Protocol",
-    "modal.wallet.benefit1": "ติดตามการบริจาคของคุณอย่างโปร่งใสบนบล็อกเชน",
+    "modal.wallet.benefit1": "ติดตามการบริจาคคริปโตของคุณบนบล็อกเชน",
     "modal.wallet.benefit2": "บริจาคตรงเข้ากระเป๋าเงินขององค์กร",
     "modal.wallet.benefit3": "เก็บบันทึกสาธารณะของการบริจาคคริปโตทุกครั้ง",
     "modal.wallet.connecting": "กำลังเชื่อมต่อ...",
@@ -1371,7 +1370,7 @@ export default {
       "ทุกองค์กรจะถูกตรวจสอบกับทะเบียนสาธารณะก่อนที่จะปรากฏบนแพลตฟอร์ม",
     "browse.whyGiveProtocol.onchain.title": "ความโปร่งใสบนบล็อกเชน",
     "browse.whyGiveProtocol.onchain.description":
-      "การบริจาคถูกบันทึกบนบล็อกเชนเพื่อให้คุณสามารถติดตามผลกระทบจากกระเป๋าเงินไปจนถึงเป้าหมาย",
+      "การบริจาคคริปโตถูกบันทึกบนบล็อกเชน คุณจึงติดตามการบริจาคแต่ละครั้งได้ตั้งแต่กระเป๋าเงินของคุณไปจนถึงกระเป๋าเงินขององค์กร",
     "browse.whyGiveProtocol.volunteer.title": "ให้เวลา ไม่ใช่แค่เงิน",
     "browse.whyGiveProtocol.volunteer.description":
       "ชั่วโมงอาสาสมัครจะได้รับการยืนยันจากองค์กรการกุศลและนับเข้าสู่ชื่อเสียงของคุณในโปรโตคอล",

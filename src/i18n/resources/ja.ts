@@ -94,12 +94,10 @@ export default {
     "volunteer.description": "説明",
     "volunteer.appliedFor": "応募先",
     "volunteer.verificationComplete": "検証完了",
-    "volunteer.hoursVerified":
-      "ボランティア時間が検証され、ブロックチェーンに記録されました。",
+    "volunteer.hoursVerified": "ボランティア時間が検証されました。",
     "volunteer.verificationHash": "検証ハッシュ",
     "volunteer.applicationAccepted": "申請承認済み",
-    "volunteer.applicationRecorded":
-      "ボランティア申請が承認され、ブロックチェーンに記録されました。",
+    "volunteer.applicationRecorded": "ボランティア申請が承認されました。",
     "volunteer.acceptanceHash": "承認ハッシュ",
     "volunteer.pendingHours": "保留中のボランティア時間",
     "volunteer.noPendingHours": "検証待ちのボランティア時間はありません。",
@@ -243,7 +241,7 @@ export default {
     "volunteer.noHashProvided": "検証ハッシュが提供されていません。",
     "volunteer.verificationSuccessful": "検証成功",
     "volunteer.contributionVerifiedBlockchain":
-      "このボランティア貢献は検証され、ブロックチェーンに記録されています。",
+      "団体がこのボランティア貢献を確認しました。",
     "volunteer.verificationFailed": "検証失敗",
     "volunteer.hashNotFound":
       "検証ハッシュ {{hash}} が見つからないか、無効です。",
@@ -486,7 +484,8 @@ export default {
     "modal.wallet.title": "ウォレットを接続",
     "modal.wallet.description":
       "ウォレットを接続して Give Protocol のすべての機能を利用しましょう",
-    "modal.wallet.benefit1": "ブロックチェーン上で寄付を透明に追跡できます",
+    "modal.wallet.benefit1":
+      "暗号資産による寄付をブロックチェーン上で追跡できます",
     "modal.wallet.benefit2": "団体自身のウォレットに直接寄付",
     "modal.wallet.benefit3": "暗号資産による寄付ごとに公開記録を保存",
     "modal.wallet.connecting": "接続中...",
@@ -1430,7 +1429,7 @@ export default {
       "すべての団体は、プラットフォームに掲載される前に公的登記簿と照合されます。",
     "browse.whyGiveProtocol.onchain.title": "オンチェーンの透明性",
     "browse.whyGiveProtocol.onchain.description":
-      "寄付はブロックチェーンに記録され、ウォレットから支援先までの影響を追跡できます。",
+      "暗号資産による寄付はブロックチェーンに記録されるため、ご自身のウォレットから団体のウォレットまで一件ずつ確認できます。",
     "browse.whyGiveProtocol.volunteer.title":
       "お金だけでなく、時間も寄付しよう",
     "browse.whyGiveProtocol.volunteer.description":

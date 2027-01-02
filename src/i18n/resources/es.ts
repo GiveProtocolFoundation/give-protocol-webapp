@@ -97,11 +97,11 @@ export default {
     "volunteer.appliedFor": "Postuló para",
     "volunteer.verificationComplete": "Verificación Completada",
     "volunteer.hoursVerified":
-      "Las horas de voluntariado han sido verificadas y registradas en la blockchain.",
+      "Las horas de voluntariado han sido verificadas.",
     "volunteer.verificationHash": "Hash de Verificación",
     "volunteer.applicationAccepted": "Solicitud Aceptada",
     "volunteer.applicationRecorded":
-      "La solicitud de voluntariado ha sido aceptada y registrada en la blockchain.",
+      "La solicitud de voluntariado ha sido aceptada.",
     "volunteer.acceptanceHash": "Hash de Aceptación",
     "volunteer.pendingHours": "Horas de Voluntariado Pendientes",
     "volunteer.noPendingHours":
@@ -253,7 +253,7 @@ export default {
     "volunteer.noHashProvided": "No se proporcionó un hash de verificación.",
     "volunteer.verificationSuccessful": "Verificación Exitosa",
     "volunteer.contributionVerifiedBlockchain":
-      "Esta contribución voluntaria ha sido verificada y registrada en la blockchain.",
+      "La organización ha confirmado esta contribución voluntaria.",
     "volunteer.verificationFailed": "Verificación Fallida",
     "volunteer.hashNotFound":
       "El hash de verificación {{hash}} no se encontró o no es válido.",
@@ -507,7 +507,7 @@ export default {
     "modal.wallet.description":
       "Conecte una billetera para desbloquear todas las funciones de Give Protocol",
     "modal.wallet.benefit1":
-      "Rastree sus donaciones de manera transparente en la blockchain",
+      "Rastree sus donaciones en criptomonedas en la blockchain",
     "modal.wallet.benefit2":
       "Done directamente a la billetera de la organización",
     "modal.wallet.benefit3":
@@ -1478,7 +1478,7 @@ export default {
       "Cada organización se verifica contra registros públicos antes de aparecer en la plataforma.",
     "browse.whyGiveProtocol.onchain.title": "Transparencia en cadena",
     "browse.whyGiveProtocol.onchain.description":
-      "Las donaciones se registran en la blockchain para que puedas rastrear tu impacto desde la billetera hasta la causa.",
+      "Las donaciones en criptomonedas se registran en la blockchain, para que puedas seguir cada una desde tu billetera hasta la de la organización.",
     "browse.whyGiveProtocol.volunteer.title": "Dona tiempo, no solo dinero",
     "browse.whyGiveProtocol.volunteer.description":
       "Las horas de voluntariado son verificadas por las organizaciones y cuentan para tu reputación en el protocolo.",

@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from "react";
-import { CheckCircle, X, ExternalLink } from "lucide-react";
+import { CheckCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useVolunteerVerification } from "@/hooks/useVolunteerVerification";
 import { formatDate } from "@/utils/date";
@@ -63,7 +63,7 @@ export const VolunteerHoursVerification: React.FC<
         <p className="text-sm text-green-700 mb-3">
           {t(
             "volunteer.hoursVerified",
-            "The volunteer hours have been verified and recorded on the blockchain.",
+            "The volunteer hours have been verified.",
           )}
         </p>
         {verificationHash && (
@@ -75,14 +75,6 @@ export const VolunteerHoursVerification: React.FC<
               <code className="text-xs font-mono text-gray-800 break-all">
                 {verificationHash}
               </code>
-              <a
-                href={`https://basescan.org/tx/${verificationHash}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ml-2 text-emerald-600 hover:text-emerald-800"
-              >
-                <ExternalLink className="h-3 w-3" />
-              </a>
             </div>
           </div>
         )}

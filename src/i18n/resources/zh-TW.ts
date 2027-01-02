@@ -92,10 +92,10 @@ export default {
     "volunteer.description": "說明",
     "volunteer.appliedFor": "已申請",
     "volunteer.verificationComplete": "驗證完成",
-    "volunteer.hoursVerified": "志工時數已驗證並記錄在區塊鏈上。",
+    "volunteer.hoursVerified": "志工時數已驗證。",
     "volunteer.verificationHash": "驗證雜湊值",
     "volunteer.applicationAccepted": "申請已接受",
-    "volunteer.applicationRecorded": "志工申請已被接受並記錄在區塊鏈上。",
+    "volunteer.applicationRecorded": "志工申請已被接受。",
     "volunteer.acceptanceHash": "接受雜湊值",
     "volunteer.pendingHours": "待驗證志工時數",
     "volunteer.noPendingHours": "沒有待驗證的志工時數。",
@@ -230,8 +230,7 @@ export default {
     "volunteer.verifyingContribution": "正在驗證貢獻\u2026",
     "volunteer.noHashProvided": "未提供驗證雜湊值。",
     "volunteer.verificationSuccessful": "驗證成功",
-    "volunteer.contributionVerifiedBlockchain":
-      "此志工貢獻已驗證並記錄在區塊鏈上。",
+    "volunteer.contributionVerifiedBlockchain": "該組織已確認此志工貢獻。",
     "volunteer.verificationFailed": "驗證失敗",
     "volunteer.hashNotFound": "驗證雜湊值 {{hash}} 未找到或無效。",
 
@@ -458,7 +457,7 @@ export default {
     // Modal - wallet connection
     "modal.wallet.title": "連接您的錢包",
     "modal.wallet.description": "連接錢包以解鎖 Give Protocol 的全部功能",
-    "modal.wallet.benefit1": "在區塊鏈上透明地追蹤您的捐款",
+    "modal.wallet.benefit1": "在區塊鏈上追蹤您的加密捐款",
     "modal.wallet.benefit2": "直接捐款至機構自己的錢包",
     "modal.wallet.benefit3": "為每筆加密捐款保留公開紀錄",
     "modal.wallet.connecting": "連接中...",
@@ -1346,7 +1345,7 @@ export default {
       "每個組織在出現在平台上之前都會與公共註冊資訊進行核實。",
     "browse.whyGiveProtocol.onchain.title": "鏈上透明度",
     "browse.whyGiveProtocol.onchain.description":
-      "捐款記錄在區塊鏈上，讓您可以從錢包到公益事業全程追蹤您的影響。",
+      "加密捐款會記錄在區塊鏈上，您可以追蹤每一筆從您的錢包到機構錢包的去向。",
     "browse.whyGiveProtocol.volunteer.title": "捐出時間，不只是金錢",
     "browse.whyGiveProtocol.volunteer.description":
       "志願服務時間由慈善機構驗證，並計入您的協議聲譽。",

@@ -94,12 +94,11 @@ export default {
     "volunteer.description": "Beschreibung",
     "volunteer.appliedFor": "Beworben für",
     "volunteer.verificationComplete": "Verifizierung abgeschlossen",
-    "volunteer.hoursVerified":
-      "Die Freiwilligenstunden wurden verifiziert und auf der Blockchain erfasst.",
+    "volunteer.hoursVerified": "Die Freiwilligenstunden wurden verifiziert.",
     "volunteer.verificationHash": "Verifizierungs-Hash",
     "volunteer.applicationAccepted": "Bewerbung angenommen",
     "volunteer.applicationRecorded":
-      "Die Freiwilligenbewerbung wurde angenommen und auf der Blockchain erfasst.",
+      "Die Freiwilligenbewerbung wurde angenommen.",
     "volunteer.acceptanceHash": "Annahme-Hash",
     "volunteer.pendingHours": "Ausstehende Freiwilligenstunden",
     "volunteer.noPendingHours":
@@ -252,7 +251,7 @@ export default {
     "volunteer.noHashProvided": "Kein Verifizierungs-Hash angegeben.",
     "volunteer.verificationSuccessful": "Verifizierung erfolgreich",
     "volunteer.contributionVerifiedBlockchain":
-      "Dieser Freiwilligenbeitrag wurde verifiziert und auf der Blockchain erfasst.",
+      "Die Organisation hat diesen Freiwilligenbeitrag bestätigt.",
     "volunteer.verificationFailed": "Verifizierung fehlgeschlagen",
     "volunteer.hashNotFound":
       "Der Verifizierungs-Hash {{hash}} konnte nicht gefunden werden oder ist ungültig.",
@@ -516,7 +515,7 @@ export default {
     "modal.wallet.description":
       "Verbinden Sie ein Wallet, um alle Funktionen von Give Protocol freizuschalten",
     "modal.wallet.benefit1":
-      "Verfolgen Sie Ihre Spenden transparent auf der Blockchain",
+      "Verfolgen Sie Ihre Krypto-Spenden auf der Blockchain",
     "modal.wallet.benefit2":
       "Direkt an die eigene Wallet einer Organisation spenden",
     "modal.wallet.benefit3": "Öffentlicher Nachweis jeder Krypto-Spende",
@@ -1494,7 +1493,7 @@ export default {
       "Jede Organisation wird vor der Aufnahme auf der Plattform mit öffentlichen Registern abgeglichen.",
     "browse.whyGiveProtocol.onchain.title": "On-Chain-Transparenz",
     "browse.whyGiveProtocol.onchain.description":
-      "Spenden werden auf der Blockchain aufgezeichnet, damit Sie Ihre Wirkung von der Wallet bis zum Zweck nachverfolgen können.",
+      "Krypto-Spenden werden auf der Blockchain aufgezeichnet, sodass Sie jede von Ihrer Wallet bis zur Wallet der Organisation verfolgen können.",
     "browse.whyGiveProtocol.volunteer.title": "Geben Sie Zeit, nicht nur Geld",
     "browse.whyGiveProtocol.volunteer.description":
       "Ehrenamtsstunden werden von Organisationen verifiziert und fließen in Ihre Protokoll-Reputation ein.",

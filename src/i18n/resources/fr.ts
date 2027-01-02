@@ -95,12 +95,10 @@ export default {
     "volunteer.description": "Description",
     "volunteer.appliedFor": "A postulé pour",
     "volunteer.verificationComplete": "Vérification Terminée",
-    "volunteer.hoursVerified":
-      "Les heures de bénévolat ont été vérifiées et enregistrées sur la blockchain.",
+    "volunteer.hoursVerified": "Les heures de bénévolat ont été vérifiées.",
     "volunteer.verificationHash": "Hash de Vérification",
     "volunteer.applicationAccepted": "Candidature Acceptée",
-    "volunteer.applicationRecorded":
-      "La candidature bénévole a été acceptée et enregistrée sur la blockchain.",
+    "volunteer.applicationRecorded": "La candidature bénévole a été acceptée.",
     "volunteer.acceptanceHash": "Hash d'Acceptation",
     "volunteer.pendingHours": "Heures de Bénévolat en Attente",
     "volunteer.noPendingHours":
@@ -254,7 +252,7 @@ export default {
     "volunteer.noHashProvided": "Aucun hash de vérification fourni.",
     "volunteer.verificationSuccessful": "Vérification Réussie",
     "volunteer.contributionVerifiedBlockchain":
-      "Cette contribution bénévole a été vérifiée et enregistrée sur la blockchain.",
+      "L'organisation a confirmé cette contribution bénévole.",
     "volunteer.verificationFailed": "Vérification Échouée",
     "volunteer.hashNotFound":
       "Le hash de vérification {{hash}} est introuvable ou invalide.",
@@ -518,7 +516,7 @@ export default {
     "modal.wallet.description":
       "Connectez un portefeuille pour débloquer toutes les fonctionnalités de Give Protocol",
     "modal.wallet.benefit1":
-      "Suivez vos dons de manière transparente sur la blockchain",
+      "Suivez vos dons en cryptomonnaie sur la blockchain",
     "modal.wallet.benefit2":
       "Donner directement au portefeuille de l’organisme",
     "modal.wallet.benefit3":
@@ -1496,7 +1494,7 @@ export default {
       "Chaque organisation est vérifiée dans les registres publics avant d'apparaître sur la plateforme.",
     "browse.whyGiveProtocol.onchain.title": "Transparence on-chain",
     "browse.whyGiveProtocol.onchain.description":
-      "Les dons sont enregistrés sur la blockchain pour que vous puissiez suivre votre impact du portefeuille à la cause.",
+      "Les dons en cryptomonnaie sont enregistrés sur la blockchain : vous pouvez suivre chacun d’eux, de votre portefeuille à celui de l’organisation.",
     "browse.whyGiveProtocol.volunteer.title":
       "Donnez du temps, pas seulement de l'argent",
     "browse.whyGiveProtocol.volunteer.description":

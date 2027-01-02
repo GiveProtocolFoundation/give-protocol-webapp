@@ -29,7 +29,7 @@ const ITEMS: RailItem[] = [
     titleFallback: "On-chain transparency",
     bodyKey: "browse.whyGiveProtocol.onchain.description",
     bodyFallback:
-      "Donations are recorded on the blockchain so you can trace your impact from wallet to cause.",
+      "Crypto gifts are recorded on the blockchain, so you can follow each one from your wallet to the charity’s wallet.",
   },
   {
     id: "volunteer",
