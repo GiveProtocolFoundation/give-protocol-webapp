@@ -1176,6 +1176,11 @@ export default {
     "auth.donorReg.orSetPassword": "またはパスワードを設定",
     "auth.donorReg.creating": "アカウントを作成中...",
     "auth.donorReg.createAccount": "寄付者アカウントを作成",
+    "auth.terms.agree": "利用規約に同意します。",
+    "auth.terms.read": "利用規約を読む",
+    "auth.terms.required": "続けるには、利用規約に同意してください。",
+    "auth.signin.termsNotice":
+      "Google またはウォレットで続行すると、利用規約に同意したことになります。",
     "auth.donorReg.privacyNotice":
       "アカウントを作成すると、以下に同意したことになります：",
     "auth.donorReg.termsLink": "利用規約",

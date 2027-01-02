@@ -1233,6 +1233,12 @@ export default {
     "auth.donorReg.orSetPassword": "Ou définir un mot de passe",
     "auth.donorReg.creating": "Création du Compte...",
     "auth.donorReg.createAccount": "Créer un Compte Donateur",
+    "auth.terms.agree": "J’accepte les Conditions d’utilisation.",
+    "auth.terms.read": "Lire les Conditions",
+    "auth.terms.required":
+      "Veuillez accepter les Conditions d’utilisation pour continuer.",
+    "auth.signin.termsNotice":
+      "En continuant avec Google ou un portefeuille, vous acceptez les Conditions d’utilisation.",
     "auth.donorReg.privacyNotice": "En créant un compte, vous acceptez nos",
     "auth.donorReg.termsLink": "Conditions de Service",
     "auth.donorReg.privacyAnd": "et reconnaissez notre",

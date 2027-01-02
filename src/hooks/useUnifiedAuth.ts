@@ -64,7 +64,10 @@ interface UnifiedAuthState {
   ) => Promise<void>;
   signInWithPasskey: () => Promise<void>;
   registerPasskey: (_deviceName?: string) => Promise<void>;
-  signUpWithPasskey: (_email: string) => Promise<void>;
+  signUpWithPasskey: (
+    _email: string,
+    _metadata?: Record<string, unknown>,
+  ) => Promise<void>;
   sendSignInLink: (_email: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signInWithApple: () => Promise<void>;
@@ -593,27 +596,30 @@ export function useUnifiedAuth(): UnifiedAuthState {
    * Starts passkey sign-up by emailing a link. The passkey is added on the
    * page the link opens, so an account only ever holds a verified address.
    */
-  const signUpWithPasskey = useCallback(async (email: string) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const { error: otpError } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          data: { type: "donor", auth_method: "passkey" },
-          emailRedirectTo: `${getAppBaseUrl()}/auth/callback?passkey=setup&email=${encodeURIComponent(email)}`,
-        },
-      });
-      if (otpError) throw otpError;
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Passkey sign-up failed";
-      setError(message);
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const signUpWithPasskey = useCallback(
+    async (email: string, metadata: Record<string, unknown> = {}) => {
+      try {
+        setLoading(true);
+        setError(null);
+        const { error: otpError } = await supabase.auth.signInWithOtp({
+          email,
+          options: {
+            data: { ...metadata, type: "donor", auth_method: "passkey" },
+            emailRedirectTo: `${getAppBaseUrl()}/auth/callback?passkey=setup&email=${encodeURIComponent(email)}`,
+          },
+        });
+        if (otpError) throw otpError;
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Passkey sign-up failed";
+        setError(message);
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [],
+  );
 
   /**
    * Emails a one-time sign-in link, the backup when a passkey cannot be used.

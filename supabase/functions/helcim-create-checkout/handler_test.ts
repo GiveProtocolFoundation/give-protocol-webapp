@@ -34,6 +34,7 @@ const GUEST_GIFT: JsonBody = {
   charityId: CHARITY,
   donor: { name: "Guest Donor", email: "guest@example.com" },
   art9Consent: { version: "v1", locale: "en" },
+  terms: { version: "t1", locale: "en" },
 };
 
 const FUND_GIFT: JsonBody = {
@@ -128,6 +129,8 @@ Deno.test("a guest gift is stored first and priced on the server", async () => {
   assertEquals(session.donor_id, null);
   assertEquals(session.donor_email, "guest@example.com");
   assertEquals(session.consent_version, "v1");
+  assertEquals(session.terms_version, "t1");
+  assertEquals(typeof session.terms_accepted_at, "string");
   assertEquals(session.provider, "helcim");
   assertEquals(response.paymentToken, "PAYMENT-TOKEN");
   // Only the hash of the token is stored.
@@ -254,6 +257,7 @@ Deno.test(
   async () => {
     await assertRefused(400, { ...GUEST_GIFT, donorId: DONOR });
     await assertRefused(400, { ...GUEST_GIFT, art9Consent: undefined });
+    await assertRefused(400, { ...GUEST_GIFT, terms: undefined });
     await assertRefused(400, { ...GUEST_GIFT, giftMinor: 499 });
     await assertRefused(400, { ...GUEST_GIFT, giftMinor: 1000.5 });
     await assertRefused(400, { ...GUEST_GIFT, currency: "EUR" });
@@ -314,7 +318,7 @@ async function redeemedLink(): Promise<Row> {
 
 Deno.test("a gift from the app keeps the donor and the consent", async () => {
   const db = setUp([await redeemedLink()]);
-  const gift = { handoffCheckoutToken: APP_TOKEN };
+  const gift = { terms: GUEST_GIFT.terms, handoffCheckoutToken: APP_TOKEN };
   await send(db, gift);
   const [session] = db.tables.checkout_sessions;
   assertEquals(session.donor_id, DONOR);
@@ -330,7 +334,11 @@ Deno.test("a gift from the app keeps the donor and the consent", async () => {
 Deno.test("an expired app token is refused", async () => {
   const link = await redeemedLink();
   link.checkout_expires_at = new Date(Date.now() - 1000).toISOString();
-  await assertRefused(410, { handoffCheckoutToken: APP_TOKEN }, setUp([link]));
+  await assertRefused(
+    410,
+    { terms: GUEST_GIFT.terms, handoffCheckoutToken: APP_TOKEN },
+    setUp([link]),
+  );
 });
 
 Deno.test(

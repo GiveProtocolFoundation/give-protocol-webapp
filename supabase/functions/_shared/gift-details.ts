@@ -24,7 +24,7 @@ export interface GiftAmount {
   currency: GiftCurrency;
 }
 
-/** Art. 9(2)(a) GDPR consent, given before any payment */
+/** Agreement to a text, such as Art. 9(2)(a) GDPR consent, given before any payment */
 export interface Consent {
   version: string;
   locale: string;
@@ -200,8 +200,8 @@ export function readGiftAmount(body: JsonBody): GiftAmount {
 }
 
 /**
- * Read the consent
- * @param value - art9Consent from the request
+ * Read which text the donor agreed to
+ * @param value - art9Consent or terms from the request
  * @returns Consent, or null when it was not given
  */
 export function readConsent(value: unknown): Consent | null {

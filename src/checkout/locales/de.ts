@@ -18,6 +18,25 @@ export const de: CheckoutMessages = {
   "checkout.privacy": "Datenschutzrichtlinie",
   "checkout.oneTime":
     "Dies ist eine einmalige Zahlung. Give Protocol sieht Ihre Kartennummer nie.",
+  "checkout.giftRecommended":
+    "Ihre Spende an die Give Protocol Foundation, empfohlen für {{charity}}",
+  "checkout.details.title": "Bevor Sie spenden",
+  "checkout.details.recipient":
+    "Sie spenden an die Give Protocol Foundation, eine in den USA steuerbefreite Organisation nach 501(c)(3) (EIN {{ein}}). Die Stiftung hat die ausschließliche rechtliche Kontrolle über Ihre Spende.",
+  "checkout.details.recommendation":
+    "Die Auswahl von {{charity}} ist eine Empfehlung. Wir beabsichtigen, ihr zu folgen, und überweisen den Zuschuss spätestens 30 Tage nach Ende des Monats, in dem Sie spenden.",
+  "checkout.details.fund":
+    "Die Auswahl eines Fonds ist eine Empfehlung. Wir beabsichtigen, Ihre Spende unter den Organisationen des Fonds aufzuteilen, und überweisen die Zuschüsse spätestens 30 Tage nach Ende des Monats, in dem Sie spenden.",
+  "checkout.details.ineligible":
+    "Eine Organisation erhält möglicherweise keinen Zuschuss, wenn sie ihre Steuerbefreiung, ihre Verifizierung oder ihren ordnungsgemäßen Status verliert, schließt, uns keine überprüfbaren Bankdaten gibt, auf einer Sanktionsliste steht, gegen sie ermittelt wird oder sie ihre Vereinbarung mit uns verletzt. Wir würden Sie dann bitten, eine andere Organisation zu empfehlen. Tun Sie das nicht, wählen wir eine geeignete aus.",
+  "checkout.details.fees":
+    "Wir ziehen vom Zuschuss eine Plattformgebühr von {{percent}} und die Kosten der Kartenzahlung ab. Ihre Quittung zeigt Ihre volle Spende.",
+  "checkout.details.cardCost":
+    "Wir schätzen die Kosten der Kartenzahlung für diese Spende auf {{amount}}.",
+  "checkout.details.tax":
+    "Ihre Spende ist in den Vereinigten Staaten im gesetzlich zulässigen Umfang steuerlich absetzbar.",
+  "checkout.terms": "Ich stimme den Allgemeinen Geschäftsbedingungen zu.",
+  "checkout.readTerms": "Bedingungen lesen",
   "checkout.payCard": "Mit Karte spenden",
   "checkout.payCardAmount": "{{amount}} mit Karte spenden",
   "checkout.window.title": "Kartenzahlung",
@@ -30,7 +49,7 @@ export const de: CheckoutMessages = {
     "Geben Sie einen Betrag von mindestens {{minimum}} ein, ohne Tausendertrennzeichen.",
   "checkout.error.name": "Geben Sie Ihren vollständigen Namen ein.",
   "checkout.error.email": "Geben Sie eine gültige E-Mail-Adresse ein.",
-  "checkout.error.consent": "Bitte setzen Sie beide Häkchen, um fortzufahren.",
+  "checkout.error.consent": "Bitte setzen Sie alle Häkchen, um fortzufahren.",
   "checkout.problem.cancelled": "Die Zahlung wurde abgebrochen.",
   "checkout.problem.declined":
     "Die Zahlung wurde abgelehnt. Versuchen Sie es erneut oder nutzen Sie eine andere Zahlungsart.",

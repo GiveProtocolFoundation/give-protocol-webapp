@@ -13,6 +13,7 @@ import { Layout } from "./components/layout";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SentryFallback } from "./components/SentryFallback";
 import { useSafeAutoConnect } from "./hooks/useSafeAutoConnect";
+import { useRecordTermsAcceptance } from "./hooks/useRecordTermsAcceptance";
 import { useWalletAuthSync } from "./hooks/useWalletAuthSync";
 import { ConsentProvider } from "./lib/consent/ConsentProvider";
 import { DonationActiveProvider } from "./lib/consent/DonationActiveContext";
@@ -77,6 +78,12 @@ const WalletAuthSync = () => {
   return null;
 };
 
+// Stores the Terms accepted at sign-up once the person is signed in
+const TermsAcceptanceRecorder = () => {
+  useRecordTermsAcceptance();
+  return null;
+};
+
 // Gates GA4 script load on analytics consent, syncs consent state to gtag,
 // and suppresses Sentry replay while donation UI is mounted (G3, G7)
 const GA4Bridge = () => {
@@ -91,6 +98,7 @@ const AuthWeb3Providers = ({ children }: { children: React.ReactNode }) => (
   <AuthSettingsProviders>
     <ChainWeb3Providers>
       <WalletAuthSync />
+      <TermsAcceptanceRecorder />
       <SentryConsentReactor />
       {children}
     </ChainWeb3Providers>

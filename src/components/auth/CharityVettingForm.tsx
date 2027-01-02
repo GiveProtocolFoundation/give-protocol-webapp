@@ -13,6 +13,8 @@ import {
 } from "@/utils/validation";
 import { AlertCircle } from "lucide-react";
 import { CharityCategory, CHARITY_CATEGORY_LABELS } from "@/types/charity";
+import { TermsAgreement } from "@/components/auth/TermsAgreement";
+import { acceptCurrentTerms } from "@/constants/terms";
 import { AGE_AFFIRMATION_COPY } from "@/constants/ageAffirmation";
 
 interface CountrySelectProps {
@@ -126,7 +128,7 @@ function CountrySelect({
 export const CharityVettingForm: React.FC = () => {
   const navigate = useNavigate();
   const { register, loading } = useAuth();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { countries } = useCountries();
   const [error, setError] = useState("");
   const [validationErrors, setValidationErrors] = useState<
@@ -330,6 +332,7 @@ export const CharityVettingForm: React.FC = () => {
             postalCode: formData.postalCode,
           },
           taxId: formData.taxId,
+          terms: acceptCurrentTerms(language),
           contact: {
             name: formData.contactName,
           },
@@ -345,7 +348,7 @@ export const CharityVettingForm: React.FC = () => {
         setError(message);
       }
     },
-    [formData, ageAffirmed, navigate, register, validateField, t],
+    [formData, ageAffirmed, language, navigate, register, validateField, t],
   );
 
   return (
@@ -544,6 +547,7 @@ export const CharityVettingForm: React.FC = () => {
           >
             Privacy Policy
           </a>
+          . <TermsAgreement />
         </span>
       </label>
 

@@ -17,6 +17,25 @@ export const ko: CheckoutMessages = {
   "checkout.privacy": "개인정보 처리방침",
   "checkout.oneTime":
     "일회성 결제입니다. Give Protocol은 카드 번호를 볼 수 없습니다.",
+  "checkout.giftRecommended":
+    "Give Protocol Foundation에 대한 기부(추천 단체: {{charity}})",
+  "checkout.details.title": "기부하기 전에",
+  "checkout.details.recipient":
+    "기부금은 미국 501(c)(3) 면세 단체인 Give Protocol Foundation(EIN {{ein}})에 전달됩니다. 기부금에 대한 법적 통제권은 재단에만 있습니다.",
+  "checkout.details.recommendation":
+    "{{charity}} 선택은 추천입니다. 재단은 추천을 따를 계획이며, 기부한 달이 끝난 후 30일 이내에 지원금을 보냅니다.",
+  "checkout.details.fund":
+    "펀드 선택은 추천입니다. 재단은 기부금을 펀드에 속한 단체들에 나누어 줄 계획이며, 기부한 달이 끝난 후 30일 이내에 지원금을 보냅니다.",
+  "checkout.details.ineligible":
+    "단체가 면세 자격, 인증 또는 정상적인 법적 지위를 잃거나, 문을 닫거나, 확인할 수 있는 은행 정보를 제공하지 않거나, 제재 목록에 오르거나, 조사를 받고 있거나, 재단과의 계약을 위반하면 지원금을 받지 못할 수 있습니다. 이 경우 다른 단체를 추천해 달라고 요청합니다. 추천하지 않으면 재단이 자격을 갖춘 단체를 선택합니다.",
+  "checkout.details.fees":
+    "지원금에서 {{percent}}의 플랫폼 수수료와 카드 처리 비용을 공제합니다. 영수증에는 기부금 전액이 표시됩니다.",
+  "checkout.details.cardCost":
+    "이 기부의 카드 처리 비용은 {{amount}}(으)로 추산됩니다.",
+  "checkout.details.tax":
+    "기부금은 미국에서 법이 허용하는 범위 내에서 세금 공제를 받을 수 있습니다.",
+  "checkout.terms": "이용약관에 동의합니다.",
+  "checkout.readTerms": "약관 읽기",
   "checkout.payCard": "카드로 기부하기",
   "checkout.payCardAmount": "카드로 {{amount}} 기부하기",
   "checkout.window.title": "카드 결제",
@@ -28,7 +47,7 @@ export const ko: CheckoutMessages = {
     "천 단위 구분 기호 없이 {{minimum}} 이상의 금액을 입력해 주세요.",
   "checkout.error.name": "성명을 입력해 주세요.",
   "checkout.error.email": "올바른 이메일 주소를 입력해 주세요.",
-  "checkout.error.consent": "계속하려면 두 항목에 모두 체크해 주세요.",
+  "checkout.error.consent": "계속하려면 모든 항목에 체크하세요.",
   "checkout.problem.cancelled": "결제가 취소되었습니다.",
   "checkout.problem.declined":
     "결제가 거절되었습니다. 다시 시도하거나 다른 결제 수단을 사용해 주세요.",

@@ -1128,6 +1128,11 @@ export default {
     "auth.donorReg.orSetPassword": "หรือตั้งรหัสผ่าน",
     "auth.donorReg.creating": "กำลังสร้างบัญชี...",
     "auth.donorReg.createAccount": "สร้างบัญชีผู้บริจาค",
+    "auth.terms.agree": "ฉันยอมรับข้อกำหนดการให้บริการ",
+    "auth.terms.read": "อ่านข้อกำหนด",
+    "auth.terms.required": "โปรดยอมรับข้อกำหนดการให้บริการเพื่อดำเนินการต่อ",
+    "auth.signin.termsNotice":
+      "เมื่อดำเนินการต่อด้วย Google หรือกระเป๋าเงิน คุณยอมรับข้อกำหนดการให้บริการ",
     "auth.donorReg.privacyNotice": "การสร้างบัญชีแสดงว่าคุณยอมรับ",
     "auth.donorReg.termsLink": "ข้อกำหนดการใช้บริการ",
     "auth.donorReg.privacyAnd": "และรับทราบ",

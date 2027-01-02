@@ -11,6 +11,7 @@
  *   givingType, charityId, causeId, fundId: who receives it
  *   donor: { name, email }; optional for a signed-in donor
  *   art9Consent: { version, locale }; required
+ *   terms: { version, locale } of the accepted Terms; required
  *   walletAddress: optional connected wallet
  *   handoffCheckoutToken: from checkout-handoff, for a gift started in an app;
  *     replaces the recipient fields

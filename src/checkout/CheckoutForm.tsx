@@ -8,10 +8,12 @@ import React, {
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ART9_DONATION_CONSENT } from "@/constants/donationConsent";
+import { acceptCurrentTerms } from "@/constants/terms";
 import type { OrderRecipient } from "./api";
 import type { CheckoutConfig } from "./config";
 import { ConsentFields } from "./ConsentFields";
 import { type Donor, findDonor } from "./donorSession";
+import { isFoundation } from "./foundation";
 import {
   formatMoney,
   type GiftDraft,
@@ -19,6 +21,7 @@ import {
   giftTotals,
   giftUrl,
 } from "./gift";
+import { GiftDetails } from "./GiftDetails";
 import { GiftFields } from "./GiftFields";
 import { Notice } from "./Notice";
 import { PageFrame } from "./PageFrame";
@@ -78,8 +81,10 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
     [config, change],
   );
 
-  const totalMinor =
-    giftMinor === null ? null : giftTotals(giftMinor, gift).totalMinor;
+  const totals = giftMinor === null ? null : giftTotals(giftMinor, gift);
+  const totalMinor = totals?.totalMinor ?? null;
+  const cardCost =
+    totals && formatMoney(totals.feeMinor, gift.currency, i18n.language);
   const totalText =
     totalMinor === null
       ? null
@@ -100,6 +105,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
                 version: ART9_DONATION_CONSENT.version,
                 locale: i18n.language,
               },
+              terms: acceptCurrentTerms(i18n.language),
             },
             totalMinor,
             charityName,
@@ -162,12 +168,15 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
     );
   }
 
+  const isFund = gift.recipient.type === "fund";
   const isBusy = state.phase !== "idle";
   const problem = state.phase === "idle" ? state.problem : null;
   return (
     <PageFrame title={t("checkout.title")}>
       <p className="text-center text-gray-700">
-        {t("checkout.giftTo", { charity: charityName })}
+        {isFund || isFoundation(charityName)
+          ? t("checkout.giftTo", { charity: charityName })
+          : t("checkout.giftRecommended", { charity: charityName })}
       </p>
       <fieldset ref={fields} disabled={isBusy} className="min-w-0 space-y-5">
         <GiftFields
@@ -192,6 +201,11 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
           error={errors?.email}
           autoComplete="email"
           maxLength={254}
+        />
+        <GiftDetails
+          charityName={charityName}
+          isFund={isFund}
+          cardCost={cardCost}
         />
         <ConsentFields
           values={values}

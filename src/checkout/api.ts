@@ -3,6 +3,7 @@ import {
   FOUNDATION_NAME,
   withRecommendation,
 } from "../../supabase/functions/_shared/foundation.ts";
+import type { TermsAcceptance } from "@/constants/terms";
 import type { CheckoutConfig } from "./config";
 import type { GiftCurrency, GiftRecipient } from "./gift";
 
@@ -20,6 +21,7 @@ export type GiftRequest = OrderRecipient & {
   coverFees: boolean;
   donor: { name: string; email: string };
   art9Consent: { version: string; locale: string };
+  terms: TermsAcceptance;
 };
 
 /** Answer of helcim-create-checkout */

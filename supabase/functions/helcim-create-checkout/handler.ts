@@ -260,6 +260,8 @@ export async function handleCreateCheckout(
   if (body.donationType === "subscription") {
     throw new HttpError(400, "Monthly gifts are not available yet");
   }
+  const terms = readConsent(body.terms);
+  if (!terms) throw new HttpError(400, "Please accept the Terms");
   const wallet = readWallet(body);
   await limitAttempts(supabase, req, "create", MAX_ATTEMPTS, serviceKey);
 
@@ -299,6 +301,9 @@ export async function handleCreateCheckout(
       consent_version: gift.consent.version,
       consent_locale: gift.consent.locale,
       consented_at: gift.consent.consentedAt,
+      terms_version: terms.version,
+      terms_locale: terms.locale,
+      terms_accepted_at: new Date().toISOString(),
       handoff_id: gift.handoffId,
     })
     .select("id, expires_at")

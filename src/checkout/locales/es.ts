@@ -18,6 +18,25 @@ export const es: CheckoutMessages = {
   "checkout.privacy": "Política de privacidad",
   "checkout.oneTime":
     "Es un pago único. Give Protocol nunca ve el número de tu tarjeta.",
+  "checkout.giftRecommended":
+    "Su donación a Give Protocol Foundation, recomendada para {{charity}}",
+  "checkout.details.title": "Antes de donar",
+  "checkout.details.recipient":
+    "Usted dona a Give Protocol Foundation, una organización 501(c)(3) exenta de impuestos en EE. UU. (EIN {{ein}}). La Fundación tiene el control legal exclusivo de su donación.",
+  "checkout.details.recommendation":
+    "Elegir {{charity}} es una recomendación. Tenemos la intención de seguirla y enviamos la subvención a más tardar 30 días después del final del mes en que usted dona.",
+  "checkout.details.fund":
+    "Elegir un fondo es una recomendación. Tenemos la intención de repartir su donación entre las organizaciones del fondo y enviamos las subvenciones a más tardar 30 días después del final del mes en que usted dona.",
+  "checkout.details.ineligible":
+    "Una organización puede no recibir la subvención si pierde su exención fiscal, su verificación o su situación regular, cierra, no nos da datos bancarios que podamos verificar, aparece en una lista de sanciones, está bajo investigación o incumple su acuerdo con nosotros. En ese caso le pediríamos que recomiende otra organización. Si no lo hace, elegimos una que cumpla los requisitos.",
+  "checkout.details.fees":
+    "Descontamos de la subvención una comisión de plataforma del {{percent}} y el costo de procesamiento de la tarjeta. Su recibo muestra la donación completa.",
+  "checkout.details.cardCost":
+    "Estimamos el costo de procesamiento de la tarjeta de esta donación en {{amount}}.",
+  "checkout.details.tax":
+    "Su donación es deducible de impuestos en Estados Unidos en la medida en que lo permita la ley.",
+  "checkout.terms": "Acepto los Términos y Condiciones.",
+  "checkout.readTerms": "Leer los Términos",
   "checkout.payCard": "Donar con tarjeta",
   "checkout.payCardAmount": "Donar {{amount}} con tarjeta",
   "checkout.window.title": "Pago con tarjeta",
@@ -29,7 +48,7 @@ export const es: CheckoutMessages = {
     "Introduce un importe de al menos {{minimum}}, sin separador de miles.",
   "checkout.error.name": "Introduce tu nombre completo.",
   "checkout.error.email": "Introduce un correo electrónico válido.",
-  "checkout.error.consent": "Marca las dos casillas para continuar.",
+  "checkout.error.consent": "Marque todas las casillas para continuar.",
   "checkout.problem.cancelled": "El pago se canceló.",
   "checkout.problem.declined":
     "El pago fue rechazado. Inténtalo de nuevo o usa otro método de pago.",

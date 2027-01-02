@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { validateEmail, validatePassword } from "@/utils/validation";
 import { AGE_AFFIRMATION_COPY } from "@/constants/ageAffirmation";
+import { TermsAgreement } from "@/components/auth/TermsAgreement";
+import { acceptCurrentTerms } from "@/constants/terms";
+import { rememberTermsAcceptance } from "@/services/termsAcceptanceService";
 import { PostAuthAgeConfirmModal } from "@/components/auth/PostAuthAgeConfirmModal";
 
 /** Google "G" icon for social auth button. */
@@ -55,7 +58,7 @@ export const DonorRegistration: React.FC = () => {
     signInWithWallet,
     isPasskeySupported,
   } = useUnifiedAuth();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -139,7 +142,9 @@ export const DonorRegistration: React.FC = () => {
       return;
     }
     try {
-      await signUpWithPasskey(email);
+      await signUpWithPasskey(email, {
+        terms: acceptCurrentTerms(language),
+      });
       navigate(
         `/auth/registration-success?type=donor&email=${encodeURIComponent(email)}`,
       );
@@ -148,29 +153,31 @@ export const DonorRegistration: React.FC = () => {
         err instanceof Error ? err.message : "Passkey sign-up failed";
       setError(message);
     }
-  }, [email, navigate, signUpWithPasskey, t]);
+  }, [email, language, navigate, signUpWithPasskey, t]);
 
   const handleGoogleSignUp = useCallback(async () => {
     setError("");
     try {
+      rememberTermsAcceptance(language);
       await signInWithGoogle();
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Google sign-up failed";
       setError(message);
     }
-  }, [signInWithGoogle]);
+  }, [language, signInWithGoogle]);
 
   const handleWalletSignUp = useCallback(async () => {
     setError("");
     try {
+      rememberTermsAcceptance(language);
       await signInWithWallet();
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Wallet sign-up failed";
       setError(message);
     }
-  }, [signInWithWallet]);
+  }, [language, signInWithWallet]);
 
   const handlePasswordSubmit = useCallback(
     async (e: React.FormEvent) => {
@@ -203,7 +210,10 @@ export const DonorRegistration: React.FC = () => {
       }
 
       try {
-        await signUpWithEmail(email, password, { type: "donor" });
+        await signUpWithEmail(email, password, {
+          type: "donor",
+          terms: acceptCurrentTerms(language),
+        });
         navigate(
           `/auth/registration-success?type=donor&email=${encodeURIComponent(email)}`,
         );
@@ -216,6 +226,7 @@ export const DonorRegistration: React.FC = () => {
     [
       ageAffirmed,
       email,
+      language,
       navigate,
       password,
       confirmPassword,
@@ -285,6 +296,7 @@ export const DonorRegistration: React.FC = () => {
           >
             Privacy Policy
           </a>
+          . <TermsAgreement />
         </span>
       </label>
 

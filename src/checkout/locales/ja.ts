@@ -17,6 +17,25 @@ export const ja: CheckoutMessages = {
   "checkout.privacy": "プライバシーポリシー",
   "checkout.oneTime":
     "これは1回限りのお支払いです。Give Protocolがカード番号を見ることはありません。",
+  "checkout.giftRecommended":
+    "Give Protocol Foundation へのご寄付（推薦先：{{charity}}）",
+  "checkout.details.title": "ご寄付の前に",
+  "checkout.details.recipient":
+    "ご寄付の受取人は、米国で501(c)(3)の免税資格を持つ Give Protocol Foundation（EIN {{ein}}）です。ご寄付に対する法的な管理権は、当財団のみが有します。",
+  "checkout.details.recommendation":
+    "{{charity}} の選択は推薦です。当財団は推薦に従う意向であり、ご寄付の月の末日から30日以内に助成金を送ります。",
+  "checkout.details.fund":
+    "ファンドの選択は推薦です。当財団はご寄付をファンド内の団体に分配する意向であり、ご寄付の月の末日から30日以内に助成金を送ります。",
+  "checkout.details.ineligible":
+    "団体が免税資格、認証、または適正な法的地位を失った場合、閉鎖した場合、確認できる銀行口座情報を提出しない場合、制裁リストに掲載された場合、調査を受けている場合、または当財団との契約に違反した場合、助成金を受け取れないことがあります。その場合は、別の団体の推薦をお願いします。推薦がない場合は、当財団が条件を満たす団体を選びます。",
+  "checkout.details.fees":
+    "助成金から {{percent}} のプラットフォーム手数料とカード決済費用を差し引きます。領収書にはご寄付の全額が記載されます。",
+  "checkout.details.cardCost":
+    "このご寄付のカード決済費用は {{amount}} と見積もっています。",
+  "checkout.details.tax":
+    "ご寄付は、法律で認められる範囲で、米国の税控除の対象となります。",
+  "checkout.terms": "利用規約に同意します。",
+  "checkout.readTerms": "利用規約を読む",
   "checkout.payCard": "カードで寄付する",
   "checkout.payCardAmount": "カードで{{amount}}を寄付する",
   "checkout.window.title": "カードでのお支払い",
@@ -30,7 +49,7 @@ export const ja: CheckoutMessages = {
   "checkout.error.name": "氏名を入力してください。",
   "checkout.error.email": "有効なメールアドレスを入力してください。",
   "checkout.error.consent":
-    "続行するには両方のチェックボックスを選択してください。",
+    "続けるには、すべての項目にチェックを入れてください。",
   "checkout.problem.cancelled": "お支払いはキャンセルされました。",
   "checkout.problem.declined":
     "お支払いが承認されませんでした。もう一度試すか、別のお支払い方法をご利用ください。",

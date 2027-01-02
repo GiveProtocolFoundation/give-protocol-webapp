@@ -1,5 +1,6 @@
 import React, { useCallback } from "react";
 import { Button } from "@/components/ui/Button";
+import { TermsAgreement } from "@/components/auth/TermsAgreement";
 import { AGE_AFFIRMATION_COPY } from "@/constants/ageAffirmation";
 
 interface PostAuthAgeConfirmModalProps {
@@ -101,6 +102,10 @@ export const PostAuthAgeConfirmModal: React.FC<
           >
             Privacy Policy
           </a>
+        </p>
+
+        <p className="text-sm text-gray-700 dark:text-gray-300">
+          <TermsAgreement />
         </p>
 
         <div className="flex flex-col gap-3 sm:flex-row-reverse">
