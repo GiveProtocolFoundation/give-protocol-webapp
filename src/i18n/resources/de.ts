@@ -1225,6 +1225,12 @@ export default {
     "auth.donorReg.orSetPassword": "Oder Passwort festlegen",
     "auth.donorReg.creating": "Konto wird erstellt...",
     "auth.donorReg.createAccount": "Spenderkonto erstellen",
+    "auth.terms.agree": "Ich stimme den Nutzungsbedingungen zu.",
+    "auth.terms.read": "Bedingungen lesen",
+    "auth.terms.required":
+      "Bitte stimmen Sie den Nutzungsbedingungen zu, um fortzufahren.",
+    "auth.signin.termsNotice":
+      "Wenn Sie mit Google oder einer Wallet fortfahren, stimmen Sie den Nutzungsbedingungen zu.",
     "auth.donorReg.privacyNotice":
       "Mit der Erstellung eines Kontos stimmen Sie unseren",
     "auth.donorReg.termsLink": "Nutzungsbedingungen",

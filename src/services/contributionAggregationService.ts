@@ -346,7 +346,7 @@ async function fetchFiatDonationContributions(
 ): Promise<UnifiedContribution[]> {
   let query = supabase.from("fiat_donations").select(`
     id, ${FIAT_AMOUNT_COLUMNS}, payment_method, transaction_id,
-    card_last_four, donor_name, disbursement_status, status,
+    disbursement_status, status,
     created_at, donor_id, charity_id
   `);
 

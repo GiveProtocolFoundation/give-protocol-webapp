@@ -1141,6 +1141,11 @@ export default {
     "auth.donorReg.orSetPassword": "أو قم بتعيين كلمة مرور",
     "auth.donorReg.creating": "جارٍ إنشاء الحساب...",
     "auth.donorReg.createAccount": "إنشاء حساب متبرع",
+    "auth.terms.agree": "أوافق على شروط الخدمة.",
+    "auth.terms.read": "قراءة الشروط",
+    "auth.terms.required": "يرجى الموافقة على شروط الخدمة للمتابعة.",
+    "auth.signin.termsNotice":
+      "بالمتابعة باستخدام Google أو محفظة، فإنك توافق على شروط الخدمة.",
     "auth.donorReg.privacyNotice": "بإنشاء حساب، فإنك توافق على",
     "auth.donorReg.termsLink": "شروط الخدمة",
     "auth.donorReg.privacyAnd": "وتقر بـ",

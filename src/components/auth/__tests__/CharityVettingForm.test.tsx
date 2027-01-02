@@ -2,6 +2,7 @@ import { jest } from "@jest/globals";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { CharityVettingForm } from "../CharityVettingForm";
+import { TERMS_VERSION } from "@/constants/terms";
 import { useAuth } from "@/contexts/AuthContext";
 
 // All mocks handled via moduleNameMapper:
@@ -130,6 +131,7 @@ describe("CharityVettingForm", () => {
         expect.objectContaining({
           organizationName: "Test Charity",
           description: "Test description",
+          terms: { version: TERMS_VERSION, locale: expect.any(String) },
         }),
       );
     });

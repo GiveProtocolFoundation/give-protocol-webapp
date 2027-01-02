@@ -1218,6 +1218,11 @@ export default {
     "auth.donorReg.orSetPassword": "O establezca una contraseña",
     "auth.donorReg.creating": "Creando Cuenta...",
     "auth.donorReg.createAccount": "Crear Cuenta de Donante",
+    "auth.terms.agree": "Acepto los Términos de Servicio.",
+    "auth.terms.read": "Leer los Términos",
+    "auth.terms.required": "Acepte los Términos de Servicio para continuar.",
+    "auth.signin.termsNotice":
+      "Al continuar con Google o una billetera, acepta los Términos de Servicio.",
     "auth.donorReg.privacyNotice": "Al crear una cuenta, acepta nuestros",
     "auth.donorReg.termsLink": "Términos de Servicio",
     "auth.donorReg.privacyAnd": "y reconoce nuestra",

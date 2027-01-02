@@ -10,9 +10,9 @@ interface ConsentFieldsProps {
 }
 
 /**
- * Age confirmation and the consent required by GDPR Art. 9(2)(a)
+ * Age confirmation, the consent required by GDPR Art. 9(2)(a) and the Terms
  * @param props - Form values and how to change them
- * @returns Two checkboxes
+ * @returns Three checkboxes
  */
 export const ConsentFields: React.FC<ConsentFieldsProps> = ({
   values,
@@ -32,6 +32,13 @@ export const ConsentFields: React.FC<ConsentFieldsProps> = ({
     (event: React.ChangeEvent<HTMLInputElement>) => {
       const { checked } = event.target;
       change((current) => ({ ...current, hasConsented: checked }));
+    },
+    [change],
+  );
+  const handleTerms = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      const { checked } = event.target;
+      change((current) => ({ ...current, hasAcceptedTerms: checked }));
     },
     [change],
   );
@@ -58,6 +65,26 @@ export const ConsentFields: React.FC<ConsentFieldsProps> = ({
         />
         <span>{t("checkout.consent", { charity: charityName })}</span>
       </label>
+      <div className="flex flex-wrap items-center gap-x-3">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5">
+          <input
+            type="checkbox"
+            checked={values.hasAcceptedTerms}
+            aria-invalid={error !== null && !values.hasAcceptedTerms}
+            onChange={handleTerms}
+            className="h-5 w-5 shrink-0 accent-emerald-700"
+          />
+          <span>{t("checkout.terms")}</span>
+        </label>
+        <a
+          href="/legal"
+          target="_blank"
+          rel="noopener"
+          className="inline-flex min-h-11 items-center underline"
+        >
+          {t("checkout.readTerms")}
+        </a>
+      </div>
       {error && (
         <p role="alert" className="text-red-700">
           {error}

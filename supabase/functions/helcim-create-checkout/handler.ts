@@ -56,6 +56,29 @@ function readFreshConsent(body: JsonBody): Gift["consent"] | null {
 }
 
 /**
+ * Read which Terms the donor accepted. The browser names the version, so it
+ * counts only when we published it.
+ * @param context - Database and settings
+ * @param body - Request body
+ * @returns Version and language
+ */
+async function readTerms(
+  { supabase }: FunctionContext,
+  body: JsonBody,
+): Promise<Consent> {
+  const terms = readConsent(body.terms);
+  if (!terms) throw new HttpError(400, "Please accept the Terms");
+  const { data, error } = await supabase
+    .from("terms_versions")
+    .select("version")
+    .eq("version", terms.version)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new HttpError(400, "Unknown version of the Terms");
+  return terms;
+}
+
+/**
  * Read a gift that starts on the website
  * @param context - Database and settings
  * @param req - Incoming request
@@ -262,6 +285,7 @@ export async function handleCreateCheckout(
   }
   const wallet = readWallet(body);
   await limitAttempts(supabase, req, "create", MAX_ATTEMPTS, serviceKey);
+  const terms = await readTerms(context, body);
 
   const gift = body.handoffCheckoutToken
     ? await readAppGift(context, body)
@@ -272,6 +296,11 @@ export async function handleCreateCheckout(
   const feeMinor = gift.coverFees ? feeCoverMinor(giftMinor, currency) : 0;
   const totalMinor = giftMinor + feeMinor;
   const total = toMajorUnits(totalMinor, currency);
+
+  const now = new Date().toISOString();
+  // A fund has no single charity to share the donor's details with.
+  const sharesContact =
+    body.shareContact === true && gift.recipient.charityId !== null;
 
   const checkoutToken = createToken();
   const invoiceNumber = createInvoiceNumber();
@@ -299,6 +328,10 @@ export async function handleCreateCheckout(
       consent_version: gift.consent.version,
       consent_locale: gift.consent.locale,
       consented_at: gift.consent.consentedAt,
+      terms_version: terms.version,
+      terms_locale: terms.locale,
+      terms_accepted_at: now,
+      contact_shared_at: sharesContact ? now : null,
       handoff_id: gift.handoffId,
     })
     .select("id, expires_at")

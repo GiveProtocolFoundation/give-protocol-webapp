@@ -9,8 +9,11 @@ export interface FormValues {
   gift: GiftDraft;
   name: string;
   email: string;
+  /** Optional: the charity may know the name and email */
+  sharesContact: boolean;
   isOldEnough: boolean;
   hasConsented: boolean;
+  hasAcceptedTerms: boolean;
 }
 
 /** Changes the form from its current values */
@@ -45,8 +48,10 @@ export function useGiftForm(initialGift: GiftDraft): GiftForm {
     gift: initialGift,
     name: "",
     email: "",
+    sharesContact: false,
     isOldEnough: false,
     hasConsented: false,
+    hasAcceptedTerms: false,
   });
   const [areErrorsShown, setAreErrorsShown] = useState(false);
 
@@ -67,7 +72,7 @@ export function useGiftForm(initialGift: GiftDraft): GiftForm {
       name: values.name.trim() ? null : t("checkout.error.name"),
       email: EMAIL.test(values.email.trim()) ? null : t("checkout.error.email"),
       consent:
-        values.isOldEnough && values.hasConsented
+        values.isOldEnough && values.hasConsented && values.hasAcceptedTerms
           ? null
           : t("checkout.error.consent"),
     }),

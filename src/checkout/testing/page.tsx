@@ -44,6 +44,7 @@ export function fillForm(): void {
   fireEvent.click(
     screen.getByLabelText(/links me to (Green Earth|Give Protocol)/),
   );
+  fireEvent.click(screen.getByLabelText(/agree to the Terms/));
 }
 
 /** Press the pay button */

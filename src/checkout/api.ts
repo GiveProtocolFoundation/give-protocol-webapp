@@ -3,6 +3,7 @@ import {
   FOUNDATION_NAME,
   withRecommendation,
 } from "../../supabase/functions/_shared/foundation.ts";
+import type { TermsAcceptance } from "@/constants/terms";
 import type { CheckoutConfig } from "./config";
 import type { GiftCurrency, GiftRecipient } from "./gift";
 
@@ -19,7 +20,10 @@ export type GiftRequest = OrderRecipient & {
   currency: GiftCurrency;
   coverFees: boolean;
   donor: { name: string; email: string };
+  /** The donor agreed that the charity gets the name and email */
+  shareContact: boolean;
   art9Consent: { version: string; locale: string };
+  terms: TermsAcceptance;
 };
 
 /** Answer of helcim-create-checkout */

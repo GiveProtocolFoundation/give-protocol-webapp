@@ -14,6 +14,11 @@ verify_jwt = false
 # nothing unless the database has a refresh running. MVP-CHR-01.
 verify_jwt = false
 
+[functions.helcim-create-checkout]
+# Called by the checkout page with the publishable key. Listed here so that a
+# merge deploys it together with the migrations it needs. MVP-DON-03.
+verify_jwt = true
+
 [functions.card-webhook]
 # Called by Helcim, which sends no Supabase JWT. The function checks the
 # signature of every delivery and rejects all of them when

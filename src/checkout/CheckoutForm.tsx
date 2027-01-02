@@ -8,10 +8,12 @@ import React, {
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { ART9_DONATION_CONSENT } from "@/constants/donationConsent";
+import { acceptCurrentTerms } from "@/constants/terms";
 import type { OrderRecipient } from "./api";
 import type { CheckoutConfig } from "./config";
 import { ConsentFields } from "./ConsentFields";
 import { type Donor, findDonor } from "./donorSession";
+import { isFoundation } from "./foundation";
 import {
   formatMoney,
   type GiftDraft,
@@ -19,11 +21,13 @@ import {
   giftTotals,
   giftUrl,
 } from "./gift";
+import { GiftDetails } from "./GiftDetails";
 import { GiftFields } from "./GiftFields";
 import { Notice } from "./Notice";
 import { PageFrame } from "./PageFrame";
 import { PaymentOutcome } from "./PaymentOutcome";
 import { PaymentWindow } from "./PaymentWindow";
+import { ShareContactField } from "./ShareContactField";
 import { TextField } from "./TextField";
 import { useCheckout } from "./useCheckout";
 import { useGiftForm } from "./useGiftForm";
@@ -78,14 +82,19 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
     [config, change],
   );
 
-  const totalMinor =
-    giftMinor === null ? null : giftTotals(giftMinor, gift).totalMinor;
+  const totals = giftMinor === null ? null : giftTotals(giftMinor, gift);
+  const totalMinor = totals?.totalMinor ?? null;
+  const cardCost =
+    totals && formatMoney(totals.feeMinor, gift.currency, i18n.language);
   const totalText =
     totalMinor === null
       ? null
       : formatMoney(totalMinor, gift.currency, i18n.language);
   const name = values.name.trim();
   const email = values.email.trim();
+  const isFund = gift.recipient.type === "fund";
+  const canShareContact = !isFund && !isFoundation(charityName);
+  const shareContact = canShareContact && values.sharesContact;
   const confirmed = useMemo(
     () =>
       isComplete && giftMinor !== null && totalMinor !== null
@@ -96,10 +105,12 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
               coverFees: gift.coverFees,
               ...orderRecipient(gift.recipient),
               donor: { name, email },
+              shareContact,
               art9Consent: {
                 version: ART9_DONATION_CONSENT.version,
                 locale: i18n.language,
               },
+              terms: acceptCurrentTerms(i18n.language),
             },
             totalMinor,
             charityName,
@@ -114,6 +125,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
       gift,
       name,
       email,
+      shareContact,
       charityName,
       donor,
       i18n.language,
@@ -167,7 +179,9 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   return (
     <PageFrame title={t("checkout.title")}>
       <p className="text-center text-gray-700">
-        {t("checkout.giftTo", { charity: charityName })}
+        {canShareContact
+          ? t("checkout.giftRecommended", { charity: charityName })
+          : t("checkout.giftTo", { charity: charityName })}
       </p>
       <fieldset ref={fields} disabled={isBusy} className="min-w-0 space-y-5">
         <GiftFields
@@ -192,6 +206,18 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
           error={errors?.email}
           autoComplete="email"
           maxLength={254}
+        />
+        {canShareContact && (
+          <ShareContactField
+            isChecked={values.sharesContact}
+            change={change}
+            charityName={charityName}
+          />
+        )}
+        <GiftDetails
+          charityName={charityName}
+          isFund={isFund}
+          cardCost={cardCost}
         />
         <ConsentFields
           values={values}

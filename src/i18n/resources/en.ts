@@ -1570,6 +1570,11 @@ export default {
     "auth.donorReg.orSetPassword": "Or set a password",
     "auth.donorReg.creating": "Creating Account...",
     "auth.donorReg.createAccount": "Create Donor Account",
+    "auth.terms.agree": "I agree to the Terms of Service.",
+    "auth.terms.read": "Read the Terms",
+    "auth.terms.required": "Please agree to the Terms of Service to continue.",
+    "auth.signin.termsNotice":
+      "By continuing with Google or a wallet, you agree to the Terms of Service.",
     "auth.donorReg.privacyNotice": "By creating an account, you agree to our",
     "auth.donorReg.termsLink": "Terms of Service",
     "auth.donorReg.privacyAnd": "and acknowledge our",

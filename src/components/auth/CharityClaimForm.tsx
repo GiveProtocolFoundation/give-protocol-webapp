@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { PasswordStrengthBar } from "@/components/auth/PasswordStrengthBar";
 import { useTranslation } from "@/hooks/useTranslation";
+import { TermsAgreement } from "@/components/auth/TermsAgreement";
+import { acceptCurrentTerms } from "@/constants/terms";
 import { useToast } from "@/contexts/ToastContext";
 import { supabase } from "@/lib/supabase";
 import type { ClaimCharityProfileParams } from "@/services/charityProfileService";
@@ -21,6 +23,25 @@ interface CharityClaimFormProps {
   organization: CharityOrganization;
   onBack: () => void;
 }
+
+/** Required agreement to the Terms. */
+const TermsCheckbox: React.FC<{
+  checked: boolean;
+  onChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
+}> = ({ checked, onChange }) => (
+  <label className="flex items-start gap-3 cursor-pointer text-sm text-gray-700">
+    <input
+      type="checkbox"
+      checked={checked}
+      onChange={onChange}
+      className="mt-0.5 h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+      aria-required="true"
+    />
+    <span>
+      <TermsAgreement />
+    </span>
+  </label>
+);
 
 /** Read-only organization details panel. */
 const RegistryDetailsPanel: React.FC<{
@@ -81,7 +102,7 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
   onBack,
 }) => {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { showToast } = useToast();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -98,6 +119,7 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
     confirmPassword: "",
     publicContactEmail: "",
   });
+  const [hasAcceptedTerms, setHasAcceptedTerms] = useState(false);
   const [useSignerAsPublicEmail, setUseSignerAsPublicEmail] = useState(true);
 
   const registryLocation = [
@@ -127,6 +149,14 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
   const handlePublicEmailToggle = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
       setUseSignerAsPublicEmail(e.target.checked);
+    },
+    [],
+  );
+
+  const handleTermsChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setHasAcceptedTerms(e.target.checked);
+      setError("");
     },
     [],
   );
@@ -194,6 +224,16 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
         return;
       }
 
+      if (!hasAcceptedTerms) {
+        setError(
+          t(
+            "auth.terms.required",
+            "Please agree to the Terms of Service to continue.",
+          ),
+        );
+        return;
+      }
+
       setSubmitting(true);
 
       try {
@@ -220,6 +260,7 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
                 organizationName: organization.name,
                 ein: organization.ein,
                 pending_claim: pendingClaim,
+                terms: acceptCurrentTerms(language),
               },
               emailRedirectTo: `${getAppBaseUrl()}/auth/callback?email=${encodeURIComponent(formData.contactEmail)}`,
             },
@@ -277,6 +318,8 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
       organization,
       validateField,
       navigate,
+      hasAcceptedTerms,
+      language,
       t,
       showToast,
       useSignerAsPublicEmail,
@@ -428,6 +471,11 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
           onChange={handleChange}
           required
           error={validationErrors["confirmPassword"]}
+        />
+
+        <TermsCheckbox
+          checked={hasAcceptedTerms}
+          onChange={handleTermsChange}
         />
 
         <Button

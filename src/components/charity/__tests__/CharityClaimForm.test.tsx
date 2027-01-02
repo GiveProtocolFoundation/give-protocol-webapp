@@ -2,6 +2,7 @@ import { jest, describe, it, expect, beforeEach } from "@jest/globals";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { CharityClaimForm } from "../../auth/CharityClaimForm";
+import { TERMS_VERSION } from "@/constants/terms";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/contexts/ToastContext";
 import type { CharityOrganization } from "@/types/charityOrganization";
@@ -73,6 +74,9 @@ const fillFormFields = () => {
   fireEvent.change(screen.getByLabelText(/confirm password/i), {
     target: { name: "confirmPassword", value: "SecurePass1!" },
   });
+  fireEvent.click(
+    screen.getByRole("checkbox", { name: /agree to the terms/i }),
+  );
 };
 
 describe("CharityClaimForm", () => {
@@ -337,6 +341,21 @@ describe("CharityClaimForm", () => {
     });
   });
 
+  it("creates no account without agreement to the Terms", () => {
+    renderForm();
+    fillFormFields();
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: /agree to the terms/i }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /claim organization/i }),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /agree to the Terms of Service to continue/i,
+    );
+    expect(mockSupabase.auth.signUp).not.toHaveBeenCalled();
+  });
+
   describe("Successful submission", () => {
     it("saves the claim with the new account", async () => {
       renderForm();
@@ -358,6 +377,7 @@ describe("CharityClaimForm", () => {
               type: "charity",
               organizationName: "Test Charity Foundation",
               ein: "12-3456789",
+              terms: { version: TERMS_VERSION, locale: expect.any(String) },
               pending_claim: {
                 ein: "12-3456789",
                 signerName: "Jane Doe",

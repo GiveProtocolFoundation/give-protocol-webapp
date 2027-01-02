@@ -10,12 +10,35 @@ export const en = {
   "checkout.total": "Total",
   "checkout.name": "Full name",
   "checkout.email": "Email for your receipt",
+  "checkout.shareContact":
+    "Optional: share my name and email address with {{charity}}, so it can thank me and contact me about its work, including to ask for support.",
+  "checkout.shareContactNote":
+    "If you leave this box empty, {{charity}} sees the gift but not who made it.",
   "checkout.age": "I confirm I am 16 years of age or older.",
   "checkout.consent":
     "I understand my donation record links me to {{charity}}. Where that could indicate a religious, political, or philosophical affiliation, I explicitly consent to Give Protocol processing this record to complete and administer my donation.",
   "checkout.privacy": "Privacy Policy",
   "checkout.oneTime":
     "This is a one-time payment. Give Protocol never sees your card number.",
+  "checkout.giftRecommended":
+    "Your gift to Give Protocol Foundation, recommended for {{charity}}",
+  "checkout.details.title": "Before you give",
+  "checkout.details.recipient":
+    "You are giving to Give Protocol Foundation, a US tax-exempt 501(c)(3) organization (EIN {{ein}}). The Foundation has exclusive legal control of your gift.",
+  "checkout.details.recommendation":
+    "Choosing {{charity}} is a recommendation. We intend to follow it, and we send the grant no later than 30 days after the end of the month in which you give.",
+  "checkout.details.fund":
+    "Choosing a fund is a recommendation. We intend to divide your gift among the charities in the fund, and we send the grants no later than 30 days after the end of the month in which you give.",
+  "checkout.details.ineligible":
+    "A charity may not receive a grant if it loses its tax-exempt status, verification, or good standing, closes, does not give us bank details we can verify, appears on a sanctions list, is under investigation, or breaches its agreement with us. We would then ask you to recommend another charity. If you don't, we choose an eligible one.",
+  "checkout.details.fees":
+    "We deduct a {{percent}} platform fee and the card processing cost from the grant. Your receipt shows your full gift.",
+  "checkout.details.cardCost":
+    "We estimate the card processing cost of this gift at {{amount}}.",
+  "checkout.details.tax":
+    "Your gift is tax-deductible in the United States to the extent the law allows.",
+  "checkout.terms": "I agree to the Terms and Conditions.",
+  "checkout.readTerms": "Read the Terms",
   "checkout.payCard": "Donate by card",
   "checkout.payCardAmount": "Donate {{amount}} by card",
   "checkout.window.title": "Card payment",
@@ -27,7 +50,7 @@ export const en = {
     "Enter an amount of at least {{minimum}}, without a thousands separator.",
   "checkout.error.name": "Enter your full name.",
   "checkout.error.email": "Enter a valid email address.",
-  "checkout.error.consent": "Please tick both boxes to continue.",
+  "checkout.error.consent": "Please tick every required box to continue.",
   "checkout.problem.cancelled": "The payment was cancelled.",
   "checkout.problem.declined":
     "The payment was declined. Please try again or use another payment method.",

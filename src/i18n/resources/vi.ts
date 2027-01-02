@@ -1182,6 +1182,12 @@ export default {
     "auth.donorReg.orSetPassword": "Hoặc đặt mật khẩu",
     "auth.donorReg.creating": "Đang tạo tài khoản...",
     "auth.donorReg.createAccount": "Tạo tài khoản nhà tài trợ",
+    "auth.terms.agree": "Tôi đồng ý với Điều khoản Dịch vụ.",
+    "auth.terms.read": "Đọc Điều khoản",
+    "auth.terms.required":
+      "Vui lòng đồng ý với Điều khoản Dịch vụ để tiếp tục.",
+    "auth.signin.termsNotice":
+      "Khi tiếp tục bằng Google hoặc ví, bạn đồng ý với Điều khoản Dịch vụ.",
     "auth.donorReg.privacyNotice": "Bằng cách tạo tài khoản, bạn đồng ý với",
     "auth.donorReg.termsLink": "Điều khoản dịch vụ",
     "auth.donorReg.privacyAnd": "của chúng tôi và xác nhận",

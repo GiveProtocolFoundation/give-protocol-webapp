@@ -23,6 +23,7 @@ import { useUnifiedWallets } from "@/hooks/useWallet";
 import { useMultiChainContext } from "@/contexts/MultiChainContext";
 import type { UnifiedWalletProvider, ChainType } from "@/types/wallet";
 import { Logger } from "@/utils/logger";
+import { rememberTermsAcceptance } from "@/services/termsAcceptanceService";
 import { isWalletConnectionCancelled } from "@/lib/wallets/errors";
 
 /**
@@ -398,6 +399,22 @@ const WalletSignInButton: React.FC<{
   );
 };
 
+/** Says that Google and wallet sign-in, which can create an account, accept the Terms. */
+const TermsNotice: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <p className="mt-4 text-center text-xs text-slate-600 dark:text-slate-300">
+      {t(
+        "auth.signin.termsNotice",
+        "By continuing with Google or a wallet, you agree to the Terms of Service.",
+      )}{" "}
+      <Link to="/legal" className="underline">
+        {t("auth.terms.read", "Read the Terms")}
+      </Link>
+    </p>
+  );
+};
+
 /** Trust signal footer with SSL notice and terms/privacy links. */
 const AuthTrustFooter: React.FC = () => {
   const { t } = useTranslation();
@@ -427,7 +444,7 @@ const AuthTrustFooter: React.FC = () => {
 
 /** Right panel content with sign-in form and wallet authentication. */
 const AuthRightPanel: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [view, setView] = useState<View>("signin");
   const [authMode, setAuthMode] = useState<AuthMode>("email");
   const [email, setEmail] = useState("");
@@ -531,13 +548,14 @@ const AuthRightPanel: React.FC = () => {
   const handleGoogleSignIn = useCallback(async () => {
     setFormError(null);
     try {
+      rememberTermsAcceptance(language);
       await signInWithGoogle();
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Google sign-in failed";
       setFormError(msg);
       Logger.error("Google sign-in failed", { error: msg });
     }
-  }, [signInWithGoogle]);
+  }, [language, signInWithGoogle]);
 
   const handleWalletButtonClick = useCallback(() => {
     setFormError(null);
@@ -561,6 +579,7 @@ const AuthRightPanel: React.FC = () => {
         if (!address) {
           throw new Error("No account found after wallet connection");
         }
+        rememberTermsAcceptance(language);
         await signInWithWallet("donor", { wallet, chainType, address });
       } catch (err) {
         if (isWalletConnectionCancelled(err)) {
@@ -573,7 +592,7 @@ const AuthRightPanel: React.FC = () => {
         throw err;
       }
     },
-    [multiChain, signInWithWallet],
+    [language, multiChain, signInWithWallet],
   );
 
   const handleEmailChange = useCallback(
@@ -671,6 +690,8 @@ const AuthRightPanel: React.FC = () => {
               onClick={handleWalletButtonClick}
             />
           )}
+
+          <TermsNotice />
 
           <WalletModal
             isOpen={showWalletModal}

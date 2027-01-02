@@ -1147,6 +1147,11 @@ export default {
     "auth.donorReg.orSetPassword": "또는 비밀번호 설정",
     "auth.donorReg.creating": "계정 생성 중...",
     "auth.donorReg.createAccount": "기부자 계정 만들기",
+    "auth.terms.agree": "서비스 약관에 동의합니다.",
+    "auth.terms.read": "약관 읽기",
+    "auth.terms.required": "계속하려면 서비스 약관에 동의하세요.",
+    "auth.signin.termsNotice":
+      "Google 또는 지갑으로 계속하면 서비스 약관에 동의하는 것입니다.",
     "auth.donorReg.privacyNotice": "계정을 생성하면 다음에 동의하게 됩니다:",
     "auth.donorReg.termsLink": "이용약관",
     "auth.donorReg.privacyAnd": "및",

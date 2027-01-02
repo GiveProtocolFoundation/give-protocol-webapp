@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { PLATFORM_FEE_BPS, formatBpsAsPercent } from "@/config/platformFee";
+import { TERMS_VERSION } from "@/constants/terms";
 import { CheckoutPage } from "../CheckoutPage";
+import { PLATFORM_FEE } from "../foundation";
 import { initCheckoutI18n } from "../i18n";
 import { findOrder, storeOrder } from "../storedOrders";
 import {
@@ -58,6 +61,73 @@ describe("CheckoutPage", () => {
     expect(sentTo(requests, CREATE)).toHaveLength(0);
   });
 
+  it("needs agreement to the Terms", async () => {
+    const requests = fakeBackend({ charity_profiles: [CHARITY] });
+    await openForm();
+    fillForm();
+    fireEvent.click(screen.getByLabelText(/agree to the Terms/));
+    pay();
+    expect(
+      screen.getByText("Please tick every required box to continue."),
+    ).toBeTruthy();
+    expect(sentTo(requests, CREATE)).toHaveLength(0);
+    expect(
+      screen.getByRole("link", { name: "Read the Terms" }).getAttribute("href"),
+    ).toBe("/legal");
+  });
+
+  it("tells the donor what happens to the gift before paying", async () => {
+    fakeBackend({ charity_profiles: [CHARITY] });
+    await openForm();
+    const details = screen.getByRole("region", { name: "Before you give" });
+    expect(details.textContent).toMatch(/Give Protocol Foundation.*33-4916603/);
+    expect(details.textContent).toMatch(
+      /Choosing Green Earth is a recommendation.*no later than 30 days after/,
+    );
+    expect(details.textContent).toMatch(/may not receive a grant if/);
+    expect(details.textContent).toMatch(/0\.5% platform fee/);
+    expect(details.textContent).toMatch(/cost of this gift at \$0\.90/);
+    expect(details.textContent).toMatch(/tax-deductible/);
+    expect(
+      screen.getByText(/gift to Give Protocol Foundation, recommended for/),
+    ).toBeTruthy();
+  });
+
+  it("shares contact details only when the donor ticks the box", async () => {
+    const requests = fakeBackend({
+      charity_profiles: [CHARITY],
+      [CREATE]: [orderReply("A")],
+    });
+    await openForm();
+    const box = screen.getByLabelText(/^Optional: share my name and email/);
+    expect((box as HTMLInputElement).checked).toBe(false);
+    expect(
+      screen.getByText(/Green Earth sees the gift but not who made it/),
+    ).toBeTruthy();
+    fillForm();
+    fireEvent.click(box);
+    pay();
+    await findWindow();
+    expect(sentTo(requests, CREATE)[0].body).toMatchObject({
+      shareContact: true,
+    });
+  });
+
+  it("mentions no grant for a gift to the Foundation itself", async () => {
+    fakeBackend({
+      charity_profiles: [{ body: [{ name: "GIVE PROTOCOL FOUNDATION" }] }],
+    });
+    await openForm();
+    const details = screen.getByRole("region", { name: "Before you give" });
+    expect(details.textContent).toMatch(/33-4916603/);
+    expect(details.textContent).not.toMatch(/recommendation|platform fee/);
+    expect(screen.queryByLabelText(/^Optional: share/)).toBeNull();
+  });
+
+  it("states the platform fee that is charged", () => {
+    expect(PLATFORM_FEE).toBe(formatBpsAsPercent(PLATFORM_FEE_BPS));
+  });
+
   it("starts a new payment after a declined card", async () => {
     const requests = fakeBackend({
       charity_profiles: [CHARITY],
@@ -86,7 +156,9 @@ describe("CheckoutPage", () => {
       givingType: "direct",
       charityId: CHARITY_ID,
       donor: { name: "Ana Donor", email: "ana@example.com" },
+      shareContact: false,
       art9Consent: { version: "art9-donation-v1", locale: "en" },
+      terms: { version: TERMS_VERSION, locale: "en" },
     });
     expect(sentTo(requests, CONFIRM).map(({ body }) => body)).toEqual([
       { checkoutToken: "token-B", transactionId: "987" },
@@ -106,6 +178,7 @@ describe("CheckoutPage", () => {
     expect(
       screen.getAllByText(/Give Protocol Foundation \(Green Fund\)/).length,
     ).toBeGreaterThan(0);
+    expect(screen.queryByLabelText(/^Optional: share/)).toBeNull();
     fillForm();
     pay();
     await findWindow();

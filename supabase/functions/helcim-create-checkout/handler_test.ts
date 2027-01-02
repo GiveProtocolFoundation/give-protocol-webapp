@@ -34,6 +34,7 @@ const GUEST_GIFT: JsonBody = {
   charityId: CHARITY,
   donor: { name: "Guest Donor", email: "guest@example.com" },
   art9Consent: { version: "v1", locale: "en" },
+  terms: { version: "t1", locale: "en" },
 };
 
 const FUND_GIFT: JsonBody = {
@@ -64,6 +65,7 @@ function setUp(handoffs: Row[] = [], waitSeconds = 0): FakeDatabase {
       ],
       causes: [{ id: CAUSE, charity_id: CHARITY, status: "active" }],
       checkout_handoffs: handoffs,
+      terms_versions: [{ version: "t1" }],
     },
     rpc: { hit_payment_rate_limit: () => waitSeconds, ...charity.rpc },
     users: { [USER_TOKEN]: { id: "user-1", email: "donor@example.com" } },
@@ -128,6 +130,9 @@ Deno.test("a guest gift is stored first and priced on the server", async () => {
   assertEquals(session.donor_id, null);
   assertEquals(session.donor_email, "guest@example.com");
   assertEquals(session.consent_version, "v1");
+  assertEquals(session.terms_version, "t1");
+  assertEquals(typeof session.terms_accepted_at, "string");
+  assertEquals(session.contact_shared_at, null);
   assertEquals(session.provider, "helcim");
   assertEquals(response.paymentToken, "PAYMENT-TOKEN");
   // Only the hash of the token is stored.
@@ -241,6 +246,17 @@ Deno.test("the largest gift is one million", async () => {
   assertEquals(orders.length, 1);
 });
 
+Deno.test("the donor's choice to share contact details is stored", async () => {
+  const db = setUp();
+  await send(db, { ...GUEST_GIFT, shareContact: true });
+  await send(db, { ...GUEST_GIFT, shareContact: "yes" });
+  await send(db, { ...FUND_GIFT, shareContact: true });
+  const [shared, unclear, fund] = db.tables.checkout_sessions;
+  assertEquals(typeof shared.contact_shared_at, "string");
+  assertEquals(unclear.contact_shared_at, null);
+  assertEquals(fund.contact_shared_at, null);
+});
+
 Deno.test("a signed-in donor is taken from the token", async () => {
   const db = setUp();
   await send(db, { ...GUEST_GIFT, donor: undefined }, USER_TOKEN);
@@ -254,6 +270,11 @@ Deno.test(
   async () => {
     await assertRefused(400, { ...GUEST_GIFT, donorId: DONOR });
     await assertRefused(400, { ...GUEST_GIFT, art9Consent: undefined });
+    await assertRefused(400, { ...GUEST_GIFT, terms: undefined });
+    await assertRefused(400, {
+      ...GUEST_GIFT,
+      terms: { version: "forged", locale: "en" },
+    });
     await assertRefused(400, { ...GUEST_GIFT, giftMinor: 499 });
     await assertRefused(400, { ...GUEST_GIFT, giftMinor: 1000.5 });
     await assertRefused(400, { ...GUEST_GIFT, currency: "EUR" });
@@ -314,7 +335,7 @@ async function redeemedLink(): Promise<Row> {
 
 Deno.test("a gift from the app keeps the donor and the consent", async () => {
   const db = setUp([await redeemedLink()]);
-  const gift = { handoffCheckoutToken: APP_TOKEN };
+  const gift = { terms: GUEST_GIFT.terms, handoffCheckoutToken: APP_TOKEN };
   await send(db, gift);
   const [session] = db.tables.checkout_sessions;
   assertEquals(session.donor_id, DONOR);
@@ -330,7 +351,11 @@ Deno.test("a gift from the app keeps the donor and the consent", async () => {
 Deno.test("an expired app token is refused", async () => {
   const link = await redeemedLink();
   link.checkout_expires_at = new Date(Date.now() - 1000).toISOString();
-  await assertRefused(410, { handoffCheckoutToken: APP_TOKEN }, setUp([link]));
+  await assertRefused(
+    410,
+    { terms: GUEST_GIFT.terms, handoffCheckoutToken: APP_TOKEN },
+    setUp([link]),
+  );
 });
 
 Deno.test(

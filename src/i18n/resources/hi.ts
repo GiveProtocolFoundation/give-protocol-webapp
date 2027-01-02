@@ -1143,6 +1143,11 @@ export default {
     "auth.donorReg.orSetPassword": "या पासवर्ड सेट करें",
     "auth.donorReg.creating": "खाता बनाया जा रहा है...",
     "auth.donorReg.createAccount": "दाता खाता बनाएँ",
+    "auth.terms.agree": "मैं सेवा की शर्तों से सहमत हूँ।",
+    "auth.terms.read": "शर्तें पढ़ें",
+    "auth.terms.required": "जारी रखने के लिए कृपया सेवा की शर्तों से सहमत हों।",
+    "auth.signin.termsNotice":
+      "Google या वॉलेट से जारी रखने पर आप सेवा की शर्तों से सहमत होते हैं।",
     "auth.donorReg.privacyNotice": "खाता बनाकर, आप हमारी",
     "auth.donorReg.termsLink": "सेवा की शर्तें",
     "auth.donorReg.privacyAnd": "से सहमत होते हैं और हमारी",

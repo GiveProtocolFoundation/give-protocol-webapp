@@ -2,6 +2,7 @@ import { jest } from "@jest/globals";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { DonorRegistration } from "../DonorRegistration";
+import { TERMS_VERSION } from "@/constants/terms";
 import { useUnifiedAuth } from "@/hooks/useUnifiedAuth";
 
 const renderWithRouter = () =>
@@ -142,7 +143,9 @@ describe("DonorRegistration", () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByText(/I confirm.*16 or older/i));
     await waitFor(() => {
-      expect(mockSignUpWithPasskey).toHaveBeenCalledWith("donor@example.com");
+      expect(mockSignUpWithPasskey).toHaveBeenCalledWith("donor@example.com", {
+        terms: { version: TERMS_VERSION, locale: expect.any(String) },
+      });
     });
   });
 
@@ -279,7 +282,10 @@ describe("DonorRegistration", () => {
       expect(mockSignUpWithEmail).toHaveBeenCalledWith(
         "donor@example.com",
         "password123",
-        { type: "donor" },
+        {
+          type: "donor",
+          terms: { version: TERMS_VERSION, locale: expect.any(String) },
+        },
       );
     });
   });
