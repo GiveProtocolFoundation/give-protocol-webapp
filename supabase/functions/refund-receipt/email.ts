@@ -6,7 +6,7 @@
  * refund copy.
  */
 
-import { gpfBrandHeader } from "../_shared/email-brand.ts";
+import { brandedEmail } from "../_shared/email-brand.ts";
 import { toMajorUnits } from "../_shared/money.ts";
 
 const SUPPORT_EMAIL = "info@giveprotocol.io";
@@ -55,7 +55,10 @@ export function parseRefundReceiptRequest(
   }
   return {
     donorEmail: o.donorEmail,
-    donorName: typeof o.donorName === "string" && o.donorName.trim() ? o.donorName : null,
+    donorName:
+      typeof o.donorName === "string" && o.donorName.trim()
+        ? o.donorName
+        : null,
     amountCents: o.amountCents,
     currency: o.currency.toUpperCase(),
     originalTransactionId: o.originalTransactionId,
@@ -84,10 +87,16 @@ function escapeHtml(text: string): string {
  * @param currency - ISO 4217 code
  * @returns Formatted amount
  */
-export function formatRefundAmount(amountCents: number, currency: string): string {
+export function formatRefundAmount(
+  amountCents: number,
+  currency: string,
+): string {
   const major = toMajorUnits(amountCents, currency);
   try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(major);
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+    }).format(major);
   } catch {
     return `${major.toFixed(2)} ${currency}`;
   }
@@ -127,7 +136,8 @@ export function buildRefundEmail(r: RefundReceiptRequest): RefundEmail {
     ["Refund date", date],
     ["Original transaction", r.originalTransactionId],
   ];
-  if (r.refundTransactionId) rows.push(["Refund reference", r.refundTransactionId]);
+  if (r.refundTransactionId)
+    rows.push(["Refund reference", r.refundTransactionId]);
 
   const voidNotice =
     "The donation receipt we issued for this contribution is void for the refunded amount. " +
@@ -136,13 +146,9 @@ export function buildRefundEmail(r: RefundReceiptRequest): RefundEmail {
     "The refund has been sent to your original payment method. " +
     "When it appears on your statement depends on your card issuer.";
 
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(subject)}</title></head>
-<body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
-  ${gpfBrandHeader()}
-  <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
-    <p>Dear ${escapeHtml(name)},</p>
+  const html = brandedEmail({
+    title: escapeHtml(subject),
+    body: `<p>Dear ${escapeHtml(name)},</p>
     <p>${opening}</p>
     <table style="border-collapse:collapse;margin:16px 0;">
       ${rows.map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#6b7280;">${escapeHtml(k)}</td><td style="padding:4px 0;">${escapeHtml(v)}</td></tr>`).join("\n      ")}
@@ -150,10 +156,8 @@ export function buildRefundEmail(r: RefundReceiptRequest): RefundEmail {
     <p>${escapeHtml(timing)}</p>
     <p style="background:#fef3c7;border:1px solid #fcd34d;border-radius:6px;padding:12px;font-size:13px;">${escapeHtml(voidNotice)}</p>
     <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;">
-    <p style="font-size:12px;color:#6b7280;">Give Protocol &middot; giveprotocol.io<br>Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>
-  </div>
-</body>
-</html>`;
+    <p style="font-size:12px;color:#6b7280;">Give Protocol &middot; giveprotocol.io<br>Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>`,
+  });
 
   const text = [
     `Dear ${name},`,

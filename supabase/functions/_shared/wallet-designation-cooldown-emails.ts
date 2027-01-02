@@ -11,7 +11,7 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { gpfBrandHeader } from "./email-brand.ts";
+import { brandedEmail } from "./email-brand.ts";
 import { buildNoticeRecipients } from "./wallet-designation-recipients.ts";
 
 const CONFIRMATION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -35,18 +35,14 @@ export function randomToken(): string {
 
 /** Wrap an email body in the shared Give Protocol layout. */
 export function emailShell(title: string, bodyHtml: string): string {
-  return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>${title}</title></head>
-<body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
-  ${gpfBrandHeader()}
-  <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
-    ${bodyHtml}
+  return brandedEmail({
+    title,
+    body: `${bodyHtml}
     <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;">
     <p style="font-size:12px;color:#6b7280;">
       Questions? Contact <a href="mailto:support@giveprotocol.io">support@giveprotocol.io</a>.
-    </p>
-  </div>
-</body></html>`;
+    </p>`,
+  });
 }
 
 /** Send one email through Resend; does nothing without recipients. */
@@ -157,7 +153,7 @@ export async function sendChangeConfirmationEmail(
   const html = emailShell(
     `Confirm wallet change for ${escapeHtml(args.charityName)}`,
     `
-    <h2 style="color:#111827;margin-top:0;">Confirm your charity's wallet change</h2>
+    <h2 style="color:#064e3b;margin-top:0;">Confirm your charity's wallet change</h2>
     <p>A signed request was submitted to change the official receiving wallet
        for <strong>${escapeHtml(args.charityName)}</strong>.</p>
     <table style="width:100%;border-collapse:collapse;margin:16px 0;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">
@@ -174,7 +170,7 @@ export async function sendChangeConfirmationEmail(
        During that time, donations continue to flow to your current wallet and
        you can cancel the change with one click if it wasn't authorized.</p>
     <p style="text-align:center;margin:24px 0;">
-      <a href="${confirmUrl}" style="background:#10b981;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:600;">
+      <a href="${confirmUrl}" style="background:#047857;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:600;">
         Confirm wallet change
       </a>
     </p>
@@ -234,7 +230,7 @@ export async function sendCooldownStartedEmail(
   const html = emailShell(
     `${wording.label} scheduled for ${escapeHtml(args.charityName)}`,
     `
-    <h2 style="color:#111827;margin-top:0;">${wording.label} is scheduled</h2>
+    <h2 style="color:#064e3b;margin-top:0;">${wording.label} is scheduled</h2>
     <p>The official receiving wallet for <strong>${escapeHtml(args.charityName)}</strong>
        will ${args.isFirstWallet ? "be set" : "change"} in <strong>${holdLength}</strong> unless you cancel.</p>
     <table style="width:100%;border-collapse:collapse;margin:16px 0;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">
@@ -285,7 +281,7 @@ export async function sendCooldownReminderEmail(
   const html = emailShell(
     `Reminder: ${wording.label.toLowerCase()} for ${escapeHtml(args.charityName)} in ${args.hoursRemaining}h`,
     `
-    <h2 style="color:#111827;margin-top:0;">Reminder: ${wording.label.toLowerCase()} in ${args.hoursRemaining} hours</h2>
+    <h2 style="color:#064e3b;margin-top:0;">Reminder: ${wording.label.toLowerCase()} in ${args.hoursRemaining} hours</h2>
     <p>The receiving wallet for <strong>${escapeHtml(args.charityName)}</strong>
        ${whatHappens}
        in <strong>${args.hoursRemaining} hours</strong>.</p>
@@ -318,7 +314,7 @@ export async function sendChangeCompletedEmail(
   const html = emailShell(
     `${wording.label} completed for ${escapeHtml(args.charityName)}`,
     `
-    <h2 style="color:#111827;margin-top:0;">${wording.label} is now live</h2>
+    <h2 style="color:#064e3b;margin-top:0;">${wording.label} is now live</h2>
     <p>The official receiving wallet for <strong>${escapeHtml(args.charityName)}</strong>
        is now:</p>
     <p style="font-family:monospace;font-size:14px;word-break:break-all;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:12px;color:#10b981;font-weight:600;">${escapeHtml(args.newWalletAddress)}</p>
@@ -357,7 +353,7 @@ export async function sendChangeCancelledEmail(
   const html = emailShell(
     `${wording.label} cancelled for ${escapeHtml(args.charityName)}`,
     `
-    <h2 style="color:#111827;margin-top:0;">${wording.label} cancelled</h2>
+    <h2 style="color:#064e3b;margin-top:0;">${wording.label} cancelled</h2>
     <p>${
       args.isFirstWallet
         ? `The first wallet for <strong>${escapeHtml(args.charityName)}</strong> has been cancelled before it took effect.`

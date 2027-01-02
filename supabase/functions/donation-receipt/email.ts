@@ -10,7 +10,7 @@ import {
   getEmailStrings,
   resolveLocale,
 } from "../_shared/email-i18n.ts";
-import { gpfBrandHeader } from "../_shared/email-brand.ts";
+import { brandedEmail } from "../_shared/email-brand.ts";
 import { MONTHLY_STRINGS } from "../_shared/monthly-email-strings.ts";
 import { ZERO_DECIMAL_CURRENCIES } from "../_shared/money.ts";
 
@@ -88,21 +88,13 @@ function formatDate(isoDate: string, locale = "en"): string {
 /** Wrap content in the shared Give Protocol email shell */
 function wrapHtml(title: string, bodyHtml: string, locale?: string): string {
   const t = getEmailStrings(resolveLocale(locale));
-  return `<!DOCTYPE html>
-<html lang="${t.lang}" dir="${t.dir}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title}</title>
-</head>
-<body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
-  ${gpfBrandHeader()}
-  <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
-    ${bodyHtml}
-    ${LEGAL_FOOTER_HTML}
-  </div>
-</body>
-</html>`;
+  return brandedEmail({
+    title,
+    lang: t.lang,
+    dir: t.dir,
+    body: `${bodyHtml}
+    ${LEGAL_FOOTER_HTML}`,
+  });
 }
 
 /**
@@ -310,20 +302,20 @@ export function buildReceiptEmail(req: DonationReceiptRequest): {
   const ctaText = escapeHtml(dr.ctaText);
 
   const titleHtml = recommendation
-    ? `<h1 style="color:#111827;font-size:20px;">${escapeHtml(dr.foundationTitle)}</h1>`
+    ? `<h1>${escapeHtml(dr.foundationTitle)}</h1>`
     : "";
 
   const bodyHtml = `
     ${titleHtml}
     <p>${greeting}</p>
     <p>${opening}</p>
-    <h2 style="color:#111827;font-size:16px;margin-top:24px;">${escapeHtml(dr.receiptHeader)}</h2>
+    <h2 style="color:#064e3b;font-size:16px;margin-top:24px;">${escapeHtml(dr.receiptHeader)}</h2>
     ${receiptTableHtml}
     ${taxParagraphHtml}
     ${recommendation ? `<p>${escapeHtml(dr.keepReceipt)}</p>` : ""}
     ${monthlyNote.html}
     <p>
-      <a href="${safeDonationUrl}" style="background:#10b981;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">${ctaText}</a>
+      <a href="${safeDonationUrl}" style="background:#047857;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">${ctaText}</a>
     </p>
     <p>${escapeHtml(dr.signoff)}<br>${escapeHtml(t.signoff.replace("— ", ""))}</p>
   `;

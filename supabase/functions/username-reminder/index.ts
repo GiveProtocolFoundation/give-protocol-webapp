@@ -11,11 +11,8 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import {
-  getEmailStrings,
-  resolveLocale,
-} from "../_shared/email-i18n.ts";
-import { gpfBrandHeader } from "../_shared/email-brand.ts";
+import { getEmailStrings, resolveLocale } from "../_shared/email-i18n.ts";
+import { brandedEmail } from "../_shared/email-brand.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -65,21 +62,13 @@ function escapeHtml(text: string): string {
 /** Wrap content in the shared Give Protocol email shell */
 function wrapHtml(title: string, bodyHtml: string, locale?: string): string {
   const t = getEmailStrings(resolveLocale(locale));
-  return `<!DOCTYPE html>
-<html lang="${t.lang}" dir="${t.dir}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title}</title>
-</head>
-<body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
-  ${gpfBrandHeader()}
-  <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
-    ${bodyHtml}
-    ${LEGAL_FOOTER_HTML}
-  </div>
-</body>
-</html>`;
+  return brandedEmail({
+    title,
+    lang: t.lang,
+    dir: t.dir,
+    body: `${bodyHtml}
+    ${LEGAL_FOOTER_HTML}`,
+  });
 }
 
 /** Build the username reminder email HTML and plaintext */
@@ -98,7 +87,7 @@ function buildEmailContent(
     <p>${escapeHtml(ur.body)}</p>
     <p><strong>${escapeHtml(ur.yourUsernameLabel)}</strong> <code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-family:monospace;">${safeUsername}</code></p>
     <p>
-      <a href="${safeSignInUrl}" style="background:#10b981;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">${escapeHtml(ur.signInCta)}</a>
+      <a href="${safeSignInUrl}" style="background:#047857;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">${escapeHtml(ur.signInCta)}</a>
     </p>
     <p>${escapeHtml(ur.didntRequest)}</p>
     <p>${escapeHtml(t.signoff)}</p>
@@ -227,7 +216,11 @@ serve(async (req: Request) => {
   const username = email;
   const locale = typeof reqObj.locale === "string" ? reqObj.locale : null;
 
-  const { subject, html, text } = buildEmailContent(username, signInUrl, locale);
+  const { subject, html, text } = buildEmailContent(
+    username,
+    signInUrl,
+    locale,
+  );
 
   const sendResponse = await fetch("https://api.resend.com/emails", {
     method: "POST",

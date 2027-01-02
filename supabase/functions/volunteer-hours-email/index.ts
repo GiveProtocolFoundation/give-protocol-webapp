@@ -11,12 +11,8 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import {
-  fill,
-  getEmailStrings,
-  resolveLocale,
-} from "../_shared/email-i18n.ts";
-import { gpfBrandHeader } from "../_shared/email-brand.ts";
+import { fill, getEmailStrings, resolveLocale } from "../_shared/email-i18n.ts";
+import { brandedEmail } from "../_shared/email-brand.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -86,21 +82,13 @@ function escapeHtml(text: string): string {
 /** Wrap content in the shared Give Protocol email shell */
 function wrapHtml(title: string, bodyHtml: string, locale?: string): string {
   const t = getEmailStrings(resolveLocale(locale));
-  return `<!DOCTYPE html>
-<html lang="${t.lang}" dir="${t.dir}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title}</title>
-</head>
-<body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
-  ${gpfBrandHeader()}
-  <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
-    ${bodyHtml}
-    ${LEGAL_FOOTER_HTML}
-  </div>
-</body>
-</html>`;
+  return brandedEmail({
+    title,
+    lang: t.lang,
+    dir: t.dir,
+    body: `${bodyHtml}
+    ${LEGAL_FOOTER_HTML}`,
+  });
 }
 
 /** Build the email subject, HTML body, and plaintext for an approval or rejection */
@@ -130,7 +118,13 @@ function buildEmailContent(
     const hoursApproved = req.hoursApproved ?? req.hoursReported;
     const approverName = req.approverName ?? null;
     const approverTitle = req.approverTitle ?? null;
-    const verificationDate = req.verificationDate ?? new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    const verificationDate =
+      req.verificationDate ??
+      new Date().toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
     const profileUrl = req.volunteerProfileUrl ?? VOLUNTEER_PORTAL_URL;
 
     const subject = fill(va.subject, { charityName: orgName });
@@ -146,10 +140,14 @@ function buildEmailContent(
       <p>${escapeHtml(fill(va.opening, { charityName: orgName }))}</p>
       <p><strong>${escapeHtml(va.contributionHeader)}</strong></p>
       <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
-        ${safeActivity ? `<tr style="background:#f9fafb;">
+        ${
+          safeActivity
+            ? `<tr style="background:#f9fafb;">
           <td style="padding:8px 12px;font-weight:600;color:#374151;">${escapeHtml(va.fieldActivity)}</td>
           <td style="padding:8px 12px;color:#111827;">${safeActivity}</td>
-        </tr>` : ""}
+        </tr>`
+            : ""
+        }
         <tr>
           <td style="padding:8px 12px;font-weight:600;color:#374151;">${escapeHtml(va.fieldDates)}</td>
           <td style="padding:8px 12px;color:#111827;">${safeDates}</td>
@@ -165,7 +163,7 @@ function buildEmailContent(
       </table>
       <p>${escapeHtml(va.verifiedNote)}</p>
       <p>
-        <a href="${escapeHtml(profileUrl)}" style="background:#10b981;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">${escapeHtml(va.ctaText)}</a>
+        <a href="${escapeHtml(profileUrl)}" style="background:#047857;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">${escapeHtml(va.ctaText)}</a>
       </p>
       <p>${escapeHtml(va.closing)}</p>
       <p>${escapeHtml(t.signoff)}</p>
@@ -198,10 +196,14 @@ function buildEmailContent(
       <p>${escapeHtml(fill(vr.opening, { charityName: orgName }))}</p>
       <p><strong>${escapeHtml(vr.submissionHeader)}</strong></p>
       <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
-        ${safeActivity ? `<tr style="background:#f9fafb;">
+        ${
+          safeActivity
+            ? `<tr style="background:#f9fafb;">
           <td style="padding:8px 12px;font-weight:600;color:#374151;">${escapeHtml(vr.fieldActivity)}</td>
           <td style="padding:8px 12px;color:#111827;">${safeActivity}</td>
-        </tr>` : ""}
+        </tr>`
+            : ""
+        }
         <tr>
           <td style="padding:8px 12px;font-weight:600;color:#374151;">${escapeHtml(vr.fieldDates)}</td>
           <td style="padding:8px 12px;color:#111827;">${safeDates}</td>
@@ -219,7 +221,7 @@ function buildEmailContent(
         <li>${escapeHtml(vr.step2)}</li>
       </ul>
       <p>
-        <a href="${escapeHtml(dashboardUrl)}" style="background:#10b981;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">${escapeHtml(vr.ctaText)}</a>
+        <a href="${escapeHtml(dashboardUrl)}" style="background:#047857;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">${escapeHtml(vr.ctaText)}</a>
       </p>
       <p>${escapeHtml(vr.closing)}</p>
       <p>${escapeHtml(t.signoff)}</p>
@@ -406,7 +408,10 @@ serve(async (req: Request) => {
 
   if (!authorized) {
     return jsonResponse(
-      { success: false, error: "Forbidden: admin or owning charity access required" },
+      {
+        success: false,
+        error: "Forbidden: admin or owning charity access required",
+      },
       403,
     );
   }
@@ -440,7 +445,12 @@ serve(async (req: Request) => {
     request.volunteerDisplayName ?? volunteerEmail.split("@")[0];
   const orgName = request.orgName ?? "the organisation";
 
-  const { subject, html, text } = buildEmailContent(request, volunteerName, orgName, request.locale);
+  const { subject, html, text } = buildEmailContent(
+    request,
+    volunteerName,
+    orgName,
+    request.locale,
+  );
 
   // Send via Resend
   const sendResponse = await fetch("https://api.resend.com/emails", {

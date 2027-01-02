@@ -6,7 +6,7 @@
  * English only, like the agreement it is sent under. It names no donor.
  */
 
-import { gpfBrandHeader } from "../_shared/email-brand.ts";
+import { brandedEmail } from "../_shared/email-brand.ts";
 import { FOUNDATION_NAME } from "../_shared/foundation.ts";
 
 const SUPPORT_EMAIL = "info@giveprotocol.io";
@@ -102,13 +102,9 @@ export function buildInvoiceEmail(invoice: RecoveryInvoice): InvoiceEmail {
     formatUsd(line.amount_cents),
   ]);
 
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(subject)}</title></head>
-<body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
-  ${gpfBrandHeader()}
-  <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
-    <h1 style="font-size:18px;">Invoice ${escapeHtml(invoice.invoice_number)}</h1>
+  const html = brandedEmail({
+    title: escapeHtml(subject),
+    body: `<h1>Invoice ${escapeHtml(invoice.invoice_number)}</h1>
     <p>Issued ${formatDate(invoice.issued_at)} to ${escapeHtml(invoice.charity_name)}</p>
     <p>${escapeHtml(opening)}</p>
     <table style="border-collapse:collapse;margin:16px 0;width:100%;">
@@ -118,10 +114,8 @@ export function buildInvoiceEmail(invoice: RecoveryInvoice): InvoiceEmail {
     <p>${escapeHtml(payment)}</p>
     <p>You can also see this invoice in your <a href="${PORTAL_URL}">charity portal</a>.</p>
     <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;">
-    <p style="font-size:12px;color:#6b7280;">Give Protocol &middot; giveprotocol.io<br>Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>
-  </div>
-</body>
-</html>`;
+    <p style="font-size:12px;color:#6b7280;">Give Protocol &middot; giveprotocol.io<br>Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>`,
+  });
 
   const text = [
     `Invoice ${invoice.invoice_number}`,

@@ -7,7 +7,7 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { gpfBrandHeader } from "./email-brand.ts";
+import { brandedEmail } from "./email-brand.ts";
 import { buildNoticeRecipients } from "./wallet-designation-recipients.ts";
 
 const CONFIRMATION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -102,13 +102,9 @@ export async function sendWalletDesignationConfirmation(
       : "Externally owned account (EOA)";
 
   const subject = `Confirm official wallet for ${safeName}`;
-  const html = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>${subject}</title></head>
-<body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
-  ${gpfBrandHeader()}
-  <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
-    <h2 style="color:#111827;margin-top:0;">Confirm your charity's official wallet</h2>
+  const html = brandedEmail({
+    title: subject,
+    body: `<h2 style="color:#064e3b;margin-top:0;">Confirm your charity's official wallet</h2>
     <p>A signed request was submitted to set the following wallet as the official
        receiving address for <strong>${safeName}</strong>:</p>
     <table style="width:100%;border-collapse:collapse;margin:16px 0;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;">
@@ -126,7 +122,7 @@ export async function sendWalletDesignationConfirmation(
        to this wallet begin when the hold ends, and you can cancel until
        then.</p>
     <p style="text-align:center;margin:24px 0;">
-      <a href="${confirmUrl}" style="background:#10b981;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:600;">
+      <a href="${confirmUrl}" style="background:#047857;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:600;">
         Confirm wallet
       </a>
     </p>
@@ -136,10 +132,8 @@ export async function sendWalletDesignationConfirmation(
       <strong>Didn't request this?</strong> Do not click the link. Email
       <a href="mailto:support@giveprotocol.io">support@giveprotocol.io</a>
       immediately — your account may be compromised.
-    </p>
-  </div>
-</body>
-</html>`;
+    </p>`,
+  });
 
   const sendResponse = await fetch("https://api.resend.com/emails", {
     method: "POST",

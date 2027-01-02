@@ -3,7 +3,7 @@
  * @module _shared/monthly-email
  */
 
-import { gpfBrandHeader } from "./email-brand.ts";
+import { brandedEmail } from "./email-brand.ts";
 import {
   fill,
   formatAmountLocale,
@@ -94,7 +94,7 @@ export function buildMonthlyEmail(
   }
   const action = kind === "cancelled" ? null : link;
   const button = action
-    ? `<p><a href="${escapeHtml(action)}" style="background:#10b981;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">${escapeHtml(strings.manage)}</a></p>`
+    ? `<p><a href="${escapeHtml(action)}" style="background:#047857;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;">${escapeHtml(strings.manage)}</a></p>`
     : "";
   const paragraphs = lines
     .map((line) => `<p>${escapeHtml(line)}</p>`)
@@ -102,22 +102,14 @@ export function buildMonthlyEmail(
 
   return {
     subject,
-    html: `<!DOCTYPE html>
-<html lang="${shared.lang}" dir="${shared.dir}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(subject)}</title>
-</head>
-<body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
-  ${gpfBrandHeader()}
-  <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
-    ${paragraphs}
+    html: brandedEmail({
+      title: escapeHtml(subject),
+      lang: shared.lang,
+      dir: shared.dir,
+      body: `${paragraphs}
     ${button}
-    <p>${escapeHtml(shared.signoff)}</p>
-  </div>
-</body>
-</html>`,
+    <p>${escapeHtml(shared.signoff)}</p>`,
+    }),
     text: [
       ...lines,
       ...(action ? [`${strings.manage}: ${action}`] : []),

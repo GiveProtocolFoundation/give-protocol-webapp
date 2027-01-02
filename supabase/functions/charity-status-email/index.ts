@@ -12,12 +12,8 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import {
-  fill,
-  getEmailStrings,
-  resolveLocale,
-} from "../_shared/email-i18n.ts";
-import { gpfBrandHeader } from "../_shared/email-brand.ts";
+import { fill, getEmailStrings, resolveLocale } from "../_shared/email-i18n.ts";
+import { brandedEmail } from "../_shared/email-brand.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -68,21 +64,13 @@ function escapeHtml(text: string): string {
 /** Wrap content in the shared Give Protocol email shell */
 function wrapHtml(title: string, bodyHtml: string, locale?: string): string {
   const t = getEmailStrings(resolveLocale(locale));
-  return `<!DOCTYPE html>
-<html lang="${t.lang}" dir="${t.dir}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title}</title>
-</head>
-<body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
-  ${gpfBrandHeader()}
-  <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
-    ${bodyHtml}
-    ${LEGAL_FOOTER_HTML}
-  </div>
-</body>
-</html>`;
+  return brandedEmail({
+    title,
+    lang: t.lang,
+    dir: t.dir,
+    body: `${bodyHtml}
+    ${LEGAL_FOOTER_HTML}`,
+  });
 }
 
 /** Build the email subject, HTML body, and plaintext for a given status transition */
@@ -105,7 +93,9 @@ function buildEmailContent(
   if (templateKey === "verified") {
     const a = t.charityApproval;
     const subject = a.subject;
-    const congrats = escapeHtml(fill(a.congrats, { charityName: charityLegalName }));
+    const congrats = escapeHtml(
+      fill(a.congrats, { charityName: charityLegalName }),
+    );
     const ctaText = escapeHtml(a.ctaText);
     const bodyHtml = `
       <p>${escapeHtml(fill(t.greeting, { name: charityContactName }))}</p>
@@ -118,13 +108,17 @@ function buildEmailContent(
         <li>${escapeHtml(a.step3)}</li>
       </ol>
       <p>
-        <a href="${PORTAL_URL}" style="background:#10b981;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">${ctaText}</a>
+        <a href="${PORTAL_URL}" style="background:#047857;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">${ctaText}</a>
       </p>
       <p>${escapeHtml(a.closing)}</p>
       <p>${escapeHtml(t.signoff)}</p>
     `;
     const bodyText = `${fill(t.greeting, { name: charityContactName })}\n\n${fill(a.congrats, { charityName: charityLegalName })}\n\n${a.profileLive}\n\n${a.nextStepsHeader}\n1. ${a.step1}\n2. ${a.step2}\n3. ${a.step3}\n\n${a.ctaText}: ${PORTAL_URL}\n\n${a.closing}\n\n${t.signoff}`;
-    return { subject, html: wrapHtml(subject, bodyHtml, resolved), text: `${bodyText}${LEGAL_FOOTER_TEXT}` };
+    return {
+      subject,
+      html: wrapHtml(subject, bodyHtml, resolved),
+      text: `${bodyText}${LEGAL_FOOTER_TEXT}`,
+    };
   }
 
   if (templateKey === "rejected") {
@@ -146,7 +140,11 @@ function buildEmailContent(
       <p>${escapeHtml(r.trustSafetySignoff)}</p>
     `;
     const bodyText = `${fill(t.greeting, { name: charityContactName })}\n\n${fill(r.thanks, { charityName: charityLegalName })}\n\n${r.unableToApprove}\n\n${reason ?? "(no reason provided)"}\n\n${r.notJudgment}\n\n${r.whatYouCanDoHeader}\n- ${r.step1}\n- ${r.step2}\n- ${r.step3}\n\n${r.closing}\n\n${r.trustSafetySignoff}`;
-    return { subject, html: wrapHtml(subject, bodyHtml, resolved), text: `${bodyText}${LEGAL_FOOTER_TEXT}` };
+    return {
+      subject,
+      html: wrapHtml(subject, bodyHtml, resolved),
+      text: `${bodyText}${LEGAL_FOOTER_TEXT}`,
+    };
   }
 
   if (templateKey === "suspended") {
@@ -161,14 +159,22 @@ function buildEmailContent(
       <p>&mdash; The Give Protocol Team</p>
     `;
     const bodyText = `Hi ${charityContactName},\n\nYour charity account for ${charityLegalName} on Give Protocol has been temporarily suspended.\n\n${reason ? `Reason for suspension: ${reason}\n\n` : ""}During suspension, your charity will not be visible to donors and you will not be able to receive new donations.\n\nTo appeal this decision or learn more about reinstatement, please reply to this email.\n\n— The Give Protocol Team`;
-    return { subject, html: wrapHtml(subject, bodyHtml, resolved), text: `${bodyText}${LEGAL_FOOTER_TEXT}` };
+    return {
+      subject,
+      html: wrapHtml(subject, bodyHtml, resolved),
+      text: `${bodyText}${LEGAL_FOOTER_TEXT}`,
+    };
   }
 
   // Fallback
   const subject = `Your Give Protocol charity status has been updated — ${safeName}`;
   const bodyHtml = `<p>Hi ${safeContact},</p><p>The status of <strong>${safeName}</strong> on Give Protocol has been updated to <strong>${escapeHtml(newStatus)}</strong>.</p><p>&mdash; The Give Protocol Team</p>`;
   const bodyText = `Hi ${charityContactName},\n\nThe status of ${charityLegalName} on Give Protocol has been updated to ${newStatus}.\n\n— The Give Protocol Team`;
-  return { subject, html: wrapHtml(subject, bodyHtml, resolved), text: `${bodyText}${LEGAL_FOOTER_TEXT}` };
+  return {
+    subject,
+    html: wrapHtml(subject, bodyHtml, resolved),
+    text: `${bodyText}${LEGAL_FOOTER_TEXT}`,
+  };
 }
 
 /** Build a JSON response with CORS headers */

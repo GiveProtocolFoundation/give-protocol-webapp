@@ -5,6 +5,7 @@
  */
 
 import type { ContactKind } from "./charity-contact-change.ts";
+import { BRAND_BUTTON_COLOR } from "./email-brand.ts";
 import {
   defaultFrom,
   emailShell,
@@ -91,7 +92,7 @@ async function send(
     subject: title,
     html: emailShell(
       escapeHtml(title),
-      `<h2 style="color:#111827;margin-top:0;">${escapeHtml(title)}</h2>${body}`,
+      `<h2 style="color:#064e3b;margin-top:0;">${escapeHtml(title)}</h2>${body}`,
     ),
   });
 }
@@ -155,7 +156,7 @@ export async function sendContactConfirmation(
        You get texts only if you tick the box on the next page. Agreeing is
        optional.</p>`
     }
-    ${button(pageUrl(env, "confirm-contact-change", token), "Confirm my email address", "#10b981")}
+    ${button(pageUrl(env, "confirm-contact-change", token), "Confirm my email address", BRAND_BUTTON_COLOR)}
     <p>The change takes effect 72 hours after you confirm.</p>
     <p style="font-size:12px;color:#6b7280;">This link expires in 24 hours and can only be used once.
        If you don't know this organization, ignore this email.</p>`,
