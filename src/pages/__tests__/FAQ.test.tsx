@@ -63,6 +63,28 @@ describe("FAQ", () => {
       ).toBeInTheDocument();
     });
 
+    it("says that card gifts are made to the Foundation", () => {
+      renderFAQ();
+      fireEvent.click(
+        screen.getByText("Can I donate with regular money (USD)?"),
+      );
+      expect(
+        screen.getByText(/charity you choose is a recommendation/i),
+      ).toBeInTheDocument();
+    });
+
+    it("does not claim that volunteer hours are recorded on a blockchain", () => {
+      renderFAQ();
+      fireEvent.click(
+        screen.getByText("How does volunteer hour verification work?"),
+      );
+      expect(
+        screen.getByText(
+          "Approved hours are credited to your volunteer profile.",
+        ),
+      ).toBeInTheDocument();
+    });
+
     it("collapses an open answer when clicked again", () => {
       renderFAQ();
       const firstQuestion = screen.getByText("What is Give Protocol?");

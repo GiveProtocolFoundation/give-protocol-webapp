@@ -126,9 +126,7 @@ describe("ApplicationAcceptance", () => {
       await waitFor(() => {
         expect(screen.getByText("Application Accepted")).toBeInTheDocument();
         expect(
-          screen.getByText(
-            "The volunteer application has been accepted and recorded on the blockchain.",
-          ),
+          screen.getByText("The volunteer application has been accepted."),
         ).toBeInTheDocument();
       });
     });
@@ -144,20 +142,15 @@ describe("ApplicationAcceptance", () => {
       });
     });
 
-    it("includes blockchain explorer link for hash", async () => {
+    it("does not link the hash to a blockchain explorer", async () => {
       render(<ApplicationAcceptance {...defaultProps} />);
 
       fireEvent.click(screen.getByText("volunteer.accept"));
 
       await waitFor(() => {
-        const link = screen.getByRole("link");
-        expect(link).toHaveAttribute(
-          "href",
-          "https://basescan.org/tx/0x1234567890abcdef",
-        );
-        expect(link).toHaveAttribute("target", "_blank");
-        expect(link).toHaveAttribute("rel", "noopener noreferrer");
+        expect(screen.getByText("Acceptance Hash")).toBeInTheDocument();
       });
+      expect(screen.queryByRole("link")).toBeNull();
     });
   });
 

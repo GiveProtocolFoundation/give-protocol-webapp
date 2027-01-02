@@ -93,11 +93,10 @@ export default {
     "volunteer.description": "คำอธิบาย",
     "volunteer.appliedFor": "สมัครสำหรับ",
     "volunteer.verificationComplete": "การตรวจสอบเสร็จสมบูรณ์",
-    "volunteer.hoursVerified": "ชั่วโมงอาสาสมัครได้รับการตรวจสอบและบันทึกบนบล็อกเชนแล้ว",
+    "volunteer.hoursVerified": "ชั่วโมงอาสาสมัครได้รับการตรวจสอบแล้ว",
     "volunteer.verificationHash": "แฮชการตรวจสอบ",
     "volunteer.applicationAccepted": "การสมัครได้รับการยอมรับ",
-    "volunteer.applicationRecorded":
-      "การสมัครอาสาสมัครได้รับการยอมรับและบันทึกบนบล็อกเชนแล้ว",
+    "volunteer.applicationRecorded": "การสมัครอาสาสมัครได้รับการยอมรับแล้ว",
     "volunteer.acceptanceHash": "แฮชการยอมรับ",
     "volunteer.pendingHours": "ชั่วโมงอาสาสมัครที่รอดำเนินการ",
     "volunteer.noPendingHours": "ไม่มีชั่วโมงอาสาสมัครที่รอการตรวจสอบ",
@@ -236,7 +235,7 @@ export default {
     "volunteer.noHashProvided": "ไม่ได้ระบุแฮชการตรวจสอบ",
     "volunteer.verificationSuccessful": "การตรวจสอบสำเร็จ",
     "volunteer.contributionVerifiedBlockchain":
-      "การมีส่วนร่วมของอาสาสมัครนี้ได้รับการตรวจสอบและบันทึกบนบล็อกเชนแล้ว",
+      "องค์กรได้ยืนยันการมีส่วนร่วมของอาสาสมัครนี้แล้ว",
     "volunteer.verificationFailed": "การตรวจสอบล้มเหลว",
     "volunteer.hashNotFound": "ไม่พบแฮชการตรวจสอบ {{hash}} หรือไม่ถูกต้อง",
 

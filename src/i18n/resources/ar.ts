@@ -93,12 +93,10 @@ export default {
     "volunteer.description": "الوصف",
     "volunteer.appliedFor": "تقدّم لـ",
     "volunteer.verificationComplete": "اكتمل التحقق",
-    "volunteer.hoursVerified":
-      "تم التحقق من ساعات التطوع وتسجيلها على سلسلة الكتل.",
+    "volunteer.hoursVerified": "تم التحقق من ساعات التطوع.",
     "volunteer.verificationHash": "رمز التحقق",
     "volunteer.applicationAccepted": "تم قبول الطلب",
-    "volunteer.applicationRecorded":
-      "تم قبول طلب التطوع وتسجيله على سلسلة الكتل.",
+    "volunteer.applicationRecorded": "تم قبول طلب التطوع.",
     "volunteer.acceptanceHash": "رمز القبول",
     "volunteer.pendingHours": "ساعات التطوع المعلقة",
     "volunteer.noPendingHours": "لا توجد ساعات تطوع معلقة للتحقق منها.",
@@ -238,7 +236,7 @@ export default {
     "volunteer.noHashProvided": "لم يتم تقديم رمز تحقق.",
     "volunteer.verificationSuccessful": "تم التحقق بنجاح",
     "volunteer.contributionVerifiedBlockchain":
-      "تم التحقق من هذه المساهمة التطوعية وتسجيلها على سلسلة الكتل.",
+      "أكدت المنظمة هذه المساهمة التطوعية.",
     "volunteer.verificationFailed": "فشل التحقق",
     "volunteer.hashNotFound":
       "لم يتم العثور على رمز التحقق {{hash}} أو أنه غير صالح.",

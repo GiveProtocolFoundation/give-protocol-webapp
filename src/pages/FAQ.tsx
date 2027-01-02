@@ -40,10 +40,10 @@ const FAQ_SECTIONS: FAQSectionData[] = [
         answer: (
           <>
             <p>
-              Most donation platforms act as financial intermediaries — you
-              trust them to forward your money. Give Protocol uses blockchain
-              technology to record every transaction permanently and publicly.
-              Key differences:
+              A crypto gift goes straight from your wallet to the charity&apos;s
+              wallet and is recorded on a public blockchain. A card gift is made
+              to Give Protocol Foundation, which grants the money to the charity
+              you recommend. Key differences:
             </p>
             <ul>
               <li>
@@ -56,8 +56,7 @@ const FAQ_SECTIONS: FAQSectionData[] = [
               </li>
               <li>
                 <strong>Verified organizations:</strong> Charities that opt in
-                go through a vetting process and earn an on-chain verification
-                badge.
+                go through a vetting process and earn a Verified badge.
               </li>
               <li>
                 <strong>Confirmed volunteer hours:</strong> Charities confirm
@@ -72,11 +71,11 @@ const FAQ_SECTIONS: FAQSectionData[] = [
         question: "Is Give Protocol free to use?",
         answer: (
           <p>
-            Creating an account and browsing charities is free. When making
-            donations, standard network transaction fees (gas fees) may apply
-            for on-chain transactions — these go to the blockchain network, not
-            to Give Protocol. We are committed to minimizing overhead so the
-            maximum share of your donation reaches the cause.
+            Creating an account, browsing charities, and volunteering are free.
+            We deduct a platform fee of 0.5% from each gift. Card processing
+            fees are deducted from card gifts as well. For crypto gifts, you pay
+            the network transaction fee (gas fee), which goes to the blockchain
+            network and not to Give Protocol.
           </p>
         ),
       },
@@ -109,8 +108,9 @@ const FAQ_SECTIONS: FAQSectionData[] = [
                 directly on-chain.
               </li>
               <li>
-                The smart contract records the donation permanently; you receive
-                an on-chain receipt linked to your wallet address.
+                The blockchain records the donation permanently, and you can
+                look up the transaction at any time. It is a technical record
+                and not a tax receipt. Ask the charity if you need one.
               </li>
             </ol>
             <p>
@@ -126,11 +126,9 @@ const FAQ_SECTIONS: FAQSectionData[] = [
         question: "What cryptocurrencies does Give Protocol accept?",
         answer: (
           <p>
-            Give Protocol is multichain by design. Currently supported networks
-            include Base, Optimism, and Solana. The specific tokens accepted
-            depend on the network and the receiving organization&apos;s wallet
-            configuration. Check the charity&apos;s profile page for their
-            supported assets.
+            It depends on the network and on the wallet the charity has
+            registered. The donation form on the charity&apos;s page shows the
+            networks and tokens you can use. Solana is not supported.
           </p>
         ),
       },
@@ -152,10 +150,12 @@ const FAQ_SECTIONS: FAQSectionData[] = [
         question: "Can I donate with regular money (USD)?",
         answer: (
           <p>
-            Yes. Give Protocol supports both USD (fiat) and cryptocurrency
-            donations. You can give with a credit or debit card without ever
-            touching a crypto wallet. We built the platform to be accessible to
-            everyone, regardless of familiarity with blockchain technology.
+            Yes. You can give with a credit or debit card, and you do not need a
+            crypto wallet. A card gift is a contribution to Give Protocol
+            Foundation, a 501(c)(3) public charity, which sends your receipt.
+            The charity you choose is a recommendation. We intend to follow it,
+            but the Foundation has legal control of the gift and makes the final
+            decision.
           </p>
         ),
       },
@@ -169,31 +169,26 @@ const FAQ_SECTIONS: FAQSectionData[] = [
         question: "How do I know my money goes to the charity?",
         answer: (
           <>
-            <p>
-              Transparency is the core promise of Give Protocol. Here is how we
-              back it up:
-            </p>
+            <p>It depends on how you give:</p>
             <ul>
               <li>
-                <strong>On-chain records:</strong> Every crypto donation is
-                written to the blockchain as an immutable transaction. You can
-                look up the transaction hash at any time using a public
-                blockchain explorer.
+                <strong>Crypto gifts:</strong> A smart contract sends your gift
+                directly to the charity&apos;s registered wallet and our
+                platform fee to ours, in the same transaction. You can look it
+                up at any time in a public blockchain explorer.
               </li>
               <li>
-                <strong>Direct transfers:</strong> Funds are sent directly to
-                the organization&apos;s registered wallet via smart contract —
-                no pooled accounts, no delays.
+                <strong>Card gifts:</strong> Your gift goes to Give Protocol
+                Foundation. We plan to pay grants to charities monthly, for
+                gifts received at least 14 days earlier, less the platform and
+                card processing fees. If the charity cannot receive a grant, for
+                example because it loses its tax-exempt status, we may grant the
+                money to another charity.
               </li>
               <li>
-                <strong>Donation receipts:</strong> After each donation, you
-                receive an on-chain receipt linked to your account, recording
-                the amount, date, organization, and transaction ID.
-              </li>
-              <li>
-                <strong>Public ledger:</strong> All verified charity wallet
-                addresses are publicly listed so anyone can audit inbound
-                donations.
+                <strong>Receipts:</strong> We email you a receipt from Give
+                Protocol Foundation for a card gift. For a crypto gift, the
+                charity is responsible for any receipt you need for tax.
               </li>
             </ul>
           </>
@@ -205,9 +200,8 @@ const FAQ_SECTIONS: FAQSectionData[] = [
         answer: (
           <>
             <p>
-              Any registered non-profit can create a profile on Give Protocol.
-              Organizations that want to earn the <strong>Verified</strong>{" "}
-              badge voluntarily go through our vetting process:
+              A charity must be <strong>Verified</strong> before it can receive
+              gifts through Give Protocol. Our vetting process includes:
             </p>
             <ul>
               <li>Submission of official non-profit registration documents.</li>
@@ -218,9 +212,10 @@ const FAQ_SECTIONS: FAQSectionData[] = [
               </li>
             </ul>
             <p>
-              Unverified organizations are clearly labeled. We encourage donors
-              to prioritize verified charities, but ultimately the choice — and
-              the on-chain record — is yours.
+              We also show profiles of charities that have not joined, using
+              public information. Those charities have not approved their
+              profiles, and you cannot give to them here. You can ask us to
+              invite them.
             </p>
           </>
         ),
@@ -282,10 +277,7 @@ const FAQ_SECTIONS: FAQSectionData[] = [
               <li>
                 The host organization reviews and approves the submission.
               </li>
-              <li>
-                Approved hours are recorded on-chain and credited to your
-                volunteer profile.
-              </li>
+              <li>Approved hours are credited to your volunteer profile.</li>
             </ol>
             <p>
               Only validated hours count toward public leaderboards and
@@ -351,10 +343,11 @@ const FAQ_SECTIONS: FAQSectionData[] = [
             <li>
               Access to a new donor demographic comfortable with digital assets.
             </li>
-            <li>Transparent donation tracking and on-chain receipts.</li>
+            <li>Tracking of the gifts and grants you receive.</li>
             <li>Tools to post and manage volunteer opportunities.</li>
             <li>
-              Enhanced credibility through our optional verification process.
+              A Verified badge, and the ability to receive gifts, once you pass
+              our verification process.
             </li>
           </ul>
         ),

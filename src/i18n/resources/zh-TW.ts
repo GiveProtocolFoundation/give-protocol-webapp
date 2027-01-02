@@ -92,10 +92,10 @@ export default {
     "volunteer.description": "說明",
     "volunteer.appliedFor": "已申請",
     "volunteer.verificationComplete": "驗證完成",
-    "volunteer.hoursVerified": "志工時數已驗證並記錄在區塊鏈上。",
+    "volunteer.hoursVerified": "志工時數已驗證。",
     "volunteer.verificationHash": "驗證雜湊值",
     "volunteer.applicationAccepted": "申請已接受",
-    "volunteer.applicationRecorded": "志工申請已被接受並記錄在區塊鏈上。",
+    "volunteer.applicationRecorded": "志工申請已被接受。",
     "volunteer.acceptanceHash": "接受雜湊值",
     "volunteer.pendingHours": "待驗證志工時數",
     "volunteer.noPendingHours": "沒有待驗證的志工時數。",
@@ -230,8 +230,7 @@ export default {
     "volunteer.verifyingContribution": "正在驗證貢獻\u2026",
     "volunteer.noHashProvided": "未提供驗證雜湊值。",
     "volunteer.verificationSuccessful": "驗證成功",
-    "volunteer.contributionVerifiedBlockchain":
-      "此志工貢獻已驗證並記錄在區塊鏈上。",
+    "volunteer.contributionVerifiedBlockchain": "該組織已確認此志工貢獻。",
     "volunteer.verificationFailed": "驗證失敗",
     "volunteer.hashNotFound": "驗證雜湊值 {{hash}} 未找到或無效。",
 

@@ -106,7 +106,7 @@ const VerifyContribution: React.FC = () => {
                   <p className="text-sm text-green-700">
                     {t(
                       "volunteer.contributionVerifiedBlockchain",
-                      "This volunteer contribution has been verified and recorded on the blockchain.",
+                      "The organization has confirmed this volunteer contribution.",
                     )}
                   </p>
                 </div>
@@ -129,7 +129,6 @@ const VerifyContribution: React.FC = () => {
                   verificationHash: verification.verificationHash,
                   acceptedAt: verification.acceptedAt,
                   verifiedAt: verification.verifiedAt,
-                  blockchainReference: verification.blockchainReference,
                 }}
               />
             </div>

@@ -94,12 +94,11 @@ export default {
     "volunteer.description": "Mô tả",
     "volunteer.appliedFor": "Đã đăng ký cho",
     "volunteer.verificationComplete": "Xác minh hoàn tất",
-    "volunteer.hoursVerified":
-      "Giờ tình nguyện đã được xác minh và ghi nhận trên blockchain.",
+    "volunteer.hoursVerified": "Giờ tình nguyện đã được xác minh.",
     "volunteer.verificationHash": "Mã băm xác minh",
     "volunteer.applicationAccepted": "Đơn đăng ký đã được chấp nhận",
     "volunteer.applicationRecorded":
-      "Đơn đăng ký tình nguyện đã được chấp nhận và ghi nhận trên blockchain.",
+      "Đơn đăng ký tình nguyện đã được chấp nhận.",
     "volunteer.acceptanceHash": "Mã băm chấp nhận",
     "volunteer.pendingHours": "Giờ tình nguyện chờ duyệt",
     "volunteer.noPendingHours": "Không có giờ tình nguyện chờ xác minh.",
@@ -245,7 +244,7 @@ export default {
     "volunteer.noHashProvided": "Không có mã băm xác minh được cung cấp.",
     "volunteer.verificationSuccessful": "Xác minh thành công",
     "volunteer.contributionVerifiedBlockchain":
-      "Đóng góp tình nguyện này đã được xác minh và ghi nhận trên blockchain.",
+      "Tổ chức đã xác nhận đóng góp tình nguyện này.",
     "volunteer.verificationFailed": "Xác minh thất bại",
     "volunteer.hashNotFound":
       "Không tìm thấy hoặc mã băm xác minh {{hash}} không hợp lệ.",

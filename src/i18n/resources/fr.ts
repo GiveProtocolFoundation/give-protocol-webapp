@@ -95,12 +95,10 @@ export default {
     "volunteer.description": "Description",
     "volunteer.appliedFor": "A postulé pour",
     "volunteer.verificationComplete": "Vérification Terminée",
-    "volunteer.hoursVerified":
-      "Les heures de bénévolat ont été vérifiées et enregistrées sur la blockchain.",
+    "volunteer.hoursVerified": "Les heures de bénévolat ont été vérifiées.",
     "volunteer.verificationHash": "Hash de Vérification",
     "volunteer.applicationAccepted": "Candidature Acceptée",
-    "volunteer.applicationRecorded":
-      "La candidature bénévole a été acceptée et enregistrée sur la blockchain.",
+    "volunteer.applicationRecorded": "La candidature bénévole a été acceptée.",
     "volunteer.acceptanceHash": "Hash d'Acceptation",
     "volunteer.pendingHours": "Heures de Bénévolat en Attente",
     "volunteer.noPendingHours":
@@ -254,7 +252,7 @@ export default {
     "volunteer.noHashProvided": "Aucun hash de vérification fourni.",
     "volunteer.verificationSuccessful": "Vérification Réussie",
     "volunteer.contributionVerifiedBlockchain":
-      "Cette contribution bénévole a été vérifiée et enregistrée sur la blockchain.",
+      "L'organisation a confirmé cette contribution bénévole.",
     "volunteer.verificationFailed": "Vérification Échouée",
     "volunteer.hashNotFound":
       "Le hash de vérification {{hash}} est introuvable ou invalide.",

@@ -93,12 +93,10 @@ export default {
     "volunteer.description": "설명",
     "volunteer.appliedFor": "지원 대상",
     "volunteer.verificationComplete": "검증 완료",
-    "volunteer.hoursVerified":
-      "봉사 시간이 검증되어 블록체인에 기록되었습니다.",
+    "volunteer.hoursVerified": "봉사 시간이 검증되었습니다.",
     "volunteer.verificationHash": "검증 해시",
     "volunteer.applicationAccepted": "신청 수락됨",
-    "volunteer.applicationRecorded":
-      "봉사 신청이 수락되어 블록체인에 기록되었습니다.",
+    "volunteer.applicationRecorded": "봉사 신청이 수락되었습니다.",
     "volunteer.acceptanceHash": "수락 해시",
     "volunteer.pendingHours": "대기 중인 봉사 시간",
     "volunteer.noPendingHours": "검증할 대기 중인 봉사 시간이 없습니다.",
@@ -240,7 +238,7 @@ export default {
     "volunteer.noHashProvided": "검증 해시가 제공되지 않았습니다.",
     "volunteer.verificationSuccessful": "검증 성공",
     "volunteer.contributionVerifiedBlockchain":
-      "이 봉사 기여는 검증되어 블록체인에 기록되었습니다.",
+      "단체가 이 봉사 기여를 확인했습니다.",
     "volunteer.verificationFailed": "검증 실패",
     "volunteer.hashNotFound":
       "검증 해시 {{hash}}를 찾을 수 없거나 유효하지 않습니다.",

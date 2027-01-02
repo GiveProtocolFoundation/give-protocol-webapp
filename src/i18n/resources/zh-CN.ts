@@ -92,10 +92,10 @@ export default {
     "volunteer.description": "描述",
     "volunteer.appliedFor": "已申请",
     "volunteer.verificationComplete": "验证完成",
-    "volunteer.hoursVerified": "志愿时长已验证并记录在区块链上。",
+    "volunteer.hoursVerified": "志愿时长已验证。",
     "volunteer.verificationHash": "验证哈希",
     "volunteer.applicationAccepted": "申请已接受",
-    "volunteer.applicationRecorded": "志愿者申请已被接受并记录在区块链上。",
+    "volunteer.applicationRecorded": "志愿者申请已被接受。",
     "volunteer.acceptanceHash": "接受哈希",
     "volunteer.pendingHours": "待验证志愿时长",
     "volunteer.noPendingHours": "没有待验证的志愿时长。",
@@ -230,8 +230,7 @@ export default {
     "volunteer.verifyingContribution": "正在验证贡献\u2026",
     "volunteer.noHashProvided": "未提供验证哈希。",
     "volunteer.verificationSuccessful": "验证成功",
-    "volunteer.contributionVerifiedBlockchain":
-      "此志愿贡献已验证并记录在区块链上。",
+    "volunteer.contributionVerifiedBlockchain": "该组织已确认此志愿贡献。",
     "volunteer.verificationFailed": "验证失败",
     "volunteer.hashNotFound": "验证哈希 {{hash}} 未找到或无效。",
 

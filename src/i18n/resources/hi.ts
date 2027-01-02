@@ -93,12 +93,10 @@ export default {
     "volunteer.description": "विवरण",
     "volunteer.appliedFor": "इसके लिए आवेदन किया",
     "volunteer.verificationComplete": "सत्यापन पूर्ण",
-    "volunteer.hoursVerified":
-      "स्वयंसेवक घंटों को सत्यापित किया गया है और ब्लॉकचेन पर दर्ज किया गया है।",
+    "volunteer.hoursVerified": "स्वयंसेवक घंटों को सत्यापित किया गया है।",
     "volunteer.verificationHash": "सत्यापन हैश",
     "volunteer.applicationAccepted": "आवेदन स्वीकृत",
-    "volunteer.applicationRecorded":
-      "स्वयंसेवक आवेदन स्वीकार किया गया है और ब्लॉकचेन पर दर्ज किया गया है।",
+    "volunteer.applicationRecorded": "स्वयंसेवक आवेदन स्वीकार किया गया है।",
     "volunteer.acceptanceHash": "स्वीकृति हैश",
     "volunteer.pendingHours": "लंबित स्वयंसेवक घंटे",
     "volunteer.noPendingHours": "सत्यापन के लिए कोई लंबित स्वयंसेवक घंटे नहीं हैं।",
@@ -241,7 +239,7 @@ export default {
     "volunteer.noHashProvided": "कोई सत्यापन हैश प्रदान नहीं किया गया।",
     "volunteer.verificationSuccessful": "सत्यापन सफल",
     "volunteer.contributionVerifiedBlockchain":
-      "इस स्वयंसेवक योगदान को सत्यापित किया गया है और ब्लॉकचेन पर दर्ज किया गया है।",
+      "संगठन ने इस स्वयंसेवक योगदान की पुष्टि की है।",
     "volunteer.verificationFailed": "सत्यापन विफल",
     "volunteer.hashNotFound": "सत्यापन हैश {{hash}} नहीं मिला या अमान्य है।",
 
