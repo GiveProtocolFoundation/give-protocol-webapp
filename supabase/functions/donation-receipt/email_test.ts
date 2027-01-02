@@ -47,6 +47,7 @@ Deno.test("the Foundation is the recipient, not the charity", () => {
     "Recipient: Give Protocol Foundation\nEIN: 12-3456789\n",
     "Recommended charity: Test Charity\n",
     "irrevocable charitable donation made to Give Protocol Foundation (EIN 12-3456789), a 501(c)(3)",
+    "has exclusive legal control over the contributed assets",
     "exercises full variance and discretion",
     "no goods or services were provided",
     "Keep this email as the receipt",

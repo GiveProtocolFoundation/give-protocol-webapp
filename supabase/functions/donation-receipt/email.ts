@@ -160,7 +160,7 @@ function buildTaxParagraphText(
  */
 function foundationTaxText(foundationName: string, ein?: string | null) {
   const nameAndEin = ein ? `${foundationName} (EIN ${ein})` : foundationName;
-  return `This contribution is an irrevocable charitable donation made to ${nameAndEin}, a 501(c)(3) tax-exempt organization. ${foundationName} exercises full variance and discretion in distributing funds in accordance with our grant delivery policies. In accordance with IRS regulations, no goods or services were provided in exchange for this donation.`;
+  return `This contribution is an irrevocable charitable donation made to ${nameAndEin}, a 501(c)(3) tax-exempt organization. ${foundationName} has exclusive legal control over the contributed assets and exercises full variance and discretion in distributing them in accordance with our grant delivery policies. In accordance with IRS regulations, no goods or services were provided in exchange for this donation.`;
 }
 
 /**
