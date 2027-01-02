@@ -11,7 +11,6 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { isScheduledCall } from "../_shared/cron-auth.ts";
-import { gpfBrandHeader } from "../_shared/email-brand.ts";
 import { getContext } from "../_shared/function-context.ts";
 import { runReminders, type ReminderEmail } from "./handler.ts";
 
@@ -50,10 +49,13 @@ serve(async (req: Request) => {
       });
       if (!response.ok) throw new Error(`Resend ${response.status}`);
     };
-    const run = await runReminders(supabase, send, gpfBrandHeader());
+    const run = await runReminders(supabase, send);
     return Response.json(run);
   } catch (error) {
-    console.error("Backup reminder run failed:", error instanceof Error ? error.message : error);
+    console.error(
+      "Backup reminder run failed:",
+      error instanceof Error ? error.message : error,
+    );
     return Response.json({ error: "Run failed" }, { status: 500 });
   }
 });

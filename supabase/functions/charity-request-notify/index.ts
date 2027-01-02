@@ -17,7 +17,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { gpfBrandHeader } from "../_shared/email-brand.ts";
+import { brandedEmail } from "../_shared/email-brand.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -93,7 +93,10 @@ async function sendEmail(
 
   if (!sendResponse.ok) {
     const errText = await sendResponse.text();
-    console.error(`Resend API error ${sendResponse.status} sending to ${to}:`, errText);
+    console.error(
+      `Resend API error ${sendResponse.status} sending to ${to}:`,
+      errText,
+    );
     return null;
   }
 
@@ -190,13 +193,9 @@ serve(async (req: Request) => {
 
   // ── 1. Admin alert email ──────────────────────────────────────────────────
   const adminSubject = `New charity request: EIN ${safeEin}`;
-  const adminHtml = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>${adminSubject}</title></head>
-<body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
-  ${gpfBrandHeader()}
-  <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
-    <h2 style="color:#111827;">New unclaimed charity request</h2>
+  const adminHtml = brandedEmail({
+    title: adminSubject,
+    body: `<h2 style="color:#064e3b;">New unclaimed charity request</h2>
     <p>A user has asked us to reach out to an unclaimed charity.</p>
     <ul>
       <li><strong>EIN:</strong> ${safeEin}</li>
@@ -204,13 +203,11 @@ serve(async (req: Request) => {
       <li><strong>Total requests for this EIN:</strong> ${totalRequests}</li>
     </ul>
     <p>
-      <a href="${ADMIN_REVIEW_URL}" style="background:#10b981;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">
+      <a href="${ADMIN_REVIEW_URL}" style="background:#047857;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;display:inline-block;margin-top:8px;">
         Review charity requests
       </a>
-    </p>
-  </div>
-</body>
-</html>`;
+    </p>`,
+  });
 
   const adminEmailId = await sendEmail(
     resendApiKey,
@@ -248,13 +245,9 @@ serve(async (req: Request) => {
       ? `<p>Thank you for reaching out. We have received your request to claim the organization with EIN <strong>${safeEin}</strong> on Give Protocol.</p>
     <p>Our team will review your claim and follow up at <strong>${safeTarget}</strong> within a few business days.</p>`
       : `<p>Thank you. We have received your request for the organization with EIN <strong>${safeEin}</strong> to join Give Protocol.</p>`;
-    const confirmHtml = `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>${confirmSubject}</title></head>
-<body style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#333;">
-  ${gpfBrandHeader()}
-  <div style="border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">
-    <h2 style="color:#111827;">We received your ${requestName}</h2>
+    const confirmHtml = brandedEmail({
+      title: confirmSubject,
+      body: `<h2 style="color:#064e3b;">We received your ${requestName}</h2>
     ${confirmText}
     <p>In the meantime, if you have any questions please contact us at
       <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.
@@ -263,10 +256,8 @@ serve(async (req: Request) => {
     <p style="font-size:12px;color:#6b7280;">
       EIN: ${safeEin}<br>
       Questions? <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>
-    </p>
-  </div>
-</body>
-</html>`;
+    </p>`,
+    });
 
     const confirmEmailId = await sendEmail(
       resendApiKey,

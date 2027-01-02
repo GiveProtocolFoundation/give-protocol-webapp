@@ -11,7 +11,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { Webhook } from "npm:standardwebhooks@1.0.0";
-import { gpfLogoImg } from "../_shared/email-brand.ts";
+import { BRAND_BUTTON_COLOR, brandedEmail } from "../_shared/email-brand.ts";
 
 const SITE_URL = "https://giveprotocol.io";
 const FROM_EMAIL = "Give Protocol <support@giveprotocol.io>";
@@ -125,47 +125,17 @@ function buildConfirmationUrl(emailData: HookPayload["email_data"]): string {
 }
 
 function renderEmail(config: EmailConfig, confirmUrl: string): string {
-  return `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${config.subject}</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; color: #111827; margin: 0; padding: 0; }
-    .wrapper { width: 100%; padding: 40px 0; background-color: #f9fafb; }
-    .container { max-width: 540px; margin: 0 auto; background: #ffffff; padding: 32px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e5e7eb; }
-    .logo { margin-bottom: 24px; }
-    h1 { font-size: 22px; font-weight: 600; color: #111827; margin-top: 0; margin-bottom: 12px; }
-    p { font-size: 15px; line-height: 1.6; color: #4b5563; margin-top: 0; margin-bottom: 20px; }
-    .btn-container { margin: 28px 0; text-align: left; }
-    .button { background-color: #000000; color: #ffffff !important; text-decoration: none; padding: 12px 24px; font-size: 15px; font-weight: 500; border-radius: 6px; display: inline-block; }
-    .fallback { font-size: 13px; color: #6b7280; word-break: break-all; margin-top: 24px; padding-top: 20px; border-top: 1px solid #e5e7eb; }
-    .footer { font-size: 12px; color: #9ca3af; margin-top: 32px; text-align: left; line-height: 1.5; }
-  </style>
-</head>
-<body>
-  <div class="wrapper">
-    <div class="container">
-      <div class="logo">${gpfLogoImg(64)}</div>
-      <h1>${config.heading}</h1>
-      <p>${config.body}</p>
-      <div class="btn-container">
-        <a href="${confirmUrl}" class="button">${config.buttonText}</a>
-      </div>
-      <p style="font-size: 14px; color: #6b7280;"><em>${config.note}</em></p>
-      <div class="fallback">
-        If the button above doesn't work, copy and paste this URL into your browser:<br>
-        <a href="${confirmUrl}" style="color: #2563eb;">${confirmUrl}</a>
-      </div>
-      <div class="footer">
-        &copy; 2026 Give Protocol Foundation. All rights reserved.<br>
-        This is an automated transactional email regarding your account.
-      </div>
-    </div>
-  </div>
-</body>
-</html>`;
+  return brandedEmail({
+    title: config.subject,
+    body: `<h1>${config.heading}</h1>
+    <p>${config.body}</p>
+    <p style="margin:24px 0;"><a href="${confirmUrl}" style="background:${BRAND_BUTTON_COLOR};color:#ffffff;padding:12px 24px;border-radius:6px;text-decoration:none;display:inline-block;font-weight:bold;">${config.buttonText}</a></p>
+    <p style="font-size:14px;color:#6b7280;">${config.note}</p>
+    <hr style="border:none;border-top:1px solid #e5e7eb;margin:24px 0;">
+    <p style="font-size:13px;color:#6b7280;word-break:break-all;">If the button above doesn't work, copy and paste this URL into your browser:<br>
+      <a href="${confirmUrl}" style="color:${BRAND_BUTTON_COLOR};">${confirmUrl}</a></p>
+    <p style="font-size:12px;color:#6b7280;">This is an automated transactional email regarding your account.</p>`,
+  });
 }
 
 /**
@@ -194,7 +164,10 @@ serve(async (req: Request) => {
       console.error(
         "send-email-hook: SEND_EMAIL_HOOK_SECRET is not set — refusing to process request",
       );
-      return hookError("SEND_EMAIL_HOOK_SECRET not set — cannot verify requests", 500);
+      return hookError(
+        "SEND_EMAIL_HOOK_SECRET not set — cannot verify requests",
+        500,
+      );
     }
 
     const rawBody = await req.text();

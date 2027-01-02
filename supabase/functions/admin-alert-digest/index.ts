@@ -28,7 +28,7 @@ import {
   createClient,
   SupabaseClient,
 } from "https://esm.sh/@supabase/supabase-js@2";
-import { gpfBrandHeader } from "../_shared/email-brand.ts";
+import { brandedEmail } from "../_shared/email-brand.ts";
 
 const DEFAULT_ADMIN_EMAIL = "support@giveprotocol.io";
 const ADMIN_DASHBOARD_URL = "https://giveprotocol.io/admin";
@@ -120,18 +120,15 @@ function buildEmailHtml(
     })
     .join("");
 
-  return (
-    `${gpfBrandHeader()}` +
-    `<div style="font-family:sans-serif;max-width:600px;border:1px solid #e5e7eb;border-top:none;padding:24px;border-radius:0 0 8px 8px;">` +
+  const body =
     `<h2>High-priority admin matters need your attention</h2>` +
     `<p>The following ${newAlerts.length === 1 ? "matter has" : `${newAlerts.length} matters have`} ` +
     `been waiting for admin action for more than 3 days:</p>` +
     `<ul>${items}</ul>` +
     `<p>${totalHigh} high-priority matter${totalHigh === 1 ? " is" : "s are"} currently open in total.</p>` +
     `<p><a href="${ADMIN_DASHBOARD_URL}">Open the admin dashboard</a></p>` +
-    `<p style="color:#6b7873;font-size:12px;">Give Protocol · automated high-priority digest (GIV-721)</p>` +
-    `</div>`
-  );
+    `<p style="color:#6b7873;font-size:12px;">Give Protocol · automated high-priority digest (GIV-721)</p>`;
+  return brandedEmail({ title: "High-priority admin matters", body });
 }
 
 /**
