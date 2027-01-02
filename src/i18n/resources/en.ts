@@ -504,8 +504,7 @@ export default {
     "modal.wallet.title": "Connect Your Wallet",
     "modal.wallet.description":
       "Connect a wallet to unlock all features of Give Protocol",
-    "modal.wallet.benefit1":
-      "Track your donations transparently on the blockchain",
+    "modal.wallet.benefit1": "Track your crypto gifts on the blockchain",
     "modal.wallet.benefit2": "Give directly to a charity\u2019s own wallet",
     "modal.wallet.benefit3": "Keep a public record of every crypto gift",
     "modal.wallet.connecting": "Connecting...",
@@ -1852,7 +1851,7 @@ export default {
       "Every organization is matched against public registries before appearing on the platform.",
     "browse.whyGiveProtocol.onchain.title": "On-chain transparency",
     "browse.whyGiveProtocol.onchain.description":
-      "Donations are recorded on the blockchain so you can trace your impact from wallet to cause.",
+      "Crypto gifts are recorded on the blockchain, so you can follow each one from your wallet to the charity’s wallet.",
     "browse.whyGiveProtocol.volunteer.title": "Give time, not just money",
     "browse.whyGiveProtocol.volunteer.description":
       "Volunteer hours are verified by charities and count toward your protocol reputation.",

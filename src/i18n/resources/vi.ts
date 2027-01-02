@@ -487,7 +487,8 @@ export default {
     "modal.wallet.title": "Kết nối ví của bạn",
     "modal.wallet.description":
       "Kết nối ví để mở khóa tất cả tính năng của Give Protocol",
-    "modal.wallet.benefit1": "Theo dõi quyên góp minh bạch trên blockchain",
+    "modal.wallet.benefit1":
+      "Theo dõi các khoản quyên góp tiền mã hóa của bạn trên blockchain",
     "modal.wallet.benefit2": "Quyên góp thẳng vào ví của tổ chức",
     "modal.wallet.benefit3":
       "Giữ hồ sơ công khai cho mỗi khoản quyên góp tiền mã hóa",
@@ -1432,7 +1433,7 @@ export default {
       "Mỗi tổ chức được đối chiếu với hồ sơ công khai trước khi xuất hiện trên nền tảng.",
     "browse.whyGiveProtocol.onchain.title": "Minh bạch trên chuỗi",
     "browse.whyGiveProtocol.onchain.description":
-      "Các khoản quyên góp được ghi lại trên blockchain để bạn có thể theo dõi tác động từ ví đến mục đích.",
+      "Các khoản quyên góp bằng tiền mã hóa được ghi lại trên blockchain, nên bạn có thể theo dõi từng khoản từ ví của mình đến ví của tổ chức.",
     "browse.whyGiveProtocol.volunteer.title": "Tặng thời gian, không chỉ tiền",
     "browse.whyGiveProtocol.volunteer.description":
       "Giờ tình nguyện được xác minh bởi tổ chức từ thiện và tính vào uy tín giao thức của bạn.",

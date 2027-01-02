@@ -472,7 +472,7 @@ export default {
     // Modal - wallet connection
     "modal.wallet.title": "ربط محفظتك",
     "modal.wallet.description": "اربط محفظة لفتح جميع ميزات Give Protocol",
-    "modal.wallet.benefit1": "تتبع تبرعاتك بشفافية على سلسلة الكتل",
+    "modal.wallet.benefit1": "تتبع تبرعاتك بالعملات الرقمية على سلسلة الكتل",
     "modal.wallet.benefit2": "تبرّع مباشرة إلى محفظة الجمعية نفسها",
     "modal.wallet.benefit3": "احتفظ بسجل علني لكل تبرع بالعملات الرقمية",
     "modal.wallet.connecting": "جارٍ الاتصال...",
@@ -1392,7 +1392,7 @@ export default {
       "يتم التحقق من كل منظمة مقابل السجلات العامة قبل ظهورها على المنصة.",
     "browse.whyGiveProtocol.onchain.title": "شفافية على السلسلة",
     "browse.whyGiveProtocol.onchain.description":
-      "يتم تسجيل التبرعات على البلوكتشين حتى تتمكن من تتبع تأثيرك من المحفظة إلى القضية.",
+      "تُسجَّل التبرعات بالعملات الرقمية على سلسلة الكتل، لتتمكن من تتبع كل تبرع من محفظتك إلى محفظة الجمعية.",
     "browse.whyGiveProtocol.volunteer.title": "امنح وقتك، ليس المال فقط",
     "browse.whyGiveProtocol.volunteer.description":
       "يتم التحقق من ساعات التطوع من قبل الجمعيات الخيرية وتُحتسب في سمعتك على البروتوكول.",

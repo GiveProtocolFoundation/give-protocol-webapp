@@ -515,7 +515,7 @@ export default {
     "modal.wallet.description":
       "Verbinden Sie ein Wallet, um alle Funktionen von Give Protocol freizuschalten",
     "modal.wallet.benefit1":
-      "Verfolgen Sie Ihre Spenden transparent auf der Blockchain",
+      "Verfolgen Sie Ihre Krypto-Spenden auf der Blockchain",
     "modal.wallet.benefit2":
       "Direkt an die eigene Wallet einer Organisation spenden",
     "modal.wallet.benefit3": "Öffentlicher Nachweis jeder Krypto-Spende",
@@ -1493,7 +1493,7 @@ export default {
       "Jede Organisation wird vor der Aufnahme auf der Plattform mit öffentlichen Registern abgeglichen.",
     "browse.whyGiveProtocol.onchain.title": "On-Chain-Transparenz",
     "browse.whyGiveProtocol.onchain.description":
-      "Spenden werden auf der Blockchain aufgezeichnet, damit Sie Ihre Wirkung von der Wallet bis zum Zweck nachverfolgen können.",
+      "Krypto-Spenden werden auf der Blockchain aufgezeichnet, sodass Sie jede von Ihrer Wallet bis zur Wallet der Organisation verfolgen können.",
     "browse.whyGiveProtocol.volunteer.title": "Geben Sie Zeit, nicht nur Geld",
     "browse.whyGiveProtocol.volunteer.description":
       "Ehrenamtsstunden werden von Organisationen verifiziert und fließen in Ihre Protokoll-Reputation ein.",

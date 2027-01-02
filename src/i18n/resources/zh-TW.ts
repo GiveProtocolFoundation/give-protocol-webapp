@@ -457,7 +457,7 @@ export default {
     // Modal - wallet connection
     "modal.wallet.title": "連接您的錢包",
     "modal.wallet.description": "連接錢包以解鎖 Give Protocol 的全部功能",
-    "modal.wallet.benefit1": "在區塊鏈上透明地追蹤您的捐款",
+    "modal.wallet.benefit1": "在區塊鏈上追蹤您的加密捐款",
     "modal.wallet.benefit2": "直接捐款至機構自己的錢包",
     "modal.wallet.benefit3": "為每筆加密捐款保留公開紀錄",
     "modal.wallet.connecting": "連接中...",
@@ -1345,7 +1345,7 @@ export default {
       "每個組織在出現在平台上之前都會與公共註冊資訊進行核實。",
     "browse.whyGiveProtocol.onchain.title": "鏈上透明度",
     "browse.whyGiveProtocol.onchain.description":
-      "捐款記錄在區塊鏈上，讓您可以從錢包到公益事業全程追蹤您的影響。",
+      "加密捐款會記錄在區塊鏈上，您可以追蹤每一筆從您的錢包到機構錢包的去向。",
     "browse.whyGiveProtocol.volunteer.title": "捐出時間，不只是金錢",
     "browse.whyGiveProtocol.volunteer.description":
       "志願服務時間由慈善機構驗證，並計入您的協議聲譽。",

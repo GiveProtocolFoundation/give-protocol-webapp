@@ -484,7 +484,8 @@ export default {
     "modal.wallet.title": "ウォレットを接続",
     "modal.wallet.description":
       "ウォレットを接続して Give Protocol のすべての機能を利用しましょう",
-    "modal.wallet.benefit1": "ブロックチェーン上で寄付を透明に追跡できます",
+    "modal.wallet.benefit1":
+      "暗号資産による寄付をブロックチェーン上で追跡できます",
     "modal.wallet.benefit2": "団体自身のウォレットに直接寄付",
     "modal.wallet.benefit3": "暗号資産による寄付ごとに公開記録を保存",
     "modal.wallet.connecting": "接続中...",
@@ -1428,7 +1429,7 @@ export default {
       "すべての団体は、プラットフォームに掲載される前に公的登記簿と照合されます。",
     "browse.whyGiveProtocol.onchain.title": "オンチェーンの透明性",
     "browse.whyGiveProtocol.onchain.description":
-      "寄付はブロックチェーンに記録され、ウォレットから支援先までの影響を追跡できます。",
+      "暗号資産による寄付はブロックチェーンに記録されるため、ご自身のウォレットから団体のウォレットまで一件ずつ確認できます。",
     "browse.whyGiveProtocol.volunteer.title":
       "お金だけでなく、時間も寄付しよう",
     "browse.whyGiveProtocol.volunteer.description":

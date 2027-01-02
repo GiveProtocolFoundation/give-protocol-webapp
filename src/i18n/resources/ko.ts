@@ -475,7 +475,7 @@ export default {
     "modal.wallet.title": "지갑 연결",
     "modal.wallet.description":
       "Give Protocol의 모든 기능을 사용하려면 지갑을 연결하세요",
-    "modal.wallet.benefit1": "블록체인에서 기부 내역을 투명하게 추적하세요",
+    "modal.wallet.benefit1": "블록체인에서 암호화폐 기부 내역을 추적하세요",
     "modal.wallet.benefit2": "단체의 지갑으로 직접 기부",
     "modal.wallet.benefit3": "모든 암호화폐 기부의 공개 기록 보관",
     "modal.wallet.connecting": "연결 중...",
@@ -1395,7 +1395,7 @@ export default {
       "모든 단체는 플랫폼에 표시되기 전에 공공 등록부와 대조하여 검증됩니다.",
     "browse.whyGiveProtocol.onchain.title": "온체인 투명성",
     "browse.whyGiveProtocol.onchain.description":
-      "기부금은 블록체인에 기록되어 지갑에서 목적까지 영향을 추적할 수 있습니다.",
+      "암호화폐 기부는 블록체인에 기록되므로 내 지갑에서 단체의 지갑까지 각 기부를 확인할 수 있습니다.",
     "browse.whyGiveProtocol.volunteer.title": "돈뿐만 아니라 시간도 기부하세요",
     "browse.whyGiveProtocol.volunteer.description":
       "봉사 시간은 자선단체가 검증하며 프로토콜 평판에 반영됩니다.",

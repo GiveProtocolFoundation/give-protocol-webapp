@@ -20,7 +20,7 @@ describe("WhyGiveProtocolRail", () => {
       screen.getByText(/Every organization is matched/),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Donations are recorded on the blockchain/),
+      screen.getByText(/Crypto gifts are recorded on the blockchain/),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Volunteer hours are verified/),
