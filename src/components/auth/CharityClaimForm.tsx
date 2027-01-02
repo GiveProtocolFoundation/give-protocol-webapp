@@ -24,6 +24,25 @@ interface CharityClaimFormProps {
   onBack: () => void;
 }
 
+/** Required agreement to the Terms. */
+const TermsCheckbox: React.FC<{
+  checked: boolean;
+  onChange: (_e: React.ChangeEvent<HTMLInputElement>) => void;
+}> = ({ checked, onChange }) => (
+  <label className="flex items-start gap-3 cursor-pointer text-sm text-gray-700">
+    <input
+      type="checkbox"
+      checked={checked}
+      onChange={onChange}
+      className="mt-0.5 h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+      aria-required="true"
+    />
+    <span>
+      <TermsAgreement />
+    </span>
+  </label>
+);
+
 /** Read-only organization details panel. */
 const RegistryDetailsPanel: React.FC<{
   organization: CharityOrganization;
@@ -454,18 +473,10 @@ export const CharityClaimForm: React.FC<CharityClaimFormProps> = ({
           error={validationErrors["confirmPassword"]}
         />
 
-        <label className="flex items-start gap-3 cursor-pointer text-sm text-gray-700">
-          <input
-            type="checkbox"
-            checked={hasAcceptedTerms}
-            onChange={handleTermsChange}
-            className="mt-0.5 h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-            aria-required="true"
-          />
-          <span>
-            <TermsAgreement />
-          </span>
-        </label>
+        <TermsCheckbox
+          checked={hasAcceptedTerms}
+          onChange={handleTermsChange}
+        />
 
         <Button
           type="submit"

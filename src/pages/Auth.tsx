@@ -399,6 +399,22 @@ const WalletSignInButton: React.FC<{
   );
 };
 
+/** Says that Google and wallet sign-in, which can create an account, accept the Terms. */
+const TermsNotice: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <p className="mt-4 text-center text-xs text-slate-600 dark:text-slate-300">
+      {t(
+        "auth.signin.termsNotice",
+        "By continuing with Google or a wallet, you agree to the Terms of Service.",
+      )}{" "}
+      <Link to="/legal" className="underline">
+        {t("auth.terms.read", "Read the Terms")}
+      </Link>
+    </p>
+  );
+};
+
 /** Trust signal footer with SSL notice and terms/privacy links. */
 const AuthTrustFooter: React.FC = () => {
   const { t } = useTranslation();
@@ -675,15 +691,7 @@ const AuthRightPanel: React.FC = () => {
             />
           )}
 
-          <p className="mt-4 text-center text-xs text-slate-600 dark:text-slate-300">
-            {t(
-              "auth.signin.termsNotice",
-              "By continuing with Google or a wallet, you agree to the Terms of Service.",
-            )}{" "}
-            <Link to="/legal" className="underline">
-              {t("auth.terms.read", "Read the Terms")}
-            </Link>
-          </p>
+          <TermsNotice />
 
           <WalletModal
             isOpen={showWalletModal}

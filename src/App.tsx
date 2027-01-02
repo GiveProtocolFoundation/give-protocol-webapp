@@ -78,7 +78,7 @@ const WalletAuthSync = () => {
   return null;
 };
 
-// Stores the Terms accepted at sign-up once the person is signed in
+/** Stores the Terms accepted at sign-up once the person is signed in */
 const TermsAcceptanceRecorder = () => {
   useRecordTermsAcceptance();
   return null;
